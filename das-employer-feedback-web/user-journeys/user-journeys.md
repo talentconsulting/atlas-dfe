@@ -2,90 +2,87 @@
 
 Generated from `main/src`: 12 pages, 19 transitions, 4 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
 
-## Submit provider feedback
+## Give Feedback on a Training Provider
 
-An employer searches for a provider, confirms their choice, gives feedback through a set of questions, reviews their answers, and submits the feedback.
+Search for a training provider, confirm the provider, complete the feedback survey, review answers, and submit.
 
 ```mermaid
 flowchart LR
   p0["ProviderSearch 🔒"] --> p1["ProviderConfirm 🔒"]
-  p1["ProviderConfirm 🔒"] -->|"after successful confirmation and creating new survey"| p2["StartFeedback 🔒"]
+  p1["ProviderConfirm 🔒"] -->|"after the provider is confirmed"| p2["StartFeedback 🔒"]
   p2["StartFeedback 🔒"] --> p3["QuestionOne 🔒"]
-  p3["QuestionOne 🔒"] -->|"after updating answers when returnToReviewAnswers is false and validation succeeds"| p4["QuestionTwo 🔒"]
-  p4["QuestionTwo 🔒"] -->|"after saving the form and not returning to review answers"| p5["QuestionThree 🔒"]
-  p5["QuestionThree 🔒"] -->|"after updating answers and validation succeeds"| p6["ReviewAnswers 🔒"]
-  p6["ReviewAnswers 🔒"] -->|"after submitting feedback successfully"| p7["FeedbackConfirmation 🔒"]
+  p3["QuestionOne 🔒"] -->|"after completing question one and not returning to review answers"| p4["QuestionTwo 🔒"]
+  p4["QuestionTwo 🔒"] -->|"after successful form validation and not returning to review answers"| p5["QuestionThree 🔒"]
+  p5["QuestionThree 🔒"] -->|"after completing question three"| p6["ReviewAnswers 🔒"]
+  p6["ReviewAnswers 🔒"] -->|"after successful feedback submission"| p7["FeedbackConfirmation 🔒"]
 ```
 
-## Review and update feedback answers before submission
+## Resubmit Feedback After Already Submitted
 
-Allows the employer to revisit and update any feedback question from the review page before submitting their feedback.
+Attempt to submit feedback for a provider for which feedback was already submitted, and receive a notification.
+
+```mermaid
+flowchart LR
+  p0["ProviderSearch 🔒"] --> p1["ProviderConfirm 🔒"]
+  p1["ProviderConfirm 🔒"] -->|"after the provider is confirmed"| p2["StartFeedback 🔒"]
+  p2["StartFeedback 🔒"] --> p3["QuestionOne 🔒"]
+  p3["QuestionOne 🔒"] -->|"after completing question one and not returning to review answers"| p4["QuestionTwo 🔒"]
+  p4["QuestionTwo 🔒"] -->|"after successful form validation and not returning to review answers"| p5["QuestionThree 🔒"]
+  p5["QuestionThree 🔒"] -->|"after completing question three"| p6["ReviewAnswers 🔒"]
+  p6["ReviewAnswers 🔒"] -->|"if feedback has already been submitted"| p7["FeedbackAlreadySubmitted 🔒"]
+```
+
+## Give Provider Feedback
+
+Choose a provider and complete the feedback survey until submission.
+
+```mermaid
+flowchart LR
+  p0["ProviderSearch 🔒"] --> p1["ProviderConfirm 🔒"]
+  p1["ProviderConfirm 🔒"] -->|"after the provider is confirmed"| p2["StartFeedback 🔒"]
+  p2["StartFeedback 🔒"] --> p3["QuestionOne 🔒"]
+  p3["QuestionOne 🔒"] -->|"after completing question one and not returning to review answers"| p4["QuestionTwo 🔒"]
+  p4["QuestionTwo 🔒"] -->|"after successful form validation and not returning to review answers"| p5["QuestionThree 🔒"]
+  p5["QuestionThree 🔒"] -->|"after completing question three"| p6["ReviewAnswers 🔒"]
+  p6["ReviewAnswers 🔒"] -->|"after successful feedback submission"| p7["FeedbackConfirmation 🔒"]
+```
+
+## Review and Edit Feedback Before Submission
+
+Review and optionally edit any survey answer before submitting feedback.
 
 Complete the sections in any order, returning to the hub.
 
 ```mermaid
 flowchart LR
-  p0["ProviderSearch 🔒"] --> p1["ProviderConfirm 🔒"]
-  p1["ProviderConfirm 🔒"] -->|"after successful confirmation and creating new survey"| p2["StartFeedback 🔒"]
-  p2["StartFeedback 🔒"] --> p3["QuestionOne 🔒"]
-  p3["QuestionOne 🔒"] -->|"after updating answers when returnToReviewAnswers is false and validation succeeds"| p4["QuestionTwo 🔒"]
-  p4["QuestionTwo 🔒"] -->|"after saving the form and not returning to review answers"| p5["QuestionThree 🔒"]
-  p5["QuestionThree 🔒"] -->|"after updating answers and validation succeeds"| p6["ReviewAnswers 🔒"]
-  p6["ReviewAnswers 🔒"] --> p3["QuestionOne 🔒"]
-  p3["QuestionOne 🔒"] -.->|"if returnToReviewAnswers is true after validation"| p6["ReviewAnswers 🔒"]
-  p6["ReviewAnswers 🔒"] --> p4["QuestionTwo 🔒"]
-  p4["QuestionTwo 🔒"] -.->|"if returning to review answers after saving the form"| p6["ReviewAnswers 🔒"]
-  p6["ReviewAnswers 🔒"] --> p5["QuestionThree 🔒"]
-  p5["QuestionThree 🔒"] -.->|"after updating answers and validation succeeds"| p6["ReviewAnswers 🔒"]
-  p6["ReviewAnswers 🔒"] -->|"after submitting feedback successfully"| p7["FeedbackConfirmation 🔒"]
-```
-
-## Attempt to submit duplicate feedback
-
-An employer attempts to resubmit feedback for a provider they already reviewed and sees the duplicate submission notice.
-
-```mermaid
-flowchart LR
-  p0["ProviderSearch 🔒"] --> p1["ProviderConfirm 🔒"]
-  p1["ProviderConfirm 🔒"] -->|"after successful confirmation and creating new survey"| p2["StartFeedback 🔒"]
-  p2["StartFeedback 🔒"] --> p3["QuestionOne 🔒"]
-  p3["QuestionOne 🔒"] -->|"after updating answers when returnToReviewAnswers is false and validation succeeds"| p4["QuestionTwo 🔒"]
-  p4["QuestionTwo 🔒"] -->|"after saving the form and not returning to review answers"| p5["QuestionThree 🔒"]
-  p5["QuestionThree 🔒"] -->|"after updating answers and validation succeeds"| p6["ReviewAnswers 🔒"]
-  p6["ReviewAnswers 🔒"] -->|"if feedback has already been submitted"| p7["FeedbackAlreadySubmitted 🔒"]
-```
-
-## Give feedback on a training provider
-
-An employer selects a provider and completes the end-to-end feedback process, reviewing and submitting their responses.
-
-```mermaid
-flowchart LR
-  p0["ProviderSearch 🔒"] --> p1["ProviderConfirm 🔒"]
-  p1["ProviderConfirm 🔒"] -->|"after successful confirmation and creating new survey"| p2["StartFeedback 🔒"]
-  p2["StartFeedback 🔒"] --> p3["QuestionOne 🔒"]
-  p3["QuestionOne 🔒"] -->|"after updating answers when returnToReviewAnswers is false and validation succeeds"| p4["QuestionTwo 🔒"]
-  p4["QuestionTwo 🔒"] -->|"after saving the form and not returning to review answers"| p5["QuestionThree 🔒"]
-  p5["QuestionThree 🔒"] -->|"after updating answers and validation succeeds"| p6["ReviewAnswers 🔒"]
-  p6["ReviewAnswers 🔒"] -->|"after submitting feedback successfully"| p7["FeedbackConfirmation 🔒"]
+  p0["QuestionOne 🔒"] -->|"after completing question one and not returning to review answers"| p1["QuestionTwo 🔒"]
+  p1["QuestionTwo 🔒"] -->|"after successful form validation and not returning to review answers"| p2["QuestionThree 🔒"]
+  p2["QuestionThree 🔒"] -->|"after completing question three"| p3["ReviewAnswers 🔒"]
+  p3["ReviewAnswers 🔒"] --> p0["QuestionOne 🔒"]
+  p0["QuestionOne 🔒"] -.->|"when returning to review answers"| p3["ReviewAnswers 🔒"]
+  p3["ReviewAnswers 🔒"] --> p1["QuestionTwo 🔒"]
+  p1["QuestionTwo 🔒"] -.->|"if the user chooses to return to review answers"| p3["ReviewAnswers 🔒"]
+  p3["ReviewAnswers 🔒"] --> p2["QuestionThree 🔒"]
+  p2["QuestionThree 🔒"] -.->|"after completing question three"| p3["ReviewAnswers 🔒"]
+  p3["ReviewAnswers 🔒"] -->|"after successful feedback submission"| p4["FeedbackConfirmation 🔒"]
 ```
 
 ## Pages
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `Home.Index` | — | No | Displays the home page if running locally or in development, otherwise redirects to the accounts link. |
-| `ProviderController.ClearFilters` | `providers/clearfilters` | Yes | Clears all filters applied to the provider list. |
-| `ProviderController.ProviderConfirm` | `providers/{providerId}` | Yes | Lets the user confirm the selected training provider before giving feedback. |
-| `ProviderController.ProviderSearch` | `providers` | Yes | Lets the user search for and filter training providers. |
-| `ProviderController.SortProviders` | `providers/sort` | Yes | Sorts the list of providers based on selected criteria. |
-| `QuestionsController.QuestionOne` | `question-one` | Yes | Lets the user select up to 3 strengths of the provider. |
-| `QuestionsController.QuestionThree` | `question-three` | Yes | Lets the user rate the provider's training and service overall. |
-| `QuestionsController.QuestionTwo` | `question-two` | Yes | Lets the employer select weaknesses of the provider for feedback. |
-| `QuestionsController.StartFeedback` | `landing` | Yes | Starts the feedback process for the selected provider. |
-| `ReviewAnswersController.FeedbackAlreadySubmitted` | `feedback-submitted` | Yes | Informs the employer that feedback was already submitted for this provider. |
-| `ReviewAnswersController.FeedbackConfirmation` | `feedback-confirmation` | Yes | Confirms to the employer that their feedback was submitted successfully. |
-| `ReviewAnswersController.ReviewAnswers` | `review-answers` | Yes | Allows the employer to review their answers before submitting feedback. |
+| `Home.Index` | — | No | Shows the application's home page, or redirects to an accounts page when not running locally or in development. |
+| `ProviderController.ClearFilters` | `providers/clearfilters` | Yes | Clears any applied filters from the provider search. |
+| `ProviderController.ProviderConfirm` | `providers/{providerId}` | Yes | Allows the user to confirm that a displayed training provider is the correct one to leave feedback for. |
+| `ProviderController.ProviderSearch` | `providers` | Yes | Lets the user search for and filter training providers by name and feedback status. |
+| `ProviderController.SortProviders` | `providers/sort` | Yes | Sorts the list of training providers based on selected sort criteria. |
+| `QuestionsController.QuestionOne` | `question-one` | Yes | Allows the user to answer the first question of the provider feedback survey. |
+| `QuestionsController.QuestionThree` | `question-three` | Yes | Allows the user to give an overall rating for a training provider's training and service. |
+| `QuestionsController.QuestionTwo` | `question-two` | Yes | Allows the user to provide feedback on weaknesses for the provider. |
+| `QuestionsController.StartFeedback` | `landing` | Yes | Shows the start page for giving feedback about a provider. |
+| `ReviewAnswersController.FeedbackAlreadySubmitted` | `feedback-submitted` | Yes | Informs the user that feedback has already been submitted. |
+| `ReviewAnswersController.FeedbackConfirmation` | `feedback-confirmation` | Yes | Confirms to the user that their feedback was submitted successfully. |
+| `ReviewAnswersController.ReviewAnswers` | `review-answers` | Yes | Lets the user review their feedback answers before final submission. |
 
 ## Form fields
 

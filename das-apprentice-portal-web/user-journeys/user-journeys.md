@@ -6,14 +6,14 @@ Generated from `main/src`: 8 pages, 0 transitions, 0 journeys. 🔒 means sign-i
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `SFA.DAS.ApprenticePortal.Web:/Accessibility` | `/Accessibility` | Unknown | Provides information about the accessibility of the web application and how users can request support. |
-| `SFA.DAS.ApprenticePortal.Web:/Cookies/Index` | `/Cookies/Index` | Unknown | Explains what cookies are used on the service and their purpose. |
-| `SFA.DAS.ApprenticePortal.Web:/Cookies/Settings` | `/Cookies/Settings` | Unknown | Lets the apprentice choose preferences for cookies that measure website use. |
-| `SFA.DAS.ApprenticePortal.Web:/HelpAndSupport` | `/HelpAndSupport` | Unknown | Provides information about how to get help and support during the apprenticeship. |
+| `SFA.DAS.ApprenticePortal.Web:/Accessibility` | `/Accessibility` | Unknown | Provides the accessibility statement for the apprentice portal. |
+| `SFA.DAS.ApprenticePortal.Web:/Cookies/Index` | `/Cookies/Index` | Unknown | Gives details about the cookies used on the service, including what each cookie does. |
+| `SFA.DAS.ApprenticePortal.Web:/Cookies/Settings` | `/Cookies/Settings` | Unknown | Lets the user change their cookie preferences for the service. |
+| `SFA.DAS.ApprenticePortal.Web:/HelpAndSupport` | `/HelpAndSupport` | Unknown | Provides guidance and contact information for users who need help or support during their apprenticeship. |
 | `SFA.DAS.ApprenticePortal.Web:/Home` | `/Home` | Yes | Shows the apprentice their apprenticeship details and useful links. |
-| `SFA.DAS.ApprenticePortal.Web:/Index` | `/Index` | Unknown | Informs apprentices about the service, what it offers, and provides a starting point to access their apprenticeship details. |
-| `SFA.DAS.ApprenticePortal.Web:/Privacy` | `/Privacy` | Unknown | Explains how personal information is collected, used, and protected by the service. |
-| `SFA.DAS.ApprenticePortal.Web:SignedOut` | `apprentice-signed-out` | Unknown | Shows the apprentice a confirmation that they have signed out. |
+| `SFA.DAS.ApprenticePortal.Web:/Index` | `/Index` | Unknown | Lets the apprentice start using the service to check their apprenticeship details or get support. |
+| `SFA.DAS.ApprenticePortal.Web:/Privacy` | `/Privacy` | Unknown | Provides information about how personal data is collected and processed for the apprenticeship service. |
+| `SFA.DAS.ApprenticePortal.Web:SignedOut` | `apprentice-signed-out` | Unknown | Shows the user that they have been signed out of the apprentice portal. |
 
 ## Form fields
 

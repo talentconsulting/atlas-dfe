@@ -6,20 +6,20 @@ Generated from `master/src`: 14 pages, 5 transitions, 0 journeys. 🔒 means sig
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `Accessibility` | `accessibility` | Unknown | Provides information on the accessibility of the website. |
-| `Account.ChangeSignInDetails` | `~/change-signin-details` | Yes | Allows the user to view or change their sign-in details. |
-| `AccountHome` | `~/account` | Yes | Displays the user's account home page with account status and information. |
-| `GetNotificationSettings` | `~/notification-settings` | Yes | Shows the user's notification settings and allows configuration of notification preferences. |
-| `Home` | `/` | Unknown | Displays the application's start page or home screen. |
-| `Home.Help` | `help` | Unknown | Provides help or support information for users. |
-| `PostNotificationSettings` | `~/notification-settings` | Yes | Processes updates to the user's notification settings. |
-| `SignIn` | `~/signin` | Yes | Processes user sign-in and redirects after authentication. |
+| `Accessibility` | `accessibility` | Unknown | Provides information about accessibility for the website. |
+| `Account.ChangeSignInDetails` | `~/change-signin-details` | Yes | Lets the user change their sign-in details. |
+| `AccountHome` | `~/account` | Yes | Displays the user's account home with their details and account status. |
+| `GetNotificationSettings` | `~/notification-settings` | Yes | Lets the user view and update their notification preferences. |
+| `Home` | `/` | Unknown | Displays the application's home page and redirects authenticated users to their account home. |
+| `Home.Help` | `help` | Unknown | Provides help and guidance for users. |
+| `PostNotificationSettings` | `~/notification-settings` | Yes | Processes the user's submitted notification settings. |
+| `SignIn` | `~/signin` | Yes | Allows the user to sign in to the application. |
 | `UnsubscribeNotifications` | `~/notifications/unsubscribe` | Yes | Lets the user unsubscribe from notifications. |
-| `cookie-details` | `cookie-details` | Unknown | Shows detailed information about cookies used by the site. |
-| `cookies` | `cookies` | Unknown | Displays the cookies settings page, allowing users to adjust cookie preferences. |
-| `privacy` | `privacy` | Unknown | Displays the privacy policy for the website. |
-| `signed-out` | `~/signed-out` | No | Informs the user that they have been signed out. |
-| `terms` | `terms` | Unknown | Displays the terms and conditions for using the website. |
+| `cookie-details` | `cookie-details` | Unknown | Shows details about the cookies used on the site. |
+| `cookies` | `cookies` | Unknown | Lets the user set their cookie preferences. |
+| `privacy` | `privacy` | Unknown | Displays the site's privacy policy. |
+| `signed-out` | `~/signed-out` | No | Shows the signed-out page after user signs out of the application. |
+| `terms` | `terms` | Unknown | Displays the site's terms and conditions. |
 
 ## Form fields
 

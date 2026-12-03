@@ -1,34 +1,35 @@
 # User journeys: SkillsFundingAgency/das-campaign
 
-Generated from `master/src`: 23 pages, 3 transitions, 0 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
+Generated from `master/src`: 24 pages, 3 transitions, 0 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
 
 ## Pages
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `Article.EmployerProfiles` | `/apprentices/employer-profiles` | Unknown | Displays employer profiles related to apprentices. |
-| `Article.GetArticleAsync` | `/{hub}/{slug}` | Unknown | Shows a content article or landing page for the specified hub and slug. |
-| `Article.TheRoadToAQualityApprenticeship` | `/employers/the-road-to-a-quality-apprenticeship` | Unknown | Displays information about achieving a quality apprenticeship for employers. |
-| `Employer.ApprenticeshipBenefitsAndFunding` | `/employers/understanding-apprenticeship-benefits-and-funding` | Unknown | Allows employers to view and submit details about apprenticeship benefits, funding, and training. |
+| `Announcements.Announcement` | `/employers/announcements/{slug}` | Unknown | Displays a specific employer announcement in detail. |
+| `Announcements.Index` | `/employers/announcements` | Unknown | Shows a list of employer announcements for users to browse. |
+| `Article.EmployerProfiles` | `/apprentices/employer-profiles` | Unknown | Displays employer profiles for apprentices to view. |
+| `Article.GetArticleAsync` | `/{hub}/{slug}` | Unknown | Displays a CMS article or landing page matching the given hub and slug. |
+| `Article.TheRoadToAQualityApprenticeship` | `/employers/the-road-to-a-quality-apprenticeship` | Unknown | Presents information about achieving a quality apprenticeship for employers. |
+| `Employer.ApprenticeshipBenefitsAndFunding` | `/employers/understanding-apprenticeship-benefits-and-funding` | Unknown | Allows employers to explore apprenticeship benefits and funding options by entering organisation and apprenticeship details. |
 | `Employer.FindApprenticeshipTraining` | `/employers/find-apprenticeship-training` | Unknown | Redirects employers to an external service to find apprenticeship training. |
-| `Fat.Apprenticeship` | `/employers/find-apprenticeships/apprenticeship` | Unknown | Redirects to external details for a specific apprenticeship. |
-| `Fat.Search` | `/employers/find-apprenticeships` | Unknown | Redirects to an external apprenticeship course search. |
-| `FundingAnApprenticeship.Index` | `employers/funding-an-apprenticeship` | Unknown | Lets employers indicate whether their annual pay bill is more than £3 million and view funding information. |
+| `Fat.Apprenticeship` | `/employers/find-apprenticeships/apprenticeship` | Unknown | Redirects users to detailed information about a specific apprenticeship on an external site. |
+| `Fat.Search` | `/employers/find-apprenticeships` | Unknown | Redirects users to search for apprenticeships on an external site. |
+| `FundingAnApprenticeship.Index` | `employers/funding-an-apprenticeship` | Unknown | Lets employers specify whether their annual pay bill exceeds £3 million to aid in funding information. |
 | `Home.Accessibility` | `accessibility` | Unknown | Displays accessibility information for the website. |
-| `Home.CookieDetails` | `cookie-details` | Unknown | Shows detailed information about the site's cookie usage. |
-| `Home.Cookies` | `cookies` | Unknown | Lets users review and set their cookie preferences. |
-| `Home.Index` | `/` | Unknown | Displays the homepage of the website. |
-| `Home.Privacy` | `privacy` | Unknown | Displays the website's privacy information to the user. |
-| `Home.SiteMap` | `sitemap.xml` | Unknown | Returns an XML sitemap for the website. |
-| `Home.Sitemap` | `sitemap` | Unknown | Displays the website's sitemap page to the user. |
-| `Hub.GetHubAsync` | `/{hub}` | Unknown | Displays the content hub page for the specified hub. |
-| `RegisterInterest.Index` | `register-interest` | Unknown | Lets the user register their interest by completing a form about their company and themselves. |
-| `RegisterInterest.PreviousThankYouUrl` | `register-interest/employers/thank-you-for-signing-up` | Unknown | Redirects the user to the current thank you page after signing up. |
-| `RegisterInterest.PreviousUrl` | `register-interest` | Unknown | Redirects the user to the current register interest page. |
-| `RegisterInterest.ThankYouForRegistering` | `register-interest` | Unknown | Shows a thank you page after the user registers their interest. |
-| `TrainingProvider.Details` | `/trainingprovider/details` | Unknown | Redirects to external training provider details for a selected apprenticeship. |
-| `TrainingProvider.Search` | `/trainingprovider/search` | Unknown | Redirects to external training provider search for apprenticeships. |
-| `TrainingProvider.ValidatePostcode` | `/trainingprovider/validate-postcode` | Unknown | Redirects to an external postcode validation or training provider site. |
+| `Home.CookieDetails` | `cookie-details` | Unknown | Shows details about the cookies used by the website. |
+| `Home.Cookies` | `cookies` | Unknown | Allows the user to set their cookie preferences for website usage measurement, communications, and marketing. |
+| `Home.Index` | `/` | Unknown | Displays the home page of the website. |
+| `Home.Privacy` | `privacy` | Unknown | Displays the privacy policy for the website. |
+| `Home.Sitemap` | `sitemap` | Unknown | Displays the sitemap of the website. |
+| `Hub.GetHubAsync` | `/{hub}` | Unknown | Shows a content hub page based on the hub identifier provided in the URL. |
+| `RegisterInterest.Index` | `register-interest` | Unknown | Allows users to register their interest by providing company information and personal details. |
+| `RegisterInterest.PreviousThankYouUrl` | `register-interest/employers/thank-you-for-signing-up` | Unknown | Redirects from an old thank-you URL to the current thank-you page for signing up. |
+| `RegisterInterest.PreviousUrl` | `register-interest` | Unknown | Redirects from an old registration interest URL to the current registration page. |
+| `RegisterInterest.ThankYouForRegistering` | `register-interest` | Unknown | Shows a thank you confirmation after registering interest. |
+| `TrainingProvider.Details` | `/trainingprovider/details` | Unknown | Redirects to detailed information about a selected training provider on an external site. |
+| `TrainingProvider.Search` | `/trainingprovider/search` | Unknown | Redirects to search for training providers, optionally filtered by apprenticeship or location, on an external site. |
+| `TrainingProvider.ValidatePostcode` | `/trainingprovider/validate-postcode` | Unknown | Redirects to the apprenticeship training provider base site, validating postcode. |
 
 ## Form fields
 
