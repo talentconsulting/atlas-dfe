@@ -1,6 +1,6 @@
 {
   "repository": "SkillsFundingAgency/das-funding-projection-api",
-  "ref": "23ab140b020c61b422c637389d5595209e8e1e36",
+  "ref": "main",
   "path": "src",
   "systemName": "Funding Projection",
   "containers": [
@@ -10,16 +10,12 @@
       "type": "api",
       "evidence": [
         {
-          "sourceFile": "src/FundingProjection.Domain/Services/EventService.cs",
-          "reason": "Contains a service implementing an operation for outbound messaging."
-        },
-        {
           "sourceFile": "src/FundingProjection.Api/Program.cs",
-          "reason": "Entry point for the Funding Projection API application."
+          "reason": "ASP.NET Web Application detected via Program.cs and Startup.cs."
         },
         {
           "sourceFile": "src/FundingProjection.Api/FundingProjection.Api.csproj",
-          "reason": "Project file indicates this is an API application."
+          "reason": "Web SDK project file."
         }
       ]
     }
@@ -34,6 +30,7 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
+        "AzureAd",
         "ConfigNames",
         "ConfigurationStorageConnectionString"
       ],
@@ -46,7 +43,7 @@
       "evidence": [
         {
           "sourceFile": "src/FundingProjection.Api/Startup.cs",
-          "reason": "AddAzureTableStorage extension method used to register Azure App Configuration."
+          "reason": "AddAzureTableStorage used to configure remote configuration store from ConfigurationStorageConnectionString."
         }
       ],
       "confidence": "high",
@@ -55,14 +52,14 @@
     },
     {
       "sourceId": "funding-projection",
-      "name": "Funding Projection Database",
+      "name": "SQL Connection String",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
       "client": null,
       "technology": "SQL Server",
       "configurationKeys": [
-        "ConnectionStrings:SqlConnectionString"
+        "ConnectionStrings.SqlConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -72,16 +69,16 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
-          "reason": "SQL Server connection registered for FundingProjectionDataContext."
+          "sourceFile": "src/FundingProjection.Data/FundingProjectionDataContext.cs",
+          "reason": "SQL Server database evidenced in FundingProjectionDataContext class."
         },
         {
-          "sourceFile": "src/FundingProjection.Data/FundingProjectionDataContext.cs",
-          "reason": "SQL Server provider configured for EF Core context."
+          "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
+          "reason": "SQL Server database registered via UseSqlServer with retry-on-failure options."
         }
       ],
       "confidence": "high",
-      "targetId": "database-funding-projection-database",
+      "targetId": "database-sql-connection-string",
       "description": "Reads from and writes to"
     },
     {
@@ -104,7 +101,7 @@
       "evidence": [
         {
           "sourceFile": "src/FundingProjection.Api/Startup.cs",
-          "reason": "AddAuthentication configured with AzureAd section."
+          "reason": "Azure Active Directory (AzureAd section in configuration) used for authentication."
         }
       ],
       "confidence": "high",
@@ -113,20 +110,20 @@
     },
     {
       "sourceId": "funding-projection",
-      "name": "Azure Service Bus",
+      "name": "Funding Projection Requests",
       "kind": "message-broker",
-      "classification": "third-party",
+      "classification": "internal",
       "direction": "outbound",
       "client": "ServiceBusClient",
       "technology": "Azure Service Bus",
       "configurationKeys": [
-        "QueueConstants.ServiceBusConnection",
-        "QueueConstants.ServiceBusConnection:fullyQualifiedNamespace",
         "ServiceBusConnection"
       ],
       "authentication": {
-        "type": "Azure.Identity.DefaultAzureCredential",
-        "configurationKeys": []
+        "type": "Azure AD Default Credentials",
+        "configurationKeys": [
+          "ServiceBusConnection:fullyQualifiedNamespace"
+        ]
       },
       "operations": [
         {
@@ -146,20 +143,16 @@
       ],
       "evidence": [
         {
-          "sourceFile": "src/FundingProjection.Domain/Services/QueueConstants.cs",
-          "reason": "Defines the name of the queue used by the event service."
-        },
-        {
           "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
-          "reason": "Registering ServiceBusClient for Azure Service Bus."
+          "reason": "ServiceBusClient registered with connection string and Azure.Identity.DefaultAzureCredential."
         },
         {
           "sourceFile": "src/FundingProjection.Domain/Services/EventService.cs",
-          "reason": "Uses ServiceBusClient to send a message to a queue."
+          "reason": "ServiceBusClient used for sending messages to funding-projection-requests."
         }
       ],
       "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
+      "targetId": "message-broker-funding-projection-requests",
       "description": "Publishes messages to and consumes messages from"
     },
     {
@@ -181,8 +174,12 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/FundingProjection.Api/Startup.cs",
+          "reason": "AddOpenTelemetryRegistration invoked with APPLICATIONINSIGHTS_CONNECTION_STRING for telemetry configuration."
+        },
+        {
           "sourceFile": "src/FundingProjection.Api/AppStart/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor registered for telemetry data collection."
+          "reason": "UseAzureMonitor configured for telemetry export to Application Insights."
         }
       ],
       "confidence": "high",

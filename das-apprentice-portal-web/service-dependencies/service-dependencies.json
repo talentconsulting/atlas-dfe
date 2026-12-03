@@ -5,33 +5,27 @@
   "systemName": "Apprentice Portal",
   "containers": [
     {
-      "id": "apprentice-portal",
+      "id": "apprentice-portal-web",
       "name": "Apprentice Portal",
       "type": "web",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticePortal.Web/Program.cs",
-          "reason": "Main entry point of the web application is configured here."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ApprenticePortal.Web/SFA.DAS.ApprenticePortal.Web.csproj",
-          "reason": "Web SDK and project setup for the web application."
+          "reason": "ASP.NET Core application entry point."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "apprentice-portal",
+      "sourceId": "apprentice-portal-web",
       "name": "Redis",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": "StackExchange.Redis",
-      "configurationKeys": [
-        "ConnectionStrings"
-      ],
+      "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -40,21 +34,17 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ApprenticePortal.Web/Startup/ApplicationStartup.cs",
-          "reason": "DataProtection is configured using ConnectionStrings which may connect to Redis."
-        },
-        {
           "sourceFile": "src/SFA.DAS.ApprenticePortal.Web/SFA.DAS.ApprenticePortal.Web.csproj",
-          "reason": "StackExchange.Redis package is referenced for Redis cache."
+          "reason": "Registration of Microsoft.AspNetCore.DataProtection.StackExchangeRedis indicates Redis cache is used."
         }
       ],
-      "confidence": "medium",
+      "confidence": "high",
       "targetId": "cache-redis",
       "description": "Caches data in"
     },
     {
-      "sourceId": "apprentice-portal",
-      "name": "Azure Table Storage configuration",
+      "sourceId": "apprentice-portal-web",
+      "name": "Azure App Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
@@ -74,16 +64,16 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticePortal.Web/Startup/ConfigurationStartup.cs",
-          "reason": "AddAzureTableStorage is used to configure Azure Table Storage configuration."
+          "reason": "AddAzureTableStorage registration evidences Azure App Configuration."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
+      "targetId": "configuration-store-azure-app-configuration",
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "apprentice-portal",
-      "name": "Microsoft Entra ID",
+      "sourceId": "apprentice-portal-web",
+      "name": "GOV.UK One Login",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
@@ -101,19 +91,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticePortal.Authentication/ApprenticeAuthenticationStartup.cs",
-          "reason": "AddOpenIdConnect is configured for authentication using OpenID Connect protocol."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ApprenticePortal.Web/Startup/ApplicationStartup.cs",
-          "reason": "Authentication services are set up including AddGovLoginAuthentication."
+          "reason": "AddApprenticeAuthentication and AddGovLoginAuthentication registration using metadataAddress and ResourceEnvironmentName evidences GOV.UK One Login as the identity provider."
         }
       ],
       "confidence": "high",
-      "targetId": "identity-provider-microsoft-entra-id",
+      "targetId": "identity-provider-gov-uk-one-login",
       "description": "Authenticates with"
     },
     {
-      "sourceId": "apprentice-portal",
+      "sourceId": "apprentice-portal-web",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
@@ -132,11 +118,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticePortal.Web/Startup/AddTelemetryRegistrationExtension.cs",
-          "reason": "AddApplicationInsightsTelemetry and Azure Monitor with OpenTelemetry are configured."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ApprenticePortal.Web/SFA.DAS.ApprenticePortal.Web.csproj",
-          "reason": "Microsoft.ApplicationInsights.AspNetCore package is referenced."
+          "reason": "UseAzureMonitor registration through OpenTelemetry evidences Application Insights."
         }
       ],
       "confidence": "high",

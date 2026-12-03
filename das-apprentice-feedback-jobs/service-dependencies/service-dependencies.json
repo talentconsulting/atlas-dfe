@@ -11,11 +11,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Program.cs",
-          "reason": "Azure Functions Worker entry point and configuration."
+          "reason": "The presence of IHostBuilder setup with Azure Functions, NServiceBus, and service registrations indicates an independently deployable background process."
         },
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/SFA.DAS.ApprenticeFeedback.Jobs.csproj",
-          "reason": "Project file indicating an Azure Functions worker role."
+          "reason": "The project has an OutputType of Exe and targets Azure Functions, indicating it is a job container."
         }
       ]
     }
@@ -23,7 +23,7 @@
   "dependencies": [
     {
       "sourceId": "apprentice-feedback-jobs",
-      "name": "Azure Table Storage configuration",
+      "name": "Azure App Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
@@ -43,11 +43,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddConfigurationExtension.cs",
-          "reason": "AddAzureTableStorage registration to load configuration from Azure Table Storage."
+          "reason": "AddAzureTableStorage is used to load configuration data from Azure App Configuration."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
+      "targetId": "configuration-store-azure-app-configuration",
       "description": "Reads configuration from"
     },
     {
@@ -56,8 +56,8 @@
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": "RestEaseClient<IApprenticeFeedbackApi>",
-      "technology": "RestEase",
+      "client": null,
+      "technology": null,
       "configurationKeys": [
         "ApprenticeFeedbackApiConfiguration"
       ],
@@ -70,7 +70,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddServiceRegistrationsExtension.cs",
-          "reason": "AddRestEaseClient registered for IApprenticeFeedbackApi."
+          "reason": "The RestEase client was configured to call the Apprentice Feedback Outer HTTP API using ApprenticeFeedbackApiConfiguration."
         }
       ],
       "confidence": "high",
@@ -86,20 +86,48 @@
       "client": null,
       "technology": "NServiceBus",
       "configurationKeys": [
-        "AzureWebJobsServiceBus",
-        "AzureWebJobsStorage",
-        "NServiceBusConfiguration:License"
+        "AzureWebJobsServiceBus"
       ],
       "authentication": {
         "type": null,
         "configurationKeys": []
       },
-      "operations": [],
-      "resources": [],
+      "operations": [
+        {
+          "method": "RECEIVE",
+          "methodName": null,
+          "path": "SFA.DAS.ApprenticeFeedback.Jobs",
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Program.cs"
+        },
+        {
+          "method": "RECEIVE",
+          "methodName": null,
+          "path": "SFA.DAS.ApprenticeFeedback.Jobs-error",
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/ConfigureNServiceBusExtension.cs"
+        }
+      ],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "SFA.DAS.ApprenticeFeedback.Jobs",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Program.cs"
+        },
+        {
+          "type": "queue",
+          "name": "SFA.DAS.ApprenticeFeedback.Jobs-error",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/ConfigureNServiceBusExtension.cs"
+        }
+      ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/ConfigureNServiceBusExtension.cs",
-          "reason": "NServiceBus functions extension configured to handle messages from Azure Service Bus."
+          "reason": "NServiceBus is configured, evidencing a dependency on Azure Service Bus queues."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Program.cs",
+          "reason": "NServiceBusTriggerFunction registers a queue for inbound messages."
         }
       ],
       "confidence": "high",
@@ -112,10 +140,10 @@
       "kind": "object-storage",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "BlobServiceClient",
-      "technology": "Azure Blob Storage",
+      "client": null,
+      "technology": null,
       "configurationKeys": [
-        "FeedbackTargetVariantConfiguration.BlobStorageConnectionString"
+        "FeedbackTargetVariantConfiguration"
       ],
       "authentication": {
         "type": null,
@@ -126,15 +154,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddServiceRegistrationsExtension.cs",
-          "reason": "BlobServiceClient constructed with a connection string from 'FeedbackTargetVariantConfiguration.BlobStorageConnectionString'."
+          "reason": "BlobServiceClient created using a connection string from FeedbackTargetVariantConfiguration indicates a dependency on Azure Blob Storage."
         },
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Helpers/FeedbackTargetVariants/FeedbackTargetVariantBlobMover.cs",
-          "reason": "BlobServiceClient used for blob operations."
+          "reason": "BlobServiceClient is used for moving blobs in Azure Blob Storage."
         },
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Helpers/FeedbackTargetVariants/FeedbackTargetVariantBlobProcessor.cs",
-          "reason": "BlobServiceClient used for managing blobs in the specified container."
+          "reason": "BlobServiceClient is used to interact with Azure Blob Storage for blob operations."
         }
       ],
       "confidence": "high",
@@ -160,8 +188,12 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Program.cs",
+          "reason": "AddApplicationInsightsTelemetryWorkerService configures telemetry export to Application Insights."
+        },
+        {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor registered to export telemetry to Azure Application Insights."
+          "reason": "UseAzureMonitor was found to export telemetry to Application Insights."
         }
       ],
       "confidence": "high",

@@ -2,7 +2,7 @@
   "repository": "SkillsFundingAgency/das-reservations-api",
   "ref": "master",
   "path": "src",
-  "systemName": "SFA.DAS.Reservations",
+  "systemName": "Reservations",
   "containers": [
     {
       "id": "reservations",
@@ -10,27 +10,31 @@
       "type": "api",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Reservations.Api/Startup.cs",
-          "reason": "ASP.NET Startup class"
+          "sourceFile": "src/SFA.DAS.Reservations.Api/Program.cs",
+          "reason": "ASP.NET Core hosting configuration evidences the primary API container."
         },
         {
           "sourceFile": "src/SFA.DAS.Reservations.Api/Program.cs",
-          "reason": "ASP.NET WebHost entry point"
+          "reason": "ASP.NET Main entry point detected"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Api/Startup.cs",
+          "reason": "ASP.NET Startup class detected"
         },
         {
           "sourceFile": "src/SFA.DAS.Reservations.Api/SFA.DAS.Reservations.Api.csproj",
-          "reason": "Web SDK project file"
+          "reason": "The project file specifies the SDK as Microsoft.NET.Sdk.Web."
         }
       ]
     },
     {
-      "id": "sfa-das-reservations-nservicebuslistener",
-      "name": "SFA.DAS.Reservations NServiceBusListener",
+      "id": "reservations-nservicebuslistener",
+      "name": "Reservations NServiceBusListener",
       "type": "job",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.NServiceBusListener/Program.cs",
-          "reason": "Main entry point of the NServiceBus listener app"
+          "reason": "Hosted service with NServiceBus message handling detected"
         }
       ]
     }
@@ -38,12 +42,12 @@
   "dependencies": [
     {
       "sourceId": "reservations",
-      "name": "Azure Table Storage Configuration",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Table Storage",
       "configurationKeys": [
         "ConfigurationStorageConnectionString"
       ],
@@ -56,7 +60,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Api/StartupExtensions/ConfigurationExtensions.cs",
-          "reason": "AddAzureTableStorage is used for remote configuration"
+          "reason": "Azure Table Storage is used for remote configuration loading when not in local or development environments."
         }
       ],
       "confidence": "high",
@@ -65,42 +69,69 @@
     },
     {
       "sourceId": "reservations",
-      "name": "Azure SQL Database",
+      "name": "Reservations Database",
       "kind": "database",
-      "classification": "third-party",
+      "classification": "internal",
       "direction": "outbound",
       "client": "ReservationsDataContext",
-      "technology": "Entity Framework Core",
+      "technology": "SQL Server",
       "configurationKeys": [
         "Reservations:ConnectionString"
       ],
       "authentication": {
-        "type": "Managed Identity",
+        "type": "DefaultAzureCredential",
         "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Reservations.Data/ReservationsDataContext.cs",
-          "reason": "ReservationsDataContext accesses DbContext and uses UseSqlServer"
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Api/StartupExtensions/EntityFrameworkStartup.cs",
-          "reason": "ReservationsDataContext is instantiated with a SQL connection"
+          "sourceFile": "src/SFA.DAS.Reservations.Api/AppStart/AddDatabaseExtension.cs",
+          "reason": "Code explicitly creates SQL Server connections with and without Azure managed identity."
         },
         {
           "sourceFile": "src/SFA.DAS.Reservations.Api/Startup.cs",
-          "reason": "ReservationsDataContext is registered with UseSqlServer"
+          "reason": "DbContext registration for ReservationsDataContext using SQL Server"
         },
         {
-          "sourceFile": "src/SFA.DAS.Reservations.Api/AppStart/AddDatabaseExtension.cs",
-          "reason": "Usage of SqlConnection with optional managed identity"
+          "sourceFile": "src/SFA.DAS.Reservations.Api/Startup.cs",
+          "reason": "Dependency injection registers ReservationsDataContext with Database providers."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Data/ReservationsDataContext.cs",
+          "reason": "EF Core DbContext configuration evidences an outbound SQL Server database dependency."
         }
       ],
       "confidence": "high",
-      "targetId": "database-azure-sql-database",
+      "targetId": "database-reservations-database",
       "description": "Reads from and writes to"
+    },
+    {
+      "sourceId": "reservations",
+      "name": "Azure Active Directory",
+      "kind": "identity-provider",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "AzureAd"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Api/Startup.cs",
+          "reason": "Azure Active Directory authentication and authorization configured"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "identity-provider-azure-active-directory",
+      "description": "Authenticates with"
     },
     {
       "sourceId": "reservations",
@@ -115,9 +146,8 @@
         "AzureAd:Tenant"
       ],
       "authentication": {
-        "type": "JWT",
+        "type": null,
         "configurationKeys": [
-          "AzureAd:Identifier",
           "AzureAd:Tenant"
         ]
       },
@@ -125,8 +155,12 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.Reservations.Domain/Configuration/AzureActiveDirectoryConfiguration.cs",
+          "reason": "Azure Active Directory configuration evidences external identity provider."
+        },
+        {
           "sourceFile": "src/SFA.DAS.Reservations.Api/Startup.cs",
-          "reason": "Microsoft Identity authentication configured with AddAuthentication and AddJwtBearer"
+          "reason": "JwtBearer authentication setup evidences Microsoft Entra ID (Azure AD) as identity provider."
         }
       ],
       "confidence": "high",
@@ -134,43 +168,33 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "sfa-das-reservations-nservicebuslistener",
+      "sourceId": "reservations-nservicebuslistener",
       "name": "Azure Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
-      "direction": "bidirectional",
-      "client": "NServiceBus endpoint",
-      "technology": "Azure.Messaging.ServiceBus",
+      "direction": "inbound",
+      "client": "NServiceBus.IEndpointInstance",
+      "technology": "Azure Service Bus",
       "configurationKeys": [
-        "EnvironmentVariables.NServiceBusConnectionString"
+        "NServiceBusConnectionString"
       ],
       "authentication": {
-        "type": "connection-string",
-        "configurationKeys": [
-          "EnvironmentVariables.NServiceBusConnectionString"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [
         {
           "type": "queue",
-          "name": null,
+          "name": "SFA.Reservations.NServiceBusListener",
           "direction": "inbound",
           "sourceFile": "src/SFA.DAS.Reservations.NServiceBusListener/NServiceBusConsole.cs"
         }
       ],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Reservations.NServiceBusListener/SFA.DAS.Reservations.NServiceBusListener.csproj",
-          "reason": "Azure.Messaging.ServiceBus package referenced"
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.NServiceBusListener/SFA.DAS.Reservations.NServiceBusListener.csproj",
-          "reason": "NServiceBus.Transport.AzureServiceBus package referenced"
-        },
-        {
           "sourceFile": "src/SFA.DAS.Reservations.NServiceBusListener/NServiceBusConsole.cs",
-          "reason": "UseAzureServiceBusTransport method invoked with a connection string"
+          "reason": "Azure Service Bus queue listener configured"
         }
       ],
       "confidence": "high",
@@ -182,9 +206,9 @@
       "name": "Azure Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
-      "direction": "bidirectional",
+      "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Service Bus",
       "configurationKeys": [
         "Reservations:NServiceBusConnectionString"
       ],
@@ -196,49 +220,26 @@
       "resources": [
         {
           "type": "queue",
-          "name": "SFA.DAS.Reservations.Api-errors",
-          "direction": "inbound",
+          "name": null,
+          "direction": "outbound",
+          "sourceFile": "src/SFA.DAS.Reservations.Api/StartupExtensions/NServiceBusStartUp.cs"
+        },
+        {
+          "type": "subscription",
+          "name": null,
+          "direction": "outbound",
           "sourceFile": "src/SFA.DAS.Reservations.Api/StartupExtensions/NServiceBusStartUp.cs"
         }
       ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Api/StartupExtensions/NServiceBusStartUp.cs",
-          "reason": "Azure Service Bus transport is configured for NServiceBus"
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Api/SFA.DAS.Reservations.Api.csproj",
-          "reason": "Microsoft.Azure.ServiceBus package dependency"
+          "reason": "NServiceBus configuration evidences Azure Service Bus as the transport layer."
         }
       ],
       "confidence": "high",
       "targetId": "message-broker-azure-service-bus",
       "description": "Publishes messages to and consumes messages from"
-    },
-    {
-      "sourceId": "sfa-das-reservations-nservicebuslistener",
-      "name": "Application Insights",
-      "kind": "telemetry",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.NServiceBusListener/Program.cs",
-          "reason": "Application configured with AddConsole and AddDebug for logging"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "telemetry-application-insights",
-      "description": "Sends telemetry to"
     },
     {
       "sourceId": "reservations",
@@ -247,7 +248,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Monitor",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -258,7 +259,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Api/Startup.cs",
-          "reason": "AddApplicationInsightsTelemetry is used"
+          "reason": ".AddApplicationInsightsTelemetry() evidences outbound telemetry to Application Insights."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Api/Startup.cs",
+          "reason": "Application Insights telemetry registration detected for logging and monitoring"
         }
       ],
       "confidence": "high",

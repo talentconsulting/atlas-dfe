@@ -6,16 +6,12 @@
   "containers": [
     {
       "id": "apprentice-commitments-jobs-functions",
-      "name": "Apprentice Commitments Jobs Functions",
+      "name": "Apprentice Commitments Jobs",
       "type": "job",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/SFA.DAS.ApprenticeCommitments.Jobs.Functions.csproj",
-          "reason": "Project file indicates this is an Azure Functions project."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Startup.cs",
-          "reason": "Startup configuration evidences an Azure Functions entry point."
+          "reason": "Azure Functions project file with an entry point."
         }
       ]
     }
@@ -23,27 +19,27 @@
   "dependencies": [
     {
       "sourceId": "apprentice-commitments-jobs-functions",
-      "name": "Azure Table Storage configuration",
+      "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Table Storage",
+      "technology": null,
       "configurationKeys": [
-        "ConfigurationStorageConnectionString"
+        "ConfigNames",
+        "ConfigurationStorageConnectionString",
+        "EnvironmentName"
       ],
       "authentication": {
         "type": null,
-        "configurationKeys": [
-          "ConfigurationStorageConnectionString"
-        ]
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Infrastructure/EsfaConfigurationExtension.cs",
-          "reason": "AddAzureTableStorage configuration evidences use of Azure Table Storage for configuration."
+          "reason": "Configuration loaded from Azure Table Storage during startup."
         }
       ],
       "confidence": "high",
@@ -52,14 +48,42 @@
     },
     {
       "sourceId": "apprentice-commitments-jobs-functions",
+      "name": "Apprentice Commitments API",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "RestEase Client",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "ApprenticeCommitmentsApiOptions"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Startup.cs",
+          "reason": "HTTP client constructed using RestEase and configured with ApprenticeCommitmentsApiOptions."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-apprentice-commitments-api",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "apprentice-commitments-jobs-functions",
       "name": "Azure Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
       "direction": "bidirectional",
-      "client": null,
+      "client": "NServiceBus",
       "technology": "Azure Service Bus",
       "configurationKeys": [
-        "AzureWebJobsServiceBus"
+        "AzureWebJobsServiceBus",
+        "Values:NServiceBusConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -71,6 +95,12 @@
           "methodName": "Run",
           "path": "SFA.DAS.ApprenticeCommitments.Apprenticeship",
           "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Infrastructure/AzureServiceBusTriggerFunction.cs"
+        },
+        {
+          "method": "SEND",
+          "methodName": null,
+          "path": "SFA.DAS.Notifications.MessageHandlers",
+          "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Startup.cs"
         }
       ],
       "resources": [
@@ -78,7 +108,7 @@
           "type": "queue",
           "name": "SFA.DAS.ApprenticeCommitments.Apprenticeship",
           "direction": "inbound",
-          "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Infrastructure/QueueNames.cs"
+          "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Infrastructure/AzureServiceBusTriggerFunction.cs"
         },
         {
           "type": "queue",
@@ -90,11 +120,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Startup.cs",
-          "reason": "ServiceBusEndpointFactory and routing configuration evidences both inbound and outbound message usage."
+          "reason": "Azure Service Bus endpoint routing established."
         },
         {
           "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Infrastructure/AzureServiceBusTriggerFunction.cs",
-          "reason": "ServiceBusTrigger on queue 'SFA.DAS.ApprenticeCommitments.Apprenticeship' evidences use of Azure Service Bus."
+          "reason": "Service Bus trigger function for the Apprenticeship queue."
         }
       ],
       "confidence": "high",
@@ -119,7 +149,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeCommitments.Jobs.Functions/Startup.cs",
-          "reason": "AddApplicationInsightsTelemetry evidences use of Application Insights for telemetry."
+          "reason": "Telemetry set up with Application Insights."
         }
       ],
       "confidence": "high",

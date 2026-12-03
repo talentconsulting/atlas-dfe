@@ -2,35 +2,34 @@
   "repository": "SkillsFundingAgency/das-admin-roatp-web",
   "ref": "main",
   "path": "src",
-  "systemName": "Admin Roatp",
+  "systemName": "SFA DAS Admin Roatp",
   "containers": [
     {
-      "id": "admin-roatp",
-      "name": "Admin Roatp",
+      "id": "sfa-das-admin-roatp",
+      "name": "SFA DAS Admin Roatp",
       "type": "web",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/Program.cs",
-          "reason": "ASP.NET Core application entry point detected."
+          "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/SFA.DAS.Admin.Roatp.Web.csproj",
+          "reason": "ASP.NET Core Web SDK project file detected."
         },
         {
-          "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/SFA.DAS.Admin.Roatp.Web.csproj",
-          "reason": "Project file with Web SDK indicates a web application."
+          "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/Program.cs",
+          "reason": "ASP.NET Core application detected with WebApplication.CreateBuilder."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "admin-roatp",
-      "name": "Redis",
+      "sourceId": "sfa-das-admin-roatp",
+      "name": "Redis Cache",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
-      "client": null,
+      "client": "ConnectionMultiplexer",
       "technology": "StackExchange.Redis",
       "configurationKeys": [
-        "ApplicationConfiguration.DataProtectionKeysDatabase",
         "ApplicationConfiguration.RedisConnectionString"
       ],
       "authentication": {
@@ -41,30 +40,28 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/AppStart/AddDataProtectionExtension.cs",
-          "reason": "Detected Redis client configuration for data protection keys."
+          "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/AppStart/AddSessionExtension.cs",
+          "reason": "AddStackExchangeRedisCache registered with RedisConnectionString for distributed caching."
         },
         {
-          "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/AppStart/AddSessionExtension.cs",
-          "reason": "Detected StackExchange Redis Cache configuration in session registration."
+          "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/AppStart/AddDataProtectionExtension.cs",
+          "reason": "ConnectionMultiplexer.Connect used with RedisConnectionString for data protection."
         }
       ],
       "confidence": "high",
-      "targetId": "cache-redis",
+      "targetId": "cache-redis-cache",
       "description": "Caches data in"
     },
     {
-      "sourceId": "admin-roatp",
+      "sourceId": "sfa-das-admin-roatp",
       "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Table Storage",
       "configurationKeys": [
-        "ConfigNames",
-        "ConfigurationStorageConnectionString",
-        "EnvironmentName"
+        "ConfigurationStorageConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -75,7 +72,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/AppStart/AddApplicationConfigurationExtension.cs",
-          "reason": "Detected AddAzureTableStorage registration."
+          "reason": "AddAzureTableStorage used to load configuration from Azure Table Storage."
         }
       ],
       "confidence": "high",
@@ -83,10 +80,10 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "admin-roatp",
+      "sourceId": "sfa-das-admin-roatp",
       "name": "Outer",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IOuterApiClient",
       "technology": "Refit",
@@ -102,7 +99,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/AppStart/AddApplicationRegistrationsExtension.cs",
-          "reason": "Detected AddRefitClient registration for IOuterApiClient."
+          "reason": "AdminRoatpOuterApiConfiguration used to configure HTTP client for Outer API."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/AppStart/AddApplicationRegistrationsExtension.cs",
+          "reason": "IOuterApiClient registered as Refit HTTP Client with configuration and message handlers."
         }
       ],
       "confidence": "high",
@@ -110,14 +111,16 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "admin-roatp",
+      "sourceId": "sfa-das-admin-roatp",
       "name": "DfE Sign-in",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
-      "configurationKeys": [],
+      "technology": "DfE Sign-in",
+      "configurationKeys": [
+        "SFA.DAS.AdminService.Web.Auth"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -127,7 +130,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/AppStart/AddAuthenticationExtension.cs",
-          "reason": "Detected AddAndConfigureDfESignInAuthentication registration."
+          "reason": "AddAndConfigureDfESignInAuthentication configured with SFA.DAS.AdminService.Web.Auth and ClientName.RoatpServiceAdmin."
         }
       ],
       "confidence": "high",
@@ -135,13 +138,13 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "admin-roatp",
+      "sourceId": "sfa-das-admin-roatp",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Monitor / Application Insights",
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -154,7 +157,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Admin.Roatp.Web/Extensions/AddTelemetryRegistrationExtension.cs",
-          "reason": "Detected UseAzureMonitor registration with Application Insights Connection String."
+          "reason": "UseAzureMonitor configured using APPLICATIONINSIGHTS_CONNECTION_STRING."
         }
       ],
       "confidence": "high",

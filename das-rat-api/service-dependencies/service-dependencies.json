@@ -10,8 +10,16 @@
       "type": "api",
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/Startup.cs",
+          "reason": "ASP.NET Core application configuration."
+        },
+        {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/Program.cs",
-          "reason": "ASP.NET Core Program class with Web Host configured"
+          "reason": "ASP.NET Core application entry point."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/SFA.DAS.RequestApprenticeTraining.Api.csproj",
+          "reason": "Project file with Microsoft.NET.Sdk.Web indicating a web application."
         }
       ]
     }
@@ -19,16 +27,14 @@
   "dependencies": [
     {
       "sourceId": "request-apprentice-training",
-      "name": "Azure Table Storage configuration",
+      "name": "Azure App Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ConfigNames",
-        "ConfigurationStorageConnectionString",
-        "EnvironmentName"
+        "ConfigurationStorageConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -39,11 +45,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/Startup.cs",
-          "reason": "AddAzureTableStorage registration detected"
+          "reason": "AddAzureTableStorage for remote configuration."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
+      "targetId": "configuration-store-azure-app-configuration",
       "description": "Reads configuration from"
     },
     {
@@ -52,13 +58,13 @@
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
-      "client": null,
+      "client": "RequestApprenticeTrainingDataContext",
       "technology": "SQL Server",
       "configurationKeys": [
         "ApplicationSettings:DbConnectionString"
       ],
       "authentication": {
-        "type": "Azure Managed Identity",
+        "type": "Azure AD",
         "configurationKeys": []
       },
       "operations": [],
@@ -66,11 +72,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/AddDatabaseRegistrations.cs",
-          "reason": "Database registration for RequestApprenticeTrainingDataContext using UseSqlServer"
+          "reason": "AddDbContext registration for SQL Server with DbConnectionString."
         },
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Data/RequestApprenticeTrainingDataContext.cs",
-          "reason": "RequestApprenticeTrainingDataContext configured with SQL Server"
+          "reason": "Database context implementation with SQL Server."
         }
       ],
       "confidence": "high",
@@ -98,7 +104,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/Authentication/AuthenticationServiceCollectionExtensions.cs",
-          "reason": "AddJwtBearer registration with Azure AD Authority"
+          "reason": "JWT Bearer authentication configured with Azure AD."
         }
       ],
       "confidence": "high",
@@ -111,7 +117,7 @@
       "kind": "message-broker",
       "classification": "third-party",
       "direction": "outbound",
-      "client": null,
+      "client": "NServiceBus",
       "technology": "Azure Service Bus",
       "configurationKeys": [
         "ApplicationSettings:NServiceBusConnectionString"
@@ -121,42 +127,22 @@
         "configurationKeys": []
       },
       "operations": [],
-      "resources": [],
+      "resources": [
+        {
+          "type": "queue",
+          "name": null,
+          "direction": "outbound",
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs"
+        }
+      ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs",
-          "reason": "UseAzureServiceBusTransport registration detected"
+          "reason": "Azure Service Bus transport with AddRouting on NServiceBus."
         }
       ],
       "confidence": "high",
       "targetId": "message-broker-azure-service-bus",
-      "description": "Publishes messages to and consumes messages from"
-    },
-    {
-      "sourceId": "request-apprentice-training",
-      "name": "Learning Transport",
-      "kind": "message-broker",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": null,
-      "technology": "Learning Transport",
-      "configurationKeys": [
-        "ApplicationSettings:NServiceBusConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs",
-          "reason": "UseTransport with LearningTransport registration detected"
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-learning-transport",
       "description": "Publishes messages to and consumes messages from"
     },
     {
@@ -179,7 +165,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor registration detected"
+          "reason": "Telemetry exported to Azure Monitor via Application Insights with UseAzureMonitor."
         }
       ],
       "confidence": "high",

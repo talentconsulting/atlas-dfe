@@ -10,16 +10,16 @@
       "type": "job",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
-          "reason": "Azure Function app entry point evidenced by HostBuilder and FunctionsWorker configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Functions/Ofqual/OrganisationsDownloader.cs",
-          "reason": "Azure Function entry point method 'DownloadOrganisationsData' evidences a worker/job."
-        },
-        {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/SFA.DAS.Assessor.Functions.csproj",
-          "reason": "Azure Functions worker project is evidenced by the <AzureFunctionsVersion>v4</AzureFunctionsVersion> property."
+          "reason": "Azure Functions project with output type 'Exe' and 'Microsoft.Azure.Functions.Worker' package reference."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
+          "reason": "Contains Main method for starting the worker process."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
+          "reason": "Main method using ConfigureFunctionsWebApplication, indicating an Azure Function App entry point."
         }
       ]
     }
@@ -32,7 +32,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Table Storage",
+      "technology": null,
       "configurationKeys": [
         "ConfigNames",
         "ConfigurationStorageConnectionString",
@@ -47,11 +47,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddConfigurationExtensions.cs",
-          "reason": "AddAzureTableStorage used for remote configuration store."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/SFA.DAS.Assessor.Functions.csproj",
-          "reason": "Referenced package SFA.DAS.Configuration.AzureTableStorage indicates use of Azure Table Storage for configuration."
+          "reason": "AddAzureTableStorage is configured using values from ConfigNames and ConfigurationStorageConnectionString."
         }
       ],
       "confidence": "high",
@@ -60,41 +56,14 @@
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Azure SQL Database",
-      "kind": "database",
+      "name": "Configuration",
+      "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "SqlConnection",
-      "technology": "SQL Server",
+      "client": null,
+      "technology": "Azure Table Storage configuration",
       "configurationKeys": [
-        "FunctionsOptions.SqlConnectionString"
-      ],
-      "authentication": {
-        "type": "Azure Managed Identity",
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/StartupConfiguration/DatabaseExtensions.cs",
-          "reason": "SqlConnection and AzureServiceTokenProvider are used for database registration and token-based authentication."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "database-azure-sql-database",
-      "description": "Reads from and writes to"
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Approvals Outer API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IOuterApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
+        "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
       "authentication": {
         "type": null,
@@ -104,17 +73,40 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
+          "reason": "Invocation of 'AddConfiguration', which suggests configuration from a remote service."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-approvals-outer-api",
-      "description": "Calls the API of"
+      "targetId": "configuration-store-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "assessor-functions",
+      "name": "SQL Database",
+      "kind": "database",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "SqlConnection",
+      "technology": "SQL",
+      "configurationKeys": [
+        "FunctionsOptions.SqlConnectionString"
+      ],
+      "authentication": {
+        "type": "managed-identity",
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/StartupConfiguration/DatabaseExtensions.cs",
+          "reason": "SqlConnection created with connection string from 'FunctionsOptions.SqlConnectionString'."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "database-sql-database",
+      "description": "Reads from and writes to"
     },
     {
       "sourceId": "assessor-functions",
@@ -127,14 +119,16 @@
       "configurationKeys": [],
       "authentication": {
         "type": "Managed Identity",
-        "configurationKeys": []
+        "configurationKeys": [
+          "AssessorManagedIdentityClientConfiguration"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IAssessorServiceApiClient registered with HTTP client and token handler."
+          "reason": "IAssessorServiceApiClient is registered with HTTP client using AddHttpClient."
         }
       ],
       "confidence": "high",
@@ -145,13 +139,13 @@
       "sourceId": "assessor-functions",
       "name": "Data Collection Service",
       "kind": "http-api",
-      "classification": "internal",
+      "classification": "unknown",
       "direction": "outbound",
       "client": "IDataCollectionServiceApiClient",
       "technology": "HTTP",
       "configurationKeys": [],
       "authentication": {
-        "type": "Token",
+        "type": "unknown",
         "configurationKeys": []
       },
       "operations": [],
@@ -159,7 +153,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IDataCollectionServiceApiClient registered with HTTP client either as Mock (local) or outgoing API client."
+          "reason": "IDataCollectionServiceApiClient is registered with HTTP client using AddHttpClient."
         }
       ],
       "confidence": "high",
@@ -168,9 +162,9 @@
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Ofs Register Service",
+      "name": "Ofs Register",
       "kind": "http-api",
-      "classification": "third-party",
+      "classification": "unknown",
       "direction": "outbound",
       "client": "IOfsRegisterApiClient",
       "technology": "HTTP",
@@ -184,49 +178,26 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOfsRegisterApiClient registered with HTTP client to retrieve Ofs register data."
+          "reason": "IOfsRegisterApiClient is registered with HTTP client using AddHttpClient."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-ofs-register-service",
+      "targetId": "http-api-ofs-register",
       "description": "Calls the API of"
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Qualifications",
+      "name": "Outer",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": "HttpClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Functions/Ofqual/QualificationsDownloader.cs",
-          "reason": "HttpClient created with identifier \"Qualifications\" evidences an HTTP API client."
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-qualifications",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Secure Message Service",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ISecureMessageServiceApiClient",
+      "client": "IOuterApiClient",
       "technology": "HTTP",
-      "configurationKeys": [],
+      "configurationKeys": [
+        "OuterApi"
+      ],
       "authentication": {
-        "type": "Token",
+        "type": "unknown",
         "configurationKeys": []
       },
       "operations": [],
@@ -234,7 +205,70 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "ISecureMessageServiceApiClient registered with HTTP client based on environment setting."
+          "reason": "IOuterApiClient is registered with HTTP client using AddHttpClient."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
+          "reason": "OuterApiClient uses HttpClient to interact with an Outer API endpoint."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-outer",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "assessor-functions",
+      "name": "Qualifications HTTP Client",
+      "kind": "http-api",
+      "classification": "unknown",
+      "direction": "outbound",
+      "client": "HttpClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "Qualifications"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [
+        {
+          "method": null,
+          "methodName": "DownloadData",
+          "path": null,
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Functions/Ofqual/QualificationsDownloader.cs"
+        }
+      ],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Functions/Ofqual/QualificationsDownloader.cs",
+          "reason": "HttpClient named 'Qualifications' is created through IHttpClientFactory."
+        }
+      ],
+      "confidence": "medium",
+      "targetId": "http-api-qualifications-http-client",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "assessor-functions",
+      "name": "Secure Message Service",
+      "kind": "http-api",
+      "classification": "unknown",
+      "direction": "outbound",
+      "client": "ISecureMessageServiceApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [],
+      "authentication": {
+        "type": "unknown",
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
+          "reason": "ISecureMessageServiceApiClient is registered with HTTP client using AddHttpClient."
         }
       ],
       "confidence": "high",
@@ -243,16 +277,13 @@
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Exam Files Blob Storage",
+      "name": "External Blob",
       "kind": "object-storage",
-      "classification": "internal",
+      "classification": "unknown",
       "direction": "outbound",
       "client": "IExternalBlobFileTransferClient",
       "technology": "Azure Blob Storage",
-      "configurationKeys": [
-        "AzureWebJobsStorage",
-        "PrintCertificatesOptions:ExternalBlobContainer"
-      ],
+      "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -261,26 +292,27 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Domain/FileTransfer/BlobFileTransferClient.cs",
+          "reason": "BlobFileTransferClient uses BlobServiceClient to interact with Azure Blob Storage."
+        },
+        {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IExternalBlobFileTransferClient is implemented by BlobFileTransferClient which interacts with Azure Blob Storage using a connection string."
+          "reason": "IExternalBlobFileTransferClient is registered for dependency injection."
         }
       ],
       "confidence": "high",
-      "targetId": "object-storage-exam-files-blob-storage",
+      "targetId": "object-storage-external-blob",
       "description": "Stores objects in"
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Internal Files Blob Storage",
+      "name": "Internal Blob",
       "kind": "object-storage",
-      "classification": "internal",
+      "classification": "unknown",
       "direction": "outbound",
       "client": "IInternalBlobFileTransferClient",
       "technology": "Azure Blob Storage",
-      "configurationKeys": [
-        "AzureWebJobsStorage",
-        "PrintCertificatesOptions:InternalBlobContainer"
-      ],
+      "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -289,26 +321,27 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Domain/FileTransfer/BlobFileTransferClient.cs",
+          "reason": "BlobFileTransferClient uses BlobServiceClient to interact with Azure Blob Storage."
+        },
+        {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IInternalBlobFileTransferClient is implemented by BlobFileTransferClient which interacts with Azure Blob Storage using a connection string."
+          "reason": "IInternalBlobFileTransferClient is registered for dependency injection."
         }
       ],
       "confidence": "high",
-      "targetId": "object-storage-internal-files-blob-storage",
+      "targetId": "object-storage-internal-blob",
       "description": "Stores objects in"
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Ofqual Data Blob Storage",
+      "name": "Ofqual Downloads Blob",
       "kind": "object-storage",
-      "classification": "internal",
+      "classification": "unknown",
       "direction": "outbound",
       "client": "IOfqualDownloadsBlobFileTransferClient",
       "technology": "Azure Blob Storage",
-      "configurationKeys": [
-        "AzureWebJobsStorage",
-        "OfqualImportOptions:DownloadBlobContainer"
-      ],
+      "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -317,12 +350,16 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Domain/FileTransfer/BlobFileTransferClient.cs",
+          "reason": "BlobFileTransferClient uses BlobServiceClient to interact with Azure Blob Storage."
+        },
+        {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOfqualDownloadsBlobFileTransferClient is implemented by BlobFileTransferClient which interacts with Azure Blob Storage using a connection string."
+          "reason": "IOfqualDownloadsBlobFileTransferClient is registered for dependency injection."
         }
       ],
       "confidence": "high",
-      "targetId": "object-storage-ofqual-data-blob-storage",
+      "targetId": "object-storage-ofqual-downloads-blob",
       "description": "Stores objects in"
     },
     {
@@ -332,7 +369,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Monitor",
+      "technology": "Application Insights",
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -344,12 +381,12 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddOpenTelemetryExtensions.cs",
-          "reason": "AddOpenTelemetryRegistration calls UseAzureMonitor for telemetry exporting."
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
+          "reason": "Invocation of 'AddOpenTelemetryRegistration', which configures telemetry with Application Insights."
         },
         {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
-          "reason": "AddOpenTelemetryRegistration method evidences Application Insights registration."
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddOpenTelemetryExtensions.cs",
+          "reason": "Registered telemetry to send data to Azure Monitor using Application Insights connection string."
         }
       ],
       "confidence": "high",

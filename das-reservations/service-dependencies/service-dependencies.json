@@ -10,29 +10,52 @@
       "type": "web",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/appsettings.json",
-          "reason": "File contains configuration for a hosted web service."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/AppStart/ControllerConventions.cs",
-          "reason": "File contains web entry point configuration using ASP.NET conventions."
-        },
-        {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Program.cs",
-          "reason": "Program class with .NET Core WebHost.CreateDefaultBuilder for a web application."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/SFA.DAS.Reservations.Web.csproj",
-          "reason": "Project file indicating an ASP.NET Core Web application."
+          "reason": "ASP.NET Core entry point using WebHost."
         },
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
-          "reason": "Startup class configuring ASP.NET Core middleware and services."
+          "reason": "ASP.NET Core startup configuration for a web application."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Program.cs",
+          "reason": "Entry point with web host configuration."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/SFA.DAS.Reservations.Web.csproj",
+          "reason": "Project SDK indicates an ASP.NET Core web application."
         }
       ]
     }
   ],
   "dependencies": [
+    {
+      "sourceId": "reservations",
+      "name": "Redis",
+      "kind": "cache",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "Redis",
+      "configurationKeys": [
+        "RedisCacheConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
+          "reason": "AddStackExchangeRedisCache used for Redis-backed caching in non-local environments."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "cache-redis",
+      "description": "Caches data in"
+    },
     {
       "sourceId": "reservations",
       "name": "Redis Cache",
@@ -53,7 +76,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
-          "reason": "AddStackExchangeRedisCache is used to configure the Redis cache client."
+          "reason": "AddStackExchangeRedisCache configured for distributed cache."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/SFA.DAS.Reservations.Web.csproj",
+          "reason": "Reference to StackExchange.Redis package."
         }
       ],
       "confidence": "high",
@@ -69,7 +96,6 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ConfigNames",
         "ConfigurationStorageConnectionString"
       ],
       "authentication": {
@@ -81,7 +107,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Extensions/ConfigurationExtensions.cs",
-          "reason": "Detected the use of AddAzureTableStorage method for configuration loading."
+          "reason": "AddAzureTableStorage used for remote configuration loading."
         }
       ],
       "confidence": "high",
@@ -90,13 +116,17 @@
     },
     {
       "sourceId": "reservations",
-      "name": "Reservations",
-      "kind": "http-api",
-      "classification": "internal",
+      "name": "Configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
       "direction": "outbound",
-      "client": "IApiClient",
-      "technology": "HttpClient",
-      "configurationKeys": [],
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "Environment",
+        "IsIntegrationTest",
+        "ReservationsWeb"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -105,30 +135,64 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/AppStart/ServiceRegistrationExtension.cs",
-          "reason": "AddSingleton registration of IApiClient as a service dependency indicates outbound HTTP API calls."
-        },
-        {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
-          "reason": "HealthCheck registration with name 'Reservation Api' and evidence of a third-party API."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Infrastructure/Api/ApiClient.cs",
-          "reason": "Provides implementation of IApiClient, directly constructs HttpClient and performs calls to make outbound HTTP requests."
+          "reason": "Configuration setup from environment variables and ReservationsWeb settings."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-reservations",
+      "targetId": "configuration-store-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "reservations",
+      "name": "Reservations API",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "ReservationsApiConfiguration"
+      ],
+      "authentication": {
+        "type": "bearer-token",
+        "configurationKeys": []
+      },
+      "operations": [
+        {
+          "method": "GET",
+          "methodName": "Ping",
+          "path": "ping",
+          "sourceFile": "src/SFA.DAS.Reservations.Infrastructure/Api/ApiClient.cs"
+        }
+      ],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
+          "reason": "Health check for 'Reservation Api' and related service registration."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Infrastructure/Api/ApiClient.cs",
+          "reason": "HttpClient used with ReservationsApiConfiguration to make HTTP requests."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/AppStart/ServiceRegistrationExtension.cs",
+          "reason": "IApiClient registered for dependency injection."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-reservations-api",
       "description": "Calls the API of"
     },
     {
       "sourceId": "reservations",
       "name": "Reservations Outer",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IReservationsOuterApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -139,66 +203,12 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/AppStart/ServiceRegistrationExtension.cs",
-          "reason": "AddTransient registration of IReservationsOuterApiClient as a service dependency indicates outbound HTTP API calls."
+          "reason": "IReservationsOuterApiClient registered for dependency injection."
         }
       ],
       "confidence": "high",
       "targetId": "http-api-reservations-outer",
       "description": "Calls the API of"
-    },
-    {
-      "sourceId": "reservations",
-      "name": "DfE Sign-in",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "GovUkOidcConfiguration"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/Extensions/AuthenticationStartupExtensions.cs",
-          "reason": "Detected AddAndConfigureDfESignInAuthentication registration for external identity provider."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "identity-provider-dfe-sign-in",
-      "description": "Authenticates with"
-    },
-    {
-      "sourceId": "reservations",
-      "name": "GOV.UK One Login",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "GovUkOidcConfiguration"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/Extensions/AuthenticationStartupExtensions.cs",
-          "reason": "Detected AddAndConfigureGovUkAuthentication registration for external identity provider."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "identity-provider-gov-uk-one-login",
-      "description": "Authenticates with"
     },
     {
       "sourceId": "reservations",
@@ -209,8 +219,9 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "AzureActiveDirectoryConfiguration",
-        "AzureAd"
+        "Authentication:AzureAd",
+        "GovUkOidcConfiguration",
+        "SFA.DAS.Provider.DfeSignIn"
       ],
       "authentication": {
         "type": null,
@@ -221,7 +232,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
-          "reason": "JwtBearer authentication is configured indicating use of Microsoft Entra ID."
+          "reason": "Employer and Provider authentication registration."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Extensions/AuthenticationStartupExtensions.cs",
+          "reason": "SetupProviderAuth and SetupEmployerAuth configure identity providers with external authentication."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/SFA.DAS.Reservations.Web.csproj",
+          "reason": "Uses 'Microsoft.AspNetCore.Authentication.JwtBearer' for JWT-based identity authentication."
         }
       ],
       "confidence": "high",
@@ -235,7 +254,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Monitor",
+      "technology": null,
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -247,12 +266,24 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/appsettings.json",
-          "reason": "Detected APPLICATIONINSIGHTS_CONNECTION_STRING in the appsettings.json file, indicating telemetry integration."
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
+          "reason": "Application Insights logging configuration."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
+          "reason": "ApplicationInsightsLoggerProvider configured in logging setup."
         },
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Program.cs",
-          "reason": "UseApplicationInsights is called to configure telemetry collection."
+          "reason": "Configured to use Application Insights for telemetry."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/SFA.DAS.Reservations.Web.csproj",
+          "reason": "Reference to Microsoft.ApplicationInsights.AspNetCore."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Program.cs",
+          "reason": "UseApplicationInsights method in web host builder."
         }
       ],
       "confidence": "high",

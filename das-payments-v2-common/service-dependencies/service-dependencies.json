@@ -2,29 +2,29 @@
   "repository": "SkillsFundingAgency/das-payments-v2-common",
   "ref": "main",
   "path": "src",
-  "systemName": "Payments",
+  "systemName": "SFA DAS Payments",
   "containers": [
     {
-      "id": "payments",
-      "name": "Payments",
-      "type": "api",
+      "id": "sfa-das-payments-application",
+      "name": "SFA DAS Payments Application",
+      "type": "other",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.Application/SFA.DAS.Payments.Application.csproj",
-          "reason": "Project file for the main Payments application identified."
+          "reason": "Project file for the 'SFA.DAS.Payments.Application' project."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "payments",
-      "name": "Azure Table Storage configuration",
-      "kind": "configuration-store",
+      "sourceId": "sfa-das-payments-application",
+      "name": "Azure Table Persistence",
+      "kind": "cloud-service",
       "classification": "third-party",
       "direction": "outbound",
-      "client": null,
-      "technology": null,
+      "client": "AzureTablePersistence",
+      "technology": "Azure Storage",
       "configurationKeys": [
         "StorageConnectionString"
       ],
@@ -37,21 +37,91 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.Application/Messaging/EndpointConfigurationFactory.cs",
-          "reason": "AzureTablePersistence is used as a configuration store for persistence."
+          "reason": "Azure Table Persistence initialized with a connection string from configuration."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
-      "description": "Reads configuration from"
+      "targetId": "cloud-service-azure-table-persistence",
+      "description": "Uses"
     },
     {
-      "sourceId": "payments",
-      "name": "Payments SQL Database",
+      "sourceId": "sfa-das-payments-application",
+      "name": "SQL Server",
       "kind": "database",
-      "classification": "internal",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "SqlConnection",
+      "technology": "SQL Server",
+      "configurationKeys": [
+        "connectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.Application/Batch/IBulkWriter.cs",
+          "reason": "SQL Server database accessed through SqlConnection with a connection string."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Payments.Application/Repositories/PaymentsDataContext.cs",
+          "reason": "SQL Server database used as the database provider in PaymentsDataContext with connection string configuration."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "database-sql-server",
+      "description": "Reads from and writes to"
+    },
+    {
+      "sourceId": "sfa-das-payments-application",
+      "name": "Azure Service Bus",
+      "kind": "message-broker",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "TransportExtensions<AzureServiceBusTransport>",
+      "technology": "Azure Service Bus",
+      "configurationKeys": [
+        "FailedMessagesQueue",
+        "ServiceBusConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [
+        {
+          "type": "queue",
+          "name": null,
+          "direction": "outbound",
+          "sourceFile": "src/SFA.DAS.Payments.Application/Infrastructure/Ioc/Modules/MessagingModule.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.Application/Messaging/EndpointConfigurationFactory.cs",
+          "reason": "Azure Service Bus transport configuration created with Service Bus connection string."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Payments.Application/Infrastructure/Ioc/Modules/MessagingModule.cs",
+          "reason": "Azure Service Bus transport configured with connection string and queue names set from configuration."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-azure-service-bus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "sfa-das-payments-application",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "SQL Server",
+      "technology": null,
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -61,46 +131,13 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Payments.Application/Repositories/PaymentsDataContext.cs",
-          "reason": "PaymentsDataContext establishes SQL Server connections using UseSqlServer."
+          "sourceFile": "src/SFA.DAS.Payments.Application/SFA.DAS.Payments.Application.csproj",
+          "reason": "Serilog Application Insights sink referenced through package dependency."
         }
       ],
       "confidence": "high",
-      "targetId": "database-payments-sql-database",
-      "description": "Reads from and writes to"
-    },
-    {
-      "sourceId": "payments",
-      "name": "Azure Service Bus",
-      "kind": "message-broker",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": "NServiceBus",
-      "technology": "Azure Service Bus",
-      "configurationKeys": [
-        "ServiceBusConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": [
-          "ServiceBusConnectionString"
-        ]
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Payments.Application/Messaging/EndpointInstanceFactory.cs",
-          "reason": "Azure Service Bus transport is used for message handling."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Payments.Application/Messaging/EndpointConfigurationFactory.cs",
-          "reason": "AzureServiceBusTransport is set up and configured as part of the NServiceBus transport layer."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
-      "description": "Publishes messages to and consumes messages from"
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
     }
   ]
 }

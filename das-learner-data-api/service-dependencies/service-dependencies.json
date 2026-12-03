@@ -10,12 +10,12 @@
       "type": "api",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.LearnerData.Api/SFA.DAS.LearnerData.Api.csproj",
-          "reason": "ASP.NET Core web SDK project file."
+          "sourceFile": "src/SFA.DAS.LearnerData.Api/Program.cs",
+          "reason": "ASP.NET entry point with web host setup"
         },
         {
-          "sourceFile": "src/SFA.DAS.LearnerData.Api/Program.cs",
-          "reason": "ASP.NET Core web project with Program.cs entry point showing a web application startup configuration."
+          "sourceFile": "src/SFA.DAS.LearnerData.Api/SFA.DAS.LearnerData.Api.csproj",
+          "reason": "ASP.NET project file indicating an API container"
         }
       ]
     }
@@ -42,7 +42,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.LearnerData.Api/StartupExtensions/DataProtectionStartupExtensions.cs",
-          "reason": "StackExchange.Redis ConnectionMultiplexer.Connect used with DataProtection keys."
+          "reason": "Redis connection setup using ConnectionMultiplexer for data protection"
         }
       ],
       "confidence": "high",
@@ -71,7 +71,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.LearnerData.Api/StartupExtensions/ConfigurationExtensions.cs",
-          "reason": "AddAzureTableStorage configuration extension method used."
+          "reason": "Azure Table Storage configuration registration"
         }
       ],
       "confidence": "high",
@@ -80,33 +80,33 @@
     },
     {
       "sourceId": "learner-data",
-      "name": "SQL Server",
+      "name": "Learner Data Database",
       "kind": "database",
-      "classification": "third-party",
+      "classification": "internal",
       "direction": "outbound",
       "client": "LearnerDataDbContext",
-      "technology": "Entity Framework Core",
+      "technology": "SQL Server",
       "configurationKeys": [
         "DatabaseConnectionString"
       ],
       "authentication": {
-        "type": null,
+        "type": "ManagedIdentity",
         "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.LearnerData.Api/StartupExtensions/EntityFrameworkStartupExtensions.cs",
-          "reason": "AddDbContext invoked with SQL Server database configuration."
+          "sourceFile": "src/SFA.DAS.LearnerData/Data/LearnerDataDbContext.cs",
+          "reason": "LearnerDataDbContext definition"
         },
         {
-          "sourceFile": "src/SFA.DAS.LearnerData/Data/LearnerDataDbContext.cs",
-          "reason": "DbContext subclass for database access."
+          "sourceFile": "src/SFA.DAS.LearnerData.Api/StartupExtensions/EntityFrameworkStartupExtensions.cs",
+          "reason": "SQL Server EF Core DbContext registration using connection string with potential managed identity"
         }
       ],
       "confidence": "high",
-      "targetId": "database-sql-server",
+      "targetId": "database-learner-data-database",
       "description": "Reads from and writes to"
     },
     {
@@ -121,15 +121,17 @@
         "AzureAd"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "OAuth2",
+        "configurationKeys": [
+          "AzureAd"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.LearnerData.Api/Startup.cs",
-          "reason": "AddAuthentication configured with AzureAd section."
+          "reason": "Azure AD authentication setup with policies"
         }
       ],
       "confidence": "high",
@@ -138,17 +140,17 @@
     },
     {
       "sourceId": "learner-data",
-      "name": "Azure Service Bus",
+      "name": "NServiceBus",
       "kind": "message-broker",
-      "classification": "third-party",
-      "direction": "bidirectional",
-      "client": null,
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IEndpointInstance",
       "technology": "Azure Service Bus",
       "configurationKeys": [
         "NServiceBusConnectionString"
       ],
       "authentication": {
-        "type": null,
+        "type": "AzureIdentity",
         "configurationKeys": []
       },
       "operations": [],
@@ -156,18 +158,18 @@
         {
           "type": "queue",
           "name": "SFA.DAS.LearnerData.Api-error",
-          "direction": "inbound",
+          "direction": "outbound",
           "sourceFile": "src/SFA.DAS.LearnerData.Api/StartupExtensions/NServiceBusStartupExtensions.cs"
         }
       ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.LearnerData.Api/StartupExtensions/NServiceBusStartupExtensions.cs",
-          "reason": "NServiceBus configured with Azure Service Bus transport and error queue."
+          "reason": "NServiceBus endpoint configuration for Azure Service Bus"
         }
       ],
       "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
+      "targetId": "message-broker-nservicebus",
       "description": "Publishes messages to and consumes messages from"
     },
     {
@@ -188,7 +190,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.LearnerData.Api/Startup.cs",
-          "reason": "AddApplicationInsightsTelemetry configured."
+          "reason": "Application Insights telemetry registration in services.AddApplicationInsightsTelemetry()"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.LearnerData.Api/SFA.DAS.LearnerData.Api.csproj",
+          "reason": "Microsoft.ApplicationInsights.AspNetCore package reference"
         }
       ],
       "confidence": "high",
