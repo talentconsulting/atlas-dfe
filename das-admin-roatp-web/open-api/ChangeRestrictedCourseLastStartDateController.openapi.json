@@ -2,104 +2,123 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Change Restricted Course Last Start Date API",
-    "version": "1.0.0",
-    "description": "API for managing the last start date for restricted courses linked to providers."
+    "description": "API for managing restricted courses last start dates.",
+    "version": "1.0.0"
   },
   "paths": {
     "/providers/{ukprn}/restricted-courses/{larsCode}/change-restriction/set-last-start-date": {
       "get": {
-        "summary": "Get the change restricted course last start date view",
+        "summary": "View and manage last start date for a restricted course.",
+        "operationId": "GetRestrictedCourseLastStartDate",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
+            "description": "Unique Provider Reference Number.",
             "schema": {
               "type": "integer"
-            },
-            "description": "The unique provider reference number."
+            }
           },
           {
             "name": "larsCode",
             "in": "path",
             "required": true,
+            "description": "Learning Aim Reference Code.",
             "schema": {
               "type": "string"
-            },
-            "description": "The LARS code identifying the restricted course."
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response with the view model details."
-          },
-          "302": {
-            "description": "Redirect to route with provider apprenticeships."
+            "description": "Successful response with the restricted course last start date view.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRestrictedCourseLastStartDateViewModel"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Not found if the session is invalid or course is not valid for last start date change."
+            "description": "Not found if session data is invalid or the course last start date change is not supported."
+          },
+          "302": {
+            "description": "Redirect to provider restricted apprenticeships route."
           }
         },
         "security": [
           {
-            "oauth2": []
+            "roles": [
+              "RoatpAdminTeam"
+            ]
           }
-        ],
-        "tags": [
-          "Manage Unrestricted Provider"
         ]
       },
       "post": {
-        "summary": "Set a new last start date for the restricted course",
+        "summary": "Submit a change for the last start date of a restricted course.",
+        "operationId": "PostRestrictedCourseLastStartDate",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
+            "description": "Unique Provider Reference Number.",
             "schema": {
               "type": "integer"
-            },
-            "description": "The unique provider reference number."
+            }
           },
           {
             "name": "larsCode",
             "in": "path",
             "required": true,
+            "description": "Learning Aim Reference Code.",
             "schema": {
               "type": "string"
-            },
-            "description": "The LARS code identifying the restricted course."
+            }
           }
         ],
         "requestBody": {
           "required": true,
+          "description": "Model to submit last start date details.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SetLastDateStartsSubmitModel"
               }
             }
-          },
-          "description": "The details to submit the new last start date."
+          }
         },
         "responses": {
-          "200": {
-            "description": "Successful response after updating the last start date."
-          },
           "302": {
-            "description": "Redirect to route with provider apprenticeships."
+            "description": "Redirect to the provider restricted apprenticeships route upon successful submission."
           },
           "400": {
-            "description": "Validation error response if the submitted model is invalid."
+            "description": "Validation errors with the submitted data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
           {
-            "oauth2": []
+            "roles": [
+              "RoatpAdminTeam"
+            ]
           }
-        ],
-        "tags": [
-          "Manage Unrestricted Provider"
         ]
       }
     }
@@ -111,29 +130,62 @@
         "properties": {
           "Day": {
             "type": "string",
-            "nullable": true,
-            "description": "The day part of the date."
+            "description": "Day of the last start date."
           },
           "Month": {
             "type": "string",
-            "nullable": true,
-            "description": "The month part of the date."
+            "description": "Month of the last start date."
           },
           "Year": {
             "type": "string",
-            "nullable": true,
-            "description": "The year part of the date."
+            "description": "Year of the last start date."
           },
           "LarsCode": {
             "type": "string",
-            "nullable": true,
-            "description": "The LARS code identifying the course."
+            "description": "Learning Aim Reference Code."
           },
           "CourseLastDateStarts": {
             "type": "string",
-            "format": "date",
-            "nullable": true,
-            "description": "The current last start date for the course."
+            "format": "date-time",
+            "description": "Current last start date of the course."
+          }
+        }
+      },
+      "ChangeRestrictedCourseLastStartDateViewModel": {
+        "type": "object",
+        "properties": {
+          "Ukprn": {
+            "type": "integer",
+            "description": "Unique Provider Reference Number."
+          },
+          "LarsCode": {
+            "type": "string",
+            "description": "Learning Aim Reference Code."
+          },
+          "CourseDisplayTitle": {
+            "type": "string",
+            "description": "Display title of the course."
+          },
+          "CourseLastDateStarts": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Current last start date of the course."
+          },
+          "Day": {
+            "type": "string",
+            "description": "Day of the last start date being edited."
+          },
+          "Month": {
+            "type": "string",
+            "description": "Month of the last start date being edited."
+          },
+          "Year": {
+            "type": "string",
+            "description": "Year of the last start date being edited."
+          },
+          "CancelUrl": {
+            "type": "string",
+            "description": "URL to cancel changes."
           }
         }
       }

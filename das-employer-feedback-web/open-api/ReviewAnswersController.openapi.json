@@ -2,20 +2,22 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Employer Feedback API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing employer feedback processes, including survey submissions and review answers."
   },
   "paths": {
     "/review-answers": {
       "get": {
-        "operationId": "reviewAnswersGet",
-        "summary": "Get Review Answers",
+        "operationId": "ReviewAnswersGet",
+        "summary": "Get review answers screen",
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Review answers page loaded successfully",
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReviewAnswersViewModel"
+                  "type": "string",
+                  "description": "HTML content of the review answers page"
                 }
               }
             }
@@ -23,13 +25,13 @@
         },
         "security": [
           {
-            "PolicyNames.NoneRole": []
+            "NoneRolePolicy": []
           }
         ]
       },
       "post": {
-        "operationId": "reviewAnswersPost",
-        "summary": "Submit Review Answers",
+        "operationId": "ReviewAnswersPost",
+        "summary": "Submit review answers",
         "requestBody": {
           "required": true,
           "content": {
@@ -42,20 +44,20 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect"
+            "description": "Redirect based on submission status"
           }
         },
         "security": [
           {
-            "PolicyNames.NoneRole": []
+            "NoneRolePolicy": []
           }
         ]
       }
     },
     "/feedback-confirmation": {
       "get": {
-        "operationId": "feedbackConfirmationGet",
-        "summary": "Get Feedback Confirmation",
+        "operationId": "FeedbackConfirmationGet",
+        "summary": "Get feedback confirmation screen",
         "parameters": [
           {
             "name": "encodedAccountId",
@@ -68,11 +70,12 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Feedback confirmation page loaded successfully",
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountModel"
+                  "type": "string",
+                  "description": "HTML content of the feedback confirmation page"
                 }
               }
             }
@@ -80,15 +83,15 @@
         },
         "security": [
           {
-            "PolicyNames.NoneRole": []
+            "NoneRolePolicy": []
           }
         ]
       }
     },
     "/feedback-submitted": {
       "get": {
-        "operationId": "feedbackAlreadySubmittedGet",
-        "summary": "Get Feedback Already Submitted",
+        "operationId": "FeedbackAlreadySubmittedGet",
+        "summary": "Get feedback already submitted screen",
         "parameters": [
           {
             "name": "encodedAccountId",
@@ -101,11 +104,12 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Feedback already submitted page loaded successfully",
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountModel"
+                  "type": "string",
+                  "description": "HTML content of the feedback already submitted page"
                 }
               }
             }
@@ -113,7 +117,7 @@
         },
         "security": [
           {
-            "PolicyNames.NoneRole": []
+            "NoneRolePolicy": []
           }
         ]
       }
@@ -121,7 +125,7 @@
   },
   "components": {
     "schemas": {
-      "AccountModel": {
+      "ReviewAnswersViewModel": {
         "type": "object",
         "properties": {
           "encodedAccountId": {
@@ -130,21 +134,7 @@
           "accountId": {
             "type": "integer",
             "format": "int64"
-          }
-        },
-        "required": [
-          "encodedAccountId",
-          "accountId"
-        ]
-      },
-      "ReviewAnswersViewModel": {
-        "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/AccountModel"
-          }
-        ],
-        "properties": {
+          },
           "survey": {
             "$ref": "#/components/schemas/SurveyModel"
           },
@@ -153,8 +143,7 @@
           }
         },
         "required": [
-          "survey",
-          "fatSiteUrl"
+          "encodedAccountId"
         ]
       },
       "SurveyModel": {
@@ -195,9 +184,7 @@
           "userRef",
           "ukprn",
           "accountId",
-          "attributes",
-          "providerName",
-          "feedbackSource"
+          "encodedAccountId"
         ]
       },
       "ProviderAttributeModel": {
@@ -215,13 +202,14 @@
           },
           "bad": {
             "type": "boolean"
+          },
+          "score": {
+            "type": "integer"
           }
         },
         "required": [
           "attributeId",
-          "name",
-          "good",
-          "bad"
+          "name"
         ]
       },
       "ProviderRating": {
@@ -239,6 +227,13 @@
           "Email",
           "AdHoc"
         ]
+      }
+    },
+    "securitySchemes": {
+      "NoneRolePolicy": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
       }
     }
   }

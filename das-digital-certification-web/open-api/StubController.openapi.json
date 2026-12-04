@@ -2,14 +2,13 @@
   "openapi": "3.1.0",
   "info": {
     "title": "StubController API",
-    "version": "1.0.0",
-    "description": "API for handling stub-based authentication flows in DAS Digital Certificates."
+    "version": "1.0.0"
   },
   "paths": {
     "/stub/sign-in-stub": {
       "get": {
         "operationId": "getSignInStub",
-        "summary": "Render the sign-in stub view.",
+        "summary": "Get the Sign-In Stub view",
         "parameters": [
           {
             "name": "returnUrl",
@@ -17,26 +16,27 @@
             "required": false,
             "schema": {
               "type": "string"
-            },
-            "description": "The URL to which the user will be redirected after signing in."
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The sign-in stub view rendered.",
-            "content": {
-              "text/html": {}
-            }
+            "description": "Returns the sign-in stub view"
           }
         }
       },
       "post": {
         "operationId": "postSignInStub",
-        "summary": "Handle sign-in stub submissions.",
+        "summary": "Submit the Sign-In Stub",
         "requestBody": {
           "required": true,
           "content": {
             "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInStubViewModel"
+              }
+            },
+            "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/SignInStubViewModel"
               }
@@ -45,15 +45,7 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to another route.",
-            "headers": {
-              "Location": {
-                "description": "The route to which the user is redirected after processing the sign-in stub.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
+            "description": "Redirects to the appropriate route based on validation and flow, with or without a return URL"
           }
         }
       }
@@ -61,7 +53,7 @@
     "/stub/signed-in-stub": {
       "get": {
         "operationId": "getSignedInStub",
-        "summary": "Render the signed-in stub view.",
+        "summary": "Get the Signed-In Stub view",
         "parameters": [
           {
             "name": "returnUrl",
@@ -69,21 +61,17 @@
             "required": false,
             "schema": {
               "type": "string"
-            },
-            "description": "The URL to which the user will proceed after being signed in."
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The signed-in stub view rendered.",
-            "content": {
-              "text/html": {}
-            }
+            "description": "Returns the signed-in stub view"
           }
         },
         "security": [
           {
-            "cookieAuth": []
+            "BearerAuth": []
           }
         ]
       }
@@ -96,29 +84,25 @@
         "properties": {
           "Id": {
             "type": "string",
-            "nullable": true,
-            "description": "ID of the stub user."
+            "nullable": true
           },
           "Email": {
             "type": "string",
-            "nullable": true,
-            "description": "Email address of the stub user."
+            "format": "email",
+            "nullable": true
           },
           "Phone": {
             "type": "string",
-            "nullable": true,
-            "description": "Phone number of the stub user."
+            "nullable": true
           },
           "UserFile": {
             "type": "string",
             "format": "binary",
-            "nullable": true,
-            "description": "File uploaded by the stub user."
+            "nullable": true
           },
           "ReturnUrl": {
             "type": "string",
-            "nullable": true,
-            "description": "The URL to redirect to after sign-in."
+            "nullable": true
           }
         }
       },
@@ -128,22 +112,18 @@
           "ValidSince": {
             "type": "string",
             "format": "date-time",
-            "nullable": true,
-            "description": "The date from which the name is valid."
+            "nullable": true
           },
           "ValidUntil": {
             "type": "string",
             "format": "date-time",
-            "nullable": true,
-            "description": "The date until which the name is valid."
+            "nullable": true
           },
           "FamilyName": {
-            "type": "string",
-            "description": "Family name of the user."
+            "type": "string"
           },
           "GivenNames": {
-            "type": "string",
-            "description": "Given names of the user."
+            "type": "string"
           }
         },
         "required": [
@@ -153,10 +133,9 @@
       }
     },
     "securitySchemes": {
-      "cookieAuth": {
-        "type": "apiKey",
-        "name": ".AspNetCore.Cookies",
-        "in": "cookie"
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

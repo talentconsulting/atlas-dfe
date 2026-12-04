@@ -7,8 +7,8 @@
   "paths": {
     "/saved-searches/unsubscribe": {
       "get": {
-        "summary": "Retrieve information to confirm unsubscription from saved searches.",
-        "operationId": "UnsubscribeSavedSearchesGet",
+        "operationId": "GetSavedSearchesUnsubscribe",
+        "summary": "Fetch view for confirming unsubscribe from saved searches",
         "parameters": [
           {
             "name": "id",
@@ -16,29 +16,26 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "Encoded saved search identifier."
+            }
           }
         ],
         "responses": {
+          "302": {
+            "description": "Redirected to another route if ID is invalid or saved search is not found."
+          },
           "200": {
-            "description": "Successful retrieval of unsubscription data.",
+            "description": "Unsubscribe confirmation view returned.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnsubscribeSavedSearchesViewModel"
-                }
+              "text/html": {
+                "example": "<html>...</html>"
               }
             }
-          },
-          "302": {
-            "description": "Redirect to the default service start route due to invalid or not found."
           }
         }
       },
       "post": {
-        "summary": "Unsubscribe from a saved search.",
-        "operationId": "UnsubscribeSavedSearchesPost",
+        "operationId": "PostSavedSearchesUnsubscribe",
+        "summary": "Unsubscribe from saved searches",
         "requestBody": {
           "required": true,
           "content": {
@@ -51,17 +48,12 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to the unsubscription completion route.",
-            "content": {
-              "application/json": {
+            "description": "Redirected to the unsubscribe-complete route upon successful operation.",
+            "headers": {
+              "Location": {
+                "description": "Unsubscribe complete route with ID parameter.",
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "description": "Saved search identifier."
-                    }
-                  }
+                  "type": "string"
                 }
               }
             }
@@ -71,8 +63,8 @@
     },
     "/saved-searches/unsubscribe-complete": {
       "get": {
-        "summary": "Show unsubscription completion page.",
-        "operationId": "UnsubscribeSavedSearchesCompleteGet",
+        "operationId": "GetUnsubscribeSavedSearchComplete",
+        "summary": "Fetch view for unsubscribe completion",
         "parameters": [
           {
             "name": "id",
@@ -81,16 +73,20 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "Saved search identifier."
+            }
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful display of the unsubscription completion page. Rendered with the search title."
-          },
           "302": {
-            "description": "Redirect to the default service start route if no data is found."
+            "description": "Redirected to the default service route if ID is invalid or cache is empty."
+          },
+          "200": {
+            "description": "Unsubscribe completion view returned.",
+            "content": {
+              "text/html": {
+                "example": "<html>...</html>"
+              }
+            }
           }
         }
       }
@@ -103,88 +99,17 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid",
-            "example": "550e8400-e29b-41d4-a716-446655440000"
+            "format": "uuid"
           },
           "title": {
             "type": "string",
-            "maxLength": 250,
-            "example": "My saved search title"
+            "maxLength": 250
           }
         },
         "required": [
-          "id"
+          "id",
+          "title"
         ]
-      },
-      "SearchParametersDto": {
-        "type": "object",
-        "properties": {
-          "searchTerm": {
-            "type": "string"
-          },
-          "selectedRouteIds": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "distance": {
-            "type": "integer"
-          },
-          "disabilityConfident": {
-            "type": "boolean"
-          },
-          "excludeNational": {
-            "type": "boolean"
-          },
-          "selectedLevelIds": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "location": {
-            "type": "string"
-          },
-          "selectedApprenticeshipTypes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "SavedSearchDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "dateCreated": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "lastRunDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "emailLastSendDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "searchParameters": {
-            "$ref": "#/components/schemas/SearchParametersDto"
-          }
-        }
-      },
-      "UnsubscribeSavedSearchesViewModel": {
-        "type": "object",
-        "properties": {
-          "savedSearch": {
-            "$ref": "#/components/schemas/SavedSearchDto"
-          }
-        }
       }
     }
   }

@@ -7,8 +7,7 @@
   "paths": {
     "/applications/{applicationId}": {
       "get": {
-        "operationId": "getApplicationIndex",
-        "summary": "Get application index",
+        "operationId": "GetApplicationIndex",
         "parameters": [
           {
             "name": "applicationId",
@@ -22,11 +21,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Application index details",
+            "description": "Successful operation",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetIndexQuery"
+                  "type": "object"
                 }
               }
             }
@@ -34,8 +33,7 @@
         }
       },
       "post": {
-        "operationId": "redirectApplicationSubmission",
-        "summary": "Redirect to application submission",
+        "operationId": "RedirectToApplicationSubmitted",
         "parameters": [
           {
             "name": "applicationId",
@@ -49,15 +47,14 @@
         ],
         "responses": {
           "302": {
-            "description": "Redirects to application submission"
+            "description": "Redirect to application submitted"
           }
         }
       }
     },
     "/applications/{applicationId}/preview": {
       "get": {
-        "operationId": "getApplicationPreview",
-        "summary": "Get application preview",
+        "operationId": "GetApplicationPreview",
         "parameters": [
           {
             "name": "applicationId",
@@ -71,20 +68,22 @@
         ],
         "responses": {
           "200": {
-            "description": "Application preview details",
+            "description": "Successful operation",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetApplicationSummaryQuery"
+                  "$ref": "#/components/schemas/ApplicationSummaryViewModel"
                 }
               }
             }
+          },
+          "302": {
+            "description": "Redirect"
           }
         }
       },
       "post": {
-        "operationId": "submitApplicationPreview",
-        "summary": "Submit application preview",
+        "operationId": "PostApplicationPreview",
         "parameters": [
           {
             "name": "applicationId",
@@ -107,16 +106,25 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Validated application preview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationSummaryViewModel"
+                }
+              }
+            }
+          },
           "302": {
-            "description": "Redirects after application submission"
+            "description": "Redirect to application submitted"
           }
         }
       }
     },
     "/applications/{applicationId}/application-submitted": {
       "get": {
-        "operationId": "getApplicationSubmitted",
-        "summary": "Get application submitted details",
+        "operationId": "GetApplicationSubmitted",
         "parameters": [
           {
             "name": "applicationId",
@@ -130,11 +138,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Application submitted details",
+            "description": "Successful operation",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetApplicationSubmittedQueryResponse"
+                  "$ref": "#/components/schemas/ApplicationSubmittedViewModel"
                 }
               }
             }
@@ -142,8 +150,7 @@
         }
       },
       "post": {
-        "operationId": "handleApplicationSubmittedPost",
-        "summary": "Handle actions after application is submitted",
+        "operationId": "PostApplicationSubmitted",
         "requestBody": {
           "required": true,
           "content": {
@@ -156,7 +163,7 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to appropriate flow after submission handling"
+            "description": "Redirect to next flow based on equality questions"
           }
         }
       }
@@ -164,29 +171,39 @@
   },
   "components": {
     "schemas": {
-      "GetIndexQuery": {
+      "ApplicationSubmittedViewModel": {
         "type": "object",
         "properties": {
           "applicationId": {
             "type": "string",
             "format": "uuid"
           },
-          "vacancyReference": {
-            "type": "string"
+          "vacancyInfo": {
+            "$ref": "#/components/schemas/ApplicationSubmittedVacancyInfo"
           },
+          "answerEqualityQuestions": {
+            "type": "boolean"
+          },
+          "closedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isVacancyClosedEarly": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApplicationSubmittedVacancyInfo": {
+        "type": "object",
+        "properties": {
           "vacancyTitle": {
             "type": "string"
           },
           "employerName": {
             "type": "string"
           },
-          "closingDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "closedDate": {
-            "type": "string",
-            "format": "date"
+          "hasAnsweredEqualityQuestions": {
+            "type": "boolean"
           }
         }
       },
@@ -200,89 +217,14 @@
           "isConsentProvided": {
             "type": "boolean"
           },
-          "employerName": {
-            "type": "string"
-          },
-          "vacancyTitle": {
-            "type": "string"
-          },
-          "closedDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "disabilityConfidence": {
+          "isApplicationComplete": {
             "type": "boolean"
-          }
-        }
-      },
-      "GetApplicationSummaryQuery": {
-        "type": "object",
-        "properties": {
-          "applicationId": {
-            "type": "string",
-            "format": "uuid"
           },
-          "candidateId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "employerName": {
-            "type": "string"
-          },
-          "vacancyTitle": {
-            "type": "string"
-          }
-        }
-      },
-      "GetApplicationSubmittedQueryResponse": {
-        "type": "object",
-        "properties": {
           "vacancyTitle": {
             "type": "string"
           },
           "employerName": {
             "type": "string"
-          },
-          "hasAnsweredEqualityQuestions": {
-            "type": "boolean"
-          },
-          "closingDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "closedDate": {
-            "type": "string",
-            "format": "date"
-          }
-        }
-      },
-      "ApplicationSubmittedViewModel": {
-        "type": "object",
-        "properties": {
-          "applicationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "vacancyInfo": {
-            "type": "object",
-            "properties": {
-              "vacancyTitle": {
-                "type": "string"
-              },
-              "employerName": {
-                "type": "string"
-              }
-            }
-          },
-          "answerEqualityQuestions": {
-            "type": "boolean"
-          },
-          "closedDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "isVacancyClosedEarly": {
-            "type": "boolean"
           }
         }
       }

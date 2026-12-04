@@ -1,21 +1,21 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Feedback Transaction API",
+    "title": "Apprentice Feedback API",
     "version": "1.0.0"
   },
   "paths": {
-    "/api/feedbacktransaction/generate-email-transactions": {
+    "/api/FeedbackTransaction/generate-email-transactions": {
       "post": {
         "summary": "Generate email transactions",
         "responses": {
           "202": {
-            "description": "Request accepted and queued."
+            "description": "Accepted"
           },
           "500": {
             "description": "Internal server error",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
                   "type": "string"
                 }
@@ -25,7 +25,7 @@
         }
       }
     },
-    "/api/feedbacktransaction": {
+    "/api/FeedbackTransaction": {
       "get": {
         "summary": "Get feedback transactions to email",
         "parameters": [
@@ -34,19 +34,20 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "integer",
-              "example": 10
+              "type": "integer"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "A list of feedback transactions available to email.",
+            "description": "List of feedback transactions to email",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
-                  "items": {}
+                  "items": {
+                    "type": "object"
+                  }
                 }
               }
             }
@@ -54,7 +55,7 @@
           "500": {
             "description": "Internal server error",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
                   "type": "string"
                 }
@@ -64,7 +65,40 @@
         }
       }
     },
-    "/api/feedbacktransaction/{feedbackTransactionId}": {
+    "/api/FeedbackTransaction/outcome-recorded": {
+      "post": {
+        "summary": "Create outcome recorded feedback transaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOutcomeRecordedFeedbackTransactionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/FeedbackTransaction/{feedbackTransactionId}": {
       "post": {
         "summary": "Process email transaction",
         "parameters": [
@@ -89,7 +123,7 @@
         },
         "responses": {
           "200": {
-            "description": "Transaction processed successfully.",
+            "description": "Processed email transaction",
             "content": {
               "application/json": {
                 "schema": {
@@ -99,12 +133,12 @@
             }
           },
           "404": {
-            "description": "Transaction not found."
+            "description": "Not found"
           },
           "500": {
             "description": "Internal server error",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
                   "type": "string"
                 }
@@ -114,7 +148,7 @@
         }
       }
     },
-    "/api/feedbacktransaction/{feedbackTransactionId}/track-click": {
+    "/api/FeedbackTransaction/{feedbackTransactionId}/track-click": {
       "post": {
         "summary": "Track email transaction click",
         "parameters": [
@@ -139,7 +173,7 @@
         },
         "responses": {
           "200": {
-            "description": "Click tracking recorded successfully.",
+            "description": "Tracked email transaction click",
             "content": {
               "application/json": {
                 "schema": {
@@ -151,7 +185,7 @@
           "500": {
             "description": "Internal server error",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
                   "type": "string"
                 }
@@ -164,19 +198,28 @@
   },
   "components": {
     "schemas": {
+      "CreateOutcomeRecordedFeedbackTransactionCommand": {
+        "type": "object",
+        "properties": {
+          "ApprenticeshipId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ApprenticeshipId"
+        ]
+      },
       "ProcessEmailTransactionCommand": {
         "type": "object",
         "properties": {
           "FeedbackTransactionId": {
-            "type": "integer",
-            "format": "int64"
+            "type": "integer"
           },
           "ApprenticeName": {
             "type": "string"
           },
           "ApprenticeEmailAddress": {
-            "type": "string",
-            "format": "email"
+            "type": "string"
           },
           "IsFeedbackEmailContactAllowed": {
             "type": "boolean"
@@ -197,8 +240,7 @@
         "type": "object",
         "properties": {
           "FeedbackTransactionId": {
-            "type": "integer",
-            "format": "int64"
+            "type": "integer"
           },
           "EmailSentStatus": {
             "type": "string",
@@ -218,8 +260,7 @@
         "type": "object",
         "properties": {
           "FeedbackTransactionId": {
-            "type": "integer",
-            "format": "int64"
+            "type": "integer"
           },
           "ApprenticeFeedbackTargetId": {
             "type": "string",
@@ -229,8 +270,7 @@
             "type": "string"
           },
           "LinkUrl": {
-            "type": "string",
-            "format": "uri"
+            "type": "string"
           },
           "ClickedOn": {
             "type": "string",
@@ -249,8 +289,7 @@
         "type": "object",
         "properties": {
           "FeedbackTransactionId": {
-            "type": "integer",
-            "format": "int64"
+            "type": "integer"
           },
           "ClickStatus": {
             "type": "string",

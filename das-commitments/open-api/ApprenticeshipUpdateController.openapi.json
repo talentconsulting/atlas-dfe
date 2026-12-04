@@ -2,20 +2,17 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Apprenticeship Updates API",
-    "description": "API for managing apprenticeship updates.",
     "version": "1.0.0"
   },
   "paths": {
     "/api/apprenticeships/{apprenticeshipId}/updates": {
       "get": {
-        "summary": "Retrieve apprenticeship updates",
-        "operationId": "getApprenticeshipUpdates",
+        "summary": "Get apprenticeship updates",
         "parameters": [
           {
             "name": "apprenticeshipId",
             "in": "path",
             "required": true,
-            "description": "The ID of the apprenticeship",
             "schema": {
               "type": "integer",
               "format": "int64"
@@ -25,7 +22,6 @@
             "name": "status",
             "in": "query",
             "required": false,
-            "description": "Filter by update status",
             "schema": {
               "$ref": "#/components/schemas/ApprenticeshipUpdateStatus"
             }
@@ -41,25 +37,52 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found"
           }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        }
       }
     },
-    "/api/apprenticeships/{apprenticeshipId}/updates/accept-apprenticeship-update": {
-      "post": {
-        "summary": "Accept apprenticeship updates",
-        "operationId": "acceptApprenticeshipUpdates",
+    "/api/apprenticeships/{apprenticeshipId}/updates/field-locks": {
+      "get": {
+        "summary": "Get locked fields",
         "parameters": [
           {
             "name": "apprenticeshipId",
             "in": "path",
             "required": true,
-            "description": "The ID of the apprenticeship",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/apprenticeships/{apprenticeshipId}/updates/accept-apprenticeship-update": {
+      "post": {
+        "summary": "Accept apprenticeship updates",
+        "parameters": [
+          {
+            "name": "apprenticeshipId",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "integer",
               "format": "int64"
@@ -78,26 +101,19 @@
         },
         "responses": {
           "200": {
-            "description": "Success Response"
+            "description": "Update accepted"
           }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        }
       }
     },
     "/api/apprenticeships/{apprenticeshipId}/updates/reject-apprenticeship-update": {
       "post": {
         "summary": "Reject apprenticeship updates",
-        "operationId": "rejectApprenticeshipUpdates",
         "parameters": [
           {
             "name": "apprenticeshipId",
             "in": "path",
             "required": true,
-            "description": "The ID of the apprenticeship",
             "schema": {
               "type": "integer",
               "format": "int64"
@@ -116,26 +132,19 @@
         },
         "responses": {
           "200": {
-            "description": "Success Response"
+            "description": "Update rejected"
           }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        }
       }
     },
     "/api/apprenticeships/{apprenticeshipId}/updates/undo-apprenticeship-update": {
       "post": {
         "summary": "Undo apprenticeship updates",
-        "operationId": "undoApprenticeshipUpdates",
         "parameters": [
           {
             "name": "apprenticeshipId",
             "in": "path",
             "required": true,
-            "description": "The ID of the apprenticeship",
             "schema": {
               "type": "integer",
               "format": "int64"
@@ -154,14 +163,9 @@
         },
         "responses": {
           "200": {
-            "description": "Success Response"
+            "description": "Update undone"
           }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        }
       }
     }
   },
@@ -178,163 +182,181 @@
           "Expired"
         ]
       },
+      "AcceptApprenticeshipUpdatesRequest": {
+        "type": "object",
+        "properties": {
+          "ProviderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "AccountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ApprenticeshipId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "UserInfo": {
+            "$ref": "#/components/schemas/UserInfo"
+          }
+        },
+        "required": [
+          "ProviderId",
+          "AccountId",
+          "ApprenticeshipId",
+          "UserInfo"
+        ]
+      },
+      "RejectApprenticeshipUpdatesRequest": {
+        "type": "object",
+        "properties": {
+          "ProviderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "AccountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ApprenticeshipId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "UserInfo": {
+            "$ref": "#/components/schemas/UserInfo"
+          }
+        },
+        "required": [
+          "ProviderId",
+          "AccountId",
+          "ApprenticeshipId",
+          "UserInfo"
+        ]
+      },
+      "UndoApprenticeshipUpdatesRequest": {
+        "type": "object",
+        "properties": {
+          "ProviderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "AccountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ApprenticeshipId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "UserInfo": {
+            "$ref": "#/components/schemas/UserInfo"
+          }
+        },
+        "required": [
+          "ProviderId",
+          "AccountId",
+          "ApprenticeshipId",
+          "UserInfo"
+        ]
+      },
+      "UserInfo": {
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string"
+          },
+          "UserDisplayName": {
+            "type": "string"
+          },
+          "UserEmail": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": [
+          "UserId",
+          "UserDisplayName",
+          "UserEmail"
+        ]
+      },
       "GetApprenticeshipUpdatesResponse": {
         "type": "object",
         "properties": {
-          "apprenticeshipUpdates": {
+          "ApprenticeshipUpdates": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "id": {
+                "Id": {
                   "type": "integer",
                   "format": "int64"
                 },
-                "apprenticeshipId": {
+                "ApprenticeshipId": {
                   "type": "integer",
                   "format": "int64"
                 },
-                "originatingParty": {
-                  "$ref": "#/components/schemas/Party"
-                },
-                "firstName": {
+                "OriginatingParty": {
                   "type": "string"
                 },
-                "lastName": {
+                "FirstName": {
                   "type": "string"
                 },
-                "email": {
+                "LastName": {
+                  "type": "string"
+                },
+                "Email": {
                   "type": "string",
                   "format": "email"
                 },
-                "deliveryModel": {
+                "DeliveryModel": {
                   "$ref": "#/components/schemas/DeliveryModel"
                 },
-                "employmentEndDate": {
+                "EmploymentEndDate": {
                   "type": "string",
                   "format": "date"
                 },
-                "employmentPrice": {
-                  "type": "integer"
+                "EmploymentPrice": {
+                  "type": "integer",
+                  "format": "int64"
                 },
-                "trainingType": {
+                "TrainingType": {
                   "$ref": "#/components/schemas/ProgrammeType"
                 },
-                "trainingCode": {
+                "TrainingCode": {
                   "type": "string"
                 },
-                "version": {
+                "Version": {
                   "type": "string"
                 },
-                "option": {
+                "Option": {
                   "type": "string"
                 },
-                "trainingName": {
+                "TrainingName": {
                   "type": "string"
                 },
-                "cost": {
+                "Cost": {
                   "type": "number",
-                  "format": "float"
+                  "format": "decimal"
                 },
-                "startDate": {
+                "StartDate": {
                   "type": "string",
                   "format": "date"
                 },
-                "endDate": {
+                "EndDate": {
                   "type": "string",
                   "format": "date"
                 },
-                "dateOfBirth": {
+                "DateOfBirth": {
                   "type": "string",
                   "format": "date"
                 }
               }
             }
           }
-        }
-      },
-      "AcceptApprenticeshipUpdatesRequest": {
-        "type": "object",
-        "properties": {
-          "providerId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "accountId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "apprenticeshipId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "userInfo": {
-            "$ref": "#/components/schemas/UserInfo"
-          }
-        }
-      },
-      "RejectApprenticeshipUpdatesRequest": {
-        "type": "object",
-        "properties": {
-          "providerId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "accountId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "apprenticeshipId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "userInfo": {
-            "$ref": "#/components/schemas/UserInfo"
-          }
-        }
-      },
-      "UndoApprenticeshipUpdatesRequest": {
-        "type": "object",
-        "properties": {
-          "providerId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "accountId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "apprenticeshipId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "userInfo": {
-            "$ref": "#/components/schemas/UserInfo"
-          }
-        }
-      },
-      "UserInfo": {
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string"
-          },
-          "userDisplayName": {
-            "type": "string"
-          },
-          "userEmail": {
-            "type": "string",
-            "format": "email"
-          }
-        }
-      },
-      "Party": {
-        "type": "string",
-        "enum": [
-          "Employer",
-          "Provider",
-          "TransferSender",
-          "None"
+        },
+        "required": [
+          "ApprenticeshipUpdates"
         ]
       },
       "DeliveryModel": {
@@ -351,12 +373,6 @@
           "Standard",
           "Framework"
         ]
-      }
-    },
-    "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer"
       }
     }
   }

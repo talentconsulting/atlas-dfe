@@ -3,13 +3,16 @@
   "info": {
     "title": "Delete Vacancy API",
     "version": "1.0.0",
-    "description": "API for managing the deletion of vacancies in the Employer Web application."
+    "description": "API for deleting vacancies in the Employer Recruitment application."
   },
   "paths": {
-    "/{EmployerAccountId}/{VacancyId}/delete": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/delete": {
       "get": {
-        "operationId": "getDeleteVacancyConfirmationView",
-        "summary": "Retrieve delete confirmation view.",
+        "tags": [
+          "DeleteVacancy"
+        ],
+        "summary": "Get confirmation view for deleting a vacancy",
+        "operationId": "deleteVacancyGet",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -31,11 +34,13 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Returns the delete vacancy confirmation view.",
             "content": {
               "text/html": {
                 "schema": {
-                  "type": "string"
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {}
                 }
               }
             }
@@ -43,8 +48,11 @@
         }
       },
       "post": {
-        "operationId": "deleteVacancy",
-        "summary": "Delete the vacancy based on confirmation inputs.",
+        "tags": [
+          "DeleteVacancy"
+        ],
+        "summary": "Delete vacancy",
+        "operationId": "deleteVacancyPost",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -75,21 +83,11 @@
           }
         },
         "responses": {
-          "400": {
-            "description": "Validation failed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeleteEditModel"
-                }
-              }
-            }
-          },
           "302": {
-            "description": "Redirection based on deletion settings."
+            "description": "Redirects based on the deletion confirmation and vacancy status."
           },
-          "200": {
-            "description": "Vacancy successfully deleted."
+          "400": {
+            "description": "Invalid input data."
           }
         }
       }
@@ -99,23 +97,26 @@
     "schemas": {
       "DeleteEditModel": {
         "type": "object",
+        "required": [
+          "EmployerAccountId",
+          "VacancyId",
+          "ConfirmDeletion"
+        ],
         "properties": {
           "EmployerAccountId": {
-            "type": "string",
-            "description": "ID of the employer's account."
+            "type": "string"
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid",
-            "description": "ID of the vacancy."
+            "format": "uuid"
           },
           "ConfirmDeletion": {
             "type": "boolean",
-            "description": "Indicates whether deletion is confirmed."
+            "nullable": true,
+            "description": "Indicates whether the user confirms to delete the vacancy."
           },
           "Status": {
             "type": "string",
-            "description": "Current status of the vacancy.",
             "enum": [
               "Draft",
               "Review",
@@ -128,12 +129,7 @@
               "Archived"
             ]
           }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId",
-          "ConfirmDeletion"
-        ]
+        }
       }
     }
   }

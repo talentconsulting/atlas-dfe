@@ -2,17 +2,16 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SFA DAS AdminRoatp API",
-    "version": "1.0.0",
-    "description": "API for managing courses and providers in the AdminRoatp system."
+    "version": "1.0.0"
   },
   "paths": {
     "/courses": {
       "get": {
+        "operationId": "GetAllCourses",
         "summary": "Get all courses",
-        "operationId": "getAllCourses",
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "A list of all courses",
             "content": {
               "application/json": {
                 "schema": {
@@ -26,13 +25,14 @@
     },
     "/courses/{larsCode}/providers/allowed": {
       "get": {
+        "operationId": "GetAllowedProvidersByCourse",
         "summary": "Get allowed providers by course",
-        "operationId": "getAllowedProvidersByCourse",
         "parameters": [
           {
             "name": "larsCode",
             "in": "path",
             "required": true,
+            "description": "The LARS code of the course",
             "schema": {
               "type": "string"
             }
@@ -40,7 +40,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Details of providers allowed to deliver the course",
             "content": {
               "application/json": {
                 "schema": {
@@ -50,20 +50,21 @@
             }
           },
           "404": {
-            "description": "Not Found"
+            "description": "Course not found"
           }
         }
       }
     },
     "/courses/{larsCode}/providers/not-allowed": {
       "get": {
+        "operationId": "GetProvidersNotAllowedByCourse",
         "summary": "Get providers not allowed by course",
-        "operationId": "getProvidersNotAllowedByCourse",
         "parameters": [
           {
             "name": "larsCode",
             "in": "path",
             "required": true,
+            "description": "The LARS code of the course",
             "schema": {
               "type": "string"
             }
@@ -71,7 +72,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Details of providers not allowed to deliver the course",
             "content": {
               "application/json": {
                 "schema": {
@@ -81,7 +82,7 @@
             }
           },
           "404": {
-            "description": "Not Found"
+            "description": "Course not found"
           }
         }
       }
@@ -92,101 +93,122 @@
       "GetAllCoursesQueryResult": {
         "type": "object",
         "properties": {
-          "Courses": {
+          "courses": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CourseModel"
             }
           }
-        }
+        },
+        "required": [
+          "courses"
+        ]
+      },
+      "CourseModel": {
+        "type": "object",
+        "properties": {
+          "larsCode": {
+            "type": "string"
+          },
+          "courseType": {
+            "$ref": "#/components/schemas/CourseType"
+          },
+          "learningType": {
+            "$ref": "#/components/schemas/LearningType"
+          },
+          "title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "lastDateStarts": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "larsCode",
+          "courseType",
+          "learningType",
+          "title",
+          "level"
+        ]
       },
       "RestrictedCourseDetailsModel": {
         "type": "object",
         "properties": {
-          "LarsCode": {
+          "larsCode": {
             "type": "string"
           },
-          "IfateReferenceNumber": {
+          "ifateReferenceNumber": {
             "type": "string"
           },
-          "CourseName": {
+          "courseName": {
             "type": "string"
           },
-          "Level": {
+          "level": {
             "type": "integer"
           },
-          "Route": {
+          "route": {
             "type": "string"
           },
-          "LearningType": {
+          "learningType": {
             "$ref": "#/components/schemas/LearningType"
           },
-          "CourseType": {
+          "courseType": {
             "$ref": "#/components/schemas/CourseType"
           },
-          "IsActiveAvailable": {
+          "isActiveAvailable": {
             "type": "boolean"
           },
-          "LastDateStarts": {
+          "lastDateStarts": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
-          "IsCourseRestricted": {
+          "isCourseRestricted": {
             "type": "boolean"
           },
-          "Providers": {
+          "providers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProviderModel"
             }
           }
-        }
-      },
-      "CourseModel": {
-        "type": "object",
-        "properties": {
-          "LarsCode": {
-            "type": "string"
-          },
-          "CourseType": {
-            "$ref": "#/components/schemas/CourseType"
-          },
-          "LearningType": {
-            "$ref": "#/components/schemas/LearningType"
-          },
-          "Title": {
-            "type": "string"
-          },
-          "Level": {
-            "type": "integer"
-          },
-          "LastDateStarts": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
+        },
+        "required": [
+          "larsCode",
+          "ifateReferenceNumber",
+          "courseName",
+          "level",
+          "route",
+          "learningType",
+          "courseType",
+          "isActiveAvailable",
+          "isCourseRestricted",
+          "providers"
+        ]
       },
       "ProviderModel": {
         "type": "object",
         "properties": {
-          "Ukprn": {
+          "ukprn": {
             "type": "integer"
           },
-          "ProviderName": {
+          "providerName": {
             "type": "string"
           },
-          "LastDateStarts": {
+          "lastDateStarts": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           }
-        }
-      },
-      "LearningType": {
-        "type": "string",
-        "enum": [
-          "Apprenticeship",
-          "FoundationApprenticeship",
-          "ApprenticeshipUnit"
+        },
+        "required": [
+          "ukprn",
+          "providerName"
         ]
       },
       "CourseType": {
@@ -194,6 +216,14 @@
         "enum": [
           "Apprenticeship",
           "ShortCourse"
+        ]
+      },
+      "LearningType": {
+        "type": "string",
+        "enum": [
+          "Apprenticeship",
+          "FoundationApprenticeship",
+          "ApprenticeshipUnit"
         ]
       }
     }

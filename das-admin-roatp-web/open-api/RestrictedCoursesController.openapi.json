@@ -2,47 +2,57 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Restricted Courses API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API operations for managing Restricted Courses in the RoATP Admin system."
   },
   "paths": {
     "/restricted-courses": {
       "get": {
-        "summary": "Retrieve restricted courses",
-        "description": "Fetches a paginated list of restricted courses based on filtering criteria.",
-        "operationId": "getRestrictedCourses",
+        "operationId": "GetRestrictedCourses",
+        "summary": "Retrieve restricted courses.",
+        "description": "Returns a filtered and paginated list of restricted courses.",
         "parameters": [
           {
             "name": "SearchTerm",
             "in": "query",
-            "description": "Optional search term to filter courses.",
+            "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Search term for filtering courses."
           },
           {
             "name": "LearningType",
             "in": "query",
-            "description": "List of learning types to filter courses.",
+            "required": false,
             "schema": {
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/LearningType"
+                "type": "string",
+                "enum": [
+                  "Apprenticeship",
+                  "ApprenticeshipUnit",
+                  "FoundationApprenticeship"
+                ]
               }
-            }
+            },
+            "description": "List of learning types to filter courses."
           },
           {
             "name": "PageNumber",
             "in": "query",
-            "description": "Page number for pagination.",
+            "required": false,
             "schema": {
               "type": "integer",
+              "minimum": 1,
               "default": 1
-            }
+            },
+            "description": "Page number for pagination."
           }
         ],
         "responses": {
           "200": {
-            "description": "A pageable list of restricted courses.",
+            "description": "A paginated list of restricted courses.",
             "content": {
               "application/json": {
                 "schema": {
@@ -52,6 +62,11 @@
             }
           }
         },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "tags": [
           "RestrictedCourses"
         ]
@@ -60,71 +75,70 @@
   },
   "components": {
     "schemas": {
-      "LearningType": {
-        "type": "string",
-        "enum": [
-          "Apprenticeship",
-          "ApprenticeshipUnit",
-          "FoundationApprenticeship"
-        ],
-        "description": "The type of learning associated with a course."
+      "GetRestrictedCoursesRequestModel": {
+        "type": "object",
+        "properties": {
+          "SearchTerm": {
+            "type": "string",
+            "description": "The search term used for filtering courses."
+          },
+          "LearningType": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Apprenticeship",
+                "ApprenticeshipUnit",
+                "FoundationApprenticeship"
+              ]
+            },
+            "description": "List of learning types for filtering."
+          },
+          "PageNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The current page number."
+          }
+        }
       },
       "RestrictedCoursesViewModel": {
         "type": "object",
         "properties": {
           "HasActiveFilters": {
             "type": "boolean",
-            "description": "Indicates if any filters are applied."
+            "description": "Indicates if active filters are applied to the courses list."
           },
           "Filters": {
-            "type": "array",
-            "description": "List of filters applied to the courses.",
-            "items": {
-              "type": "object"
-            }
+            "type": "object",
+            "description": "The filter options applied to the courses list."
           },
           "TotalCount": {
             "type": "integer",
-            "description": "Total number of courses matching filter criteria."
+            "description": "Total count of courses based on the filter criteria."
           },
           "Courses": {
             "type": "array",
-            "description": "Paginated list of course items.",
             "items": {
               "$ref": "#/components/schemas/RestrictedCourseItemViewModel"
-            }
+            },
+            "description": "The paginated list of courses."
           },
           "Pagination": {
             "type": "object",
-            "description": "Pagination details for traversing data.",
-            "properties": {
-              "PageNumber": {
-                "type": "integer"
-              },
-              "TotalPages": {
-                "type": "integer"
-              }
-            }
+            "description": "Pagination details."
           }
         }
       },
       "RestrictedCourseItemViewModel": {
         "type": "object",
-        "description": "Details of an individual restricted course.",
-        "properties": {
-          "Id": {
-            "type": "string",
-            "description": "The unique identifier of the course."
-          },
-          "Title": {
-            "type": "string",
-            "description": "The title of the course."
-          },
-          "Level": {
-            "type": "integer",
-            "description": "The level of the course."
-          }
-        }
+        "description": "Represents a restricted course item. The details are undefined here."
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

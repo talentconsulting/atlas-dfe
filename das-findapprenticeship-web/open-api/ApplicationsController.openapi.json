@@ -1,15 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Applications API",
+    "title": "Find Apprenticeship Application API",
     "version": "1.0.0",
-    "description": "Endpoints for managing apprenticeship applications."
+    "description": "API for managing apprenticeship applications."
   },
   "paths": {
     "/applications": {
       "get": {
-        "operationId": "ViewApplications",
-        "summary": "Retrieve all applications.",
+        "operationId": "viewApplications",
+        "summary": "Retrieve applications",
+        "description": "Fetch a list of applications with optional filters.",
         "parameters": [
           {
             "name": "tab",
@@ -17,6 +18,7 @@
             "required": false,
             "schema": {
               "type": "string",
+              "default": "Started",
               "enum": [
                 "None",
                 "Started",
@@ -25,7 +27,7 @@
                 "Unsuccessful"
               ]
             },
-            "description": "Filter applications based on their tab."
+            "description": "Filter applications by tab type."
           },
           {
             "name": "showEqualityQuestionsBanner",
@@ -33,17 +35,16 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            },
-            "description": "Flag to display equality questions banner."
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "A list of applications.",
+            "description": "List of applications",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ViewApplicationsResponse"
+                  "$ref": "#/components/schemas/GetIndexQueryResult"
                 }
               }
             }
@@ -53,8 +54,8 @@
     },
     "/applications/{applicationId}/withdraw": {
       "get": {
-        "operationId": "GetWithdrawApplication",
-        "summary": "Retrieve an application for withdrawal.",
+        "operationId": "withdrawApplicationGet",
+        "summary": "Get withdraw application details",
         "parameters": [
           {
             "name": "applicationId",
@@ -64,16 +65,16 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "ID of the application to be withdrawn."
+            "description": "Application identifier"
           }
         ],
         "responses": {
           "200": {
-            "description": "Details of the application for withdrawal.",
+            "description": "Details for withdrawing an application",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WithdrawApplicationViewModel"
+                  "$ref": "#/components/schemas/GetWithdrawApplicationQueryResult"
                 }
               }
             }
@@ -81,29 +82,29 @@
         }
       },
       "post": {
-        "operationId": "WithdrawApplication",
-        "summary": "Withdraw an application.",
+        "operationId": "withdrawApplicationPost",
+        "summary": "Submit withdraw request for an application",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PostWithdrawApplication"
+                "$ref": "#/components/schemas/PostWithdrawApplicationViewModel"
               }
             }
           }
         },
         "responses": {
-          "302": {
-            "description": "Redirect to view applications."
+          "204": {
+            "description": "Application withdrawn successfully"
           }
         }
       }
     },
     "/applications/{applicationId}/view": {
       "get": {
-        "operationId": "ViewApplication",
-        "summary": "View details of a specific application.",
+        "operationId": "viewApplication",
+        "summary": "View application details",
         "parameters": [
           {
             "name": "applicationId",
@@ -113,12 +114,12 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "ID of the application to be viewed."
+            "description": "Application identifier"
           }
         ],
         "responses": {
           "200": {
-            "description": "Details of the specific application.",
+            "description": "Application details",
             "content": {
               "application/json": {
                 "schema": {
@@ -132,8 +133,8 @@
     },
     "/applications/{applicationId}/delete": {
       "get": {
-        "operationId": "ConfirmDeleteApplication",
-        "summary": "Confirm application deletion.",
+        "operationId": "deleteApplicationGet",
+        "summary": "Get confirmation for deleting an application",
         "parameters": [
           {
             "name": "applicationId",
@@ -143,12 +144,12 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "ID of the application to be deleted."
+            "description": "Application identifier"
           }
         ],
         "responses": {
           "200": {
-            "description": "Details for confirming application deletion.",
+            "description": "Delete confirmation details",
             "content": {
               "application/json": {
                 "schema": {
@@ -160,8 +161,8 @@
         }
       },
       "post": {
-        "operationId": "DeleteApplication",
-        "summary": "Delete an application.",
+        "operationId": "deleteApplicationPost",
+        "summary": "Delete an application",
         "parameters": [
           {
             "name": "applicationId",
@@ -171,12 +172,12 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "ID of the application to be deleted."
+            "description": "Application identifier"
           }
         ],
         "responses": {
-          "302": {
-            "description": "Redirect to view applications."
+          "204": {
+            "description": "Application deleted successfully"
           }
         }
       }
@@ -184,60 +185,40 @@
   },
   "components": {
     "schemas": {
-      "WithdrawApplicationViewModel": {
+      "Address": {
         "type": "object",
         "properties": {
-          "applicationId": {
+          "addressLine1": {
             "type": "string",
-            "format": "uuid"
+            "nullable": true
           },
-          "advertTitle": {
-            "type": "string"
-          },
-          "employerName": {
-            "type": "string"
-          },
-          "submittedDate": {
+          "addressLine2": {
             "type": "string",
-            "format": "date-time"
+            "nullable": true
           },
-          "closesOnDate": {
+          "addressLine3": {
             "type": "string",
-            "format": "date"
+            "nullable": true
           },
-          "closesToday": {
-            "type": "boolean"
+          "addressLine4": {
+            "type": "string",
+            "nullable": true
           },
-          "closesTomorrow": {
-            "type": "boolean"
+          "postcode": {
+            "type": "string",
+            "nullable": true
           },
-          "isClosed": {
-            "type": "boolean"
+          "latitude": {
+            "type": "number",
+            "nullable": true
           },
-          "employmentWorkLocation": {
-            "type": "string"
+          "longitude": {
+            "type": "number",
+            "nullable": true
           }
         }
       },
-      "PostWithdrawApplication": {
-        "type": "object",
-        "properties": {
-          "applicationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "withdrawApplication": {
-            "type": "boolean"
-          },
-          "advertTitle": {
-            "type": "string"
-          },
-          "employerName": {
-            "type": "string"
-          }
-        }
-      },
-      "ViewApplicationsResponse": {
+      "GetIndexQueryResult": {
         "type": "object",
         "properties": {
           "applications": {
@@ -259,14 +240,12 @@
             "type": "string"
           },
           "vacancyReference": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "employerName": {
-            "type": "string"
-          },
-          "closingDate": {
             "type": "string",
-            "format": "date-time"
+            "nullable": true
           },
           "status": {
             "type": "string",
@@ -279,17 +258,65 @@
               "Expired"
             ]
           },
-          "workLocation": {
-            "type": "string"
-          },
-          "apprenticeshipType": {
-            "type": "string",
-            "enum": [
-              "Standard",
-              "Foundation"
-            ]
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
           }
         }
+      },
+      "GetWithdrawApplicationQueryResult": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "advertTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "employerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "submittedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "PostWithdrawApplicationViewModel": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "withdrawApplication": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "advertTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "employerName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "applicationId"
+        ]
       },
       "ApplicationViewModel": {
         "type": "object",
@@ -297,53 +324,6 @@
           "applicationId": {
             "type": "string",
             "format": "uuid"
-          },
-          "candidate": {
-            "$ref": "#/components/schemas/CandidateDetailsSection"
-          },
-          "applicationStatus": {
-            "type": "string",
-            "enum": [
-              "Draft",
-              "Submitted",
-              "Withdrawn",
-              "Successful",
-              "Unsuccessful",
-              "Expired"
-            ]
-          },
-          "vacancyDetails": {
-            "$ref": "#/components/schemas/VacancyDetailsSection"
-          }
-        }
-      },
-      "CandidateDetailsSection": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          }
-        }
-      },
-      "VacancyDetailsSection": {
-        "type": "object",
-        "properties": {
-          "employerName": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
           }
         }
       },
@@ -356,15 +336,19 @@
           },
           "applicationStartDate": {
             "type": "string",
-            "format": "date"
+            "format": "date-time"
           },
-          "vacancyTitle": {
-            "type": "string"
+          "apprenticeshipType": {
+            "type": "string",
+            "enum": [
+              "Standard",
+              "Foundation"
+            ]
           },
           "employerName": {
             "type": "string"
           },
-          "workLocation": {
+          "vacancyTitle": {
             "type": "string"
           }
         }

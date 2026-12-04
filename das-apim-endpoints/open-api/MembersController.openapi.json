@@ -1,28 +1,29 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Members API",
+    "title": "AdminAan Members API",
     "version": "1.0.0"
   },
   "paths": {
     "/Members": {
       "get": {
-        "summary": "Get members",
+        "summary": "Get a list of members",
         "operationId": "GetMembers",
         "parameters": [
           {
-            "name": "query",
-            "in": "query",
-            "description": "Query string parameters",
+            "name": "X-RequestedByMemberId",
+            "in": "header",
             "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The ID of the member making the request."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful retrieval of members",
             "content": {
               "application/json": {
                 "schema": {
@@ -36,33 +37,33 @@
     },
     "/Members/{memberId}/profile": {
       "get": {
-        "summary": "Get member profile",
+        "summary": "Get the profile of a specific member",
         "operationId": "GetMemberProfile",
         "parameters": [
           {
             "name": "memberId",
             "in": "path",
-            "description": "Member ID",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "ID of the member for which the profile is being requested."
           },
           {
             "name": "X-RequestedByMemberId",
             "in": "header",
-            "description": "Requested by member ID",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The ID of the member making the request."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful retrieval of the member profile",
             "content": {
               "application/json": {
                 "schema": {
@@ -76,32 +77,31 @@
     },
     "/Members/{memberId}/leaving": {
       "post": {
-        "summary": "Post member leaving",
+        "summary": "Mark a member as leaving",
         "operationId": "PostMemberLeaving",
         "parameters": [
           {
             "name": "memberId",
             "in": "path",
-            "description": "Member ID",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "ID of the member who is leaving."
           },
           {
             "name": "X-RequestedByMemberId",
             "in": "header",
-            "description": "Requested by member ID",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The ID of the member making the request."
           }
         ],
         "requestBody": {
-          "description": "Request body for posting member status",
           "required": true,
           "content": {
             "application/json": {
@@ -113,7 +113,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successfully marked member as leaving",
             "content": {
               "application/json": {
                 "schema": {
@@ -151,17 +151,6 @@
           }
         }
       },
-      "MemberSummary": {
-        "type": "object",
-        "properties": {
-          "FullName": {
-            "type": "string"
-          },
-          "Email": {
-            "type": "string"
-          }
-        }
-      },
       "GetMemberProfileQueryResult": {
         "type": "object",
         "properties": {
@@ -189,12 +178,7 @@
             "type": "string"
           },
           "UserType": {
-            "type": "string",
-            "enum": [
-              "Apprentice",
-              "Employer",
-              "Admin"
-            ]
+            "$ref": "#/components/schemas/MemberUserType"
           },
           "IsRegionalChair": {
             "type": "boolean"
@@ -222,6 +206,22 @@
             }
           }
         }
+      },
+      "PostMemberStatusModel": {
+        "type": "object",
+        "properties": {
+          "Reason": {
+            "type": "string"
+          },
+          "EffectiveDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "Reason",
+          "EffectiveDate"
+        ]
       },
       "GetMemberActivitiesResponse": {
         "type": "object",
@@ -286,6 +286,21 @@
           }
         }
       },
+      "MemberSummary": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "RegionName": {
+            "type": "string"
+          }
+        }
+      },
       "MemberProfile": {
         "type": "object",
         "properties": {
@@ -312,9 +327,12 @@
           }
         }
       },
-      "PostMemberStatusModel": {
-        "type": "object",
-        "additionalProperties": true
+      "MemberUserType": {
+        "type": "string",
+        "enum": [
+          "Apprentice",
+          "Employer"
+        ]
       },
       "Apprenticeship": {
         "type": "object",

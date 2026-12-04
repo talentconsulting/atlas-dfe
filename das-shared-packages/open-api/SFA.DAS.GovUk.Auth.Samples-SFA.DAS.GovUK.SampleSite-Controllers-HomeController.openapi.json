@@ -1,124 +1,133 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "SFA.DAS.GovUK.SampleSite API",
+    "title": "GovUK Sample Site API",
     "version": "1.0.0"
   },
   "paths": {
     "/": {
       "get": {
-        "operationId": "GetIndex",
-        "summary": "Redirects to home when authenticated or shows the index view.",
+        "operationId": "index",
+        "summary": "Retrieve the main page",
         "responses": {
-          "200": {
-            "description": "Index view displayed."
-          },
           "302": {
-            "description": "Redirect to home."
+            "description": "Redirects to the home page if the user is authenticated."
+          },
+          "200": {
+            "description": "View the main page."
           }
         }
       }
     },
     "/start": {
       "post": {
-        "operationId": "PostStart",
-        "summary": "Starts the session and redirects to home.",
+        "operationId": "start",
+        "summary": "Start the process and optionally suspend the user.",
+        "parameters": [
+          {
+            "name": "suspend",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirects to the home page after starting."
+          }
+        },
         "requestBody": {
           "required": true,
           "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "suspend": {
-                    "type": "boolean",
-                    "default": false
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "302": {
-            "description": "Redirect to home."
+            "application/x-www-form-urlencoded": {}
           }
         }
       }
     },
     "/home": {
       "get": {
-        "operationId": "GetHome",
-        "summary": "Displays the home view.",
+        "operationId": "home",
+        "summary": "Retrieve the home page.",
         "security": [
           {
-            "IsActiveAccount": []
+            "PolicyNames.IsActiveAccount": []
           }
         ],
         "responses": {
           "200": {
-            "description": "Home view displayed."
+            "description": "View the home page."
           }
         }
       }
     },
     "/account-details": {
       "get": {
-        "operationId": "GetAccountDetails",
-        "summary": "Displays account details.",
+        "operationId": "accountDetails",
+        "summary": "Retrieve account details.",
         "security": [
           {
-            "IsActiveAccount": []
+            "PolicyNames.IsActiveAccount": []
           }
         ],
         "responses": {
           "200": {
-            "description": "Account details view displayed."
+            "description": "View account details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDetails"
+                }
+              }
+            }
           }
         }
       }
     },
     "/active": {
       "get": {
-        "operationId": "GetActiveStatus",
-        "summary": "Displays the active status view.",
+        "operationId": "activeStatus",
+        "summary": "Check active session status.",
         "security": [
           {
-            "IsAuthenticated": []
+            "PolicyNames.IsAuthenticated": []
           }
         ],
         "responses": {
           "200": {
-            "description": "Active status view displayed."
+            "description": "View active session status."
           }
         }
       }
     },
     "/verified-account-details": {
       "get": {
-        "operationId": "GetVerifiedAccountDetails",
-        "summary": "Displays verified account details.",
+        "operationId": "verifiedAccountDetails",
+        "summary": "Retrieve verified account details.",
         "security": [
           {
-            "IsVerified": []
+            "PolicyNames.IsVerified": []
           }
         ],
         "responses": {
           "200": {
-            "description": "Verified account details view displayed."
+            "description": "View verified account details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDetails"
+                }
+              }
+            }
           }
         }
       }
     },
     "/explain-verify": {
       "get": {
-        "operationId": "GetExplainVerify",
-        "summary": "Displays an explanation view for verify identity.",
-        "security": [
-          {
-            "IsActiveAccount": []
-          }
-        ],
+        "operationId": "explainVerify",
+        "summary": "Explain the verify process.",
         "parameters": [
           {
             "name": "returnUrl",
@@ -130,95 +139,107 @@
             }
           }
         ],
+        "security": [
+          {
+            "PolicyNames.IsActiveAccount": []
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Explain verify view displayed."
+            "description": "View explanation of the verify process."
           }
         }
       },
       "post": {
-        "operationId": "PostExplainVerifyContinue",
-        "summary": "Redirects to the verify identity service.",
+        "operationId": "explainVerifyContinue",
+        "summary": "Continue from the explain verify process.",
+        "parameters": [
+          {
+            "name": "returnUrl",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "/"
+            }
+          }
+        ],
         "security": [
           {
-            "IsActiveAccount": []
+            "PolicyNames.IsActiveAccount": []
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "returnUrl": {
-                    "type": "string",
-                    "default": "/"
-                  }
-                }
-              }
-            }
+            "application/x-www-form-urlencoded": {}
           }
         },
         "responses": {
           "302": {
-            "description": "Redirect to verify identity service."
+            "description": "Redirects to the verify identity route."
           }
         }
       }
     },
     "/sign-out": {
       "get": {
-        "operationId": "GetSigningOut",
-        "summary": "Signs out the user and redirects to signed out view.",
+        "operationId": "signingOut",
+        "summary": "Sign out the user.",
         "responses": {
           "302": {
-            "description": "Redirect to signed out view."
+            "description": "Redirects user after signing out."
           }
         }
       }
     },
     "/user-signed-out": {
       "get": {
-        "operationId": "GetUserSignedOut",
-        "summary": "Displays the signed out view.",
+        "operationId": "userSignedOut",
+        "summary": "Retrieve the signed out page.",
         "responses": {
           "200": {
-            "description": "Signed out view displayed."
+            "description": "View the signed out page."
           }
         }
       }
     },
     "/user-suspended": {
       "get": {
-        "operationId": "GetUserSuspended",
-        "summary": "Displays the suspended view.",
+        "operationId": "userSuspended",
+        "summary": "Retrieve the suspended user page.",
         "responses": {
           "200": {
-            "description": "Suspended view displayed."
+            "description": "View the suspended user page."
           }
         }
       }
     }
   },
   "components": {
-    "securitySchemes": {
-      "IsAuthenticated": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "Required for endpoints protected by IsAuthenticated policy."
-      },
-      "IsActiveAccount": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "Required for endpoints protected by IsActiveAccount policy."
-      },
-      "IsVerified": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "Required for endpoints protected by IsVerified policy."
+    "schemas": {
+      "AccountDetails": {
+        "type": "object",
+        "description": "Details about the user's authenticated account.",
+        "additionalProperties": true
       }
     },
-    "schemas": {}
+    "securitySchemes": {
+      "PolicyNames.IsAuthenticated": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
+      },
+      "PolicyNames.IsActiveAccount": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
+      },
+      "PolicyNames.IsVerified": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
   }
 }

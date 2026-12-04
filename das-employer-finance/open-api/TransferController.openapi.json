@@ -1,38 +1,45 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Finance API",
+    "title": "SFA DAS Employer Finance API",
     "version": "1.0.0"
   },
   "paths": {
     "/api/accounts/{accountId}/transfer/connections": {
       "get": {
         "summary": "Get transfers by period end",
-        "description": "Fetch transfer connections for a specific account ID within a specified period end.",
+        "description": "Retrieve account transfer connections for a specific account and period end.",
         "parameters": [
           {
             "name": "accountId",
             "in": "path",
             "required": true,
-            "description": "Account ID for which the transfers are being fetched.",
             "schema": {
               "type": "integer",
               "format": "int64"
-            }
+            },
+            "description": "The unique identifier of the account."
           },
           {
             "name": "periodEnd",
             "in": "query",
             "required": true,
-            "description": "The period end for which the transfers are being fetched.",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The period end parameter to filter transfers."
+          }
+        ],
+        "security": [
+          {
+            "ApiRoles": [
+              "ReadAllEmployerAccountBalances"
+            ]
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response containing transfers.",
+            "description": "Successful response containing transfer data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42,7 +49,7 @@
             }
           },
           "400": {
-            "description": "Bad request. The 'periodEnd' query parameter is required.",
+            "description": "Bad request. The periodEnd query parameter is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -52,7 +59,7 @@
             }
           },
           "404": {
-            "description": "Not found. No transfers found for the provided accountId and periodEnd.",
+            "description": "No transfers found for the specified account and period end.",
             "content": {
               "application/json": {
                 "schema": {
@@ -61,16 +68,18 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Authorization": []
-          }
-        ]
+        }
       }
     }
   },
   "components": {
+    "securitySchemes": {
+      "ApiRoles": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization based on API roles."
+      }
+    },
     "schemas": {
       "TransferResponse": {
         "type": "object",
@@ -79,51 +88,18 @@
             "type": "array",
             "items": {
               "type": "object",
-              "properties": {
-                "transferId": {
-                  "type": "integer",
-                  "format": "int64"
-                },
-                "amount": {
-                  "type": "number",
-                  "format": "decimal"
-                },
-                "destinationAccountId": {
-                  "type": "integer",
-                  "format": "int64"
-                },
-                "periodEnd": {
-                  "type": "string"
-                }
-              }
+              "additionalProperties": true
             }
           }
-        },
-        "required": [
-          "accountTransfers"
-        ]
+        }
       },
       "ErrorResponse": {
         "type": "object",
         "properties": {
           "error": {
             "type": "string"
-          },
-          "message": {
-            "type": "string"
           }
-        },
-        "required": [
-          "error",
-          "message"
-        ]
-      }
-    },
-    "securitySchemes": {
-      "Authorization": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+        }
       }
     }
   }

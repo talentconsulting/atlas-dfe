@@ -1,15 +1,15 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "User Controller API",
-    "version": "1.0.0",
-    "description": "API endpoints for user management, including account creation, editing personal details, and account deletion."
+    "title": "Find an Apprenticeship Web API",
+    "description": "API for managing user accounts, their apprenticeships, and settings within the 'Find an Apprenticeship' web application.",
+    "version": "1.0.0"
   },
   "paths": {
     "/create-account": {
       "get": {
-        "operationId": "CreateAccount",
-        "summary": "Start the account creation process.",
+        "operationId": "GetCreateAccount",
+        "summary": "Start the account creation process",
         "parameters": [
           {
             "name": "returnUrl",
@@ -22,10 +22,10 @@
         ],
         "responses": {
           "200": {
-            "description": "Account creation page rendered."
+            "description": "Account creation page rendered"
           },
           "302": {
-            "description": "Redirect to another route if the account already exists."
+            "description": "Redirect to default service start route if the account is already created"
           }
         }
       }
@@ -33,31 +33,26 @@
     "/user-name": {
       "get": {
         "operationId": "GetUserName",
-        "summary": "Retrieve and view the user's name details.",
+        "summary": "Get user's name",
         "parameters": [
           {
             "name": "journeyPath",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "enum": [
-                "CreateAccount",
-                "ConfirmAccountDetails",
-                "Settings"
-              ]
+              "$ref": "#/components/schemas/UserJourneyPath"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "User name details page rendered."
+            "description": "Rendered view for user name input"
           }
         }
       },
       "post": {
-        "operationId": "UpdateUserName",
-        "summary": "Update the user's name.",
+        "operationId": "PostUserName",
+        "summary": "Submit and update user's name",
         "requestBody": {
           "required": true,
           "content": {
@@ -70,10 +65,7 @@
         },
         "responses": {
           "200": {
-            "description": "Name updated successfully."
-          },
-          "400": {
-            "description": "Validation errors occurred."
+            "description": "Successful name update"
           }
         }
       }
@@ -81,31 +73,26 @@
     "/date-of-birth": {
       "get": {
         "operationId": "GetDateOfBirth",
-        "summary": "Retrieve and view the user's date of birth.",
+        "summary": "Get user's date of birth",
         "parameters": [
           {
             "name": "journeyPath",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "enum": [
-                "CreateAccount",
-                "ConfirmAccountDetails",
-                "Settings"
-              ]
+              "$ref": "#/components/schemas/UserJourneyPath"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Date of birth page rendered."
+            "description": "Rendered view for date of birth input"
           }
         }
       },
       "post": {
-        "operationId": "UpdateDateOfBirth",
-        "summary": "Update the user's date of birth.",
+        "operationId": "PostDateOfBirth",
+        "summary": "Update user's date of birth",
         "requestBody": {
           "required": true,
           "content": {
@@ -118,10 +105,7 @@
         },
         "responses": {
           "200": {
-            "description": "Date of birth updated successfully."
-          },
-          "400": {
-            "description": "Validation errors occurred."
+            "description": "Successful date of birth update"
           }
         }
       }
@@ -129,7 +113,7 @@
     "/postcode-address": {
       "get": {
         "operationId": "GetPostcodeAddress",
-        "summary": "Retrieve and view the user's postcode and address.",
+        "summary": "Get user's postcode address",
         "parameters": [
           {
             "name": "postcode",
@@ -144,24 +128,19 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "enum": [
-                "CreateAccount",
-                "ConfirmAccountDetails",
-                "Settings"
-              ]
+              "$ref": "#/components/schemas/UserJourneyPath"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Address retrieval page rendered."
+            "description": "Rendered view for postcode address input"
           }
         }
       },
       "post": {
-        "operationId": "UpdatePostcodeAddress",
-        "summary": "Validate and redirect based on a postcode.",
+        "operationId": "PostPostcodeAddress",
+        "summary": "Submit user's postcode address",
         "requestBody": {
           "required": true,
           "content": {
@@ -174,10 +153,369 @@
         },
         "responses": {
           "200": {
-            "description": "Validation passed and redirection initiated."
+            "description": "Postcode address validated"
           },
           "400": {
-            "description": "Validation errors occurred."
+            "description": "Invalid postcode address"
+          }
+        }
+      }
+    },
+    "/select-address": {
+      "get": {
+        "operationId": "GetSelectAddress",
+        "summary": "Select address for the given postcode",
+        "parameters": [
+          {
+            "name": "postcode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "journeyPath",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserJourneyPath"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendered view for address selection"
+          },
+          "302": {
+            "description": "Redirect back to postcode input route if no postcode provided"
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostSelectAddress",
+        "summary": "Submit selected address",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectAddressViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Selected address successfully updated"
+          },
+          "400": {
+            "description": "Invalid address data"
+          }
+        }
+      }
+    },
+    "/enter-address": {
+      "get": {
+        "operationId": "GetEnterAddressManually",
+        "summary": "Manually enter address details",
+        "parameters": [
+          {
+            "name": "selectAddressPostcode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "journeyPath",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserJourneyPath"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendered view for manual address input"
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostEnterAddressManually",
+        "summary": "Submit manually entered address details",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnterAddressManuallyViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Manually entered address successfully updated"
+          }
+        }
+      }
+    },
+    "/phone-number": {
+      "get": {
+        "operationId": "GetPhoneNumber",
+        "summary": "Retrieve user's phone number",
+        "parameters": [
+          {
+            "name": "journeyPath",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserJourneyPath"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendered view for phone number input"
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostPhoneNumber",
+        "summary": "Submit user's phone number",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneNumberViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Phone number successfully updated"
+          }
+        }
+      }
+    },
+    "/notification-preferences": {
+      "get": {
+        "operationId": "GetNotificationPreferences",
+        "summary": "Get user's notification preferences",
+        "parameters": [
+          {
+            "name": "journeyPath",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserJourneyPath"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendered view for notification preferences input"
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostNotificationPreferences",
+        "summary": "Update notification preferences",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationPreferencesViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notification preferences successfully updated"
+          }
+        }
+      }
+    },
+    "/create-account/check-answers": {
+      "get": {
+        "operationId": "GetCheckAnswers",
+        "summary": "Review account details before confirmation",
+        "parameters": [
+          {
+            "name": "journeyPath",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserJourneyPath"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendered view for checking account details"
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostConfirmAccountDetails",
+        "summary": "Confirm account details",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmAccountDetailsViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirect to specified return URL or default service start."
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "operationId": "GetSettings",
+        "summary": "Retrieve user's account settings",
+        "responses": {
+          "200": {
+            "description": "User settings rendered"
+          }
+        }
+      }
+    },
+    "/saved-searches": {
+      "get": {
+        "operationId": "GetSavedSearches",
+        "summary": "Retrieve user's saved searches",
+        "parameters": [
+          {
+            "name": "deleted",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendered view of user's saved searches"
+          }
+        }
+      }
+    },
+    "/saved-searches/{savedSearchId}/delete": {
+      "get": {
+        "operationId": "GetConfirmDeleteSavedSearch",
+        "summary": "Confirm deletion of saved search",
+        "parameters": [
+          {
+            "name": "savedSearchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendered confirmation page for saved search deletion"
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostDeleteSavedSearch",
+        "summary": "Delete saved search",
+        "parameters": [
+          {
+            "name": "savedSearchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirects to saved searches page with confirmation"
+          }
+        }
+      }
+    },
+    "/confirm-account-deletion": {
+      "get": {
+        "operationId": "GetConfirmAccountDeletion",
+        "summary": "Render the confirmation page for account deletion",
+        "responses": {
+          "200": {
+            "description": "Rendered page for confirming account deletion"
+          }
+        }
+      }
+    },
+    "/account-deletion-withdraw-applications": {
+      "get": {
+        "operationId": "GetAccountDeletionApplicationsToWithdraw",
+        "summary": "Retrieve applications associated with account deletion",
+        "responses": {
+          "200": {
+            "description": "Account deletion applications withdrawn applications page"
+          }
+        }
+      }
+    },
+    "/account-delete": {
+      "get": {
+        "operationId": "GetAccountDelete",
+        "summary": "Show the account deletion page",
+        "parameters": [
+          {
+            "name": "journeyPath",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AccountDeletionViewModelRouthPath"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rendered account deletion view"
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostAccountDeletion",
+        "summary": "Process account deletion",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirects to sign-out route upon successful account deletion"
           }
         }
       }
@@ -185,67 +523,162 @@
   },
   "components": {
     "schemas": {
+      "UserJourneyPath": {
+        "type": "string",
+        "enum": [
+          "CreateAccount",
+          "ConfirmAccountDetails",
+          "SelectAddress",
+          "EnterAddressManually",
+          "PhoneNumber",
+          "Settings"
+        ]
+      },
+      "PhoneNumberViewModel": {
+        "type": "object",
+        "properties": {
+          "PhoneNumber": {
+            "type": "string"
+          },
+          "Postcode": {
+            "type": "string"
+          },
+          "JourneyPath": {
+            "$ref": "#/components/schemas/UserJourneyPath"
+          }
+        }
+      },
+      "NotificationPreferencesViewModel": {
+        "type": "object",
+        "properties": {
+          "UnfinishedApplicationReminders": {
+            "type": "boolean"
+          },
+          "JourneyPath": {
+            "$ref": "#/components/schemas/UserJourneyPath"
+          }
+        }
+      },
       "NameViewModel": {
         "type": "object",
         "properties": {
-          "firstName": {
+          "FirstName": {
             "type": "string"
           },
-          "lastName": {
+          "LastName": {
             "type": "string"
           },
-          "journeyPath": {
-            "type": "string",
-            "enum": [
-              "CreateAccount",
-              "ConfirmAccountDetails",
-              "Settings"
-            ]
+          "JourneyPath": {
+            "$ref": "#/components/schemas/UserJourneyPath"
           }
-        },
-        "required": [
-          "firstName",
-          "lastName"
-        ]
+        }
       },
       "DateOfBirthViewModel": {
         "type": "object",
         "properties": {
-          "dateOfBirth": {
+          "DateOfBirth": {
+            "type": "string"
+          },
+          "JourneyPath": {
+            "$ref": "#/components/schemas/UserJourneyPath"
+          }
+        }
+      },
+      "ConfirmAccountDetailsViewModel": {
+        "type": "object",
+        "properties": {
+          "FirstName": {
+            "type": "string"
+          },
+          "MiddleNames": {
+            "type": "string"
+          },
+          "LastName": {
+            "type": "string"
+          },
+          "PhoneNumber": {
+            "type": "string"
+          },
+          "DateOfBirth": {
             "type": "string",
             "format": "date"
           },
-          "journeyPath": {
-            "type": "string",
-            "enum": [
-              "CreateAccount",
-              "ConfirmAccountDetails",
-              "Settings"
-            ]
+          "EmailAddress": {
+            "type": "string"
+          },
+          "JourneyPath": {
+            "$ref": "#/components/schemas/UserJourneyPath"
           }
-        },
-        "required": [
-          "dateOfBirth"
-        ]
+        }
       },
       "PostcodeAddressViewModel": {
         "type": "object",
         "properties": {
-          "postcode": {
+          "Postcode": {
             "type": "string"
           },
-          "journeyPath": {
-            "type": "string",
-            "enum": [
-              "CreateAccount",
-              "ConfirmAccountDetails",
-              "Settings"
-            ]
+          "JourneyPath": {
+            "$ref": "#/components/schemas/UserJourneyPath"
           }
-        },
-        "required": [
-          "postcode"
+        }
+      },
+      "SelectAddressViewModel": {
+        "type": "object",
+        "properties": {
+          "Postcode": {
+            "type": "string"
+          },
+          "SelectedAddress": {
+            "type": "string"
+          },
+          "JourneyPath": {
+            "$ref": "#/components/schemas/UserJourneyPath"
+          }
+        }
+      },
+      "EnterAddressManuallyViewModel": {
+        "type": "object",
+        "properties": {
+          "SelectAddressPostcode": {
+            "type": "string"
+          },
+          "AddressLine1": {
+            "type": "string"
+          },
+          "AddressLine2": {
+            "type": "string"
+          },
+          "TownOrCity": {
+            "type": "string"
+          },
+          "County": {
+            "type": "string"
+          },
+          "Postcode": {
+            "type": "string"
+          },
+          "JourneyPath": {
+            "$ref": "#/components/schemas/UserJourneyPath"
+          }
+        }
+      },
+      "AccountDeletionViewModelRouthPath": {
+        "type": "string",
+        "enum": [
+          "ConfirmAccountDeletion",
+          "WithdrawApplications"
         ]
+      },
+      "AccountDeletionViewModel": {
+        "type": "object",
+        "properties": {
+          "Email": {
+            "type": "string"
+          },
+          "JourneyPath": {
+            "$ref": "#/components/schemas/AccountDeletionViewModelRouthPath"
+          }
+        }
       }
     }
   }

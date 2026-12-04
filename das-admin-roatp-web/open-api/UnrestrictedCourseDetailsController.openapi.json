@@ -1,13 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Unrestricted Course Details API",
+    "title": "UnrestrictedCourseDetailsController API",
     "version": "1.0.0"
   },
   "paths": {
     "/unrestricted-courses/{larsCode}": {
       "get": {
-        "summary": "Get Unrestricted Course Details",
+        "summary": "Get details of an unrestricted course",
         "operationId": "getUnrestrictedCourseDetails",
         "parameters": [
           {
@@ -16,31 +16,33 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "LARS code for the course"
           }
         ],
         "responses": {
           "200": {
-            "description": "The unrestricted course details were successfully retrieved.",
+            "description": "Successful operation",
             "content": {
               "text/html": {
-                "schema": {
-                  "type": "string",
-                  "description": "HTML view rendered for the unrestricted course details."
-                }
+                "description": "HTML response representing the course details view"
               }
             }
           },
           "404": {
-            "description": "Course details not found."
-          },
-          "302": {
-            "description": "Redirect to the restricted course details."
+            "description": "Course not found"
           }
-        }
+        },
+        "security": [
+          {
+            "rolesAuth": [
+              "RoatpAdminTeam"
+            ]
+          }
+        ]
       },
       "post": {
-        "summary": "Submit Restriction for a Course",
+        "summary": "Submit data for restricting a course",
         "operationId": "postRestrictCourse",
         "parameters": [
           {
@@ -49,10 +51,12 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "LARS code for the course"
           }
         ],
         "requestBody": {
+          "description": "Model containing the submission data for restricting a course",
           "required": true,
           "content": {
             "application/json": {
@@ -64,9 +68,16 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to the confirmation for restricting the course."
+            "description": "Redirect to confirmation route"
           }
-        }
+        },
+        "security": [
+          {
+            "rolesAuth": [
+              "RoatpAdminTeam"
+            ]
+          }
+        ]
       }
     }
   },
@@ -82,6 +93,20 @@
           "DisplayName": {
             "type": "string",
             "nullable": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "rolesAuth": {
+        "type": "oauth2",
+        "description": "Authorization with specific roles required",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://example.com/auth",
+            "scopes": {
+              "RoatpAdminTeam": "Access restricted to members of the RoatpAdminTeam"
+            }
           }
         }
       }

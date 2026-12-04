@@ -1,21 +1,19 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Preview Employer Agreement API",
+    "title": "Employer Agreement Preview API",
     "version": "1.0.0"
   },
   "paths": {
     "/agreements/preview": {
       "get": {
-        "operationId": "GetPreviewEmployerAgreement",
-        "summary": "Preview the employer agreement",
-        "description": "Fetches the details for previewing an employer agreement template.",
+        "summary": "Preview employer agreement templates",
+        "operationId": "previewEmployerAgreementTemplates",
         "parameters": [
           {
             "name": "legalEntityName",
             "in": "query",
             "required": true,
-            "description": "Encrypted name of the legal entity.",
             "schema": {
               "type": "string"
             }
@@ -24,7 +22,6 @@
             "name": "returnUrl",
             "in": "query",
             "required": true,
-            "description": "The URL to return to after previewing the agreement.",
             "schema": {
               "type": "string"
             }
@@ -32,37 +29,66 @@
         ],
         "responses": {
           "200": {
-            "description": "The view for the employer agreement preview was successfully returned.",
+            "description": "HTML rendering of the employer agreement preview",
             "content": {
               "text/html": {
                 "schema": {
-                  "type": "string",
-                  "description": "HTML view for the agreement preview."
+                  "type": "string"
                 }
               }
             }
-          },
-          "400": {
-            "description": "Bad request. The input parameters might be invalid."
-          },
-          "500": {
-            "description": "Internal server error."
           }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ]
+        }
       }
     }
   },
   "components": {
-    "schemas": {},
-    "securitySchemes": {
-      "BearerAuth": {
-        "type": "http",
-        "scheme": "bearer"
+    "schemas": {
+      "PreviewEmployerAgreementViewModel": {
+        "type": "object",
+        "properties": {
+          "ReturnUrl": {
+            "type": "string"
+          },
+          "Choice": {
+            "type": "string",
+            "nullable": true
+          },
+          "PreviouslySignedEmployerAgreement": {
+            "type": "string",
+            "nullable": true
+          },
+          "HasAcknowledgedAgreement": {
+            "type": "boolean"
+          },
+          "EmployerAgreement": {
+            "$ref": "#/components/schemas/EmployerAgreementView"
+          }
+        },
+        "required": [
+          "ReturnUrl",
+          "HasAcknowledgedAgreement",
+          "EmployerAgreement"
+        ]
+      },
+      "EmployerAgreementView": {
+        "type": "object",
+        "properties": {
+          "LegalEntityName": {
+            "type": "string"
+          },
+          "TemplateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "TemplatePartialViewName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "LegalEntityName",
+          "TemplatePartialViewName"
+        ]
       }
     }
   }

@@ -1,104 +1,118 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ServiceController API",
+    "title": "Service Controller API",
     "version": "1.0.0",
-    "description": "API for ServiceController in SFA DAS FAA Web application."
+    "description": "API for managing user sessions and account details in the SFA.DAS.FAA web application."
   },
   "paths": {
     "/signout": {
-      "post": {
-        "operationId": "signOut",
-        "summary": "Sign out user from the service.",
+      "get": {
         "tags": [
           "Service"
         ],
-        "parameters": [],
+        "operationId": "signout",
+        "summary": "Signs out the current user.",
         "responses": {
-          "302": {
-            "description": "User has been redirected after sign-out."
+          "200": {
+            "description": "Successful sign-out operation."
+          },
+          "401": {
+            "description": "Unauthorized user."
           }
         }
       }
     },
     "/service/signout": {
-      "post": {
-        "operationId": "serviceSignOut",
-        "summary": "Sign out user from the service endpoint.",
+      "get": {
         "tags": [
           "Service"
         ],
-        "parameters": [],
+        "operationId": "serviceSignOut",
+        "summary": "Service-specific sign-out.",
         "responses": {
-          "302": {
-            "description": "User has been redirected after service sign-out."
+          "200": {
+            "description": "Service-specific sign-out success."
+          },
+          "401": {
+            "description": "Unauthorized user."
           }
         }
       }
     },
     "/signin": {
-      "post": {
-        "operationId": "signIn",
-        "summary": "Sign in user with the given query parameter value.",
+      "get": {
         "tags": [
           "Service"
         ],
+        "operationId": "signin",
+        "summary": "Signs in a user based on provided query values.",
         "parameters": [
           {
             "name": "signInValue",
             "in": "query",
             "required": true,
+            "description": "Encoded sign-in value.",
             "schema": {
               "type": "string"
-            },
-            "description": "Protected value for signing in."
+            }
           }
         ],
         "responses": {
-          "302": {
-            "description": "Redirects user upon successful sign-in."
+          "200": {
+            "description": "Success redirect after sign-in."
+          },
+          "400": {
+            "description": "Bad request due to invalid parameters."
           }
-        }
+        },
+        "security": [
+          {
+            "PolicyNames_IsFaaUser": []
+          }
+        ]
       }
     },
     "/account-unavailable": {
       "get": {
-        "operationId": "accountUnavailable",
-        "summary": "Indicates account unavailability.",
         "tags": [
           "Service"
         ],
+        "operationId": "accountUnavailable",
+        "summary": "Handles unavailable accounts.",
         "responses": {
           "200": {
-            "description": "Page displayed for unavailable accounts."
+            "description": "View of account unavailable reason."
           }
-        }
+        },
+        "security": [
+          {
+            "PolicyNames_IsAuthenticated": []
+          }
+        ]
       }
     },
     "/account-details": {
       "get": {
-        "operationId": "getAccountDetails",
-        "summary": "Fetch account details for a user.",
         "tags": [
-          "Service"
+          "StubDevelopment"
         ],
+        "operationId": "getAccountDetails",
+        "summary": "Returns account details.",
         "parameters": [
           {
             "name": "returnUrl",
             "in": "query",
-            "required": true,
+            "required": false,
+            "description": "Optional return URL.",
             "schema": {
               "type": "string"
-            },
-            "description": "Return URL."
+            }
           }
         ],
         "responses": {
-          "404": {
-            "description": "Not Found if in a production environment."
-          },
           "200": {
-            "description": "Returns account details view.",
+            "description": "Returns account details view for environments except production.",
             "content": {
               "application/json": {
                 "schema": {
@@ -106,68 +120,66 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Resource not found in the production environment."
           }
         }
       },
       "post": {
-        "operationId": "updateAccountDetails",
-        "summary": "Update account details.",
         "tags": [
-          "Service"
+          "StubDevelopment"
         ],
+        "operationId": "postAccountDetails",
+        "summary": "Creates stub authentication credentials.",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StubAuthenticationViewModel"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
-          "404": {
-            "description": "Not Found if in a production environment."
+          "200": {
+            "description": "Stub sign-in processing succeeded."
           },
-          "302": {
-            "description": "Redirects to the signed-in route."
+          "404": {
+            "description": "Creates stub user credentials rejected for production environment."
           }
         }
       }
     },
     "/Stub-Auth": {
       "get": {
-        "operationId": "stubSignedIn",
-        "summary": "Indicate user is signed in under stub authentication.",
         "tags": [
-          "Service"
+          "StubDevelopment"
         ],
+        "operationId": "stubSignedIn",
+        "summary": "View Stub User environment.",
         "parameters": [
           {
             "name": "returnUrl",
             "in": "query",
-            "required": true,
+            "required": false,
+            "description": "Optional stub redirection URL.",
             "schema": {
               "type": "string"
-            },
-            "description": "Return URL."
+            }
           }
         ],
         "responses": {
-          "404": {
-            "description": "Not Found if in a production environment."
-          },
           "200": {
-            "description": "Returns Stub Signed-in View.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AccountStubViewModel"
-                }
-              }
-            }
+            "description": "Processed PASSED."
           }
-        }
+        },
+        "security": [
+          {
+            "PolicyNames_IsAuthenticated": []
+          }
+        ]
       }
     }
   },
@@ -178,30 +190,40 @@
         "properties": {
           "MobilePhone": {
             "type": "integer",
-            "description": "User's mobile phone number."
+            "format": "int64",
+            "description": "Mobile phone number."
           },
           "ReturnUrl": {
             "type": "string",
-            "description": "Return URL after authentication."
+            "description": "URL to return to after authentication."
           }
         }
       },
-      "AccountStubViewModel": {
+      "Location": {
         "type": "object",
         "properties": {
-          "Email": {
-            "type": "string",
-            "description": "User email address."
+          "Lat": {
+            "type": "number",
+            "format": "double"
           },
-          "Id": {
-            "type": "string",
-            "description": "User identifier."
+          "Lon": {
+            "type": "number",
+            "format": "double"
           },
-          "ReturnUrl": {
-            "type": "string",
-            "description": "Return URL after authentication."
+          "LocationName": {
+            "type": "string"
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "PolicyNames_IsFaaUser": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "PolicyNames_IsAuthenticated": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

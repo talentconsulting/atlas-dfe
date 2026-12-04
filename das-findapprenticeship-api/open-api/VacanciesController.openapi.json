@@ -1,0 +1,271 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Find Apprenticeship API",
+    "version": "1.0"
+  },
+  "paths": {
+    "/api/Vacancies/{vacancyReference}": {
+      "get": {
+        "operationId": "getVacancyByReference",
+        "parameters": [
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Reference identifier for the vacancy"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vacancy details retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApprenticeshipVacancyResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vacancy not found"
+          }
+        }
+      }
+    },
+    "/api/Vacancies": {
+      "post": {
+        "operationId": "getVacanciesByReferences",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetVacanciesByReferenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vacancy details retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApprenticeshipVacanciesByReferenceApiResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "searchVacancies",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SearchVacancyRequestParams"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vacancies search results returned successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ApprenticeshipSearchResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApprenticeshipSearchResponseWithDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid search request parameters"
+          }
+        }
+      }
+    },
+    "/api/Vacancies/count": {
+      "get": {
+        "operationId": "getVacancyCount",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SearchVacancyTotalRequestParams"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Total count of vacancies retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCountApprenticeshipVacanciesResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error during count retrieval"
+          }
+        }
+      }
+    },
+    "/api/Vacancies/statistics": {
+      "get": {
+        "operationId": "getSearchIndexStatistics",
+        "responses": {
+          "200": {
+            "description": "Search index statistics retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSearchIndexStatisticsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetApprenticeshipVacancyResponse": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string"
+          },
+          "AnonymousEmployerName": {
+            "type": "string"
+          },
+          "ApprenticeshipLevel": {
+            "type": "string"
+          },
+          "ApprenticeshipType": {
+            "$ref": "#/components/schemas/ApprenticeshipTypes"
+          },
+          "Category": {
+            "type": "string"
+          },
+          "CategoryCode": {
+            "type": "string"
+          },
+          "ClosingDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "EmployerName": {
+            "type": "string"
+          },
+          "FrameworkLarsCode": {
+            "type": "string"
+          },
+          "HoursPerWeek": {
+            "type": "number"
+          },
+          "IsDisabilityConfident": {
+            "type": "boolean"
+          },
+          "IsEmployerAnonymous": {
+            "type": "boolean"
+          },
+          "IsPositiveAboutDisability": {
+            "type": "boolean"
+          },
+          "Location": {
+            "$ref": "#/components/schemas/GeoPoint"
+          },
+          "NumberOfPositions": {
+            "type": "integer"
+          },
+          "PostedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ProviderName": {
+            "type": "string"
+          },
+          "StandardLarsCode": {
+            "type": "integer"
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "VacancyReference": {
+            "type": "string"
+          },
+          "WageAmount": {
+            "type": "number"
+          }
+        }
+      },
+      "GetVacanciesByReferenceRequest": {
+        "type": "object",
+        "properties": {
+          "VacancyReferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GetApprenticeshipVacanciesByReferenceApiResponse": {
+        "type": "object",
+        "properties": {
+          "ApprenticeshipVacancies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprenticeshipVacanciesSchema"
+            }
+          }
+        }
+      },
+      "GetCountApprenticeshipVacanciesResponse": {
+        "type": "object",
+        "properties": {
+          "TotalVacancies": {
+            "type": "integer"
+          }
+        }
+      },
+      "ApprenticeshipVacancyItem": {
+        "type": "object"
+      },
+      "SearchVacancyRequestParams": {
+        "type": "object",
+        "properties": {}
+      },
+      "ApprenticeshipSearchResponse": {
+        "type": "object",
+        "properties": {
+          "ApprenticeshipVacanciesResponse": {
+            "$ref": "Obj"
+          }
+        }
+      },
+      "ApprenticeshipTypes": {
+        "type": "string",
+        "enum": [
+          "Standard"
+        ]
+      }
+    }
+  }
+}

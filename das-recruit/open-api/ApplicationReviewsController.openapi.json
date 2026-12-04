@@ -5,7 +5,7 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/unsuccessful": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/application-reviews/unsuccessful": {
       "get": {
         "operationId": "GetApplicationReviewsToUnsuccessful",
         "parameters": [
@@ -29,6 +29,7 @@
           {
             "name": "sortColumn",
             "in": "query",
+            "required": false,
             "schema": {
               "$ref": "#/components/schemas/SortColumn"
             }
@@ -36,6 +37,7 @@
           {
             "name": "sortOrder",
             "in": "query",
+            "required": false,
             "schema": {
               "$ref": "#/components/schemas/SortOrder"
             }
@@ -43,7 +45,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful retrieval of application reviews to unsuccessful view model.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -68,15 +70,12 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to feedback page."
-          },
-          "400": {
-            "description": "Validation error."
+            "description": "Redirect response to another route"
           }
         }
       }
     },
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/unsuccessful-feedback": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/application-reviews/unsuccessful-feedback": {
       "get": {
         "operationId": "GetApplicationReviewsFeedback",
         "parameters": [
@@ -100,7 +99,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful retrieval of application reviews feedback data.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -125,10 +124,7 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to vacancy management or archive vacancy page."
-          },
-          "400": {
-            "description": "Validation error."
+            "description": "Redirect response to another route"
           }
         }
       }
@@ -168,15 +164,15 @@
             "type": "string",
             "format": "uuid"
           },
-          "SortColumn": {
-            "$ref": "#/components/schemas/SortColumn"
-          },
-          "SortOrder": {
-            "$ref": "#/components/schemas/SortOrder"
-          },
           "VacancyReference": {
             "type": "integer",
             "format": "int64"
+          },
+          "VacancyApplications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyApplication"
+            }
           },
           "ApplicationsToUnsuccessful": {
             "type": "array",
@@ -185,44 +181,22 @@
               "format": "uuid"
             }
           },
-          "VacancyApplications": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/VacancyApplication"
-            }
-          },
           "PositionsFilledBannerHeader": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "PositionsFilledBannerBody": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "CanShowPositionsFilledBanner": {
             "type": "boolean"
           },
-          "CanShowCandidateAppliedLocations": {
-            "type": "boolean"
-          }
-        }
-      },
-      "ApplicationReviewsFeedbackViewModel": {
-        "type": "object",
-        "properties": {
-          "EmployerAccountId": {
-            "type": "string"
+          "SortColumn": {
+            "$ref": "#/components/schemas/SortColumn"
           },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "CandidateFeedback": {
-            "type": "string"
-          },
-          "ApplicationsToUnsuccessful": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/VacancyApplication"
-            }
+          "SortOrder": {
+            "$ref": "#/components/schemas/SortOrder"
           }
         }
       },
@@ -240,40 +214,17 @@
             "type": "string",
             "format": "uuid"
           },
-          "FirstName": {
-            "type": "string"
-          },
-          "LastName": {
-            "type": "string"
-          },
-          "DateOfBirth": {
-            "type": "string",
-            "format": "date-time"
-          },
           "ApplicationReviewId": {
             "type": "string",
             "format": "uuid"
           },
-          "DisabilityStatus": {
-            "$ref": "#/components/schemas/ApplicationReviewDisabilityStatus"
-          },
-          "IsWithdrawn": {
-            "type": "boolean"
-          },
-          "DateSharedWithEmployer": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "ReviewedDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "CandidateFeedback": {
-            "type": "string"
-          },
           "VacancyReference": {
             "type": "integer",
             "format": "int64"
+          },
+          "CandidateFeedback": {
+            "type": "string",
+            "nullable": true
           },
           "CandidateAppliedLocations": {
             "type": "array",
@@ -299,14 +250,33 @@
           "AllShared"
         ]
       },
-      "ApplicationReviewDisabilityStatus": {
-        "type": "string",
-        "enum": [
-          "Unknown",
-          "No",
-          "PreferNotToSay",
-          "Yes"
-        ]
+      "ApplicationReviewsFeedbackViewModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "CandidateFeedback": {
+            "type": "string",
+            "nullable": false
+          },
+          "ApplicationsToUnsuccessful": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyApplication"
+            }
+          },
+          "Outcome": {
+            "$ref": "#/components/schemas/ApplicationReviewStatus"
+          },
+          "IsMultipleApplications": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }

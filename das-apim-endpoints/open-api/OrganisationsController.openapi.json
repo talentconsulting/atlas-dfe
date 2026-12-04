@@ -1,15 +1,43 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AdminRoatp",
-    "version": "1.0.0",
-    "description": "API endpoints for managing organisations in the AdminRoatp system."
+    "title": "Organisations API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/Organisations": {
+    "/organisations": {
+      "get": {
+        "summary": "Retrieve all organisations",
+        "operationId": "getOrganisations",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOrganisationsQueryResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "summary": "Create a new organisation",
-        "operationId": "PostOrganisation",
+        "operationId": "postOrganisation",
         "requestBody": {
           "required": true,
           "content": {
@@ -22,31 +50,32 @@
         },
         "responses": {
           "201": {
-            "description": "Organisation created successfully"
+            "description": "Created"
           },
           "400": {
-            "description": "Invalid request"
+            "description": "Bad Request"
           }
         }
       }
     },
-    "/Organisations/{ukprn}": {
+    "/organisations/{ukprn}": {
       "get": {
-        "summary": "Get a specific organisation by UKPRN",
-        "operationId": "GetOrganisation",
+        "summary": "Retrieve an organisation by UKPRN",
+        "operationId": "getOrganisation",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Organisation retrieved successfully",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -59,7 +88,7 @@
             "description": "Organisation not found"
           },
           "400": {
-            "description": "Invalid request",
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -74,21 +103,22 @@
         }
       },
       "patch": {
-        "summary": "Update organisation fields using JSON-Patch",
-        "operationId": "PatchOrganisation",
+        "summary": "Update an organisation using JSON patch",
+        "operationId": "patchOrganisation",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
             "name": "X-RequestingUserId",
             "in": "header",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -96,7 +126,7 @@
           {
             "name": "X-RequestingUserName",
             "in": "header",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -107,35 +137,44 @@
           "content": {
             "application/json-patch+json": {
               "schema": {
-                "$ref": "#/components/schemas/JsonPatchDocument_PatchOrganisationModel"
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object"
               }
             }
           }
         },
         "responses": {
           "204": {
-            "description": "Organisation updated successfully"
+            "description": "No Content"
           }
         }
       }
     },
-    "/Organisations/{ukprn}/ukrlp-data": {
+    "/organisations/{ukprn}/ukrlp-data": {
       "get": {
-        "summary": "Get UKRLP data for a specific organisation",
-        "operationId": "GetUkrlp",
+        "summary": "Retrieve UKRLP data for an organisation",
+        "operationId": "getUkrlp",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "UKRLP data retrieved successfully",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -168,7 +207,8 @@
         "type": "object",
         "properties": {
           "ukprn": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int32"
           },
           "legalName": {
             "type": "string"
@@ -183,25 +223,30 @@
             "format": "uuid"
           },
           "ukprn": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int32"
           },
           "legalName": {
             "type": "string"
           },
           "tradingName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "companyNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "charityNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "providerType": {
             "$ref": "#/components/schemas/ProviderType"
           },
           "organisationTypeId": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int32"
           },
           "organisationType": {
             "type": "string"
@@ -211,21 +256,32 @@
           },
           "applicationDeterminedDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "removedReasonId": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           },
           "removedReason": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
+          },
+          "removedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           },
           "startDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "lastUpdatedDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "allowedCourseTypes": {
             "type": "array",
@@ -235,50 +291,24 @@
           }
         }
       },
-      "AllowedCourseTypeModel": {
-        "type": "object",
-        "properties": {
-          "courseType": {
-            "$ref": "#/components/schemas/CourseType"
-          },
-          "isRestricted": {
-            "type": "boolean"
-          },
-          "restrictedCount": {
-            "type": "integer"
-          },
-          "allowedCount": {
-            "type": "integer"
-          }
-        }
-      },
-      "CourseType": {
-        "type": "string",
-        "enum": [
-          "Apprenticeship",
-          "ShortCourse"
-        ]
-      },
-      "ProviderType": {
-        "type": "string"
-      },
-      "OrganisationStatus": {
-        "type": "string"
-      },
       "GetUkrlpQueryResult": {
         "type": "object",
         "properties": {
           "legalName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "tradingName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "charityNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "companyNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -286,25 +316,30 @@
         "type": "object",
         "properties": {
           "ukprn": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int32"
           },
           "legalName": {
             "type": "string"
           },
           "tradingName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "companyNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "charityNumber": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "providerType": {
             "$ref": "#/components/schemas/ProviderType"
           },
           "organisationTypeId": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int32"
           },
           "requestingUserId": {
             "type": "string"
@@ -320,33 +355,50 @@
           }
         }
       },
-      "JsonPatchDocument_PatchOrganisationModel": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "op": {
-              "type": "string",
-              "enum": [
-                "add",
-                "remove",
-                "replace",
-                "move",
-                "copy",
-                "test"
-              ]
-            },
-            "path": {
-              "type": "string"
-            },
-            "value": {
-              "type": "any"
-            },
-            "from": {
-              "type": "string"
-            }
+      "ProviderType": {
+        "type": "string",
+        "enum": [
+          "Apprenticeship",
+          "ShortCourse"
+        ]
+      },
+      "OrganisationStatus": {
+        "type": "string",
+        "enum": [
+          "Active",
+          "Inactive",
+          "Removed",
+          "Pending"
+        ]
+      },
+      "AllowedCourseTypeModel": {
+        "type": "object",
+        "properties": {
+          "courseType": {
+            "$ref": "#/components/schemas/CourseType"
+          },
+          "isRestricted": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "restrictedCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "allowedCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         }
+      },
+      "CourseType": {
+        "type": "string",
+        "enum": [
+          "Apprenticeship",
+          "ShortCourse"
+        ]
       }
     }
   }

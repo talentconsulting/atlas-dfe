@@ -3,83 +3,77 @@
   "info": {
     "title": "Add Allowed Course API",
     "version": "1.0.0",
-    "description": "API for managing allowed courses for restricted providers."
+    "description": "API for managing allowed courses for providers."
   },
   "paths": {
     "/providers/{ukprn}/{routeLearningType}/allowed-courses/add": {
       "get": {
-        "summary": "Retrieve the add allowed course page for a restricted provider.",
-        "operationId": "GetAddAllowedCoursePage",
+        "operationId": "GetAddAllowedCourseView",
+        "summary": "Retrieve the form view to add an allowed course for a provider.",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
+            "description": "Unique Provider Reference Number",
             "schema": {
               "type": "integer",
-              "description": "The UKPRN of the provider"
+              "format": "int32"
             }
           },
           {
             "name": "routeLearningType",
             "in": "path",
             "required": true,
+            "description": "Type of learning route",
             "schema": {
-              "type": "string",
-              "enum": [
-                "Apprenticeship",
-                "ApprenticeshipUnit"
-              ],
-              "description": "The type of route learning qualification."
+              "$ref": "#/components/schemas/RouteLearningType"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "View containing the form for adding an allowed course.",
             "content": {
               "text/html": {
-                "example": "<html>...</html>"
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
           "404": {
-            "description": "Not Found - Route Learning Type or Organisation is not valid."
+            "description": "Resource not found, either due to an invalid route learning type or unknown provider."
           },
           "302": {
-            "description": "Redirect - If the provider is not restricted, redirects to another route."
+            "description": "Redirects to restricted apprenticeships route for unrestricted providers."
           }
         },
-        "security": [
-          {
-            "BearerAuth": []
-          }
+        "tags": [
+          "AllowedCourses"
         ]
       },
       "post": {
-        "summary": "Add a course to the allowed list for a restricted provider.",
-        "operationId": "PostAddAllowedCourse",
+        "operationId": "SubmitAddAllowedCourse",
+        "summary": "Submit data to add an allowed course for a provider.",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
+            "description": "Unique Provider Reference Number",
             "schema": {
               "type": "integer",
-              "description": "The UKPRN of the provider."
+              "format": "int32"
             }
           },
           {
             "name": "routeLearningType",
             "in": "path",
             "required": true,
+            "description": "Type of learning route",
             "schema": {
-              "type": "string",
-              "enum": [
-                "Apprenticeship",
-                "ApprenticeshipUnit"
-              ],
-              "description": "The type of route learning qualification."
+              "$ref": "#/components/schemas/RouteLearningType"
             }
           }
         ],
@@ -90,36 +84,51 @@
               "schema": {
                 "$ref": "#/components/schemas/AddAllowedCourseSubmitModel"
               }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AddAllowedCourseSubmitModel"
+              }
             }
           }
         },
         "responses": {
-          "200": {
-            "description": "Course successfully added to the allowed list."
+          "302": {
+            "description": "Redirects to the allowed courses route for the provider and learning type."
           },
           "404": {
-            "description": "Not Found - Either the course or provider is not valid."
-          },
-          "302": {
-            "description": "Redirect - Successful addition triggers a redirect."
+            "description": "Course not found or resource not located."
           },
           "400": {
-            "description": "Bad Request - Validation failed for the submitted data.",
+            "description": "Validation failure for the submitted data.",
             "content": {
               "application/json": {
-                "example": {
-                  "errors": [
-                    "Validation error details."
-                  ]
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "type": "string",
+                        "description": "Validation error message."
+                      },
+                      "fieldName": {
+                        "type": "string",
+                        "description": "Field associated with the error."
+                      }
+                    },
+                    "required": [
+                      "error",
+                      "fieldName"
+                    ]
+                  }
                 }
               }
             }
           }
         },
-        "security": [
-          {
-            "BearerAuth": []
-          }
+        "tags": [
+          "AllowedCourses"
         ]
       }
     }
@@ -132,16 +141,17 @@
           "SelectedLarsCode": {
             "type": "string",
             "nullable": true,
-            "description": "The LARS code of the course."
+            "description": "The LARS code of the course to add."
           }
-        },
-        "additionalProperties": false
-      }
-    },
-    "securitySchemes": {
-      "BearerAuth": {
-        "type": "http",
-        "scheme": "bearer"
+        }
+      },
+      "RouteLearningType": {
+        "type": "string",
+        "enum": [
+          "Apprenticeship",
+          "ApprenticeshipUnit"
+        ],
+        "description": "Enum representing the learning types: Apprenticeship and Apprenticeship unit."
       }
     }
   }

@@ -7,11 +7,8 @@
   "paths": {
     "/employer-funding-projection/{accountId}/funding-projection": {
       "post": {
+        "summary": "Post Employer Funding Projection",
         "operationId": "PostEmployerFundingProjection",
-        "summary": "Get employer funding projection",
-        "tags": [
-          "Funding Projection"
-        ],
         "parameters": [
           {
             "name": "accountId",
@@ -35,11 +32,40 @@
         },
         "responses": {
           "200": {
-            "description": "Funding projection successfully retrieved",
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EstimatesTimeline"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/employer-funding-projection/{accountId}/funding-projection/months": {
+      "get": {
+        "summary": "Get Projection Months",
+        "operationId": "GetProjectionMonths",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectionMonthsResponse"
                 }
               }
             }
@@ -63,69 +89,44 @@
           },
           "CurrentLevyFunds": {
             "type": "number",
-            "format": "decimal",
-            "default": 0.0
+            "default": 0
           },
           "HistoricLevyIn": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LevyInMonthSummary"
-            },
-            "default": []
+            }
           },
           "LevyFundsInForExpiry": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CalendarPeriodAmount"
-            },
-            "default": []
+            }
           },
           "PaymentFundsOutForExpiry": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CalendarPeriodAmount"
-            },
-            "default": []
+            }
           },
           "LongTermExpiredFunds": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CalendarPeriodAmount"
-            },
-            "default": []
+            }
           },
           "ShortTermExpiredFunds": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CalendarPeriodAmount"
-            },
-            "default": []
+            }
           },
           "CurrentPayments": {
             "$ref": "#/components/schemas/CollectionPeriodPayments"
-          }
-        }
-      },
-      "EstimatesTimeline": {
-        "type": "object",
-        "properties": {
-          "AccountId": {
-            "type": "integer",
-            "format": "int64"
           },
-          "TotalEstimatedCommitedCost": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "TotalEstimatedCommitedTransferCost": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "Projections": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MonthlyFundingBreakdown"
-            }
+          "TriggerRefresh": {
+            "type": "boolean",
+            "default": true
           }
         }
       },
@@ -137,8 +138,7 @@
             "format": "date"
           },
           "Amount": {
-            "type": "number",
-            "format": "decimal"
+            "type": "number"
           }
         }
       },
@@ -152,8 +152,7 @@
             "type": "integer"
           },
           "Amount": {
-            "type": "number",
-            "format": "decimal"
+            "type": "number"
           }
         }
       },
@@ -169,7 +168,11 @@
               "$ref": "#/components/schemas/CollectionPeriodPaymentTotal"
             }
           }
-        }
+        },
+        "required": [
+          "PeriodEndCompleted",
+          "Payments"
+        ]
       },
       "CollectionPeriodPaymentTotal": {
         "type": "object",
@@ -181,29 +184,58 @@
             "$ref": "#/components/schemas/TransactionType"
           },
           "Amount": {
-            "type": "number",
-            "format": "decimal"
+            "type": "number"
           }
         }
       },
       "FundingSource": {
-        "type": "string",
+        "type": "integer",
         "enum": [
-          "Levy",
-          "CoInvestedSfa",
-          "CoInvestedEmployer",
-          "FullyFundedSfa",
-          "LevyTransfer"
-        ]
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "description": "1 - Levy, 2 - CoInvestedSFA, 3 - CoInvestedEmployer, 4 - FullyFundedSFA, 5 - LevyTransfer"
       },
       "TransactionType": {
-        "type": "string",
+        "type": "integer",
         "enum": [
-          "Learning",
-          "Completion",
-          "Balancing",
-          "Milestone1"
+          1,
+          2,
+          3,
+          17
         ]
+      },
+      "EstimatesTimeline": {
+        "type": "object",
+        "properties": {
+          "AccountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TotalEstimatedCommitedCost": {
+            "type": "number"
+          },
+          "TotalEstimatedCommitedTransferCost": {
+            "type": "number"
+          },
+          "Projections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthlyFundingBreakdown"
+            }
+          },
+          "LastSuccessfulImportDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "DateEstimateEntersCoinvestment": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "MonthlyFundingBreakdown": {
         "type": "object",
@@ -219,12 +251,14 @@
             "type": "integer"
           },
           "ClosingBalance": {
-            "type": "number",
-            "format": "decimal"
+            "type": "number"
           },
           "CoInvestmentCosts": {
             "type": "number",
-            "format": "decimal"
+            "nullable": true
+          },
+          "DfeCoInvestmentCost": {
+            "type": "number"
           },
           "LevyInSummary": {
             "$ref": "#/components/schemas/LevyInSummary"
@@ -237,40 +271,42 @@
       "LevyOutSummary": {
         "type": "object",
         "properties": {
+          "Total": {
+            "type": "number"
+          },
           "CommittedLearnerCost": {
-            "type": "number",
-            "format": "decimal",
-            "default": 0.0
+            "type": "number"
           },
           "CommittedLearnerFinalPaymentCost": {
-            "type": "number",
-            "format": "decimal",
-            "default": 0.0
+            "type": "number"
           },
           "CommittedTransferOut": {
-            "type": "number",
-            "format": "decimal",
-            "default": 0.0
+            "type": "number"
           },
           "CommittedTransferOutFinalPaymentCost": {
-            "type": "number",
-            "format": "decimal",
-            "default": 0.0
+            "type": "number"
           },
           "ExpiredLevy": {
-            "type": "number",
-            "format": "decimal",
-            "default": 0.0
+            "type": "number"
           }
         }
       },
       "LevyInSummary": {
         "type": "object",
         "properties": {
+          "Total": {
+            "type": "number"
+          },
           "LevyIn": {
-            "type": "number",
-            "format": "decimal",
-            "default": 0.0
+            "type": "number"
+          }
+        }
+      },
+      "ProjectionMonthsResponse": {
+        "type": "object",
+        "properties": {
+          "Months": {
+            "type": "integer"
           }
         }
       }

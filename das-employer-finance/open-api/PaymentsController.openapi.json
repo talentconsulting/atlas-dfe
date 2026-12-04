@@ -7,8 +7,7 @@
   "paths": {
     "/api/payments/staging": {
       "post": {
-        "operationId": "bulkPaymentsIngest",
-        "summary": "Ingest multiple staged payments.",
+        "operationId": "BulkPaymentsIngest",
         "requestBody": {
           "required": true,
           "content": {
@@ -21,7 +20,7 @@
         },
         "responses": {
           "400": {
-            "description": "Bad Request. Payments payload is required or validation errors occurred.",
+            "description": "Bad Request - Validation errors or no payments provided",
             "content": {
               "application/json": {
                 "schema": {
@@ -32,7 +31,7 @@
             }
           },
           "409": {
-            "description": "Conflict. Payments could not be ingested due to conflicts.",
+            "description": "Conflict - Conflicting payment IDs",
             "content": {
               "application/json": {
                 "schema": {
@@ -41,7 +40,8 @@
                     "paymentIds": {
                       "type": "array",
                       "items": {
-                        "type": "string"
+                        "type": "string",
+                        "format": "uuid"
                       }
                     }
                   }
@@ -50,25 +50,38 @@
             }
           },
           "500": {
-            "description": "Internal Server Error. Unexpected error staging payments."
+            "description": "Internal Server Error - Unexpected error",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "201": {
-            "description": "Created. Payments successfully staged.",
+            "description": "Created - Payment staging successful",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "insertedCount": {
-                      "type": "integer"
+                      "type": "integer",
+                      "format": "int32"
                     },
                     "paymentIds": {
                       "type": "array",
                       "items": {
-                        "type": "string"
+                        "type": "string",
+                        "format": "uuid"
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "insertedCount",
+                    "paymentIds"
+                  ]
                 }
               }
             }
@@ -78,8 +91,7 @@
     },
     "/api/payments/account/{accountId}/apprenticeship/{apprenticeshipId}": {
       "get": {
-        "operationId": "getPaymentDetails",
-        "summary": "Get payment details for an apprenticeship under an account.",
+        "operationId": "GetPaymentDetails",
         "parameters": [
           {
             "name": "accountId",
@@ -102,7 +114,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Payment details retrieved successfully.",
+            "description": "OK - Payment details for an apprenticeship and account",
             "content": {
               "application/json": {
                 "schema": {
@@ -119,8 +131,7 @@
     },
     "/api/payments/account/{accountId}/collection-period/{year}/{month}": {
       "get": {
-        "operationId": "getCollectionPeriodPayments",
-        "summary": "Get payments for a specific collection period under an employer account.",
+        "operationId": "GetCollectionPeriodPayments",
         "parameters": [
           {
             "name": "accountId",
@@ -146,22 +157,26 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32",
-              "minimum": 1,
-              "maximum": 12
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ]
             }
-          }
-        ],
-        "security": [
-          {
-            "ApiRoles": [
-              "ReadAllEmployerAccountBalances"
-            ]
           }
         ],
         "responses": {
           "200": {
-            "description": "Payments for the collection period retrieved successfully.",
+            "description": "OK - Payments for a specific collection period",
             "content": {
               "application/json": {
                 "schema": {
@@ -170,13 +185,19 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiRolesAuth": [
+              "ReadAllEmployerAccountBalances"
+            ]
+          }
+        ]
       }
     },
     "/api/payments/account/{accountId}/funds-out": {
       "get": {
-        "operationId": "getPaymentFundsOut",
-        "summary": "Get funds-out transactions for an employer account across calendar periods.",
+        "operationId": "GetPaymentFundsOut",
         "parameters": [
           {
             "name": "accountId",
@@ -188,16 +209,9 @@
             }
           }
         ],
-        "security": [
-          {
-            "ApiRoles": [
-              "ReadAllEmployerAccountBalances"
-            ]
-          }
-        ],
         "responses": {
           "200": {
-            "description": "Funds-out transactions retrieved successfully.",
+            "description": "OK - Funds out breakdown across calendar periods",
             "content": {
               "application/json": {
                 "schema": {
@@ -209,7 +223,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiRolesAuth": [
+              "ReadAllEmployerAccountBalances"
+            ]
+          }
+        ]
       }
     }
   },
@@ -224,7 +245,10 @@
               "$ref": "#/components/schemas/PaymentStagingModel"
             }
           }
-        }
+        },
+        "required": [
+          "Payments"
+        ]
       },
       "PaymentStagingModel": {
         "type": "object",
@@ -288,7 +312,25 @@
           "ApprenticeshipVersion": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "PaymentId",
+          "AccountId",
+          "Ukprn",
+          "Uln",
+          "ApprenticeshipId",
+          "CollectionPeriodId",
+          "DeliveryPeriodMonth",
+          "DeliveryPeriodYear",
+          "CollectionPeriodMonth",
+          "CollectionPeriodYear",
+          "FundingSource",
+          "TransactionType",
+          "Amount",
+          "EvidenceSubmittedOn",
+          "EmployerAccountVersion",
+          "ApprenticeshipVersion"
+        ]
       },
       "PaymentResponse": {
         "type": "object",
@@ -345,7 +387,22 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "Id",
+          "Ukprn",
+          "Uln",
+          "EmployerAccountId",
+          "ApprenticeshipId",
+          "DeliveryPeriodMonth",
+          "DeliveryPeriodYear",
+          "CollectionPeriodMonth",
+          "CollectionPeriodYear",
+          "FundingSource",
+          "TransactionType",
+          "Amount",
+          "LastUpdatedDate"
+        ]
       },
       "CollectionPeriodPaymentsResponse": {
         "type": "object",
@@ -359,7 +416,11 @@
               "$ref": "#/components/schemas/CollectionPeriodPaymentTotalResponse"
             }
           }
-        }
+        },
+        "required": [
+          "PeriodEndCompleted",
+          "Payments"
+        ]
       },
       "CollectionPeriodPaymentTotalResponse": {
         "type": "object",
@@ -376,7 +437,12 @@
             "type": "number",
             "format": "decimal"
           }
-        }
+        },
+        "required": [
+          "FundingSource",
+          "TransactionType",
+          "Amount"
+        ]
       },
       "CalendarPeriodAmount": {
         "type": "object",
@@ -393,19 +459,19 @@
             "type": "number",
             "format": "decimal"
           }
-        }
+        },
+        "required": [
+          "Year",
+          "Month",
+          "Amount"
+        ]
       }
     },
     "securitySchemes": {
-      "ApiRoles": {
-        "type": "oauth2",
-        "flows": {
-          "clientCredentials": {
-            "scopes": {
-              "ReadAllEmployerAccountBalances": "Allows reading balances for all employer accounts."
-            }
-          }
-        }
+      "ApiRolesAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

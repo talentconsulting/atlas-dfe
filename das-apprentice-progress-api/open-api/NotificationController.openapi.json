@@ -7,7 +7,7 @@
   "paths": {
     "/notifications/apprenticeship-progress/{apprenticeIdentifier}/": {
       "post": {
-        "summary": "Create apprenticeship progress for an apprentice",
+        "summary": "Create Apprenticeship Progress",
         "parameters": [
           {
             "name": "apprenticeIdentifier",
@@ -21,21 +21,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Progress created successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AddApprenticeshipProgressCommand"
-                }
-              }
-            }
+            "description": "Apprenticeship progress successfully created"
           }
         }
       }
     },
     "/notifications/apprenticeship-progress/{apprenticeIdentifier}": {
       "get": {
-        "summary": "Get apprentice progress by apprentice ID",
+        "summary": "Get Apprentice Progress by Apprentice ID",
         "parameters": [
           {
             "name": "apprenticeIdentifier",
@@ -49,21 +42,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Apprentice progress data retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetApprenticeshipProgressNotificationsByIdQuery"
-                }
-              }
-            }
+            "description": "Apprentice progress retrieved successfully"
           }
         }
       }
     },
     "/notifications/progress-notification/{notificationId}": {
       "get": {
-        "summary": "Get progress notification by ID",
+        "summary": "Get Progress Notification by ID",
         "parameters": [
           {
             "name": "notificationId",
@@ -77,38 +63,24 @@
         ],
         "responses": {
           "200": {
-            "description": "Progress notification data retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetProgressNotificationsByIdQuery"
-                }
-              }
-            }
+            "description": "Progress notification retrieved successfully"
           }
         }
       }
     },
     "/notifications/progress-notification-to-check": {
       "get": {
-        "summary": "Get progress notifications to check",
+        "summary": "Get Progress Notifications to Check",
         "responses": {
           "200": {
-            "description": "Progress notifications retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetProgressNotificationsToCheckQuery"
-                }
-              }
-            }
+            "description": "Progress notifications to check retrieved successfully"
           }
         }
       }
     },
     "/notifications/updateProgressNotificationStatus/{notificationId}/{apprenticeProgressId}": {
       "patch": {
-        "summary": "Update progress notification status",
+        "summary": "Update Progress Notification Status",
         "parameters": [
           {
             "name": "notificationId",
@@ -124,7 +96,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int64"
             }
           }
         ],
@@ -138,47 +111,164 @@
   },
   "components": {
     "schemas": {
-      "AddApprenticeshipProgressCommand": {
+      "Task": {
         "type": "object",
         "properties": {
-          "ApprenticeIdentifier": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "GetApprenticeshipProgressNotificationsByIdQuery": {
-        "type": "object",
-        "properties": {
-          "ApprenticeIdentifier": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "GetProgressNotificationsByIdQuery": {
-        "type": "object",
-        "properties": {
-          "NotificationId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "GetProgressNotificationsToCheckQuery": {
-        "type": "object",
-        "properties": {},
-        "description": "Properties not detailed in the source provided."
-      },
-      "UpdateProgressNotificationStatusCommand": {
-        "type": "object",
-        "properties": {
-          "NotificationId": {
+          "taskId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "apprenticeshipId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "apprenticeAccountId": {
             "type": "string",
             "format": "uuid"
           },
-          "ApprenticeProgressId": {
-            "type": "integer"
+          "dueDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "apprenticeshipCategoryId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "completionDateTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdDateTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Todo",
+              "Done"
+            ],
+            "nullable": true
+          },
+          "apprenticeshipCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprenticeshipCategory"
+            }
+          },
+          "taskFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskFile"
+            }
+          },
+          "taskReminders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskReminder"
+            }
+          },
+          "taskLinkedKsbs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskKSBs"
+            }
+          }
+        }
+      },
+      "ApprenticeshipCategory": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "TaskFile": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "taskFileId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "fileType": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "fileContents": {
+            "type": "string",
+            "format": "byte"
+          }
+        }
+      },
+      "TaskKSBs": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ksbProgressId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      },
+      "TaskReminder": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reminderId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "reminderValue": {
+            "type": "integer",
+            "nullable": true
+          },
+          "reminderUnit": {
+            "type": "string",
+            "enum": [
+              "Minutes",
+              "Hours",
+              "Days"
+            ],
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NotSent",
+              "Sent",
+              "Dismissed"
+            ],
+            "nullable": true
           }
         }
       }

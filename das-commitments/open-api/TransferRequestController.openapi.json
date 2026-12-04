@@ -1,8 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Transfer Request API",
-    "version": "1.0.0"
+    "title": "Commitments V2 API",
+    "version": "1.0.0",
+    "description": "API for managing transfer requests and approvals in the Commitments V2 system."
   },
   "paths": {
     "/api/accounts/{transferSenderId}/sender/transfers/{transferRequestId}": {
@@ -30,7 +31,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -40,7 +41,7 @@
             }
           },
           "404": {
-            "description": "Not found"
+            "description": "Transfer request not found."
           }
         }
       }
@@ -89,7 +90,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response"
+            "description": "Transfer approval updated successfully."
           }
         }
       }
@@ -119,7 +120,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -129,7 +130,7 @@
             }
           },
           "404": {
-            "description": "Not found"
+            "description": "Transfer request not found."
           }
         }
       }
@@ -158,7 +159,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -168,7 +169,7 @@
             }
           },
           "404": {
-            "description": "Not found"
+            "description": "Transfer requests summary not found."
           }
         }
       }
@@ -176,9 +177,34 @@
   },
   "components": {
     "schemas": {
-      "GetTransferRequestResponse": {
+      "TransferType": {
+        "type": "string",
+        "enum": [
+          "AsSender",
+          "AsReceiver"
+        ]
+      },
+      "TransferApprovalStatus": {
+        "type": "string",
+        "enum": [
+          "Pending",
+          "Approved",
+          "Rejected"
+        ]
+      },
+      "UserInfo": {
         "type": "object",
-        "additionalProperties": true
+        "properties": {
+          "UserId": {
+            "type": "string"
+          },
+          "UserDisplayName": {
+            "type": "string"
+          },
+          "UserEmail": {
+            "type": "string"
+          }
+        }
       },
       "UpdateTransferApprovalForSenderRequest": {
         "type": "object",
@@ -205,41 +231,44 @@
           "UserInfo": {
             "$ref": "#/components/schemas/UserInfo"
           }
-        }
-      },
-      "TransferApprovalStatus": {
-        "type": "string",
-        "enum": [
-          "Pending",
-          "Approved",
-          "Rejected"
+        },
+        "required": [
+          "TransferSenderId",
+          "TransferRequestId",
+          "CohortId",
+          "TransferReceiverId",
+          "TransferApprovalStatus",
+          "UserInfo"
         ]
       },
-      "TransferType": {
-        "type": "string",
-        "enum": [
-          "AsSender",
-          "AsReceiver"
-        ]
-      },
-      "UserInfo": {
+      "GetTransferRequestResponse": {
         "type": "object",
         "properties": {
-          "UserId": {
-            "type": "string"
+          "TransferRequestId": {
+            "type": "integer",
+            "format": "int64"
           },
-          "UserDisplayName": {
-            "type": "string"
+          "SenderInfo": {
+            "$ref": "#/components/schemas/UserInfo"
           },
-          "UserEmail": {
-            "type": "string",
-            "format": "email"
+          "ReceiverInfo": {
+            "$ref": "#/components/schemas/UserInfo"
+          },
+          "TransferStatus": {
+            "$ref": "#/components/schemas/TransferApprovalStatus"
           }
         }
       },
       "GetTransferRequestSummaryResponse": {
         "type": "object",
-        "additionalProperties": true
+        "properties": {
+          "Summary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetTransferRequestResponse"
+            }
+          }
+        }
       }
     }
   }

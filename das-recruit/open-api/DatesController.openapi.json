@@ -5,10 +5,11 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/{VacancyId}/dates": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/dates": {
       "get": {
         "operationId": "getDates",
-        "summary": "Get dates for a vacancy",
+        "summary": "Get Dates View",
+        "description": "Retrieve the view model for vacancy dates based on EmployerAccountId and VacancyId. Optionally include a wizard query parameter.",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -30,7 +31,6 @@
           {
             "name": "wizard",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "string",
               "default": "true"
@@ -39,34 +39,22 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "Success",
             "content": {
-              "text/html": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatesViewModel"
+                }
+              }
             }
           }
         }
       },
       "post": {
         "operationId": "postDates",
-        "summary": "Update dates for a vacancy",
+        "summary": "Submit Dates Edit",
+        "description": "Update the dates for a vacancy and handle validation errors if any.",
         "parameters": [
-          {
-            "name": "EmployerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "VacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "wizard",
             "in": "query",
@@ -88,15 +76,19 @@
         },
         "responses": {
           "200": {
-            "description": "Operation completed successfully",
+            "description": "Success",
             "content": {
-              "text/html": {}
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirectRoute": {
+                      "type": "string",
+                      "description": "Route to redirect depending whether wizard is true or false."
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -105,39 +97,17 @@
   },
   "components": {
     "schemas": {
-      "DatesEditModel": {
+      "VacancyRouteModel": {
         "type": "object",
         "properties": {
           "EmployerAccountId": {
-            "type": "string"
+            "type": "string",
+            "description": "Employer account identifier."
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid"
-          },
-          "ClosingDay": {
-            "type": "string"
-          },
-          "ClosingMonth": {
-            "type": "string"
-          },
-          "ClosingYear": {
-            "type": "string"
-          },
-          "ClosingDate": {
-            "type": "string"
-          },
-          "StartDay": {
-            "type": "string"
-          },
-          "StartMonth": {
-            "type": "string"
-          },
-          "StartYear": {
-            "type": "string"
-          },
-          "StartDate": {
-            "type": "string"
+            "format": "uuid",
+            "description": "Identifier for a specific vacancy."
           }
         },
         "required": [
@@ -145,21 +115,99 @@
           "VacancyId"
         ]
       },
-      "VacancyRouteModel": {
+      "DatesEditModel": {
         "type": "object",
         "properties": {
           "EmployerAccountId": {
-            "type": "string"
+            "type": "string",
+            "description": "Employer account identifier."
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "Identifier for a specific vacancy."
+          },
+          "ClosingDay": {
+            "type": "string",
+            "description": "Day of the closing date."
+          },
+          "ClosingMonth": {
+            "type": "string",
+            "description": "Month of the closing date."
+          },
+          "ClosingYear": {
+            "type": "string",
+            "description": "Year of the closing date."
+          },
+          "ClosingDate": {
+            "type": "string",
+            "description": "Computed closing date in dd/mm/yyyy format."
+          },
+          "StartDay": {
+            "type": "string",
+            "description": "Day of the start date."
+          },
+          "StartMonth": {
+            "type": "string",
+            "description": "Month of the start date."
+          },
+          "StartYear": {
+            "type": "string",
+            "description": "Year of the start date."
+          },
+          "StartDate": {
+            "type": "string",
+            "description": "Computed start date in dd/mm/yyyy format."
           }
         },
         "required": [
           "EmployerAccountId",
-          "VacancyId"
+          "VacancyId",
+          "ClosingDay",
+          "ClosingMonth",
+          "ClosingYear",
+          "StartDay",
+          "StartMonth",
+          "StartYear"
         ]
+      },
+      "DatesViewModel": {
+        "type": "object",
+        "properties": {
+          "PageInfo": {
+            "type": "object",
+            "properties": {
+              "Wizard": {
+                "type": "string",
+                "description": "Indicates the wizard state."
+              }
+            }
+          },
+          "CanShowTrainingErrorHint": {
+            "type": "boolean",
+            "description": "Indicates if the training error hint can be shown."
+          },
+          "SoftValidationErrors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "PropertyName": {
+                  "type": "string",
+                  "description": "The name of the property causing the validation error."
+                },
+                "ErrorMessage": {
+                  "type": "string",
+                  "description": "The validation error message."
+                },
+                "ErrorCode": {
+                  "type": "string",
+                  "description": "The error code associated with validation."
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

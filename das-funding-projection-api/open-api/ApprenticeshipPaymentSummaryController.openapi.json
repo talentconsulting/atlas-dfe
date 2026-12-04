@@ -2,17 +2,12 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Funding Projection API",
-    "version": "1.0.0",
-    "description": "API for managing apprenticeship payment summaries in the funding projection system."
+    "version": "1.0.0"
   },
   "paths": {
-    "/apprenticeship-payment-summary/{accountId}/apprenticeship-payment-summary/{apprenticeshipId}": {
-      "put": {
-        "summary": "Upsert apprenticeship payment summary",
-        "description": "Creates or updates an apprenticeship payment summary for the specified account and apprenticeship.",
-        "tags": [
-          "Apprenticeship Payment Summary"
-        ],
+    "/apprenticeship-payment-summary/{accountId}/summary": {
+      "get": {
+        "summary": "Get all apprenticeship payment summaries",
         "parameters": [
           {
             "name": "accountId",
@@ -22,7 +17,49 @@
               "type": "integer",
               "format": "int64"
             },
-            "description": "Account ID associated with the apprenticeship."
+            "description": "Account ID of the apprenticeship."
+          },
+          {
+            "name": "awaitingPaymentFor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter by payment period date (optional)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApprenticeshipPaymentSummaryResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/apprenticeship-payment-summary/{accountId}/summary/{apprenticeshipId}": {
+      "put": {
+        "summary": "Upsert an apprenticeship payment summary",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Account ID of the apprenticeship."
           },
           {
             "name": "apprenticeshipId",
@@ -32,7 +69,7 @@
               "type": "integer",
               "format": "int64"
             },
-            "description": "Unique ID for the apprenticeship."
+            "description": "Apprenticeship ID."
           }
         ],
         "requestBody": {
@@ -47,7 +84,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK. The apprenticeship payment summary was updated successfully.",
+            "description": "Updated or created payment summary successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -57,7 +94,7 @@
             }
           },
           "201": {
-            "description": "Created. A new apprenticeship payment summary was created successfully.",
+            "description": "Created apprenticeship payment summary successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -72,199 +109,206 @@
   },
   "components": {
     "schemas": {
-      "PostApprenticeshipPaymentSummaryRequest": {
-        "type": "object",
-        "properties": {
-          "isTransfer": {
-            "type": "boolean"
-          },
-          "uln": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "dob": {
-            "type": "string",
-            "format": "date"
-          },
-          "status": {
-            "$ref": "#/components/schemas/ApprenticeshipStatus"
-          },
-          "totalCost": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "totalPaid": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "endDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "providerId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "providerOrder": {
-            "type": "integer",
-            "nullable": true
-          },
-          "approvalDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "firstApprovalDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "learningType": {
-            "$ref": "#/components/schemas/LearningType"
-          },
-          "lastPaymentDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "lastPaymentAmount": {
-            "type": "number",
-            "format": "decimal",
-            "nullable": true
-          },
-          "lastUpdatedDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "required": [
-          "isTransfer",
-          "uln",
-          "dob",
-          "status",
-          "totalCost",
-          "totalPaid",
-          "startDate",
-          "endDate",
-          "providerId",
-          "approvalDate",
-          "learningType"
-        ]
-      },
       "ApprenticeshipPaymentSummaryResponse": {
         "type": "object",
         "properties": {
-          "apprenticeshipId": {
+          "ApprenticeshipId": {
             "type": "integer",
             "format": "int64"
           },
-          "accountId": {
+          "AccountId": {
             "type": "integer",
             "format": "int64"
           },
-          "isTransfer": {
+          "IsTransfer": {
             "type": "boolean"
           },
-          "uln": {
+          "Uln": {
             "type": "integer",
             "format": "int64"
           },
-          "dob": {
+          "Dob": {
             "type": "string",
             "format": "date"
           },
-          "status": {
-            "$ref": "#/components/schemas/ApprenticeshipStatus"
+          "Status": {
+            "type": "string",
+            "enum": [
+              "WaitingToStart",
+              "Live",
+              "Paused",
+              "Stopped",
+              "Completed",
+              "Unknown"
+            ]
           },
-          "totalCost": {
+          "TotalCost": {
             "type": "number",
             "format": "decimal"
           },
-          "totalPaid": {
+          "TotalPaid": {
             "type": "number",
             "format": "decimal"
           },
-          "startDate": {
+          "StartDate": {
             "type": "string",
             "format": "date"
           },
-          "endDate": {
+          "EndDate": {
             "type": "string",
             "format": "date"
           },
-          "providerId": {
+          "ProviderId": {
             "type": "integer",
             "format": "int64"
           },
-          "providerOrder": {
+          "ProviderOrder": {
             "type": "integer",
             "nullable": true
           },
-          "approvalDate": {
+          "ApprovalDate": {
             "type": "string",
             "format": "date-time"
           },
-          "firstApprovalDate": {
+          "FirstApprovalDate": {
             "type": "string",
             "format": "date",
             "nullable": true
           },
-          "learningType": {
-            "$ref": "#/components/schemas/LearningType"
+          "LearningType": {
+            "type": "string",
+            "enum": [
+              "Apprenticeship",
+              "FoundationApprenticeship",
+              "ApprenticeshipUnit"
+            ]
           },
-          "lastPaymentDate": {
+          "LastPaymentDate": {
             "type": "string",
             "format": "date",
             "nullable": true
           },
-          "lastPaymentAmount": {
+          "LastPaymentAmount": {
             "type": "number",
             "format": "decimal",
             "nullable": true
           },
-          "lastUpdatedDate": {
+          "LastUpdatedDate": {
             "type": "string",
             "format": "date-time",
             "nullable": true
           }
         },
         "required": [
-          "apprenticeshipId",
-          "accountId",
-          "isTransfer",
-          "uln",
-          "dob",
-          "status",
-          "totalCost",
-          "totalPaid",
-          "startDate",
-          "endDate",
-          "providerId",
-          "approvalDate",
-          "learningType"
+          "ApprenticeshipId",
+          "AccountId",
+          "IsTransfer",
+          "Uln",
+          "Dob",
+          "Status",
+          "TotalCost",
+          "TotalPaid",
+          "StartDate",
+          "EndDate",
+          "ProviderId",
+          "ApprovalDate",
+          "LearningType"
         ]
       },
-      "ApprenticeshipStatus": {
-        "type": "string",
-        "enum": [
-          "WaitingToStart",
-          "Live",
-          "Paused",
-          "Stopped",
-          "Completed",
-          "Unknown"
-        ]
-      },
-      "LearningType": {
-        "type": "string",
-        "enum": [
-          "Apprenticeship",
-          "FoundationApprenticeship",
-          "ApprenticeshipUnit"
+      "PostApprenticeshipPaymentSummaryRequest": {
+        "type": "object",
+        "properties": {
+          "IsTransfer": {
+            "type": "boolean"
+          },
+          "Uln": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Dob": {
+            "type": "string",
+            "format": "date"
+          },
+          "Status": {
+            "type": "string",
+            "enum": [
+              "WaitingToStart",
+              "Live",
+              "Paused",
+              "Stopped",
+              "Completed",
+              "Unknown"
+            ]
+          },
+          "TotalCost": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "TotalPaid": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "EndDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "ProviderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ProviderOrder": {
+            "type": "integer",
+            "nullable": true
+          },
+          "ApprovalDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "FirstApprovalDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "LearningType": {
+            "type": "string",
+            "enum": [
+              "Apprenticeship",
+              "FoundationApprenticeship",
+              "ApprenticeshipUnit"
+            ]
+          },
+          "LastPaymentDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "LastPaymentAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "LastUpdatedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "IsTransfer",
+          "Uln",
+          "Dob",
+          "Status",
+          "TotalCost",
+          "TotalPaid",
+          "StartDate",
+          "EndDate",
+          "ProviderId",
+          "ApprovalDate",
+          "LearningType"
         ]
       }
     }

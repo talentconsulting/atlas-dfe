@@ -1,14 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Provider Commitments API",
-    "version": "1.0.0",
-    "description": "API for managing provider commitments, cohorts, and apprenticeships."
+    "title": "Provider Commitments - Cohort APIs",
+    "version": "1.0.0"
   },
   "paths": {
     "/{providerId}/unapproved/review": {
       "get": {
-        "operationId": "ReviewCohortsByProvider",
+        "operationId": "reviewCohorts",
         "parameters": [
           {
             "name": "providerId",
@@ -19,14 +18,14 @@
             }
           },
           {
-            "name": "SortField",
+            "name": "sortField",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "ReverseSort",
+            "name": "reverseSort",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -35,14 +34,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response."
+            "description": "Success"
           }
         }
       }
     },
     "/{providerId}/unapproved/draft": {
       "get": {
-        "operationId": "FetchDraftCohorts",
+        "operationId": "getDraftCohorts",
         "parameters": [
           {
             "name": "providerId",
@@ -53,14 +52,14 @@
             }
           },
           {
-            "name": "SortField",
+            "name": "sortField",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "ReverseSort",
+            "name": "reverseSort",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -69,14 +68,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response."
+            "description": "Success"
           }
         }
       }
     },
     "/{providerId}/unapproved/with-employer": {
       "get": {
-        "operationId": "FetchCohortsWithEmployer",
+        "operationId": "getCohortsWithEmployer",
         "parameters": [
           {
             "name": "providerId",
@@ -87,14 +86,14 @@
             }
           },
           {
-            "name": "SortField",
+            "name": "sortField",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "ReverseSort",
+            "name": "reverseSort",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -103,48 +102,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response."
-          }
-        }
-      }
-    },
-    "/{providerId}/unapproved/with-transfer-sender": {
-      "get": {
-        "operationId": "FetchCohortsWithTransferSender",
-        "parameters": [
-          {
-            "name": "providerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "SortField",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "ReverseSort",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response."
+            "description": "Success"
           }
         }
       }
     },
     "/{providerId}/unapproved/add-apprentice": {
       "get": {
-        "operationId": "AddNewDraftApprenticeship",
+        "operationId": "addNewDraftApprenticeship",
         "parameters": [
           {
             "name": "providerId",
@@ -155,22 +120,7 @@
             }
           },
           {
-            "name": "CacheKey",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "EmployerAccountLegalEntityPublicHashedId",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "UseLearnerData",
+            "name": "useLearnerData",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -178,23 +128,21 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successfully prepared for adding a draft apprenticeship."
+          "302": {
+            "description": "Redirect to appropriate path"
           }
         },
         "security": [
           {
-            "policyAuth": [
-              "CreateCohort",
-              "HasContributorOrAbovePermission"
-            ]
+            "CreateCohort": [],
+            "HasContributorOrAbovePermission": []
           }
         ]
       }
     },
     "/{providerId}/unapproved/add/select-how": {
       "get": {
-        "operationId": "SelectHowToAddApprentice",
+        "operationId": "selectHowToAddApprentice",
         "parameters": [
           {
             "name": "providerId",
@@ -205,7 +153,7 @@
             }
           },
           {
-            "name": "CacheKey",
+            "name": "cacheKey",
             "in": "query",
             "schema": {
               "type": "string",
@@ -215,13 +163,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully provided selection options for how to add an apprentice."
+            "description": "Displays options for adding apprentices"
           }
         }
       },
       "post": {
-        "operationId": "SetHowToAddApprentice",
+        "operationId": "postHowToAddApprentice",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -231,15 +180,13 @@
           }
         },
         "responses": {
-          "204": {
-            "description": "Successfully selected a method to add apprentice."
+          "302": {
+            "description": "Redirect to appropriate path"
           }
         },
         "security": [
           {
-            "policyAuth": [
-              "HasContributorOrAbovePermission"
-            ]
+            "HasContributorOrAbovePermission": []
           }
         ]
       }
@@ -247,23 +194,62 @@
   },
   "components": {
     "schemas": {
+      "AcknowledgementRequest": {
+        "type": "object",
+        "properties": {
+          "ProviderId": {
+            "type": "integer"
+          },
+          "CohortReference": {
+            "type": "string"
+          },
+          "CohortId": {
+            "type": "integer"
+          },
+          "SaveStatus": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ProviderId",
+          "CohortReference"
+        ]
+      },
+      "AddDraftApprenticeshipViewModel": {
+        "type": "object",
+        "properties": {
+          "CacheKey": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "SelectHowToAddFirstApprenticeshipJourneyViewModel": {
         "type": "object",
         "properties": {
           "ProviderId": {
-            "type": "integer",
-            "description": "Unique ID for provider."
+            "type": "integer"
           },
           "CacheKey": {
             "type": "string",
-            "format": "uuid",
-            "description": "CacheKey."
+            "format": "uuid"
           },
           "EmployerAccountLegalEntityPublicHashedId": {
+            "type": "string"
+          },
+          "Selection": {
             "type": "string",
-            "description": "EmployerAccountLegal ID given/hash Key id for retriavable dat interface."
+            "nullable": true,
+            "enum": [
+              "Ilr",
+              "Manual"
+            ]
           }
-        }
+        },
+        "required": [
+          "ProviderId",
+          "CacheKey"
+        ]
       }
     }
   }

@@ -1,32 +1,28 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Manage Restricted Provider - Remove Allowed Course Last Start Date",
+    "title": "Manage Restricted Provider API",
     "version": "1.0.0"
   },
   "paths": {
     "/providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/remove-last-date-starts": {
       "get": {
-        "tags": [
-          "ManageRestrictedProvider"
-        ],
-        "summary": "Get the remove allowed course last start date view",
-        "operationId": "GetRemoveAllowedCourseLastStartDate",
+        "summary": "Get the page for removing the last start date of an allowed course.",
+        "operationId": "getRemoveLastDateStartsPage",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
-            "description": "Unique identifier for the provider",
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
             "name": "routeLearningType",
             "in": "path",
             "required": true,
-            "description": "Route learning type",
             "schema": {
               "$ref": "#/components/schemas/RouteLearningType"
             }
@@ -35,7 +31,6 @@
             "name": "larsCode",
             "in": "path",
             "required": true,
-            "description": "LARS code for the course",
             "schema": {
               "type": "string"
             }
@@ -43,37 +38,40 @@
         ],
         "responses": {
           "200": {
-            "description": "The remove allowed course last start date view",
+            "description": "The page is displayed",
             "content": {
               "text/html": {}
             }
           },
           "404": {
-            "description": "Resource not found"
+            "description": "Not found if the route learning type is invalid, organisation is unrestricted, or data is unavailable"
           }
-        }
+        },
+        "security": [
+          {
+            "roles": [
+              "RoatpAdminTeam"
+            ]
+          }
+        ]
       },
       "post": {
-        "tags": [
-          "ManageRestrictedProvider"
-        ],
-        "summary": "Remove allowed course last start date",
-        "operationId": "PostRemoveAllowedCourseLastStartDate",
+        "summary": "Remove the last start date of an allowed course.",
+        "operationId": "postRemoveLastDateStarts",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
-            "description": "Unique identifier for the provider",
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
             "name": "routeLearningType",
             "in": "path",
             "required": true,
-            "description": "Route learning type",
             "schema": {
               "$ref": "#/components/schemas/RouteLearningType"
             }
@@ -82,40 +80,34 @@
             "name": "larsCode",
             "in": "path",
             "required": true,
-            "description": "LARS code for the course",
             "schema": {
               "type": "string"
             }
           }
         ],
         "responses": {
-          "303": {
-            "description": "Redirects to the provider allowed courses route",
+          "302": {
+            "description": "Redirect to another route after successful execution",
             "headers": {
               "Location": {
-                "description": "URI of the redirected resource",
+                "description": "URL of the redirection target",
                 "schema": {
-                  "type": "string",
-                  "format": "uri"
+                  "type": "string"
                 }
               }
             }
           },
           "404": {
-            "description": "Resource not found"
+            "description": "Not found if the course is unavailable"
           }
         },
-        "requestBody": {
-          "description": "Data to update the provider's allowed course last start date",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutProviderAllowedCourseRequest"
-              }
-            }
+        "security": [
+          {
+            "roles": [
+              "RoatpAdminTeam"
+            ]
           }
-        }
+        ]
       }
     }
   },
@@ -127,29 +119,13 @@
           "Apprenticeship",
           "ApprenticeshipUnit"
         ]
-      },
-      "PutProviderAllowedCourseRequest": {
-        "type": "object",
-        "properties": {
-          "lastDateStarts": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date",
-            "nullable": true
-          },
-          "updatedByUserId": {
-            "type": "string"
-          },
-          "updatedByUserDisplayName": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "updatedByUserId",
-          "updatedByUserDisplayName"
-        ]
+      }
+    },
+    "securitySchemes": {
+      "roles": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "User must belong to the RoatpAdminTeam role."
       }
     }
   }

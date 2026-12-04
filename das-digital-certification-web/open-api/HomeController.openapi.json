@@ -1,24 +1,20 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Digital Certificates API",
+    "title": "SFA DAS Digital Certificates Web API",
     "version": "1.0.0"
   },
   "paths": {
     "/start-page": {
       "get": {
         "operationId": "StartPageRouteGet",
-        "summary": "Start Page",
-        "description": "Displays the start page or redirects to the external start page if configured.",
+        "summary": "Redirects to the external start page or serves the start page view.",
         "responses": {
-          "302": {
-            "description": "Redirects to an external start page URL if specified."
-          },
           "200": {
-            "description": "Start page.",
-            "content": {
-              "text/html": {}
-            }
+            "description": "Serves the start page view."
+          },
+          "302": {
+            "description": "Redirects to an external start page."
           }
         }
       }
@@ -26,13 +22,7 @@
     "/check": {
       "get": {
         "operationId": "CheckRouteGet",
-        "summary": "Check",
-        "description": "Displays a check view for authorized users.",
-        "security": [
-          {
-            "Authorization": []
-          }
-        ],
+        "summary": "Displays the check page.",
         "parameters": [
           {
             "name": "returnUrl",
@@ -40,29 +30,42 @@
             "required": false,
             "schema": {
               "type": "string",
-              "default": "/"
+              "description": "A return URL to redirect to after the check."
             }
+          }
+        ],
+        "security": [
+          {
+            "policyNames.IsActiveAccount": []
           }
         ],
         "responses": {
           "200": {
-            "description": "Check page.",
-            "content": {
-              "text/html": {}
-            }
+            "description": "Serves the check page."
           }
         }
       },
       "post": {
         "operationId": "CheckRoutePost",
-        "summary": "Check Continue",
-        "description": "Handles form submissions and redirects users accordingly.",
+        "summary": "Processes the check form submission and redirects to identity verification.",
+        "parameters": [
+          {
+            "name": "returnUrl",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "A return URL to redirect to after the check."
+            }
+          }
+        ],
         "security": [
           {
-            "Authorization": []
+            "policyNames.IsActiveAccount": []
           }
         ],
         "requestBody": {
+          "description": "Form submission data.",
           "required": true,
           "content": {
             "application/x-www-form-urlencoded": {
@@ -70,8 +73,7 @@
                 "type": "object",
                 "properties": {
                   "returnUrl": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   }
                 }
               }
@@ -80,7 +82,7 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to verify identity service."
+            "description": "Redirects to identity verification."
           }
         }
       }
@@ -88,16 +90,15 @@
     "/verified": {
       "get": {
         "operationId": "VerifiedRouteGet",
-        "summary": "Verified",
-        "description": "Redirects verified users to a certificates list.",
+        "summary": "Redirects to the certificates list after verification.",
         "security": [
           {
-            "Authorization": []
+            "policyNames.IsVerified": []
           }
         ],
         "responses": {
           "302": {
-            "description": "Redirects to the certificates list route."
+            "description": "Redirects to the certificates list."
           }
         }
       }
@@ -105,8 +106,7 @@
     "/cookies": {
       "get": {
         "operationId": "CookiesRouteGet",
-        "summary": "Cookies",
-        "description": "Displays cookie preferences and consent status.",
+        "summary": "Displays the cookies page.",
         "parameters": [
           {
             "name": "returnUrl",
@@ -114,16 +114,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "nullable": true
+              "description": "A return URL to redirect back to."
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Cookies view.",
-            "content": {
-              "application/json": {}
-            }
+            "description": "Serves the cookies page."
           }
         }
       }
@@ -131,8 +128,7 @@
     "/help": {
       "get": {
         "operationId": "HelpRouteGet",
-        "summary": "Help",
-        "description": "Displays a help page with a back URL.",
+        "summary": "Displays the help page.",
         "parameters": [
           {
             "name": "returnUrl",
@@ -140,16 +136,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "nullable": true
+              "description": "A return URL to redirect back to."
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Help page.",
-            "content": {
-              "application/json": {}
-            }
+            "description": "Serves the help page."
           }
         }
       }
@@ -157,14 +150,10 @@
     "/cookie-details": {
       "get": {
         "operationId": "CookieDetailsRouteGet",
-        "summary": "Cookie Details",
-        "description": "Displays cookie details.",
+        "summary": "Displays the details about cookies.",
         "responses": {
           "200": {
-            "description": "Cookie details view.",
-            "content": {
-              "text/html": {}
-            }
+            "description": "Serves the cookie details page."
           }
         }
       }
@@ -172,8 +161,7 @@
     "/accessibility-statement": {
       "get": {
         "operationId": "AccessibilityStatementRouteGet",
-        "summary": "Accessibility Statement",
-        "description": "Displays an accessibility statement with a back URL.",
+        "summary": "Displays the accessibility statement page.",
         "parameters": [
           {
             "name": "returnUrl",
@@ -181,16 +169,23 @@
             "required": false,
             "schema": {
               "type": "string",
-              "nullable": true
+              "description": "A return URL to redirect back to."
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Accessibility statement page.",
-            "content": {
-              "application/json": {}
-            }
+            "description": "Serves the accessibility statement page."
+          }
+        }
+      }
+    },
+    "/error/403": {
+      "get": {
+        "summary": "Displays the access denied page.",
+        "responses": {
+          "200": {
+            "description": "Serves the access denied page."
           }
         }
       }
@@ -198,14 +193,10 @@
     "/error": {
       "get": {
         "operationId": "ErrorRouteGet",
-        "summary": "Error",
-        "description": "Handles application errors and logs exceptions.",
+        "summary": "Handles unhandled exceptions and displays an error page.",
         "responses": {
           "500": {
-            "description": "Error page with a problem reference.",
-            "content": {
-              "application/json": {}
-            }
+            "description": "Serves the error page with problem reference."
           }
         }
       }
@@ -213,14 +204,10 @@
     "/error/session-expired": {
       "get": {
         "operationId": "AntiforgeryRouteGet",
-        "summary": "Session Expired",
-        "description": "Displays an antiforgery error page.",
+        "summary": "Displays the session expired page.",
         "responses": {
           "200": {
-            "description": "Session expired page.",
-            "content": {
-              "text/html": {}
-            }
+            "description": "Serves the session expired page."
           }
         }
       }
@@ -228,18 +215,44 @@
   },
   "components": {
     "schemas": {
+      "ErrorViewModel": {
+        "type": "object",
+        "properties": {
+          "ProblemReference": {
+            "type": "string",
+            "description": "A reference for the specific error."
+          }
+        }
+      },
+      "CookiesViewModel": {
+        "type": "object",
+        "properties": {
+          "ConsentAnalyticsCookie": {
+            "type": "boolean"
+          },
+          "BackUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "PageViewModel": {
+        "type": "object",
+        "properties": {
+          "BackUrl": {
+            "type": "string"
+          }
+        }
+      },
       "Name": {
         "type": "object",
         "properties": {
           "ValidSince": {
             "type": "string",
-            "format": "date-time",
-            "nullable": true
+            "format": "date-time"
           },
           "ValidUntil": {
             "type": "string",
-            "format": "date-time",
-            "nullable": true
+            "format": "date-time"
           },
           "FamilyName": {
             "type": "string"

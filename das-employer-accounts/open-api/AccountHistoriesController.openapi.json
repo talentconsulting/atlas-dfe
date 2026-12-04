@@ -8,22 +8,21 @@
     "/api/accounthistories": {
       "get": {
         "operationId": "GetAccountHistoryByRef",
-        "summary": "Retrieve account history by PAYE reference.",
-        "description": "Returns the account history for a given PAYE reference.",
+        "summary": "Get account history by PAYE reference",
         "parameters": [
           {
             "name": "payeRef",
             "in": "query",
             "required": true,
-            "description": "The PAYE reference to retrieve account history for.",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The PAYE reference for which to retrieve account history."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response. Returns the account history object.",
+            "description": "Successful response containing account history.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33,15 +32,16 @@
             }
           },
           "404": {
-            "description": "Account history not found for the provided PAYE reference."
+            "description": "No account history found for the given PAYE reference."
           }
         },
         "security": [
           {
-            "ApiRoles": [
-              "ReadAllEmployerAccountBalances"
-            ]
+            "ApiKeyAuth": []
           }
+        ],
+        "tags": [
+          "AccountHistories"
         ]
       }
     }
@@ -53,30 +53,33 @@
         "properties": {
           "AccountId": {
             "type": "string",
-            "nullable": false,
-            "description": "The ID of the account associated with the PAYE reference."
+            "format": "uuid",
+            "description": "The unique identifier for the account."
           },
           "AddedDate": {
             "type": "string",
             "format": "date-time",
-            "nullable": true,
-            "description": "The date the PAYE reference was added."
+            "description": "The date and time when the account was added."
           },
           "RemovedDate": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "description": "The date the PAYE reference was removed."
+            "description": "The date and time when the account was removed, if applicable."
           }
-        }
+        },
+        "required": [
+          "AccountId",
+          "AddedDate"
+        ]
       }
     },
     "securitySchemes": {
-      "ApiRoles": {
+      "ApiKeyAuth": {
         "type": "apiKey",
-        "in": "header",
         "name": "Authorization",
-        "description": "API roles required to authorize access."
+        "in": "header",
+        "description": "API key required for accessing this endpoint. Use the 'Authorization' header with the bearer token."
       }
     }
   }

@@ -1,0 +1,481 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Certificate Sharing API",
+    "version": "1.0.0",
+    "description": "API for managing certificate sharing processes in the Digital Certificates application."
+  },
+  "paths": {
+    "/certificates/{certificateId}/sharing": {
+      "get": {
+        "operationId": "GetCertificateSharing",
+        "summary": "Retrieve certificate sharing details.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sharing details retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSharingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "CreateCertificateSharing",
+        "summary": "Create a new certificate sharing entry.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Certificate sharing entry created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sharingId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/certificates/{certificateId}/sharing/{sharingId}": {
+      "get": {
+        "operationId": "GetCertificateSharingLink",
+        "summary": "Retrieve specific sharing details by sharing ID.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sharingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sharing details retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sharing"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/certificates/{certificateId}/sharing/{sharingId}/delete": {
+      "get": {
+        "operationId": "DeleteCertificateSharingConfirmation",
+        "summary": "View confirmation for deleting a sharing entry.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sharingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sharing deletion confirmation retrieved successfully."
+          }
+        }
+      },
+      "post": {
+        "operationId": "DeleteCertificateSharing",
+        "summary": "Delete a specific sharing entry.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sharingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sharing entry deleted successfully."
+          }
+        }
+      }
+    },
+    "/certificates/{certificateId}/sharing/{sharingId}/send-email": {
+      "post": {
+        "operationId": "ShareCertificateByEmail",
+        "summary": "Send a sharing link via email.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sharingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareByEmailViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email sent successfully."
+          }
+        }
+      }
+    },
+    "/certificates/{certificateId}/sharing/{sharingId}/confirm-email": {
+      "get": {
+        "operationId": "ConfirmShareByEmail",
+        "summary": "Confirm an email share operation.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sharingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Email share confirmed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmShareByEmailViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "ConfirmShareByEmailPost",
+        "summary": "Finalize and send the confirmation email for a share operation.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sharingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmShareByEmailViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Confirmation email sent successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sharingEmailId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/certificates/{certificateId}/sharing/{sharingId}/email-sent/{sharingEmailId}": {
+      "get": {
+        "operationId": "GetEmailSentDetails",
+        "summary": "Retrieve details of an already sent email.",
+        "parameters": [
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sharingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sharingEmailId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Email sent details retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingEmail"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ConfirmShareByEmailViewModel": {
+        "type": "object",
+        "properties": {
+          "CertificateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "SharingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "CourseName": {
+            "type": "string",
+            "nullable": true
+          },
+          "SharingNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "EmailAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "FormattedExpiry": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ShareByEmailViewModel": {
+        "type": "object",
+        "properties": {
+          "EmailAddress": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Sharing": {
+        "type": "object",
+        "properties": {
+          "SharingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "SharingNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "LinkCode": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ExpiryTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "SharingAccess": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "nullable": true
+          },
+          "SharingEmails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharingEmail"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "SharingEmail": {
+        "type": "object",
+        "properties": {
+          "SharingEmailId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "EmailAddress": {
+            "type": "string"
+          },
+          "EmailLinkCode": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "SentTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "SharingEmailAccess": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "GetSharingsResponse": {
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "CertificateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "CertificateType": {
+            "type": "string"
+          },
+          "CourseName": {
+            "type": "string"
+          },
+          "Sharings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Sharing"
+            }
+          }
+        }
+      }
+    }
+  }
+}

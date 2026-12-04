@@ -7,8 +7,8 @@
   "paths": {
     "/{accountHashedId}/sender/transfers/{transferRequestHashedId}": {
       "get": {
-        "summary": "Retrieve transfer request details for sender",
-        "operationId": "GetTransferDetailsForSender",
+        "summary": "Get Transfer Details for Sender",
+        "operationId": "TransferDetailsForSenderGET",
         "parameters": [
           {
             "name": "accountHashedId",
@@ -29,7 +29,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Transfer request details retrieved for sender",
+            "description": "Transfer Details for Sender ViewModel",
             "content": {
               "application/json": {
                 "schema": {
@@ -41,8 +41,8 @@
         }
       },
       "post": {
-        "summary": "Update transfer request details for sender",
-        "operationId": "UpdateTransferDetailsForSender",
+        "summary": "Update Transfer Details for Sender",
+        "operationId": "TransferDetailsForSenderPOST",
         "parameters": [
           {
             "name": "accountHashedId",
@@ -73,15 +73,18 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to confirmation view when transfer request is updated"
+            "description": "Redirect to Transfer Confirmation"
+          },
+          "500": {
+            "description": "Error occurred when updating transfer details"
           }
         }
       }
     },
     "/{accountHashedId}/sender/transfers/{transferRequestHashedId}/confirmation": {
       "get": {
-        "summary": "Retrieve transfer confirmation details",
-        "operationId": "GetTransferConfirmation",
+        "summary": "Get Transfer Confirmation",
+        "operationId": "TransferConfirmationGET",
         "parameters": [
           {
             "name": "accountHashedId",
@@ -102,7 +105,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Transfer confirmation details retrieved",
+            "description": "Transfer Confirmation ViewModel",
             "content": {
               "application/json": {
                 "schema": {
@@ -114,8 +117,8 @@
         }
       },
       "post": {
-        "summary": "Redirect based on transfer confirmation action",
-        "operationId": "PostTransferConfirmation",
+        "summary": "Redirect Post-Transfer Confirmation Action",
+        "operationId": "TransferConfirmationPOST",
         "parameters": [
           {
             "name": "accountHashedId",
@@ -146,15 +149,15 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect based on the selected option provided in the confirmation view"
+            "description": "Redirect to specified URL"
           }
         }
       }
     },
     "/{accountHashedId}/receiver/transfers/{transferRequestHashedId}": {
       "get": {
-        "summary": "Retrieve transfer request details for receiver",
-        "operationId": "GetTransferDetailsForReceiver",
+        "summary": "Get Transfer Details for Receiver",
+        "operationId": "TransferDetailsForReceiverGET",
         "parameters": [
           {
             "name": "accountHashedId",
@@ -175,7 +178,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Transfer request details retrieved for receiver",
+            "description": "Transfer Details for Receiver ViewModel",
             "content": {
               "application/json": {
                 "schema": {
@@ -190,43 +193,6 @@
   },
   "components": {
     "schemas": {
-      "TransferRequestRequest": {
-        "type": "object",
-        "properties": {
-          "AccountHashedId": {
-            "type": "string"
-          },
-          "AccountId": {
-            "type": "integer"
-          },
-          "TransferRequestHashedId": {
-            "type": "string"
-          },
-          "TransferRequestId": {
-            "type": "integer"
-          }
-        }
-      },
-      "TransferRequestForSenderViewModel": {
-        "type": "object",
-        "properties": {
-          "AccountHashedId": {
-            "type": "string"
-          },
-          "TransferRequestHashedId": {
-            "type": "string"
-          },
-          "TransferSenderHashedAccountId": {
-            "type": "string"
-          },
-          "TransferReceiverPublicHashedAccountId": {
-            "type": "string"
-          },
-          "TransferReceiverName": {
-            "type": "string"
-          }
-        }
-      },
       "TransferConfirmationRequest": {
         "type": "object",
         "properties": {
@@ -242,7 +208,13 @@
           "TransferRequestId": {
             "type": "integer"
           }
-        }
+        },
+        "required": [
+          "AccountHashedId",
+          "AccountId",
+          "TransferRequestHashedId",
+          "TransferRequestId"
+        ]
       },
       "TransferConfirmationViewModel": {
         "type": "object",
@@ -263,9 +235,14 @@
               "TransfersDashboard"
             ]
           }
-        }
+        },
+        "required": [
+          "AccountHashedId",
+          "TransferApprovalStatus",
+          "TransferReceiverName"
+        ]
       },
-      "TransferRequestForReceiverViewModel": {
+      "TransferRequestForSenderViewModel": {
         "type": "object",
         "properties": {
           "AccountHashedId": {
@@ -274,11 +251,23 @@
           "TransferRequestHashedId": {
             "type": "string"
           },
+          "HashedCohortReference": {
+            "type": "string"
+          },
+          "TransferSenderHashedAccountId": {
+            "type": "string"
+          },
+          "TransferReceiverPublicHashedAccountId": {
+            "type": "string"
+          },
+          "TransferReceiverName": {
+            "type": "string"
+          },
           "TotalCost": {
             "type": "number"
           },
           "FundingCap": {
-            "type": "number"
+            "type": "integer"
           },
           "TrainingList": {
             "type": "array",
@@ -299,10 +288,64 @@
             "type": "string",
             "format": "date-time"
           },
+          "PendingApproval": {
+            "type": "boolean"
+          },
           "ShowFundingCapWarning": {
             "type": "boolean"
+          },
+          "ApprovalConfirmed": {
+            "type": "boolean"
+          },
+          "AutoApprovalEnabled": {
+            "type": "boolean"
+          },
+          "HashedPledgeId": {
+            "type": "string"
+          },
+          "HashedPledgeApplicationId": {
+            "type": "string"
+          },
+          "AutomaticallyApproved": {
+            "type": "boolean"
+          },
+          "AutomaticallyRejected": {
+            "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "AccountHashedId",
+          "TransferRequestHashedId",
+          "TransferSenderHashedAccountId",
+          "TransferReceiverName"
+        ]
+      },
+      "TransferRequestRequest": {
+        "type": "object",
+        "properties": {
+          "AccountHashedId": {
+            "type": "string"
+          },
+          "AccountId": {
+            "type": "integer"
+          },
+          "TransferRequestHashedId": {
+            "type": "string"
+          },
+          "TransferRequestId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "AccountHashedId",
+          "AccountId",
+          "TransferRequestHashedId",
+          "TransferRequestId"
+        ]
+      },
+      "TransferRequestForReceiverViewModel": {
+        "type": "object",
+        "properties": {}
       },
       "TrainingCourseSummaryViewModel": {
         "type": "object",
@@ -312,8 +355,15 @@
           },
           "ApprenticeshipCount": {
             "type": "integer"
+          },
+          "SummaryDescription": {
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "CourseTitle",
+          "ApprenticeshipCount"
+        ]
       }
     }
   }

@@ -1,14 +1,18 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Course Restrictions API",
-    "version": "1.0.0"
+    "title": "Change Course Restriction API",
+    "version": "1.0.0",
+    "description": "API for managing course restrictions in the RoATP system."
   },
   "paths": {
     "/restricted-courses/{larsCode}/providers/{ukprn}/change-restriction": {
       "get": {
-        "summary": "Get the Change Course Restriction view",
-        "operationId": "getChangeCourseRestrictionView",
+        "operationId": "GetChangeCourseRestrictionView",
+        "summary": "Retrieve the course restriction change view model.",
+        "tags": [
+          "CourseRestrictions"
+        ],
         "parameters": [
           {
             "name": "larsCode",
@@ -16,7 +20,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The LARS code of the course."
           },
           {
             "name": "ukprn",
@@ -24,21 +29,37 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "The UKPRN of the provider."
           }
         ],
         "responses": {
           "200": {
-            "description": "The view was successfully retrieved"
+            "description": "Successful retrieval of the view model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeCourseRestrictionViewModel"
+                }
+              }
+            }
           },
           "404": {
-            "description": "Not found"
+            "description": "Course or provider details not found."
           }
-        }
+        },
+        "security": [
+          {
+            "Roles": []
+          }
+        ]
       },
       "post": {
-        "summary": "Submit changes for Course Restriction",
-        "operationId": "submitCourseRestrictionChanges",
+        "operationId": "SubmitChangeCourseRestriction",
+        "summary": "Submit changes to course restrictions.",
+        "tags": [
+          "CourseRestrictions"
+        ],
         "parameters": [
           {
             "name": "larsCode",
@@ -46,7 +67,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The LARS code of the course."
           },
           {
             "name": "ukprn",
@@ -54,7 +76,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "The UKPRN of the provider."
           }
         ],
         "requestBody": {
@@ -65,19 +88,25 @@
                 "$ref": "#/components/schemas/ChangeCourseRestrictionSubmitModel"
               }
             }
-          }
+          },
+          "description": "Model containing the options submitted for changing course restrictions."
         },
         "responses": {
           "302": {
-            "description": "Redirection to the appropriate route"
+            "description": "Redirection to another route to complete the change process."
           },
           "404": {
-            "description": "Not found"
+            "description": "Course or provider details not found."
           },
           "400": {
-            "description": "Invalid input data"
+            "description": "Validation errors for submitted data."
           }
-        }
+        },
+        "security": [
+          {
+            "Roles": []
+          }
+        ]
       }
     }
   },
@@ -88,9 +117,52 @@
         "properties": {
           "SelectedOption": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "The selected option for changing the restriction (e.g., 'Change')."
           }
         }
+      },
+      "ChangeCourseRestrictionViewModel": {
+        "type": "object",
+        "properties": {
+          "LarsCode": {
+            "type": "string",
+            "description": "The LARS code of the course."
+          },
+          "Ukprn": {
+            "type": "integer",
+            "description": "The UKPRN of the provider."
+          },
+          "ProviderName": {
+            "type": "string",
+            "description": "The name of the provider."
+          },
+          "CourseDisplayTitle": {
+            "type": "string",
+            "description": "The display title of the course."
+          },
+          "LastDateStarts": {
+            "type": "string",
+            "format": "date",
+            "description": "The last start date for the course."
+          },
+          "SelectedOption": {
+            "type": "string",
+            "nullable": true,
+            "description": "The option that the user selected."
+          },
+          "CancelUrl": {
+            "type": "string",
+            "description": "The URL for canceling the operation."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "Roles": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization is based on user roles."
       }
     }
   }

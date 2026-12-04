@@ -2,21 +2,14 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Support API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing support-related operations such as changing team member roles and sending invitations."
   },
   "paths": {
     "/api/support/change-role": {
       "post": {
         "summary": "Change the role of a team member",
         "operationId": "changeRole",
-        "tags": [
-          "Support"
-        ],
-        "security": [
-          {
-            "ApiRoles.ReadUserAccounts": []
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -29,26 +22,23 @@
         },
         "responses": {
           "200": {
-            "description": "Role changed successfully"
+            "description": "Role changed successfully."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
-        }
+        },
+        "security": [
+          {
+            "ApiRoles_ReadUserAccounts": []
+          }
+        ]
       }
     },
     "/api/support/resend-invitation": {
       "post": {
-        "summary": "Resend an invitation",
+        "summary": "Resend an invitation to a team member",
         "operationId": "resendInvitation",
-        "tags": [
-          "Support"
-        ],
-        "security": [
-          {
-            "ApiRoles.ReadUserAccounts": []
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -61,26 +51,23 @@
         },
         "responses": {
           "200": {
-            "description": "Invitation resent successfully"
+            "description": "Invitation resent successfully."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
-        }
+        },
+        "security": [
+          {
+            "ApiRoles_ReadUserAccounts": []
+          }
+        ]
       }
     },
     "/api/support/send-invitation": {
       "post": {
-        "summary": "Send an invitation",
+        "summary": "Send an invitation to a new team member",
         "operationId": "sendInvitation",
-        "tags": [
-          "Support"
-        ],
-        "security": [
-          {
-            "ApiRoles.ReadUserAccounts": []
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -93,12 +80,17 @@
         },
         "responses": {
           "200": {
-            "description": "Invitation sent successfully"
+            "description": "Invitation sent successfully."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
-        }
+        },
+        "security": [
+          {
+            "ApiRoles_ReadUserAccounts": []
+          }
+        ]
       }
     }
   },
@@ -107,61 +99,65 @@
       "SupportChangeTeamMemberRoleCommand": {
         "type": "object",
         "properties": {
-          "HashedAccountId": {
-            "type": "string"
-          },
-          "Email": {
+          "hashedAccountId": {
             "type": "string",
-            "format": "email"
+            "description": "Hashed identifier for the account."
           },
-          "Role": {
+          "email": {
+            "type": "string",
+            "description": "Email of the team member."
+          },
+          "role": {
             "$ref": "#/components/schemas/Role"
           }
         },
         "required": [
-          "HashedAccountId",
-          "Email",
-          "Role"
+          "hashedAccountId",
+          "email",
+          "role"
         ]
       },
       "SupportResendInvitationCommand": {
         "type": "object",
         "properties": {
-          "Email": {
+          "email": {
             "type": "string",
-            "format": "email"
+            "description": "Email address to which the invitation will be resent."
           },
-          "HashedAccountId": {
-            "type": "string"
+          "hashedAccountId": {
+            "type": "string",
+            "description": "Hashed identifier for the account."
           }
         },
         "required": [
-          "Email",
-          "HashedAccountId"
+          "email",
+          "hashedAccountId"
         ]
       },
       "SupportCreateInvitationCommand": {
         "type": "object",
         "properties": {
-          "HashedAccountId": {
-            "type": "string"
-          },
-          "NameOfPersonBeingInvited": {
-            "type": "string"
-          },
-          "EmailOfPersonBeingInvited": {
+          "hashedAccountId": {
             "type": "string",
-            "format": "email"
+            "description": "Hashed identifier for the account."
           },
-          "RoleOfPersonBeingInvited": {
+          "nameOfPersonBeingInvited": {
+            "type": "string",
+            "description": "Name of the person being invited."
+          },
+          "emailOfPersonBeingInvited": {
+            "type": "string",
+            "description": "Email address of the person being invited."
+          },
+          "roleOfPersonBeingInvited": {
             "$ref": "#/components/schemas/Role"
           }
         },
         "required": [
-          "HashedAccountId",
-          "NameOfPersonBeingInvited",
-          "EmailOfPersonBeingInvited",
-          "RoleOfPersonBeingInvited"
+          "hashedAccountId",
+          "nameOfPersonBeingInvited",
+          "emailOfPersonBeingInvited",
+          "roleOfPersonBeingInvited"
         ]
       },
       "Role": {
@@ -172,14 +168,19 @@
           "Transactor",
           "Viewer"
         ],
-        "description": "User roles available in the system"
+        "description": "The role of the user in the account.",
+        "enumDescriptions": {
+          "None": "Minimal access for Employer services.",
+          "Owner": "Accept agreements, view information and manage PAYE schemes, organisations, apprentices, and team members.",
+          "Transactor": "Add apprentices and view information.",
+          "Viewer": "View information but can\u2019t make changes."
+        }
       }
     },
     "securitySchemes": {
-      "ApiRoles.ReadUserAccounts": {
+      "ApiRoles_ReadUserAccounts": {
         "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "scheme": "bearer"
       }
     }
   }

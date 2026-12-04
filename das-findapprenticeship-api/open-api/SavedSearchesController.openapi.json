@@ -1,62 +1,37 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Saved Searches API",
-    "version": "2.0"
+    "title": "Find Apprenticeship API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/api/SavedSearches/": {
-      "get": {
-        "operationId": "GetSavedSearches",
+    "/api/SavedSearches": {
+      "delete": {
+        "operationId": "deleteSavedSearches",
         "parameters": [
           {
-            "name": "lastRunDateFilter",
+            "name": "ids",
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "pageNumber",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 1
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 1000
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetSavedSearchesResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error"
+          "204": {
+            "description": "No content"
           }
         }
       }
     },
     "/api/SavedSearches/{id}": {
       "get": {
-        "operationId": "GetSavedSearchById",
+        "operationId": "getSavedSearchById",
         "parameters": [
           {
             "name": "id",
@@ -80,7 +55,7 @@
             }
           },
           "404": {
-            "description": "Resource not found"
+            "description": "Not found"
           },
           "500": {
             "description": "Internal server error"
@@ -88,7 +63,7 @@
         }
       },
       "patch": {
-        "operationId": "PatchSavedSearch",
+        "operationId": "patchSavedSearch",
         "parameters": [
           {
             "name": "id",
@@ -105,10 +80,7 @@
           "content": {
             "application/json-patch+json": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "type": "object"
-                }
+                "$ref": "#/components/schemas/JsonPatchDocument-PatchSavedSearch"
               }
             }
           }
@@ -118,7 +90,7 @@
             "description": "No content"
           },
           "404": {
-            "description": "Resource not found"
+            "description": "Not found"
           },
           "500": {
             "description": "Internal server error"
@@ -126,7 +98,7 @@
         }
       },
       "delete": {
-        "operationId": "DeleteSavedSearch",
+        "operationId": "deleteSavedSearch",
         "parameters": [
           {
             "name": "id",
@@ -151,89 +123,6 @@
   },
   "components": {
     "schemas": {
-      "SavedSearchDto": {
-        "type": "object",
-        "properties": {
-          "Id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "UserReference": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "DateCreated": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "LastRunDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "EmailLastSendDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "UnsubscribeToken": {
-            "type": "string"
-          },
-          "SearchParameters": {
-            "$ref": "#/components/schemas/SearchParametersDto"
-          }
-        }
-      },
-      "SearchParametersDto": {
-        "type": "object",
-        "properties": {
-          "SearchTerm": {
-            "type": "string"
-          },
-          "SelectedRouteIds": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "Distance": {
-            "type": "integer"
-          },
-          "DisabilityConfident": {
-            "type": "boolean"
-          },
-          "ExcludeNational": {
-            "type": "boolean"
-          },
-          "SelectedLevelIds": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          },
-          "Location": {
-            "type": "string"
-          },
-          "Latitude": {
-            "type": "string"
-          },
-          "Longitude": {
-            "type": "string"
-          },
-          "SelectedApprenticeshipTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ApprenticeshipTypes"
-            }
-          }
-        }
-      },
-      "GetSavedSearchResponse": {
-        "type": "object",
-        "properties": {
-          "SavedSearch": {
-            "$ref": "#/components/schemas/SavedSearchDto"
-          }
-        }
-      },
       "GetSavedSearchesResponse": {
         "type": "object",
         "properties": {
@@ -257,12 +146,140 @@
           }
         }
       },
-      "ApprenticeshipTypes": {
-        "type": "string",
-        "enum": [
-          "Standard",
-          "Foundation"
-        ]
+      "GetSavedSearchResponse": {
+        "type": "object",
+        "properties": {
+          "SavedSearch": {
+            "$ref": "#/components/schemas/SavedSearchDto"
+          }
+        }
+      },
+      "SavedSearchDto": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserReference": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "DateCreated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "LastRunDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "EmailLastSendDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "UnsubscribeToken": {
+            "type": "string"
+          },
+          "SearchParameters": {
+            "$ref": "#/components/schemas/SearchParametersDto"
+          }
+        }
+      },
+      "SearchParametersDto": {
+        "type": "object",
+        "properties": {
+          "SearchTerm": {
+            "type": "string",
+            "nullable": true
+          },
+          "SelectedRouteIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "nullable": true
+          },
+          "Distance": {
+            "type": "integer",
+            "nullable": true
+          },
+          "DisabilityConfident": {
+            "type": "boolean"
+          },
+          "ExcludeNational": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "SelectedLevelIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "nullable": true
+          },
+          "Location": {
+            "type": "string",
+            "nullable": true
+          },
+          "Latitude": {
+            "type": "string",
+            "nullable": true
+          },
+          "Longitude": {
+            "type": "string",
+            "nullable": true
+          },
+          "SelectedApprenticeshipTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Standard",
+                "Foundation"
+              ]
+            },
+            "nullable": true
+          }
+        }
+      },
+      "JsonPatchDocument-PatchSavedSearch": {
+        "type": "object",
+        "properties": {
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "add",
+                    "remove",
+                    "replace",
+                    "move",
+                    "copy",
+                    "test"
+                  ]
+                },
+                "path": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "object"
+                },
+                "from": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "op",
+                "path"
+              ]
+            }
+          }
+        }
       }
     }
   }

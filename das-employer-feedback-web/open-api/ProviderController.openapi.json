@@ -8,6 +8,7 @@
     "/providers": {
       "get": {
         "operationId": "ProviderSearchGet",
+        "summary": "Search providers",
         "parameters": [
           {
             "name": "source",
@@ -29,7 +30,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Provider search results",
+            "description": "List of providers",
             "content": {
               "application/json": {
                 "schema": {
@@ -42,6 +43,7 @@
       },
       "post": {
         "operationId": "ProviderSearchPost",
+        "summary": "Update provider search filters",
         "requestBody": {
           "required": true,
           "content": {
@@ -54,7 +56,7 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to provider search."
+            "description": "Redirection to provider search"
           }
         }
       }
@@ -62,6 +64,7 @@
     "/providers/sort": {
       "get": {
         "operationId": "SortProvidersGet",
+        "summary": "Sort provider search results",
         "parameters": [
           {
             "name": "SortColumn",
@@ -90,7 +93,7 @@
         ],
         "responses": {
           "302": {
-            "description": "Redirects to sorted provider search."
+            "description": "Redirection to sorted provider search"
           }
         }
       }
@@ -98,6 +101,7 @@
     "/providers/clearfilters": {
       "get": {
         "operationId": "ClearFiltersGet",
+        "summary": "Clear provider search filters",
         "parameters": [
           {
             "name": "EncodedAccountId",
@@ -110,7 +114,7 @@
         ],
         "responses": {
           "302": {
-            "description": "Redirects to provider search with filters cleared."
+            "description": "Redirection to provider search"
           }
         }
       }
@@ -118,6 +122,7 @@
     "/providers/{providerId}": {
       "get": {
         "operationId": "ProviderConfirmGet",
+        "summary": "Get provider confirmation view",
         "parameters": [
           {
             "name": "providerId",
@@ -138,7 +143,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Provider confirmation details",
+            "description": "Provider confirmation view",
             "content": {
               "application/json": {
                 "schema": {
@@ -146,11 +151,15 @@
                 }
               }
             }
+          },
+          "302": {
+            "description": "Redirection to provider search"
           }
         }
       },
       "post": {
         "operationId": "ProviderConfirmPost",
+        "summary": "Submit provider confirmation decision",
         "requestBody": {
           "required": true,
           "content": {
@@ -163,7 +172,7 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects based on confirmation outcome."
+            "description": "Redirection to next step or provider search"
           }
         }
       }
@@ -171,8 +180,57 @@
   },
   "components": {
     "schemas": {
+      "AccountModel": {
+        "type": "object",
+        "properties": {
+          "EncodedAccountId": {
+            "type": "string"
+          },
+          "AccountId": {
+            "type": "integer"
+          }
+        }
+      },
+      "ProviderConfirmRequestModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AccountModel"
+          }
+        ],
+        "properties": {
+          "ProviderId": {
+            "type": "integer"
+          }
+        }
+      },
+      "ProviderConfirmViewModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AccountModel"
+          }
+        ],
+        "properties": {
+          "ProviderId": {
+            "type": "integer"
+          },
+          "ProviderName": {
+            "type": "string"
+          },
+          "Confirmed": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
+      },
       "ProviderSearchRequestModel": {
         "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProviderSearchSortRequestModel"
+          }
+        ],
         "properties": {
           "FeedbackSource": {
             "$ref": "#/components/schemas/FeedbackSource"
@@ -185,10 +243,12 @@
       },
       "ProviderSearchSortRequestModel": {
         "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AccountModel"
+          }
+        ],
         "properties": {
-          "EncodedAccountId": {
-            "type": "string"
-          },
           "SortColumn": {
             "$ref": "#/components/schemas/SortColumn"
           },
@@ -199,6 +259,11 @@
       },
       "ProviderSearchViewModel": {
         "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AccountModel"
+          }
+        ],
         "properties": {
           "SelectedProviderName": {
             "type": "string"
@@ -209,11 +274,21 @@
               "type": "string"
             }
           },
-          "Providers": {
+          "SelectedFeedbackStatus": {
+            "type": "string"
+          },
+          "FeedbackStatusFilter": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EmployerTrainingProvider"
+              "type": "string"
             }
+          },
+          "Providers": {
+            "type": "object",
+            "$ref": "#/components/schemas/EmployerTrainingProvider"
+          },
+          "Fragment": {
+            "type": "string"
           },
           "SortColumn": {
             "$ref": "#/components/schemas/SortColumn"
@@ -221,7 +296,13 @@
           "SortOrder": {
             "$ref": "#/components/schemas/SortOrder"
           },
-          "EncodedAccountId": {
+          "UnfilteredTotalRecordCount": {
+            "type": "integer"
+          },
+          "ChangePageRouteName": {
+            "type": "string"
+          },
+          "BackUrl": {
             "type": "string"
           }
         }
@@ -240,38 +321,11 @@
           },
           "DateSubmitted": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "CanSubmitFeedback": {
             "type": "boolean"
-          }
-        }
-      },
-      "ProviderConfirmRequestModel": {
-        "type": "object",
-        "properties": {
-          "EncodedAccountId": {
-            "type": "string"
-          },
-          "ProviderId": {
-            "type": "integer"
-          }
-        }
-      },
-      "ProviderConfirmViewModel": {
-        "type": "object",
-        "properties": {
-          "ProviderId": {
-            "type": "integer"
-          },
-          "ProviderName": {
-            "type": "string"
-          },
-          "Confirmed": {
-            "type": "boolean"
-          },
-          "EncodedAccountId": {
-            "type": "string"
           }
         }
       },
@@ -296,17 +350,6 @@
           "Ascending",
           "Descending"
         ]
-      },
-      "AccountModel": {
-        "type": "object",
-        "properties": {
-          "EncodedAccountId": {
-            "type": "string"
-          },
-          "AccountId": {
-            "type": "integer"
-          }
-        }
       }
     }
   }

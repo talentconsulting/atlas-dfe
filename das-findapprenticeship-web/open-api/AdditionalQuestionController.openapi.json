@@ -1,14 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Additional Question API",
+    "title": "AdditionalQuestionController API",
     "version": "1.0.0"
   },
   "paths": {
     "/apply/{applicationId}/additional-question/{additionalQuestion}/{additionalQuestionId}": {
       "get": {
-        "summary": "Retrieve additional question details",
-        "operationId": "GetAdditionalQuestion",
+        "summary": "Retrieve an additional question for an application",
+        "operationId": "getAdditionalQuestion",
         "parameters": [
           {
             "name": "applicationId",
@@ -24,7 +24,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
@@ -39,28 +40,25 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Successfully retrieved additional question details",
             "content": {
-              "text/html": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/AddAdditionalQuestionViewModel"
                 }
               }
             }
-          },
-          "404": {
-            "description": "Not Found"
           }
         },
         "security": [
           {
-            "oauth2": []
+            "OAuth2": []
           }
         ]
       },
       "post": {
-        "summary": "Submit additional question answer",
-        "operationId": "PostAdditionalQuestionAnswer",
+        "summary": "Update or complete an additional question for an application",
+        "operationId": "postAdditionalQuestion",
         "parameters": [
           {
             "name": "applicationId",
@@ -76,7 +74,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
@@ -92,11 +91,6 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/AddAdditionalQuestionViewModel"
-              }
-            },
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AddAdditionalQuestionViewModel"
@@ -106,24 +100,21 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to application route",
+            "description": "Redirect to application overview after successful update",
             "headers": {
               "Location": {
-                "description": "Redirect URL",
+                "description": "Redirect URL of application overview",
                 "schema": {
                   "type": "string",
                   "format": "uri"
                 }
               }
             }
-          },
-          "400": {
-            "description": "Validation Error"
           }
         },
         "security": [
           {
-            "oauth2": []
+            "OAuth2": []
           }
         ]
       }
@@ -136,19 +127,23 @@
         "properties": {
           "ApplicationId": {
             "type": "string",
-            "format": "uuid"
-          },
-          "AdditionalQuestionLabel": {
-            "type": "string",
-            "nullable": true
-          },
-          "AdditionalQuestionAnswer": {
-            "type": "string",
-            "nullable": true
+            "format": "uuid",
+            "description": "The unique identifier of the application"
           },
           "IsSectionCompleted": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Indicates whether the additional question section is completed"
+          },
+          "AdditionalQuestionLabel": {
+            "type": "string",
+            "nullable": true,
+            "description": "Label for the additional question"
+          },
+          "AdditionalQuestionAnswer": {
+            "type": "string",
+            "nullable": true,
+            "description": "Answer provided for the additional question"
           }
         },
         "required": [
@@ -157,16 +152,12 @@
       }
     },
     "securitySchemes": {
-      "oauth2": {
+      "OAuth2": {
         "type": "oauth2",
         "flows": {
-          "authorizationCode": {
-            "authorizationUrl": "https://example.com/auth",
-            "tokenUrl": "https://example.com/token",
-            "scopes": {
-              "read": "Read access",
-              "write": "Write access"
-            }
+          "implicit": {
+            "authorizationUrl": "https://example.com/oauth2/authorize",
+            "scopes": {}
           }
         }
       }

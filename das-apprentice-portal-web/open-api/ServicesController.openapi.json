@@ -7,8 +7,8 @@
   "paths": {
     "/account-details": {
       "get": {
-        "summary": "Get account details",
         "operationId": "getAccountDetails",
+        "summary": "Get account details view",
         "parameters": [
           {
             "name": "returnUrl",
@@ -21,19 +21,21 @@
         ],
         "responses": {
           "200": {
-            "description": "Returns the account details page",
+            "description": "Successful response",
             "content": {
-              "text/html": {}
+              "text/html": {
+                "example": "HTML View AccountDetails with StubAuthenticationViewModel"
+              }
             }
           },
           "404": {
-            "description": "Environment is production (PRD); not found."
+            "description": "Not Found"
           }
         }
       },
       "post": {
-        "summary": "Authenticate and post account details",
         "operationId": "postAccountDetails",
+        "summary": "Authenticate and sign in user",
         "requestBody": {
           "required": true,
           "content": {
@@ -46,26 +48,18 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to stub signed-in route with returnUrl",
-            "headers": {
-              "Location": {
-                "schema": {
-                  "type": "string"
-                },
-                "description": "The URI to redirect to."
-              }
-            }
+            "description": "Redirects user after successful authentication"
           },
           "404": {
-            "description": "Environment is production (PRD); not found."
+            "description": "Not Found"
           }
         }
       }
     },
     "/Stub-Auth": {
       "get": {
-        "summary": "Get stub signed-in page",
         "operationId": "getStubSignedIn",
+        "summary": "Get authenticated user details",
         "parameters": [
           {
             "name": "returnUrl",
@@ -76,33 +70,37 @@
             }
           }
         ],
-        "security": [
-          {
-            "cookieAuth": []
-          }
-        ],
         "responses": {
           "200": {
-            "description": "Returns the stub signed-in view",
+            "description": "Successful response",
             "content": {
-              "text/html": {}
+              "text/html": {
+                "example": "HTML View StubSignedIn with StubAuthenticationViewModel"
+              }
             }
           },
           "404": {
-            "description": "Environment is production (PRD); not found."
+            "description": "Not Found"
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ]
       }
     },
     "/apprentice-signed-out": {
       "get": {
-        "summary": "Get post-logout view",
         "operationId": "getSignedOut",
+        "summary": "Get signed out view",
         "responses": {
           "200": {
-            "description": "Returns the signed-out page",
+            "description": "Successful response",
             "content": {
-              "text/html": {}
+              "text/html": {
+                "example": "HTML View SignedOut with LoggedOutViewModel"
+              }
             }
           }
         }
@@ -124,13 +122,26 @@
             "type": "string"
           }
         }
+      },
+      "LoggedOutViewModel": {
+        "type": "object",
+        "properties": {
+          "PostLogoutRedirectUri": {
+            "type": "string"
+          }
+        }
       }
     },
     "securitySchemes": {
-      "cookieAuth": {
-        "type": "apiKey",
-        "in": "cookie",
-        "name": ".AspNetCore.Cookies"
+      "OAuth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://example.com/oauth/authorize",
+            "tokenUrl": "https://example.com/oauth/token",
+            "scopes": {}
+          }
+        }
       }
     }
   }

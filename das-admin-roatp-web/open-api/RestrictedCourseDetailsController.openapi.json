@@ -7,52 +7,58 @@
   "paths": {
     "/restricted-courses/{larsCode}": {
       "get": {
-        "summary": "Retrieve details of a restricted course",
-        "operationId": "GetRestrictedCourseDetails",
+        "operationId": "getRestrictedCourseDetails",
+        "summary": "Retrieve details for a restricted course.",
         "parameters": [
           {
             "name": "larsCode",
             "in": "path",
             "required": true,
+            "description": "The LARS code of the course.",
             "schema": {
               "type": "string"
-            },
-            "description": "Unique identifier for the course (LARS Code)"
+            }
           },
           {
             "name": "SearchTerm",
             "in": "query",
             "required": false,
+            "description": "Search term filter for providers.",
             "schema": {
               "type": "string"
-            },
-            "description": "Search term for filtering"
+            }
           },
           {
             "name": "DeliveryStatus",
             "in": "query",
             "required": false,
+            "description": "Filter by delivery statuses (e.g., OpenToNewStarts, LastStartDateAdded, ClosedToNewStarts).",
             "schema": {
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/DeliveryStatus"
+                "type": "string",
+                "enum": [
+                  "OpenToNewStarts",
+                  "LastStartDateAdded",
+                  "ClosedToNewStarts"
+                ]
               }
-            },
-            "description": "Filter by delivery statuses"
+            }
           },
           {
             "name": "PageNumber",
             "in": "query",
             "required": false,
+            "description": "Page number for pagination.",
             "schema": {
-              "type": "integer"
-            },
-            "description": "Page number for pagination"
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Details of the restricted course",
+            "description": "Successful response with details of the restricted course.",
             "content": {
               "application/json": {
                 "schema": {
@@ -62,54 +68,14 @@
             }
           },
           "404": {
-            "description": "Course not found"
+            "description": "Course not found."
           }
-        },
-        "security": [
-          {
-            "RoatpAdminTeamAuth": []
-          }
-        ]
+        }
       }
     }
   },
   "components": {
     "schemas": {
-      "GetRestrictedCourseDetailsRequestModel": {
-        "type": "object",
-        "properties": {
-          "SearchTerm": {
-            "type": "string"
-          },
-          "DeliveryStatus": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DeliveryStatus"
-            }
-          },
-          "PageNumber": {
-            "type": "integer"
-          },
-          "HasSearchTermFilter": {
-            "type": "boolean"
-          },
-          "HasDeliveryStatusFilter": {
-            "type": "boolean"
-          },
-          "HasFilters": {
-            "type": "boolean"
-          }
-        }
-      },
-      "DeliveryStatus": {
-        "type": "string",
-        "enum": [
-          "OpenToNewStarts",
-          "LastStartDateAdded",
-          "ClosedToNewStarts"
-        ],
-        "description": "Status of course delivery"
-      },
       "RestrictedCourseDetailsViewModel": {
         "type": "object",
         "properties": {
@@ -120,7 +86,7 @@
             "type": "string"
           },
           "Level": {
-            "type": "string"
+            "type": "integer"
           },
           "Title": {
             "type": "string"
@@ -146,8 +112,7 @@
           "Filters": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "object"
             }
           },
           "SuccessBannerMessage": {
@@ -164,33 +129,39 @@
           },
           "Pagination": {
             "type": "object",
-            "additionalProperties": true
+            "properties": {}
           }
-        }
+        },
+        "required": [
+          "LarsCode",
+          "CourseName",
+          "Level",
+          "IsCourseRestricted",
+          "TotalProviderCount",
+          "AllowedProviders"
+        ]
       },
       "AllowedProviderViewModel": {
         "type": "object",
         "properties": {
+          "ProviderName": {
+            "type": "string"
+          },
           "Ukprn": {
             "type": "string"
           },
-          "ProviderName": {
+          "ChangeUrl": {
             "type": "string"
           },
           "HasLastDateStarts": {
             "type": "boolean"
-          },
-          "ChangeUrl": {
-            "type": "string"
           }
-        }
-      }
-    },
-    "securitySchemes": {
-      "RoatpAdminTeamAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+        },
+        "required": [
+          "ProviderName",
+          "Ukprn",
+          "HasLastDateStarts"
+        ]
       }
     }
   }

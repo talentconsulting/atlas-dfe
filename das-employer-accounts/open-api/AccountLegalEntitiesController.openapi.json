@@ -1,15 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "EmployerAccounts API",
-    "version": "1.0.0",
-    "description": "API for managing employer accounts and legal entities."
+    "title": "Employer Accounts API",
+    "version": "1.0.0"
   },
   "paths": {
     "/api/accountlegalentities": {
       "get": {
+        "summary": "Get Account Legal Entities",
         "operationId": "GetAccountLegalEntities",
-        "summary": "Retrieve account legal entities.",
         "parameters": [
           {
             "name": "PageNumber",
@@ -33,11 +32,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved account legal entities.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetAccountLegalEntitiesResponse"
+                  "$ref": "#/components/schemas/PagedApiResponse"
                 }
               }
             }
@@ -45,15 +44,15 @@
         },
         "security": [
           {
-            "ApiRoles.ReadUserAccounts": []
+            "ApiRoles_ReadUserAccounts": []
           }
         ]
       }
     },
     "/api/accountlegalentities/GetAll": {
       "post": {
-        "operationId": "GetAllAccountLegalEntities",
-        "summary": "Retrieve all account legal entities by hashed account ID.",
+        "summary": "Get All Legal Entities",
+        "operationId": "GetAllLegalEntities",
         "requestBody": {
           "required": true,
           "content": {
@@ -66,7 +65,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully retrieved all account legal entities.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -76,15 +75,15 @@
             }
           },
           "400": {
-            "description": "Bad request."
+            "description": "Bad Request"
           },
           "500": {
-            "description": "Internal server error."
+            "description": "Internal Server Error"
           }
         },
         "security": [
           {
-            "ApiRoles.ReadUserAccounts": []
+            "ApiRoles_ReadUserAccounts": []
           }
         ]
       }
@@ -92,14 +91,6 @@
   },
   "components": {
     "schemas": {
-      "GetAccountLegalEntitiesResponse": {
-        "type": "object",
-        "properties": {
-          "AccountLegalEntities": {
-            "$ref": "#/components/schemas/PagedApiResponse"
-          }
-        }
-      },
       "GetAllLegalEntitiesRequest": {
         "type": "object",
         "required": [
@@ -225,23 +216,6 @@
           }
         }
       },
-      "PagedApiResponse": {
-        "type": "object",
-        "properties": {
-          "Data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LegalEntity"
-            }
-          },
-          "Page": {
-            "type": "integer"
-          },
-          "TotalPages": {
-            "type": "integer"
-          }
-        }
-      },
       "Agreement": {
         "type": "object",
         "properties": {
@@ -262,14 +236,7 @@
             "type": "string"
           },
           "Status": {
-            "type": "string",
-            "enum": [
-              "Pending",
-              "Signed",
-              "Expired",
-              "Superseded",
-              "Removed"
-            ]
+            "$ref": "#/components/schemas/EmployerAgreementStatus"
           },
           "TemplateVersionNumber": {
             "type": "integer"
@@ -283,6 +250,59 @@
             ]
           }
         }
+      },
+      "EmployerAgreementStatus": {
+        "type": "string",
+        "enum": [
+          "Pending",
+          "Signed",
+          "Expired",
+          "Superseded",
+          "Removed"
+        ]
+      },
+      "PagedApiResponse": {
+        "type": "object",
+        "properties": {
+          "Data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountLegalEntity"
+            }
+          },
+          "Page": {
+            "type": "integer"
+          },
+          "TotalPages": {
+            "type": "integer"
+          }
+        }
+      },
+      "AccountLegalEntity": {
+        "type": "object",
+        "properties": {
+          "AccountId": {
+            "type": "integer"
+          },
+          "AccountLegalEntityId": {
+            "type": "integer"
+          },
+          "AccountLegalEntityPublicHashedId": {
+            "type": "string"
+          },
+          "LegalEntityId": {
+            "type": "integer"
+          },
+          "Name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiRoles_ReadUserAccounts": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

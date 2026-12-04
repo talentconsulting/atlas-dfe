@@ -7,10 +7,16 @@
   "paths": {
     "/api/transfers/staging": {
       "post": {
-        "summary": "Stage transfers",
-        "description": "Stages transfers for employer accounts.",
         "operationId": "StageTransfers",
+        "summary": "Stage Transfers",
+        "description": "Stages transfers for processing.",
+        "security": [
+          {
+            "ReadAllEmployerAccountBalances": []
+          }
+        ],
         "requestBody": {
+          "description": "The transfer staging request.",
           "required": true,
           "content": {
             "application/json": {
@@ -21,84 +27,90 @@
           }
         },
         "responses": {
-          "400": {
-            "description": "Bad request",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": "Transfers payload is required."
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "transferIds": {
-                      "type": "array",
-                      "items": {
-                        "type": "integer"
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "transferIds": [
-                    12345,
-                    67890
-                  ]
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": "An unexpected error occurred while staging transfers."
-                }
-              }
-            }
-          },
           "201": {
-            "description": "Created",
+            "description": "Transfers successfully staged.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "insertedCount": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "The number of transfers inserted."
                     },
                     "transferIds": {
                       "type": "array",
                       "items": {
                         "type": "integer"
-                      }
+                      },
+                      "description": "The IDs of the inserted transfers."
                     }
-                  }
-                },
-                "example": {
-                  "insertedCount": 5,
-                  "transferIds": [
-                    12345,
-                    67890
+                  },
+                  "required": [
+                    "insertedCount",
+                    "transferIds"
                   ]
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "Description of the validation error."
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting transfers exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "transferIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "description": "The IDs of the conflicting transfers."
+                    }
+                  },
+                  "required": [
+                    "transferIds"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "ApiRoles.ReadAllEmployerAccountBalances": []
-          }
-        ]
+        }
       }
     }
   },
@@ -111,7 +123,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TransferStaging"
-            }
+            },
+            "description": "List of transfers to be staged."
           }
         },
         "required": [
@@ -123,69 +136,88 @@
         "properties": {
           "transferId": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "The unique ID of the transfer."
           },
           "senderAccountId": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "The ID of the sender account."
           },
           "senderAccountName": {
-            "type": "string"
+            "type": "string",
+            "description": "The name of the sender account."
           },
           "receiverAccountId": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "The ID of the receiver account."
           },
           "receiverAccountName": {
-            "type": "string"
+            "type": "string",
+            "description": "The name of the receiver account."
           },
           "amount": {
             "type": "number",
-            "format": "decimal"
+            "format": "decimal",
+            "description": "The amount to be transferred."
           },
           "transferDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "The date of the transfer."
           },
           "periodEnd": {
-            "type": "string"
+            "type": "string",
+            "description": "The end period of the transfer."
           },
           "collectionPeriodMonth": {
-            "type": "integer"
+            "type": "integer",
+            "description": "The collection period month."
           },
           "collectionPeriodYear": {
-            "type": "integer"
+            "type": "integer",
+            "description": "The collection period year."
           },
           "ukprn": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "The UK Provider Reference Number."
           },
           "courseName": {
-            "type": "string"
+            "type": "string",
+            "description": "The name of the course."
           },
           "courseLevel": {
             "type": "integer",
-            "nullable": true
+            "nullable": true,
+            "description": "The level of the course."
           },
           "learningType": {
-            "type": "string"
+            "type": "string",
+            "description": "The type of learning."
           },
           "apprenticeshipId": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "The ID of the apprenticeship."
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "description": "The type of transfer."
           },
           "requiredPaymentId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "The ID of the required payment."
           },
           "createdBy": {
-            "type": "string"
+            "type": "string",
+            "description": "The name or ID of the creator."
           },
           "correlationId": {
-            "type": "string"
+            "type": "string",
+            "description": "A correlation ID for tracking the transfer."
           }
         },
         "required": [
@@ -201,20 +233,18 @@
           "collectionPeriodYear",
           "ukprn",
           "courseName",
-          "learningType",
           "apprenticeshipId",
           "type",
           "requiredPaymentId",
-          "createdBy",
-          "correlationId"
+          "createdBy"
         ]
       }
     },
     "securitySchemes": {
-      "ApiRoles.ReadAllEmployerAccountBalances": {
+      "ReadAllEmployerAccountBalances": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "description": "Bearer token required to access this resource."
       }
     }
   }

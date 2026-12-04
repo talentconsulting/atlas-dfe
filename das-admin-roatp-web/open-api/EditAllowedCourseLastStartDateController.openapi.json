@@ -2,13 +2,16 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Edit Allowed Course Last Start Date API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing the last allowed start date for courses of restricted providers in ROTAP."
   },
   "paths": {
     "/providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/set-last-date-starts": {
       "get": {
-        "operationId": "getEditAllowedCourseLastStartDate",
-        "summary": "Retrieve the current last start date for the allowed course.",
+        "tags": [
+          "EditAllowedCourseLastStartDate"
+        ],
+        "summary": "View the last allowed start date for a course.",
         "parameters": [
           {
             "name": "ukprn",
@@ -17,20 +20,16 @@
             "schema": {
               "type": "integer"
             },
-            "description": "UKPRN of the provider."
+            "description": "Unique Provider Reference Number of the provider."
           },
           {
             "name": "routeLearningType",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "enum": [
-                "Apprenticeship",
-                "ApprenticeshipUnit"
-              ]
+              "$ref": "#/components/schemas/RouteLearningType"
             },
-            "description": "Learning route type for the course."
+            "description": "Learning type route for the course."
           },
           {
             "name": "larsCode",
@@ -39,22 +38,28 @@
             "schema": {
               "type": "string"
             },
-            "description": "LARS Code of the course."
+            "description": "The LARS code for the course."
           }
         ],
         "responses": {
           "200": {
-            "description": "The view with the current last start date for the course.",
-            "content": {}
+            "description": "OK. Returns the view for editing the last start date of the course."
           },
           "404": {
-            "description": "Resource not found if the routeLearningType, provider, or course is invalid."
+            "description": "Not Found. The specified resource or parameter value was not found."
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ]
       },
       "post": {
-        "operationId": "setEditAllowedCourseLastStartDate",
-        "summary": "Update the last start date for the allowed course.",
+        "tags": [
+          "EditAllowedCourseLastStartDate"
+        ],
+        "summary": "Update the last allowed start date of a course.",
         "parameters": [
           {
             "name": "ukprn",
@@ -63,20 +68,16 @@
             "schema": {
               "type": "integer"
             },
-            "description": "UKPRN of the provider."
+            "description": "Unique Provider Reference Number of the provider."
           },
           {
             "name": "routeLearningType",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "enum": [
-                "Apprenticeship",
-                "ApprenticeshipUnit"
-              ]
+              "$ref": "#/components/schemas/RouteLearningType"
             },
-            "description": "Learning route type for the course."
+            "description": "Learning type route for the course."
           },
           {
             "name": "larsCode",
@@ -85,7 +86,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "LARS Code of the course."
+            "description": "The LARS code for the course."
           }
         ],
         "requestBody": {
@@ -96,57 +97,80 @@
                 "$ref": "#/components/schemas/SetLastDateStartsSubmitModel"
               }
             }
-          },
-          "description": "Details of the last start date to update."
+          }
         },
         "responses": {
           "302": {
-            "description": "Redirect to success location if update succeeds."
+            "description": "Redirect to a route post successful update."
           },
           "400": {
-            "description": "Validation errors if the submitted data is invalid.",
-            "content": {}
+            "description": "Bad Request. Validation error in the input provided."
           },
           "404": {
-            "description": "Resource not found if the course information is invalid."
+            "description": "Not Found. The specified resource or parameter value was not found."
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ]
       }
     }
   },
   "components": {
     "schemas": {
+      "RouteLearningType": {
+        "type": "string",
+        "enum": [
+          "Apprenticeship",
+          "ApprenticeshipUnit"
+        ],
+        "description": "Learning type route for a course."
+      },
       "SetLastDateStartsSubmitModel": {
         "type": "object",
         "properties": {
-          "Day": {
+          "day": {
             "type": "string",
             "nullable": true,
-            "description": "Day of the last start date."
+            "description": "Day part of the last start date."
           },
-          "Month": {
+          "month": {
             "type": "string",
             "nullable": true,
-            "description": "Month of the last start date."
+            "description": "Month part of the last start date."
           },
-          "Year": {
+          "year": {
             "type": "string",
             "nullable": true,
-            "description": "Year of the last start date."
+            "description": "Year part of the last start date."
           },
-          "LarsCode": {
+          "larsCode": {
             "type": "string",
             "nullable": true,
-            "description": "LARS code of the course."
+            "description": "The LARS code of the course."
           },
-          "CourseLastDateStarts": {
+          "courseLastDateStarts": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "description": "Last start date of the course."
+            "description": "The existing last allowed start date for the course."
           }
         },
         "required": []
+      }
+    },
+    "securitySchemes": {
+      "OAuth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://example.com/oauth/authorize",
+            "tokenUrl": "https://example.com/oauth/token",
+            "scopes": {}
+          }
+        }
       }
     }
   }

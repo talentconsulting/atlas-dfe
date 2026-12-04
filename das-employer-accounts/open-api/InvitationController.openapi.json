@@ -1,39 +1,39 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Invitation API",
-    "version": "1.0.0",
-    "description": "API for handling team member invitations for employer accounts."
+    "title": "SFA.DAS.EmployerAccounts API",
+    "version": "1.0.0"
   },
   "paths": {
     "/invitations/invite": {
       "get": {
-        "operationId": "InviteUser",
-        "summary": "Invites a user.",
+        "operationId": "GetInvite",
         "responses": {
           "200": {
-            "description": "Invitation form view."
+            "description": "Returns the invite view.",
+            "content": {
+              "text/html": {}
+            }
           },
           "302": {
-            "description": "Redirects to home if the user is authenticated."
+            "description": "Redirect to home page."
           }
         }
       }
     },
     "/invitations": {
       "get": {
+        "operationId": "GetAllInvitations",
         "security": [
           {
-            "BearerAuth": []
+            "bearerAuth": []
           }
         ],
-        "operationId": "GetAllInvitations",
-        "summary": "Gets all invitations for the authenticated user.",
         "responses": {
           "200": {
-            "description": "Successful retrieval of all invitations.",
+            "description": "Returns all invitations for the logged-in user.",
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
                   "$ref": "#/components/schemas/UserInvitationsViewModel"
                 }
@@ -41,20 +41,14 @@
             }
           },
           "302": {
-            "description": "Redirects to home if the user is not authenticated."
+            "description": "Redirect to home page."
           }
         }
       }
     },
     "/invitations/view": {
       "get": {
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
         "operationId": "GetInvitationDetails",
-        "summary": "Gets details of a specific invitation.",
         "parameters": [
           {
             "name": "invitationId",
@@ -65,11 +59,16 @@
             }
           }
         ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Successful retrieval of invitation details.",
+            "description": "Returns the details of a specific invitation.",
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
                   "$ref": "#/components/schemas/InvitationView"
                 }
@@ -77,70 +76,57 @@
             }
           },
           "302": {
-            "description": "Redirects to home if the user is not authenticated."
+            "description": "Redirect to home page."
           }
         }
       }
     },
     "/invitations/accept": {
       "post": {
-        "security": [
+        "operationId": "AcceptInvitation",
+        "parameters": [
           {
-            "BearerAuth": []
+            "name": "invitation",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
           }
         ],
-        "operationId": "AcceptInvitation",
-        "summary": "Accepts an invitation.",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "invitation": {
-                    "type": "integer",
-                    "format": "int64"
-                  },
-                  "model": {
-                    "$ref": "#/components/schemas/UserInvitationsViewModel"
-                  }
-                },
-                "required": [
-                  "invitation",
-                  "model"
-                ]
+                "$ref": "#/components/schemas/UserInvitationsViewModel"
               }
             }
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "302": {
-            "description": "Redirects to home after successfully accepting the invitation."
+            "description": "Redirect to home page after the invitation is accepted."
           }
         }
       },
       "get": {
         "operationId": "AcceptInvitationExistingUser",
-        "summary": "Handles invitation acceptance for an existing user.",
         "responses": {
           "302": {
-            "description": "Redirects to home."
+            "description": "Redirect to home page."
           }
         }
       }
     },
     "/invitations/create": {
       "post": {
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
         "operationId": "CreateInvitation",
-        "summary": "Creates an invitation for a team member.",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -149,9 +135,14 @@
             }
           }
         },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "302": {
-            "description": "Redirects to home after successfully creating an invitation."
+            "description": "Redirect to home page after creating the invitation."
           }
         }
       }
@@ -159,10 +150,9 @@
     "/invitations/register-and-accept": {
       "get": {
         "operationId": "AcceptInvitationNewUser",
-        "summary": "Handles invitation acceptance for a new user.",
         "responses": {
           "302": {
-            "description": "Redirects to home."
+            "description": "Redirect to home page."
           }
         }
       }
@@ -173,37 +163,30 @@
       "InviteTeamMemberViewModel": {
         "type": "object",
         "properties": {
-          "HashedAccountId": {
+          "hashedAccountId": {
             "type": "string"
           },
-          "Name": {
+          "name": {
             "type": "string"
           },
-          "Email": {
-            "type": "string",
-            "format": "email"
+          "email": {
+            "type": "string"
           },
-          "Role": {
+          "role": {
             "$ref": "#/components/schemas/Role"
           }
-        },
-        "required": [
-          "HashedAccountId",
-          "Name",
-          "Email",
-          "Role"
-        ]
+        }
       },
       "UserInvitationsViewModel": {
         "type": "object",
         "properties": {
-          "Invitations": {
+          "invitations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InvitationView"
             }
           },
-          "ShowBreadCrumbs": {
+          "showBreadCrumbs": {
             "type": "boolean"
           }
         }
@@ -211,45 +194,39 @@
       "InvitationView": {
         "type": "object",
         "properties": {
-          "Id": {
-            "type": "integer",
-            "format": "int64"
+          "id": {
+            "type": "integer"
           },
-          "Name": {
+          "name": {
             "type": "string"
           },
-          "Email": {
-            "type": "string",
-            "format": "email"
+          "email": {
+            "type": "string"
           },
-          "Role": {
+          "role": {
             "$ref": "#/components/schemas/Role"
           },
-          "AccountId": {
-            "type": "integer",
-            "format": "int64"
+          "accountId": {
+            "type": "integer"
           },
-          "AccountName": {
+          "accountName": {
             "type": "string"
           },
-          "ExpiryDate": {
+          "expiryDate": {
             "type": "string",
             "format": "date-time"
           },
-          "Status": {
+          "status": {
             "$ref": "#/components/schemas/InvitationStatus"
+          },
+          "internalUserId": {
+            "type": "integer"
+          },
+          "externalUserId": {
+            "type": "string",
+            "format": "uuid"
           }
-        },
-        "required": [
-          "Id",
-          "Name",
-          "Email",
-          "Role",
-          "AccountId",
-          "AccountName",
-          "ExpiryDate",
-          "Status"
-        ]
+        }
       },
       "Role": {
         "type": "string",
@@ -258,8 +235,7 @@
           "Owner",
           "Transactor",
           "Viewer"
-        ],
-        "description": "Role assigned to the user."
+        ]
       },
       "InvitationStatus": {
         "type": "string",
@@ -268,12 +244,11 @@
           "Accepted",
           "Expired",
           "Deleted"
-        ],
-        "description": "Status of the invitation."
+        ]
       }
     },
     "securitySchemes": {
-      "BearerAuth": {
+      "bearerAuth": {
         "type": "http",
         "scheme": "bearer"
       }

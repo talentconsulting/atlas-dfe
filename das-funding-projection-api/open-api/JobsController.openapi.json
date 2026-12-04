@@ -5,9 +5,63 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/jobs/{accountId}/{jobName}": {
+      "get": {
+        "summary": "Get Import Job State",
+        "description": "Gets the import job state for an account without triggering an import.",
+        "operationId": "GetJobState",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The account ID associated with the job."
+          },
+          {
+            "name": "jobName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/JobName"
+            },
+            "description": "The name of the job."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with job state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportJobStateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The job state was not found."
+          },
+          "500": {
+            "description": "An internal server error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/jobs/{id}": {
       "put": {
-        "summary": "Update import job state with results from import run",
+        "summary": "Update Import Job State",
+        "description": "Updates the import job state with results from the import run.",
         "operationId": "UpdateJobState",
         "parameters": [
           {
@@ -17,7 +71,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The unique identifier of the job."
           }
         ],
         "requestBody": {
@@ -32,7 +87,7 @@
         },
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Successful response with updated job state.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42,9 +97,9 @@
             }
           },
           "400": {
-            "description": "Validation Error",
+            "description": "Validation failed.",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ValidationProblemDetails"
                 }
@@ -52,12 +107,12 @@
             }
           },
           "404": {
-            "description": "Not Found"
+            "description": "The job state to update was not found."
           },
           "500": {
-            "description": "Server Error",
+            "description": "An internal server error occurred.",
             "content": {
-              "application/problem+json": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -70,50 +125,6 @@
   },
   "components": {
     "schemas": {
-      "PutImportJobStateRequest": {
-        "type": "object",
-        "required": [
-          "AccountId",
-          "JobName",
-          "JobState",
-          "LastSuccessfulImportDate",
-          "LastAttemptedDate",
-          "LastAttemptSuccessful",
-          "TotalRecordsLastRun",
-          "FailedRecordsLastRun"
-        ],
-        "properties": {
-          "AccountId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "JobName": {
-            "$ref": "#/components/schemas/JobName"
-          },
-          "JobState": {
-            "$ref": "#/components/schemas/JobState"
-          },
-          "LastSuccessfulImportDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "LastAttemptedDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "LastAttemptSuccessful": {
-            "type": "boolean"
-          },
-          "TotalRecordsLastRun": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "FailedRecordsLastRun": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "ImportJobStateResponse": {
         "type": "object",
         "properties": {
@@ -151,22 +162,104 @@
             "type": "string",
             "format": "date-time"
           }
+        },
+        "required": [
+          "Id",
+          "JobName",
+          "LastSuccessfulImportDate",
+          "LastAttemptedDate",
+          "LastAttemptSuccessful",
+          "TotalRecordsLastRun",
+          "FailedRecordsLastRun",
+          "UpdatedDate",
+          "CreatedDate"
+        ]
+      },
+      "JobName": {
+        "type": "string",
+        "enum": [
+          "ImportLearnersCost"
+        ]
+      },
+      "PutImportJobStateRequest": {
+        "type": "object",
+        "properties": {
+          "AccountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "JobName": {
+            "$ref": "#/components/schemas/JobName"
+          },
+          "JobState": {
+            "$ref": "#/components/schemas/JobState"
+          },
+          "LastSuccessfulImportDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "LastAttemptedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "LastAttemptSuccessful": {
+            "type": "boolean"
+          },
+          "TotalRecordsLastRun": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "FailedRecordsLastRun": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "AccountId",
+          "JobName",
+          "JobState",
+          "LastSuccessfulImportDate",
+          "LastAttemptedDate",
+          "LastAttemptSuccessful",
+          "TotalRecordsLastRun",
+          "FailedRecordsLastRun"
+        ]
+      },
+      "JobState": {
+        "type": "string",
+        "enum": [
+          "Pending",
+          "Completed",
+          "Failed"
+        ]
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
         }
       },
       "ValidationProblemDetails": {
         "type": "object",
         "properties": {
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "type": "integer"
-          },
           "detail": {
             "type": "string"
           },
-          "instance": {
-            "type": "string"
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
           },
           "errors": {
             "type": "object",
@@ -178,37 +271,6 @@
             }
           }
         }
-      },
-      "ProblemDetails": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "type": "integer"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "instance": {
-            "type": "string"
-          }
-        }
-      },
-      "JobName": {
-        "type": "string",
-        "enum": [
-          "ImportLearnersCost"
-        ]
-      },
-      "JobState": {
-        "type": "string",
-        "enum": [
-          "Pending",
-          "Completed",
-          "Failed"
-        ]
       }
     }
   }

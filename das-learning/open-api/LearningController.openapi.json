@@ -2,16 +2,19 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Learning API",
+    "description": "API for handling learning related to apprenticeships and short courses.",
     "version": "1.0.0"
   },
   "paths": {
     "/{ukprn}/apprenticeships": {
       "post": {
         "summary": "Creates a draft apprenticeship",
-        "operationId": "createDraftApprenticeship",
+        "description": "Creates a draft apprenticeship with learning details.",
+        "operationId": "createDraftLearning",
         "parameters": [
           {
             "name": "ukprn",
+            "description": "UK provider reference number",
             "in": "path",
             "required": true,
             "schema": {
@@ -21,6 +24,7 @@
           }
         ],
         "requestBody": {
+          "description": "Details of learning",
           "required": true,
           "content": {
             "application/json": {
@@ -32,7 +36,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "Draft apprenticeship created successfully.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42,16 +46,18 @@
             }
           },
           "204": {
-            "description": "No content"
+            "description": "No content."
           }
         }
       },
       "head": {
-        "summary": "Checks whether an apprenticeship record already exists",
+        "summary": "Checks if an apprenticeship record exists",
+        "description": "Checks whether an apprenticeship record exists for ULN, training code, and start date matching approval status.",
         "operationId": "checkApprovedApprenticeshipExists",
         "parameters": [
           {
             "name": "ukprn",
+            "description": "UK provider reference number",
             "in": "path",
             "required": true,
             "schema": {
@@ -61,6 +67,7 @@
           },
           {
             "name": "uln",
+            "description": "Unique learner number",
             "in": "query",
             "required": true,
             "schema": {
@@ -69,6 +76,7 @@
           },
           {
             "name": "trainingCode",
+            "description": "Training code (standard code) of the apprenticeship",
             "in": "query",
             "required": true,
             "schema": {
@@ -77,15 +85,17 @@
           },
           {
             "name": "startDate",
+            "description": "Start date (month and year) of the apprenticeship",
             "in": "query",
             "required": true,
             "schema": {
               "type": "string",
-              "format": "date-time"
+              "format": "date"
             }
           },
           {
             "name": "isApproved",
+            "description": "Approval status to match against.",
             "in": "query",
             "required": true,
             "schema": {
@@ -95,21 +105,23 @@
         ],
         "responses": {
           "200": {
-            "description": "A matching apprenticeship record exists"
+            "description": "A matching apprenticeship record exists."
           },
           "404": {
-            "description": "No matching apprenticeship record exists"
+            "description": "No matching apprenticeship record exists."
           }
         }
       }
     },
     "/{ukprn}/learnings": {
       "get": {
-        "summary": "Gets all learnings by UKPRN",
-        "operationId": "getAllLearningsByUkprn",
+        "summary": "Get learnings",
+        "description": "Retrieves all apprenticeships for the given training provider with summary information.",
+        "operationId": "getAllLearnings",
         "parameters": [
           {
             "name": "ukprn",
+            "description": "Filter by training provider using the unique provider number.",
             "in": "path",
             "required": true,
             "schema": {
@@ -120,7 +132,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Apprenticeships retrieved",
+            "description": "Apprenticeships retrieved.",
             "content": {
               "application/json": {
                 "schema": {
@@ -135,13 +147,15 @@
         }
       }
     },
-    "/{ukprn}/academicyears/{academicYear}/learnings": {
+    "/{ukprn:long}/academicyears/{academicYear:int}/learnings": {
       "get": {
-        "summary": "Gets paginated learnings for a provider by academic year",
+        "summary": "Get learnings by academic year",
+        "description": "Retrieves paginated learnings for a provider during the specified academic year.",
         "operationId": "getLearningsByAcademicYear",
         "parameters": [
           {
             "name": "ukprn",
+            "description": "UK provider reference number",
             "in": "path",
             "required": true,
             "schema": {
@@ -151,6 +165,7 @@
           },
           {
             "name": "academicYear",
+            "description": "Academic year in yyyy format",
             "in": "path",
             "required": true,
             "schema": {
@@ -160,21 +175,21 @@
           },
           {
             "name": "page",
+            "description": "Page number",
             "in": "query",
             "required": false,
             "schema": {
               "type": "integer",
-              "format": "int32",
               "default": 1
             }
           },
           {
             "name": "pageSize",
+            "description": "Number of items per page.",
             "in": "query",
             "required": false,
             "schema": {
               "type": "integer",
-              "format": "int32",
               "default": 20,
               "maximum": 100,
               "minimum": 1
@@ -183,7 +198,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "Learnings retrieved.",
             "content": {
               "application/json": {
                 "schema": {
@@ -197,11 +212,13 @@
     },
     "/{ukprn}/learnings/by-keys": {
       "post": {
-        "summary": "Get learnings by keys",
-        "operationId": "getLearningsForFm36ByKeys",
+        "summary": "Get specific learnings for FM36",
+        "description": "Gets FM36 learnings data for provided learning keys for a specific provider.",
+        "operationId": "getLearningsForFm36",
         "parameters": [
           {
             "name": "ukprn",
+            "description": "UK provider reference number",
             "in": "path",
             "required": true,
             "schema": {
@@ -211,6 +228,7 @@
           }
         ],
         "requestBody": {
+          "description": "Keys of the learnings to retrieve",
           "required": true,
           "content": {
             "application/json": {
@@ -226,7 +244,7 @@
         },
         "responses": {
           "200": {
-            "description": "List of learnings containing episode and price data",
+            "description": "Learnings retrieved.",
             "content": {
               "application/json": {
                 "schema": {
@@ -239,18 +257,20 @@
             }
           },
           "404": {
-            "description": "No learnings match the provided keys for the provider"
+            "description": "No matching learnings found for the provided keys."
           }
         }
       }
     },
     "/{ukprn}/{learnerKey}": {
       "put": {
-        "summary": "Updates the details of a learner",
-        "operationId": "updateLearnerDetails",
+        "summary": "Update learner details",
+        "description": "Updates the details of a learner associated with a specific learner key.",
+        "operationId": "updateLearning",
         "parameters": [
           {
             "name": "ukprn",
+            "description": "UK provider reference number.",
             "in": "path",
             "required": true,
             "schema": {
@@ -260,6 +280,7 @@
           },
           {
             "name": "learnerKey",
+            "description": "Unique identifier for the learner record.",
             "in": "path",
             "required": true,
             "schema": {
@@ -269,6 +290,7 @@
           }
         ],
         "requestBody": {
+          "description": "Updated learner details.",
           "required": true,
           "content": {
             "application/json": {
@@ -280,7 +302,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "Learner details updated successfully.",
             "content": {
               "application/json": {
                 "schema": {
@@ -295,11 +317,13 @@
         }
       },
       "delete": {
-        "summary": "Removes a learner and associated learnings",
-        "operationId": "removeLearner",
+        "summary": "Remove learner",
+        "description": "Removes a learner associated with a specific learner key scoped by provider and overlapping academic year.",
+        "operationId": "removeLearning",
         "parameters": [
           {
             "name": "ukprn",
+            "description": "UK provider reference number.",
             "in": "path",
             "required": true,
             "schema": {
@@ -309,6 +333,7 @@
           },
           {
             "name": "learnerKey",
+            "description": "Unique identifier for the learner record to remove.",
             "in": "path",
             "required": true,
             "schema": {
@@ -318,6 +343,7 @@
           },
           {
             "name": "academicYear",
+            "description": "Academic year in yyyy format. Scopes removal to learnings overlapping this academic year.",
             "in": "query",
             "required": true,
             "schema": {
@@ -328,7 +354,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "Learner removed successfully.",
             "content": {
               "application/json": {
                 "schema": {
@@ -349,121 +375,84 @@
       "CreateDraftApprenticeship": {
         "type": "object",
         "properties": {
-          "AcademicYear": {
-            "type": "integer",
-            "format": "int32"
+          "academicYear": {
+            "type": "integer"
           },
-          "Delivery": {
+          "delivery": {
             "$ref": "#/components/schemas/Delivery"
           },
-          "Learner": {
+          "learner": {
             "$ref": "#/components/schemas/ApprenticeshipLearnerUpdateDetails"
           },
-          "EnglishAndMathsCourses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EnglishAndMaths"
-            }
-          },
-          "OnProgramme": {
+          "onProgramme": {
             "$ref": "#/components/schemas/OnProgrammeDetails"
           }
-        }
+        },
+        "required": [
+          "academicYear",
+          "delivery",
+          "learner",
+          "onProgramme"
+        ]
       },
       "Delivery": {
         "type": "object",
         "properties": {
-          "LearningType": {
-            "type": "string",
-            "enum": [
-              "Apprenticeship",
-              "FoundationApprenticeship",
-              "ApprenticeshipUnit"
-            ]
+          "learningType": {
+            "$ref": "#/components/schemas/LearningType"
           }
         }
       },
       "ApprenticeshipLearnerUpdateDetails": {
         "type": "object",
         "properties": {
-          "Care": {
+          "care": {
             "$ref": "#/components/schemas/CareDetails"
           },
-          "CompletionDate": {
+          "completionDate": {
             "type": "string",
             "format": "date-time"
           },
-          "LearnerRef": {
+          "learnerRef": {
             "type": "string"
-          }
-        }
-      },
-      "CareDetails": {
-        "type": "object",
-        "properties": {
-          "HasEHCP": {
-            "type": "boolean"
-          },
-          "IsCareLeaver": {
-            "type": "boolean"
-          },
-          "CareLeaverEmployerConsentGiven": {
-            "type": "boolean"
-          }
-        }
-      },
-      "EnglishAndMaths": {
-        "type": "object",
-        "properties": {
-          "Course": {
-            "type": "string"
-          },
-          "LearnAimRef": {
-            "type": "string"
-          },
-          "StartDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "PlannedEndDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "CompletionDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "PauseDate": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
       "OnProgrammeDetails": {
         "type": "object",
         "properties": {
-          "Costs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Cost"
-            }
-          },
-          "ExpectedEndDate": {
+          "expectedEndDate": {
             "type": "string",
             "format": "date-time"
+          },
+          "trainingCode": {
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "expectedEndDate",
+          "trainingCode"
+        ]
       },
-      "Cost": {
+      "LearningType": {
+        "type": "string",
+        "enum": [
+          "Apprenticeship",
+          "FoundationApprenticeship",
+          "ApprenticeshipUnit"
+        ]
+      },
+      "CareDetails": {
         "type": "object",
         "properties": {
-          "TrainingPrice": {
-            "type": "integer",
-            "format": "int32"
+          "hasEhcp": {
+            "type": "boolean"
           },
-          "EpaoPrice": {
-            "type": "integer",
-            "format": "int32"
+          "isCareLeaver": {
+            "type": "boolean"
+          },
+          "careLeaverEmployerConsentGiven": {
+            "type": "boolean"
           }
         }
       },
@@ -473,30 +462,35 @@
       "LearnerSummary": {
         "type": "object",
         "properties": {
-          "Uln": {
+          "uln": {
             "type": "string"
           },
-          "FirstName": {
+          "firstName": {
             "type": "string"
           },
-          "LastName": {
+          "lastName": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "uln",
+          "firstName",
+          "lastName"
+        ]
       },
       "GetLearningsByAcademicYearResponse": {
         "type": "object",
         "properties": {
-          "Page": {
+          "page": {
             "type": "integer"
           },
-          "TotalItems": {
+          "totalItems": {
             "type": "integer"
           },
-          "PageSize": {
+          "pageSize": {
             "type": "integer"
           },
-          "Items": {
+          "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GetLearningsByDatesResponseItem"
@@ -507,29 +501,52 @@
       "GetLearningsByDatesResponseItem": {
         "type": "object",
         "properties": {
-          "Uln": {
+          "uln": {
             "type": "string"
           },
-          "Key": {
+          "key": {
             "type": "string",
             "format": "uuid"
           }
-        }
+        },
+        "required": [
+          "uln",
+          "key"
+        ]
       },
       "LearningWithEpisodes": {
         "type": "object",
         "properties": {
-          "Key": {
+          "key": {
             "type": "string",
             "format": "uuid"
           },
-          "Uln": {
+          "uln": {
             "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "plannedEndDate": {
+            "type": "string",
+            "format": "date-time"
           }
-        }
+        },
+        "required": [
+          "key",
+          "uln",
+          "startDate",
+          "plannedEndDate"
+        ]
       },
       "UpdateLearnerRequest": {
-        "type": "object"
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CreateDraftApprenticeship"
+          }
+        ]
       },
       "LearningUpdateChanges": {
         "type": "string",
@@ -560,11 +577,11 @@
       "RemovedLearning": {
         "type": "object",
         "properties": {
-          "LearningKey": {
+          "learningKey": {
             "type": "string",
             "format": "uuid"
           },
-          "LearnerRef": {
+          "learnerRef": {
             "type": "string"
           }
         }

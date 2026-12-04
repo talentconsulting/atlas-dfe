@@ -2,17 +2,14 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Select Location API",
-    "version": "1.0.0",
-    "description": "API for selecting and managing location data related to vacancies."
+    "description": "API for handling selection of locations for recruitment vacancies.",
+    "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/{VacancyId}/select-location": {
+    "/{EmployerAccountId}/{VacancyId}/select-location": {
       "get": {
-        "tags": [
-          "Select Location"
-        ],
-        "summary": "Retrieve the location selection options for a vacancy.",
-        "operationId": "getSelectLocation",
+        "operationId": "SelectLocationGet",
+        "summary": "Retrieve the location selection page.",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -44,14 +41,13 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "boolean",
-              "default": true
+              "type": "boolean"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful retrieval of the locations.",
+            "description": "Successful response, returns the location selection page.",
             "content": {
               "application/json": {
                 "schema": {
@@ -61,26 +57,16 @@
             }
           },
           "302": {
-            "description": "Redirect to the Add Location screen if postcode is missing."
+            "description": "Redirect to add location when postcode is missing."
           },
           "400": {
-            "description": "Bad Request - Validation Errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EntityValidationResult"
-                }
-              }
-            }
+            "description": "Invalid input, validation errors encountered."
           }
         }
       },
       "post": {
-        "tags": [
-          "Select Location"
-        ],
-        "summary": "Submit a selected location for a vacancy.",
-        "operationId": "postSelectLocation",
+        "operationId": "SelectLocationPost",
+        "summary": "Process the location selection and save employer address.",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -111,25 +97,15 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Successfully added the selected address to the vacancy's list of locations.",
+          "302": {
+            "description": "Redirect based on journey origin or to location add page."
+          },
+          "400": {
+            "description": "Validation error or failure to process location selection.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SelectLocationViewModel"
-                }
-              }
-            }
-          },
-          "302": {
-            "description": "Redirect to the Add Location screen if postcode is missing."
-          },
-          "400": {
-            "description": "Bad Request - Validation Errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EntityValidationResult"
                 }
               }
             }
@@ -140,61 +116,6 @@
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
-        "type": "object",
-        "properties": {
-          "EmployerAccountId": {
-            "type": "string"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId"
-        ]
-      },
-      "AddLocationJourneyModel": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "Origin": {
-                "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
-              },
-              "Wizard": {
-                "type": "boolean",
-                "default": true
-              }
-            }
-          }
-        ]
-      },
-      "SelectLocationEditModel": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/AddLocationJourneyModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "SelectedLocation": {
-                "type": "string",
-                "description": "The selected address.",
-                "nullable": true
-              }
-            },
-            "required": [
-              "SelectedLocation"
-            ]
-          }
-        ]
-      },
       "SelectLocationViewModel": {
         "type": "object",
         "properties": {
@@ -213,17 +134,41 @@
           "Origin": {
             "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
           },
-          "PageInfo": {
-            "type": "object"
-          },
           "Postcode": {
             "type": "string"
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid"
+          },
+          "PageInfo": {
+            "type": "object"
           }
         }
+      },
+      "SelectLocationEditModel": {
+        "type": "object",
+        "properties": {
+          "SelectedLocation": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "Origin": {
+            "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
+          },
+          "Wizard": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "SelectedLocation"
+        ]
       },
       "MultipleLocationsJourneyOrigin": {
         "type": "string",
@@ -231,37 +176,6 @@
           "One",
           "Many"
         ]
-      },
-      "EntityValidationResult": {
-        "type": "object",
-        "properties": {
-          "HasErrors": {
-            "type": "boolean"
-          },
-          "Errors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EntityValidationError"
-            }
-          }
-        }
-      },
-      "EntityValidationError": {
-        "type": "object",
-        "properties": {
-          "RuleId": {
-            "type": "integer"
-          },
-          "PropertyName": {
-            "type": "string"
-          },
-          "ErrorMessage": {
-            "type": "string"
-          },
-          "ErrorCode": {
-            "type": "string"
-          }
-        }
       }
     }
   }
