@@ -6,20 +6,20 @@ Generated from `master/src`: 14 pages, 5 transitions, 0 journeys. 🔒 means sig
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `Accessibility` | `accessibility` | Unknown | Provides information on the accessibility of the website. |
-| `Account.ChangeSignInDetails` | `~/change-signin-details` | Yes | Allows the user to view or change their sign-in details. |
-| `AccountHome` | `~/account` | Yes | Displays the user's account home page with account status and information. |
-| `GetNotificationSettings` | `~/notification-settings` | Yes | Shows the user's notification settings and allows configuration of notification preferences. |
-| `Home` | `/` | Unknown | Displays the application's start page or home screen. |
-| `Home.Help` | `help` | Unknown | Provides help or support information for users. |
+| `Accessibility` | `accessibility` | Unknown | Shows accessibility information about the site. |
+| `Account.ChangeSignInDetails` | `~/change-signin-details` | Yes | Lets the user view or change their sign-in details. |
+| `AccountHome` | `~/account` | Yes | Shows the home screen for the user's account, providing account status and navigation. |
+| `GetNotificationSettings` | `~/notification-settings` | Yes | Displays the user's notification settings for editing. |
+| `Home` | `/` | Unknown | Displays the landing or homepage for the site. |
+| `Home.Help` | `help` | Unknown | Provides help or support information to the user. |
 | `PostNotificationSettings` | `~/notification-settings` | Yes | Processes updates to the user's notification settings. |
-| `SignIn` | `~/signin` | Yes | Processes user sign-in and redirects after authentication. |
-| `UnsubscribeNotifications` | `~/notifications/unsubscribe` | Yes | Lets the user unsubscribe from notifications. |
-| `cookie-details` | `cookie-details` | Unknown | Shows detailed information about cookies used by the site. |
-| `cookies` | `cookies` | Unknown | Displays the cookies settings page, allowing users to adjust cookie preferences. |
-| `privacy` | `privacy` | Unknown | Displays the privacy policy for the website. |
-| `signed-out` | `~/signed-out` | No | Informs the user that they have been signed out. |
-| `terms` | `terms` | Unknown | Displays the terms and conditions for using the website. |
+| `SignIn` | `~/signin` | Yes | Signs the user in to their account. |
+| `UnsubscribeNotifications` | `~/notifications/unsubscribe` | Yes | Allows the user to unsubscribe from notifications. |
+| `cookie-details` | `cookie-details` | Unknown | Displays detailed information about site cookies. |
+| `cookies` | `cookies` | Unknown | Allows the user to manage preferences for cookies on the site. |
+| `privacy` | `privacy` | Unknown | Provides information about the site's privacy policy. |
+| `signed-out` | `~/signed-out` | No | Shows a confirmation that the user has signed out. |
+| `terms` | `terms` | Unknown | Displays the terms and conditions for using the site. |
 
 ## Form fields
 

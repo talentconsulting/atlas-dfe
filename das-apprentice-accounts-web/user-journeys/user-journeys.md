@@ -6,13 +6,13 @@ Generated from `main/src`: 7 pages, 1 transitions, 0 journeys. 🔒 means sign-i
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `/Account` | `/account` | Yes | Lets the apprentice create or update their account personal details, including name and date of birth. |
-| `/ChangeYourSignInDetails` | `/signin-details` | Yes | Informs the user that sign-in details can be changed via GOV.UK One Login and provides a link to do so. |
-| `/NotificationSettings` | `/NotificationSettings` | Yes | Allows the apprentice to update their notification preferences. |
-| `/SignOut` | `/SignOut` | Yes | Signs the user out of the application. |
-| `/TermsOfUse` | `/TermsOfUse` | No | Lets the apprentice accept the terms and conditions required to use the service. |
-| `Profile.AcceptTermsOfUse` | `/AcceptTermsOfUse` | Yes | Redirects the user to the terms of use page for acceptance. |
-| `Profile.Confirm` | `/profile/{clientId}/changeemail/confirm` | Yes | Redirects the user to a confirmation endpoint after changing their email address. |
+| `/Account` | `/account` | Yes | Lets the apprentice create or update their personal details including name and date of birth. |
+| `/ChangeYourSignInDetails` | `/signin-details` | Yes | Informs the apprentice how to change their sign in details via GOV.UK One Login. |
+| `/NotificationSettings` | `/NotificationSettings` | Yes | Lets the apprentice change their notification preferences. |
+| `/SignOut` | `/SignOut` | Yes | Signs the apprentice out and removes authentication cookies. |
+| `/TermsOfUse` | `/TermsOfUse` | No | Lets the apprentice accept the terms and conditions to use the service. |
+| `Profile.AcceptTermsOfUse` | `/AcceptTermsOfUse` | Yes | Redirects the apprentice to the terms of use page for acceptance. |
+| `Profile.Confirm` | `/profile/{clientId}/changeemail/confirm` | Yes | Redirects the apprentice to a confirmation page for changing their email address. |
 
 ## Form fields
 
@@ -22,11 +22,11 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `FirstName` | text | First name | — | required; must be valid as determined by domain validation (details not shown) | — |
-| `LastName` | text | Last name | — | required; must be valid as determined by domain validation (details not shown) | — |
-| `DateOfBirth.Day` | text | Day | — | required; must be valid as part of a complete date according to domain validation | — |
-| `DateOfBirth.Month` | text | Month | — | required; must be valid as part of a complete date according to domain validation | — |
-| `DateOfBirth.Year` | text | Year | — | required; must be valid as part of a complete date according to domain validation | — |
+| `FirstName` | text | First name | — | — | — |
+| `LastName` | text | Last name | — | — | — |
+| `DateOfBirth.Day` | text | Day | — | — | — |
+| `DateOfBirth.Month` | text | Month | — | — | — |
+| `DateOfBirth.Year` | text | Year | — | — | — |
 
 ### `/NotificationSettings`
 

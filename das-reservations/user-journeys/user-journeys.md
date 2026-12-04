@@ -1,106 +1,86 @@
 # User journeys: SkillsFundingAgency/das-reservations
 
-Generated from `master/src`: 30 pages, 29 transitions, 6 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
+Generated from `master/src`: 30 pages, 29 transitions, 4 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
 
-## Create Reservation as Employer
+## Create a Reservation as an Employer
 
-An employer creates a new apprenticeship reservation, selecting legal entity and course details.
+An employer creates a new funding reservation for apprenticeships, selecting legal entity and course.
 
 ```mermaid
 flowchart LR
-  p0["EmployerIndex 🔒"] -->|"when special global rule is active and viewResult is null"| p1["EmployerStart 🔒"]
+  p0["EmployerIndex 🔒"] -->|"if global funding rule requires starting a new reservation"| p1["EmployerStart 🔒"]
   p1["EmployerStart 🔒"] --> p2["EmployerSelectLegalEntity 🔒"]
-  p2["EmployerSelectLegalEntity 🔒"] -->|"after legal entity is selected and agreement is signed"| p3["EmployerSelectCourse 🔒"]
-  p3["EmployerSelectCourse 🔒"] --> p4["EmployerManage 🔒"]
+  p2["EmployerSelectLegalEntity 🔒"] -->|"after selecting a signed legal entity"| p3["EmployerSelectCourse 🔒"]
 ```
 
-## Create Reservation as Provider
+## Create a Reservation as a Provider
 
-A provider selects an employer, confirms the employer, and enters training details to reserve funding.
+A provider chooses an employer, confirms them, selects a course and start date, reviews, and completes a reservation.
 
 ```mermaid
 flowchart LR
-  p0["ProviderStart 🔒"] --> p1["ProviderChooseEmployer 🔒"]
-  p1["ProviderChooseEmployer 🔒"] --> p2["ProviderConfirmEmployer 🔒"]
-  p2["ProviderConfirmEmployer 🔒"] -->|"if the provider confirms reservation"| p3["ProviderApprenticeshipTraining 🔒"]
+  p0["ProviderIndex 🔒"] -->|"after funding/global rule check"| p1["ProviderStart 🔒"]
+  p1["ProviderStart 🔒"] --> p2["ProviderChooseEmployer 🔒"]
+  p2["ProviderChooseEmployer 🔒"] --> p3["ProviderConfirmEmployer 🔒"]
+  p3["ProviderConfirmEmployer 🔒"] -->|"if employer is confirmed"| p4["ProviderApprenticeshipTraining 🔒"]
 ```
 
-## Handle Employer Agreement not Signed (Provider)
+## Start a Reservation as an Employer
 
-A provider encounters an employer who has not signed the agreement and is routed back.
+An employer creates a new reservation by selecting a legal entity and a training course.
 
 ```mermaid
 flowchart LR
-  p0["ProviderChooseEmployer 🔒"] --> p1["ProviderEmployerAgreementNotSigned 🔒"]
-  p1["ProviderEmployerAgreementNotSigned 🔒"] --> p0["ProviderChooseEmployer 🔒"]
-```
-
-## Complete Employer Reservation
-
-An employer makes a new apprenticeship reservation, selecting legal entity and training course.
-
-```mermaid
-flowchart LR
-  p0["EmployerIndex 🔒"] -->|"when special global rule is active and viewResult is null"| p1["EmployerStart 🔒"]
+  p0["EmployerIndex 🔒"] -->|"if global funding rule requires starting a new reservation"| p1["EmployerStart 🔒"]
   p1["EmployerStart 🔒"] --> p2["EmployerSelectLegalEntity 🔒"]
-  p2["EmployerSelectLegalEntity 🔒"] -->|"after legal entity is selected and agreement is signed"| p3["EmployerSelectCourse 🔒"]
-  p3["EmployerSelectCourse 🔒"] --> p4["EmployerManage 🔒"]
+  p2["EmployerSelectLegalEntity 🔒"] -->|"after selecting a signed legal entity"| p3["EmployerSelectCourse 🔒"]
 ```
 
-## Review Employer Reservations
+## Start a Reservation as a Provider
 
-An employer views and manages existing apprenticeship reservations from the main reservations area.
+A provider initiates a new reservation for an employer, selecting the employer and confirming details.
 
 ```mermaid
 flowchart LR
-  p0["EmployerIndex 🔒"] --> p1["EmployerManage 🔒"]
-  p1["EmployerManage 🔒"] --> p0["EmployerIndex 🔒"]
-```
-
-## Manage Provider Reservations
-
-A provider accesses and manages existing reservations.
-
-```mermaid
-flowchart LR
-  p0["ProviderIndex 🔒"] --> p1["ProviderManage 🔒"]
-  p1["ProviderManage 🔒"] --> p0["ProviderIndex 🔒"]
+  p0["ProviderIndex 🔒"] -->|"after funding/global rule check"| p1["ProviderStart 🔒"]
+  p1["ProviderStart 🔒"] --> p2["ProviderChooseEmployer 🔒"]
+  p2["ProviderChooseEmployer 🔒"] --> p3["ProviderConfirmEmployer 🔒"]
 ```
 
 ## Pages
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `EmployerChangeEmail` | `{employerAccountId}/service/email/change` | Unknown | Redirects the employer to change their email address. |
-| `EmployerChangePassword` | `{employerAccountId}/service/password/change` | Unknown | Redirects the employer to change their password. |
-| `EmployerCourseGuidance` | `accounts/{employerAccountId}/reservations/{id}/course-guidance` | Yes | Provides guidance to the employer about selecting an apprenticeship training course. |
-| `EmployerIndex` | `accounts/{employerAccountId}/reservations` | Yes | Shows the main reservations page for the employer. |
-| `EmployerManage` | `accounts/{employerAccountId}/reservations/manage` | Yes | Lets the employer manage their existing reservations. |
-| `EmployerOwnerSignAgreement` | `accounts/{employerAccountId}/reservations/owner-sign-agreement` | Yes | Lets the employer who owns the account sign the agreement. |
-| `EmployerSaveRuleNotificationChoiceNoReservation` | `accounts/{employerAccountId}/reservations/saveRuleNotificationChoice` | Yes | — |
-| `EmployerSelectCourse` | `accounts/{employerAccountId}/reservations/{id}/select-course` | Yes | Lets the employer select the apprenticeship training course for a reservation. |
-| `EmployerSelectCourseRuleCheck` | `accounts/{employerAccountId}/reservations/{id}/select-course-rule-check` | Yes | — |
-| `EmployerSelectLegalEntity` | `accounts/{employerAccountId}/reservations/select-legal-entity/{id?}` | Yes | Lets the employer choose the legal entity for the reservation. |
-| `EmployerStart` | `accounts/{employerAccountId}/reservations/start` | Yes | Starts a new reservation process for the employer. |
-| `EmployerTransactorSignAgreement` | `accounts/{employerAccountId}/reservations/transactor-sign-agreement` | Yes | Allows a transactor (non-owner) employer to sign the agreement. |
-| `Home.Dashboard` | `dashboard` | Unknown | Redirects users to the dashboard. |
-| `ProviderApprenticeshipTraining` | `{ukPrn}/reservations/{id}/apprenticeship-training/{fromReview?}` | Yes | Lets the provider select apprenticeship course and training start date for a reservation. |
-| `ProviderChooseEmployer` | `{ukPrn}/reservations/choose-employer` | Yes | Lets the provider select an employer to reserve funding for. |
-| `ProviderCompleted` | `{ukPrn}/reservations/{id}/completed/{accountLegalEntityPublicHashedId}` | Yes | Shows completion details after a provider has made a reservation. |
-| `ProviderConfirmEmployer` | `{ukPrn}/reservations/confirm-employer/{id?}` | Yes | Allows the provider to confirm the selected employer before reserving funds. |
-| `ProviderCreateApprenticeshipTraining` | `{ukPrn}/reservations/{id}/apprenticeship-training` | Yes | Processes the provider apprenticeship training form submission to enter course and start date. |
-| `ProviderDelete` | `{ukPrn}/reservations/{id}/delete` | Yes | Lets the provider delete a reservation. |
-| `ProviderDeleteCompleted` | `{ukPrn}/reservations/{id}/delete-completed` | Yes | Informs the provider that the reservation has been successfully deleted. |
-| `ProviderEmployerAgreementNotSigned` | `{ukPrn}/reservations/employer-agreement-not-signed/{id?}` | Yes | Shows that the selected employer has not signed the necessary agreement. |
-| `ProviderFeatureNotAvailable` | `{ukPrn}/notAvailable` | Unknown | Shows a page that a feature is not available for this provider. |
-| `ProviderIndex` | `{ukPrn}/reservations` | Yes | Landing page for providers to manage or create reservations. |
-| `ProviderManage` | `{ukPrn}/reservations/manage` | Yes | Displays a list of reservations for providers and allows filtering by employer, course, start date, and learning type. |
-| `ProviderPostCompleted` | `{ukPrn}/reservations/{id}/completed/{accountLegalEntityPublicHashedId}` | Yes | — |
-| `ProviderPostReview` | `{ukPrn}/reservations/{id}/review` | Yes | — |
-| `ProviderReview` | `{ukPrn}/reservations/{id}/review` | Yes | Lets the provider review reservation details before final confirmation. |
-| `ProviderSelect` | `{ukPrn}/reservations/{accountLegalEntityPublicHashedId}/select` | Yes | Allows the provider to choose an available reservation for a legal entity. |
-| `ProviderStart` | `{ukPrn}/reservations/start` | Yes | Entry page for provider reservation flow, may display funding restrictions or guidance. |
-| `p-signed-out` | `~/p-signed-out` | No | Indicates the provider has signed out. |
+| `EmployerChangeEmail` | `{employerAccountId}/service/email/change` | Unknown | Initiates the change email process for an employer, but immediately redirects to the index. |
+| `EmployerChangePassword` | `{employerAccountId}/service/password/change` | Unknown | Initiates the password change process for an employer, but immediately redirects to the index. |
+| `EmployerCourseGuidance` | `accounts/{employerAccountId}/reservations/{id}/course-guidance` | Yes | Provides employers guidance if they do not know which training course their apprentice will take. |
+| `EmployerIndex` | `accounts/{employerAccountId}/reservations` | Yes | Shows the employer the main reservations index and checks global funding rules before proceeding. |
+| `EmployerManage` | `accounts/{employerAccountId}/reservations/manage` | Yes | Shows the employer a list of their reservations and provides links for management. |
+| `EmployerOwnerSignAgreement` | `accounts/{employerAccountId}/reservations/owner-sign-agreement` | Yes | Informs the account owner that they need to sign the employer agreement before proceeding. |
+| `EmployerSaveRuleNotificationChoiceNoReservation` | `accounts/{employerAccountId}/reservations/saveRuleNotificationChoice` | Yes | Processes the employer's notification choices regarding funding rules when not starting a new reservation. |
+| `EmployerSelectCourse` | `accounts/{employerAccountId}/reservations/{id}/select-course` | Yes | Allows the employer to select whether they know the apprentice's training course and pick a course. |
+| `EmployerSelectCourseRuleCheck` | `accounts/{employerAccountId}/reservations/{id}/select-course-rule-check` | Yes | Checks funding rules compliance when selecting a course for the reservation. |
+| `EmployerSelectLegalEntity` | `accounts/{employerAccountId}/reservations/select-legal-entity/{id?}` | Yes | Lets the employer select a legal entity to associate with their reservation. |
+| `EmployerStart` | `accounts/{employerAccountId}/reservations/start` | Yes | Lets the employer start a new reservation process if no global rules prevent it. |
+| `EmployerTransactorSignAgreement` | `accounts/{employerAccountId}/reservations/transactor-sign-agreement` | Yes | Informs transactor users that an owner needs to sign the employer agreement before proceeding. |
+| `Home.Dashboard` | `dashboard` | Unknown | Redirects the user to the configured dashboard page. |
+| `ProviderApprenticeshipTraining` | `{ukPrn}/reservations/{id}/apprenticeship-training/{fromReview?}` | Yes | Lets the provider select the apprenticeship training course and start date for a reservation. |
+| `ProviderChooseEmployer` | `{ukPrn}/reservations/choose-employer` | Yes | Lets the provider select an employer to start a reservation for, optionally searching for an employer by name. |
+| `ProviderCompleted` | `{ukPrn}/reservations/{id}/completed/{accountLegalEntityPublicHashedId}` | Yes | Shows confirmation that the reservation has been completed for the provider. |
+| `ProviderConfirmEmployer` | `{ukPrn}/reservations/confirm-employer/{id?}` | Yes | Lets the provider confirm whether they want to reserve funds for the selected employer. |
+| `ProviderCreateApprenticeshipTraining` | `{ukPrn}/reservations/{id}/apprenticeship-training` | Yes | Handles the provider's submission of selected course and start date for a reservation. |
+| `ProviderDelete` | `{ukPrn}/reservations/{id}/delete` | Yes | Lets providers view and confirm deletion of a reservation. |
+| `ProviderDeleteCompleted` | `{ukPrn}/reservations/{id}/delete-completed` | Yes | Shows providers a confirmation that reservation deletion is completed. |
+| `ProviderEmployerAgreementNotSigned` | `{ukPrn}/reservations/employer-agreement-not-signed/{id?}` | Yes | Informs the provider that the employer's agreement is not signed and action cannot proceed. |
+| `ProviderFeatureNotAvailable` | `{ukPrn}/notAvailable` | Unknown | Displays a page indicating a feature is not available for the provider. |
+| `ProviderIndex` | `{ukPrn}/reservations` | Yes | Landing page for provider reservations, showing options to start or manage reservations. |
+| `ProviderManage` | `{ukPrn}/reservations/manage` | Yes | Allows the provider to view and manage reservations, including filtering by employer, course, learning type, or start date. |
+| `ProviderPostCompleted` | `{ukPrn}/reservations/{id}/completed/{accountLegalEntityPublicHashedId}` | Yes | Processes the provider's selection of next steps after completing a reservation. |
+| `ProviderPostReview` | `{ukPrn}/reservations/{id}/review` | Yes | Processes the review and confirmation of the provider's reservation before completion. |
+| `ProviderReview` | `{ukPrn}/reservations/{id}/review` | Yes | Lets the provider review the details of the reservation before final confirmation. |
+| `ProviderSelect` | `{ukPrn}/reservations/{accountLegalEntityPublicHashedId}/select` | Yes | Allows the provider to select an existing reservation or create a new one for a given legal entity. |
+| `ProviderStart` | `{ukPrn}/reservations/start` | Yes | Initial page for beginning the provider reservation process, possibly showing funding or permission messages. |
+| `p-signed-out` | `~/p-signed-out` | No | Shows a signed out page for providers or redirects to dashboard depending on sign-out state. |
 
 ## Form fields
 
@@ -117,14 +97,14 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `LegalEntity` | radios | — | — | required; must select one legal entity | — |
+| `LegalEntity` | radios | — | — | — | — |
 
 ### `ProviderApprenticeshipTraining`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `StartDate` | radios | When will the training start? | — | — | — |
-| `SelectedCourseId` | select | — | — | — | — |
+| `StartDate` | radios | When will the training start? | — | required | — |
+| `SelectedCourseId` | select | — | — | required | — |
 
 ### `ProviderChooseEmployer`
 
@@ -142,8 +122,8 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `StartDate` | radios | When will the training start? | — | — | — |
-| `SelectedCourseId` | select | — | — | — | — |
+| `StartDate` | radios | When will the training start? | — | required | — |
+| `SelectedCourseId` | select | — | — | required | — |
 
 ### `ProviderManage`
 

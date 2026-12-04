@@ -1,10 +1,10 @@
 # User journeys: SkillsFundingAgency/das-employer-finance
 
-Generated from `e7794faa88428dfdb66448ca9d709c1320851fd3/src`: 31 pages, 27 transitions, 10 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
+Generated from `ea315a660d2219df50447ec5210af496ddacf4f0/src`: 33 pages, 28 transitions, 7 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
 
-## View Financial Dashboard and Transactions
+## View Financial Overview and Transactions
 
-The user views their financial dashboard and inspects account transactions or downloads transaction details.
+The user accesses the financial overview for an account and can drill down into transactions, download transaction information, or manage transfer connections.
 
 Complete the sections in any order, returning to the hub.
 
@@ -17,139 +17,105 @@ flowchart LR
   p3["TransferConnectionsIndex 🔒"] -.-> p0["FinanceIndex 🔒"]
 ```
 
-## Respond to a Received Transfer Invitation
+## Send a Transfer Connection Invitation
 
-The user checks outstanding invitations, responds to a transfer invitation, and completes the approval or rejection process.
-
-```mermaid
-flowchart LR
-  p0["Outstanding 🔒"] -->|"if there is an outstanding invitation"| p1["Receive 🔒"]
-  p1["Receive 🔒"] -->|"when user approves the invitation"| p2["Approved 🔒"]
-  p2["Approved 🔒"] --> p3["TransferConnectionsIndex 🔒"]
-```
-
-## Send a New Transfer Invitation
-
-The user starts and confirms the sending of a new transfer connection invitation.
+The user initiates a new transfer connection invitation, enters the receiver's account ID, confirms details, and sends the invitation.
 
 ```mermaid
 flowchart LR
   p0["Start 🔒"] -->|"after submitting a valid receiver account ID"| p1["Send 🔒"]
-  p1["Send 🔒"] -->|"when user confirms sending invitation"| p2["Sent 🔒"]
+  p1["Send 🔒"] -->|"if sending is confirmed"| p2["Sent 🔒"]
   p2["Sent 🔒"] --> p3["TransferConnectionsIndex 🔒"]
 ```
 
-## Delete or Manage an Existing Transfer Invitation
+## Respond to Outstanding Transfer Connection Invitation
 
-The user views the details of a transfer invitation and chooses to delete it, with follow up.
+The user views and responds to an outstanding transfer connection invitation by accepting or rejecting it and completing the process.
 
 ```mermaid
 flowchart LR
-  p0["Details 🔒"] -->|"when user confirms deletion"| p1["Deleted 🔒"]
+  p0["Outstanding 🔒"] -->|"if an outstanding invitation exists"| p1["Receive 🔒"]
+  p1["Receive 🔒"] -->|"if the invitation is approved"| p2["Approved 🔒"]
+  p2["Approved 🔒"] --> p3["TransferConnectionsIndex 🔒"]
+```
+
+## View Transfer Connections and Return
+
+The user reviews transfer connections from the finance summary and can return to the finance summary.
+
+```mermaid
+flowchart LR
+  p0["FinanceIndex 🔒"] --> p1["TransferConnectionsIndex 🔒"]
+  p1["TransferConnectionsIndex 🔒"] --> p0["FinanceIndex 🔒"]
+```
+
+## Manage Invitation Request Approval
+
+The user reviews the details of a transfer invitation, then completes the approval process and reviews transfer connections.
+
+```mermaid
+flowchart LR
+  p0["Details 🔒"] -->|"after confirming deletion"| p1["Deleted 🔒"]
   p1["Deleted 🔒"] --> p2["TransferConnectionsIndex 🔒"]
 ```
 
-## Reject an Incoming Transfer Invitation
+## Complete Receiving Transfer Invitation
 
-The user receives a transfer invitation, rejects it, and may delete it after rejection.
-
-```mermaid
-flowchart LR
-  p0["Outstanding 🔒"] -->|"if there is an outstanding invitation"| p1["Receive 🔒"]
-  p1["Receive 🔒"] -->|"when user rejects the invitation"| p2["Rejected 🔒"]
-  p2["Rejected 🔒"] -->|"when user confirms deletion"| p3["Deleted 🔒"]
-  p3["Deleted 🔒"] --> p4["TransferConnectionsIndex 🔒"]
-```
-
-## Download Transaction Reports
-
-The user downloads financial transaction statements for their account.
+The user receives a transfer invitation and approves or rejects it, then views transfer connections.
 
 ```mermaid
 flowchart LR
-  p0["FinanceIndex 🔒"] --> p1["DownloadTransactions 🔒"]
-  p1["DownloadTransactions 🔒"] --> p2["DownloadTransactionsReportV2"]
+  p0["Receive 🔒"] -->|"if the invitation is approved"| p1["Approved 🔒"]
+  p1["Approved 🔒"] --> p2["TransferConnectionsIndex 🔒"]
 ```
 
-## Start a Transfer Connection Invitation
+## Send a New Transfer Connection Invitation
 
-The user initiates, composes, and sends a transfer connection invitation to another employer.
+The user starts the process of sending a new transfer invitation, confirms sending, and then sees the sent confirmation.
 
 ```mermaid
 flowchart LR
   p0["Start 🔒"] -->|"after submitting a valid receiver account ID"| p1["Send 🔒"]
-  p1["Send 🔒"] -->|"when user confirms sending invitation"| p2["Sent 🔒"]
-  p2["Sent 🔒"] --> p3["TransferConnectionsIndex 🔒"]
-```
-
-## Respond to an Outstanding Transfer Invitation
-
-The user responds to an outstanding transfer connection invitation by approving or rejecting it, and is redirected appropriately.
-
-```mermaid
-flowchart LR
-  p0["Outstanding 🔒"] -->|"if there is an outstanding invitation"| p1["Receive 🔒"]
-  p1["Receive 🔒"] -->|"when user approves the invitation"| p2["Approved 🔒"]
-  p2["Approved 🔒"] --> p3["TransferConnectionsIndex 🔒"]
-```
-
-## Reject and Delete a Transfer Invitation
-
-The user rejects a transfer connection invitation and deletes it, then is returned to the transfer connections index.
-
-```mermaid
-flowchart LR
-  p0["Outstanding 🔒"] -->|"if there is an outstanding invitation"| p1["Receive 🔒"]
-  p1["Receive 🔒"] -->|"when user rejects the invitation"| p2["Rejected 🔒"]
-  p2["Rejected 🔒"] -->|"when user confirms deletion"| p3["Deleted 🔒"]
-  p3["Deleted 🔒"] --> p4["TransferConnectionsIndex 🔒"]
-```
-
-## Delete a Transfer Invitation from Details
-
-The user reviews details of a transfer connection invitation and confirms deletion, returning to the connections index.
-
-```mermaid
-flowchart LR
-  p0["Details 🔒"] -->|"when user confirms deletion"| p1["Deleted 🔒"]
-  p1["Deleted 🔒"] --> p2["TransferConnectionsIndex 🔒"]
+  p1["Send 🔒"] -->|"if sending is confirmed"| p2["Sent 🔒"]
 ```
 
 ## Pages
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `AccessDenied.Index` | `error/403` | Unknown | Informs the user that access is denied. |
-| `DownloadTransactions` | `accounts/{HashedAccountId}/finance/downloadtransactions` | Yes | Lets the user download financial transactions for this account. |
-| `DownloadTransactionsReportV2` | `reports/transactions/v2` | Unknown | Lets the user view or download the version 2 transactions report. |
-| `EmployerAccountTransactions.CourseFrameworkPaymentSummary` | `accounts/{HashedAccountId}/finance/course/framework/summary` | Yes | Shows a summary of payments for a course framework. |
-| `EmployerAccountTransactions.CourseStandardPaymentSummary` | `accounts/{HashedAccountId}/finance/course/standard/summary` | Yes | Shows a summary of payments for a course standard. |
-| `EmployerAccountTransactions.ExpiredFundsDetails` | `accounts/{HashedAccountId}/finance/expiredfunds/details` | Yes | Shows details of expired funds for this account. |
-| `EmployerAccountTransactions.LevyDeclarationDetail` | `accounts/{HashedAccountId}/finance/levyDeclaration/details` | Yes | Shows details of levy declaration transactions. |
-| `EmployerAccountTransactions.ProviderPaymentSummary` | `accounts/{HashedAccountId}/finance/provider/summary` | Yes | Shows payment summary for a training provider. |
-| `EmployerAccountTransactions.TransferDetail` | `accounts/{HashedAccountId}/finance/transfer/details` | Yes | Shows details for a transfer transaction. |
-| `FinanceIndex` | `accounts/{HashedAccountId}/finance` | Yes | Shows the financial dashboard for the selected account. |
-| `Home.CookieConsent` | `service/{HashedAccountId}/cookieConsent` | Unknown | Lets the user manage their cookie consent preferences. |
-| `Home.Help` | `service/help` | Unknown | Provides help and redirects to the help centre. |
-| `Home.Index` | `service` | Unknown | Redirects to the legacy employer account service home. |
-| `Home.Privacy` | `service/{HashedAccountId}/privacy` | Unknown | Shows privacy information for the service. |
-| `Home.SignIn` | `service/signIn` | Yes | Lets the user sign in to the service. |
-| `Home.SignedIn` | `service` | Yes | Shows the user they are signed in to the service. |
-| `SignOut` | `service/signOut` | Unknown | Lets the user sign out of the service. |
-| `TransactionsView` | `accounts/{HashedAccountId}/finance/{year}/{month}` | Yes | Shows transactions for a specific month and year for the account. |
-| `TransferConnectionInvitations.Approved` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/approved` | Yes | Shows that a transfer connection invitation has been approved, and lets the user choose what to do next. |
-| `TransferConnectionInvitations.Deleted` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/deleted` | Yes | Shows that a transfer connection invitation has been deleted, and lets the user choose what to do next. |
-| `TransferConnectionInvitations.Details` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/details` | Yes | Lets the user review and optionally delete a transfer connection invitation request. |
-| `TransferConnectionInvitations.Index` | `accounts/{HashedAccountId}/transfers/connections/requests` | Yes | Lists all transfer connection invitation requests for the account. |
-| `TransferConnectionInvitations.Outstanding` | `accounts/{HashedAccountId}/transfers/connections/requests/outstanding` | Yes | Checks for the latest outstanding received transfer connection invitation and redirects accordingly. |
-| `TransferConnectionInvitations.Receive` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/receive` | Yes | Lets the user respond to a received transfer connection invitation (approve or reject). |
-| `TransferConnectionInvitations.Rejected` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/rejected` | Yes | Shows that a transfer connection invitation has been rejected, and lets the user choose whether to delete it. |
-| `TransferConnectionInvitations.Send` | `accounts/{HashedAccountId}/transfers/connections/requests/send` | Yes | Lets the user confirm sending a transfer connection invitation to another employer. |
-| `TransferConnectionInvitations.Sent` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/sent` | Yes | Shows that a transfer connection invitation has been sent, and lets the user choose what to do next. |
-| `TransferConnectionInvitations.Start` | `accounts/{HashedAccountId}/transfers/connections/requests/start` | Yes | Lets the user start a transfer connection invitation by entering the receiver's apprenticeship account ID. |
-| `TransferConnectionsIndex` | `accounts/{HashedAccountId}/transfers/connections` | Yes | Shows transfer connections, allowances, and related information for the account. |
-| `Transfers.FinancialBreakdown` | `accounts/{HashedAccountId}/transfers/financial-breakdown` | Yes | Displays the transfers financial breakdown, but currently redirects to a 404 error. |
-| `Transfers.Index` | `accounts/{HashedAccountId}/transfers` | Yes | Shows an overview or index of transfers for the account. |
+| `AccessDenied.Index` | `error/403` | Unknown | Shows an access denied error when a user tries to visit a forbidden page. |
+| `DownloadEstimates` | `accounts/{HashedAccountId}/finance/downloadestimates` | Yes | Lets the user download finance estimates for their account. |
+| `DownloadTransactions` | `accounts/{HashedAccountId}/finance/downloadtransactions` | Yes | Lets the user download transaction information for a specific date range and format. |
+| `DownloadTransactionsReportV2` | `reports/transactions/v2` | Unknown | Lets the user view the updated transactions report. |
+| `EmployerAccountTransactions.CourseFrameworkPaymentSummary` | `accounts/{HashedAccountId}/finance/course/framework/summary` | Yes | Displays a payment summary for framework-based courses for the account. |
+| `EmployerAccountTransactions.CourseStandardPaymentSummary` | `accounts/{HashedAccountId}/finance/course/standard/summary` | Yes | Displays a payment summary for standard-based courses for the account. |
+| `EmployerAccountTransactions.ExpiredFundsDetails` | `accounts/{HashedAccountId}/finance/expiredfunds/details` | Yes | Shows details about funds that have expired in the account. |
+| `EmployerAccountTransactions.LevyDeclarationDetail` | `accounts/{HashedAccountId}/finance/levyDeclaration/details` | Yes | Displays details about levy declarations for the account. |
+| `EmployerAccountTransactions.ProviderPaymentSummary` | `accounts/{HashedAccountId}/finance/provider/summary` | Yes | Shows a summary of payments to a provider for the account. |
+| `EmployerAccountTransactions.TransferDetail` | `accounts/{HashedAccountId}/finance/transfer/details` | Yes | Shows details about a specific transfer transaction for the account. |
+| `FinanceEstimates` | `accounts/{HashedAccountId}/finance/estimates` | Yes | Displays projected financial estimates for the account. |
+| `FinanceIndex` | `accounts/{HashedAccountId}/finance` | Yes | Provides an overview of the account's financial summary and navigation to related pages. |
+| `Home.CookieConsent` | `service/{HashedAccountId}/cookieConsent` | Unknown | Manages the user's cookie consent for the service. |
+| `Home.Help` | `service/help` | Unknown | Links the user to help resources for the service. |
+| `Home.Index` | `service` | Unknown | Redirects the user to a legacy Employer Apprenticeship Service action. |
+| `Home.Privacy` | `service/{HashedAccountId}/privacy` | Unknown | Displays the privacy information for the service. |
+| `Home.SignIn` | `service/signIn` | Yes | Redirects the user to the main page after signing in. |
+| `Home.SignedIn` | `service` | Yes | Shows the signed-in landing page to the authenticated user. |
+| `SignOut` | `service/signOut` | Unknown | Signs the user out from the application. |
+| `TransactionsView` | `accounts/{HashedAccountId}/finance/{year}/{month}` | Yes | Shows transaction details for a specific month and year for the account. |
+| `TransferConnectionInvitations.Approved` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/approved` | Yes | Tells the employer their transfer connection request has been approved and provides next steps. |
+| `TransferConnectionInvitations.Deleted` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/deleted` | Yes | Informs the employer that the connection request has been deleted and provides next steps. |
+| `TransferConnectionInvitations.Details` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/details` | Yes | Shows details of a transfer connection invitation and lets the employer confirm deletion or return. |
+| `TransferConnectionInvitations.Index` | `accounts/{HashedAccountId}/transfers/connections/requests` | Yes | Displays the list of transfer connection invitation requests for an account. |
+| `TransferConnectionInvitations.Outstanding` | `accounts/{HashedAccountId}/transfers/connections/requests/outstanding` | Yes | Redirects to either the list of connections or an outstanding pending invitation to respond. |
+| `TransferConnectionInvitations.Receive` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/receive` | Yes | Lets the employer decide whether to connect to another employer receiving a transfer. |
+| `TransferConnectionInvitations.Rejected` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/rejected` | Yes | Displays the rejection of a transfer connection invitation and allows further actions. |
+| `TransferConnectionInvitations.Send` | `accounts/{HashedAccountId}/transfers/connections/requests/send` | Yes | Lets the employer confirm sending a new transfer connection invitation or re-enter details. |
+| `TransferConnectionInvitations.Sent` | `accounts/{HashedAccountId}/transfers/connections/requests/{transferConnectionInvitationId}/sent` | Yes | Shows that the transfer connection invitation has been sent and provides next actions. |
+| `TransferConnectionInvitations.Start` | `accounts/{HashedAccountId}/transfers/connections/requests/start` | Yes | Allows the employer to start a new transfer connection invitation by entering the receiver's account ID. |
+| `TransferConnectionsIndex` | `accounts/{HashedAccountId}/transfers/connections` | Yes | Lets the employer view transfer connections, including transfer allowance, invitations, and transfer requests. |
+| `Transfers.FinancialBreakdown` | `accounts/{HashedAccountId}/transfers/financial-breakdown` | Yes | Shows a financial breakdown for account transfers, but redirects to a 404 error. |
+| `Transfers.Index` | `accounts/{HashedAccountId}/transfers` | Yes | Displays an overview of account transfers. |
 
 ## Form fields
 

@@ -1,111 +1,74 @@
 # User journeys: SkillsFundingAgency/das-digital-certification-web
 
-Generated from `main/src`: 46 pages, 78 transitions, 9 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
+Generated from `main/src`: 48 pages, 79 transitions, 7 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
 
-## Match Learner Information for Certificate Access
+## Contact general support
 
-User provides their details step-by-step until their identity is verified and certificates are found.
-
-```mermaid
-flowchart LR
-  p0["CheckAnswers 🔒"] --> p1["KnowYourUln 🔒"]
-  p1["KnowYourUln 🔒"] -->|"if match outcome is NoData or NoMatch"| p2["SelectCourse 🔒"]
-  p2["SelectCourse 🔒"] -->|"if match outcome is NoMatch"| p3["KnowYear 🔒"]
-  p3["KnowYear 🔒"] -->|"otherwise"| p4["SelectProvider 🔒"]
-  p4["SelectProvider 🔒"] -->|"after saving provider"| p0["CheckAnswers 🔒"]
-  p0["CheckAnswers 🔒"] -->|"if match outcome is SingleMatch or MultipleMatches"| p5["CertificatesList 🔒"]
-```
-
-## Request Certificate Delivery
-
-User requests delivery of a certificate by entering or selecting an address and confirming the request.
-
-```mermaid
-flowchart LR
-  p0["SelectAddress 🔒"] -->|"after successful validation and address selection"| p1["CheckAndSubmit 🔒"]
-  p1["CheckAndSubmit 🔒"] -->|"after print request is created"| p2["PrintRequestConfirmation 🔒"]
-```
-
-## Send Certificate Sharing Link via Email
-
-User sends a previously generated certificate sharing link via email and receives a confirmation.
-
-```mermaid
-flowchart LR
-  p0["CreateCertificateSharing 🔒"] --> p1["CertificateSharingLink 🔒"]
-  p1["CertificateSharingLink 🔒"] --> p2["ShareByEmail 🔒"]
-  p2["ShareByEmail 🔒"] --> p3["ConfirmShareByEmail 🔒"]
-  p3["ConfirmShareByEmail 🔒"] --> p4["EmailSent 🔒"]
-```
-
-## Authorise and Access Your Certificates
-
-User goes through the identity/ULN authorisation journey and lands on their certificates list.
-
-```mermaid
-flowchart LR
-  p0["StartPage"] --> p1["CertificatesList 🔒"]
-  p1["CertificatesList 🔒"] -->|"if only one Standard certificate and no Framework certificates"| p2["CertificateStandard 🔒"]
-```
-
-## Certificate Framework Actions
-
-User visits their framework certificate and can share, download, or contact support.
-
-Complete the sections in any order, returning to the hub.
-
-```mermaid
-flowchart LR
-  p0["CertificatesList 🔒"] -->|"if only one Framework certificate and no Standard certificates"| p1["CertificateFramework 🔒"]
-  p1["CertificateFramework 🔒"] --> p2["CreateCertificateSharing 🔒"]
-  p2["CreateCertificateSharing 🔒"] -.-> p1["CertificateFramework 🔒"]
-  p1["CertificateFramework 🔒"] --> p3["DownloadCertificateFrameworkPdf 🔒"]
-  p1["CertificateFramework 🔒"] --> p4["ContactUsForCertificateCreate 🔒"]
-  p4["ContactUsForCertificateCreate 🔒"] -.-> p1["CertificateFramework 🔒"]
-```
-
-## Share a Framework Certificate
-
-User generates or manages sharing links on their framework certificate.
-
-Complete the sections in any order, returning to the hub.
-
-```mermaid
-flowchart LR
-  p0["CertificateFramework 🔒"] --> p1["CreateCertificateSharing 🔒"]
-  p1["CreateCertificateSharing 🔒"] --> p2["CertificateSharingLink 🔒"]
-  p2["CertificateSharingLink 🔒"] -.-> p1["CreateCertificateSharing 🔒"]
-  p1["CreateCertificateSharing 🔒"] --> p0["CertificateFramework 🔒"]
-  p0["CertificateFramework 🔒"] -.-> p1["CreateCertificateSharing 🔒"]
-```
-
-## Contact Support for a Framework Certificate
-
-User raises a support request for a specific framework certificate and returns to view it.
-
-```mermaid
-flowchart LR
-  p0["CertificateFramework 🔒"] --> p1["ContactUsForCertificateCreate 🔒"]
-  p1["ContactUsForCertificateCreate 🔒"] --> p0["CertificateFramework 🔒"]
-```
-
-## Contact Support (General)
-
-User raises a generic support request from their certificates list and returns.
+The user submits a general support request (not tied to a certificate).
 
 ```mermaid
 flowchart LR
   p0["CertificatesList 🔒"] --> p1["ContactUsCreate 🔒"]
-  p1["ContactUsCreate 🔒"] --> p0["CertificatesList 🔒"]
+  p1["ContactUsCreate 🔒"] -->|"after creating a contact reference"| p2["ContactUs 🔒"]
 ```
 
-## Access Shared Framework Certificate and Download PDF
+## Access and view a standard certificate
 
-External user accesses a shared framework certificate and downloads the PDF.
+The user enters the service, sees their certificate list, and views the details of a standard certificate.
 
 ```mermaid
 flowchart LR
-  p0["CheckQualification"] -->|"if certificate type is Framework"| p1["SharedCertificateFramework"]
+  p0["StartPage"] --> p1["CertificatesList 🔒"]
+  p1["CertificatesList 🔒"] -->|"when there is one standard and no frameworks"| p2["CertificateStandard 🔒"]
+```
+
+## Access and view a framework certificate
+
+The user enters the service, sees their certificate list, and views the details for a framework certificate.
+
+```mermaid
+flowchart LR
+  p0["StartPage"] --> p1["CertificatesList 🔒"]
+  p1["CertificatesList 🔒"] -->|"when there is one framework and no standards"| p2["CertificateFramework 🔒"]
+```
+
+## Request delivery of a certificate
+
+The user selects a delivery address and requests a print delivery for their certificate.
+
+```mermaid
+flowchart LR
+  p0["SelectAddress 🔒"] -->|"after successfully selecting an address"| p1["CheckAndSubmit 🔒"]
+  p1["CheckAndSubmit 🔒"] -->|"after submitting a print request"| p2["PrintRequestConfirmation 🔒"]
+```
+
+## Contact support about a certificate
+
+The user initiates a support request for a specific certificate and completes the contact process.
+
+```mermaid
+flowchart LR
+  p0["CertificateFramework 🔒"] --> p1["ContactUsForCertificateCreate 🔒"]
+  p1["ContactUsForCertificateCreate 🔒"] -->|"after successfully creating a reference"| p2["ContactUsForCertificate 🔒"]
+```
+
+## Contact support (general)
+
+The user starts a general support request about certificates and completes the contact process.
+
+```mermaid
+flowchart LR
+  p0["CertificatesList 🔒"] --> p1["ContactUsCreate 🔒"]
+  p1["ContactUsCreate 🔒"] -->|"after creating a contact reference"| p2["ContactUs 🔒"]
+```
+
+## Download a shared framework certificate PDF
+
+A recipient downloads the PDF version of a shared framework certificate after viewing it.
+
+```mermaid
+flowchart LR
+  p0["CheckQualification"] -->|"when the certificate type is 'Framework'"| p1["SharedCertificateFramework"]
   p1["SharedCertificateFramework"] --> p2["DownloadSharedCertificateFrameworkPdf"]
 ```
 
@@ -113,70 +76,78 @@ flowchart LR
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `AuthoriseController.CannotMatch` | `authorise/cannot-match` | No | Shows a message when the user's information cannot be matched to any results. |
-| `AuthoriseController.CheckAnswers` | `authorise/check-answers` | Yes | Lets the user review and check their entered answers before submitting. |
-| `AuthoriseController.KnowYear` | `authorise/know-year` | Yes | Lets the user state if they know the year of apprenticeship completion and enter the year if so. |
-| `AuthoriseController.KnowYourUln` | `authorise/know-your-uln` | Yes | Lets the user state if they know their unique learner number and enter it if so. |
-| `AuthoriseController.NeedMoreInformation` | `authorise/need-more-information` | Yes | Informs the user that more information is needed to continue. |
-| `AuthoriseController.NeedMoreInformationContinue` | `authorise/need-more-information` | Yes | Processes the user's continuation after being told more information is needed. |
-| `AuthoriseController.NotFound` | `authorise/not-found` | No | Shows a message when no matching records can be found for the user. |
-| `AuthoriseController.SelectCourse` | `authorise/select-course` | Yes | Lets the user select their apprenticeship course from available options. |
-| `AuthoriseController.SelectProvider` | `authorise/select-provider` | Yes | Lets the user select their training provider from available options. |
-| `CertificatesController.AddAddress` | `{certificateId}/delivery-request/add-address` | Yes | Lets the user manually specify a delivery address for their certificate. |
-| `CertificatesController.CertificateFramework` | `{certificateId}/framework` | Yes | Displays information about the user's framework certificate. |
-| `CertificatesController.CertificateSharingLink` | `{certificateId}/sharing/{sharingId}` | Yes | Lets the user share their certificate via a secure web link or email. |
-| `CertificatesController.CertificateStandard` | `{certificateId}/standard` | Yes | Displays information about the user's standard certificate. |
-| `CertificatesController.CertificatesList` | `list` | Yes | Shows a list of certificates matched to the user. |
-| `CertificatesController.CheckAndSubmit` | `{certificateId}/delivery-request/check-and-submit` | Yes | Lets the user review and confirm their certificate delivery request. |
-| `CertificatesController.CheckQualification` | `sharing/{sharingLinkCode}/check-code` | No | Lets users check the qualification associated with a shared certificate link. |
-| `CertificatesController.CheckQualificationExpired` | `/certificates/expired` | No | Informs the user that a qualification sharing link has expired. |
-| `CertificatesController.ConfirmShareByEmail` | `{certificateId}/sharing/{sharingId}/confirm-email` | Yes | Allows the user to confirm the email address for sharing a certificate. |
-| `CertificatesController.ContactUs` | `contact` | Yes | Lets the user contact support regarding certificates. |
-| `CertificatesController.ContactUsCreate` | `contact/create` | Yes | Creates a new 'Contact Us' request for support regarding certificates. |
-| `CertificatesController.ContactUsForCertificate` | `{certificateId}/contact` | Yes | Lets the user contact support specifically about a selected certificate. |
-| `CertificatesController.ContactUsForCertificateCreate` | `{certificateId}/contact/create` | Yes | Creates a new support request for a specific certificate. |
-| `CertificatesController.CreateCertificateSharing` | `{certificateId}/sharing` | Yes | Lets the user create or view certificate sharing links. |
-| `CertificatesController.DeleteSharing` | `{certificateId}/sharing/{sharingId}/delete` | Yes | Allows the user to delete a certificate sharing link. |
-| `CertificatesController.DownloadCertificateFrameworkPdf` | `{certificateId}/framework/download` | Yes | Lets the user download a PDF version of a framework certificate. |
-| `CertificatesController.DownloadCertificateStandardPdf` | `{certificateId}/standard/download` | Yes | Lets the user download a PDF version of a standard certificate. |
-| `CertificatesController.DownloadSharedCertificateFrameworkPdf` | `shared/{sharingLinkCode}/framework/download` | No | Lets anyone download a shared framework certificate PDF via link. |
-| `CertificatesController.DownloadSharedCertificateStandardPdf` | `shared/{sharingLinkCode}/standard/download` | No | Lets anyone download a shared standard certificate PDF via link. |
-| `CertificatesController.EmailSent` | `{certificateId}/sharing/{sharingId}/email-sent/{sharingEmailId}` | Yes | Shows confirmation that a certificate sharing email was sent. |
-| `CertificatesController.PrintRequestConfirmation` | `{certificateId}/delivery-request/confirmation` | Yes | Shows confirmation for a certificate print request. |
-| `CertificatesController.SelectAddress` | `{certificateId}/delivery-request/select-address` | Yes | Lets the user find and select a predefined address for certificate delivery. |
-| `CertificatesController.ShareByEmail` | `{certificateId}/sharing/{sharingId}/send-email` | Yes | Lets the user send a certificate sharing link by email. |
-| `CertificatesController.SharedCertificateFramework` | `shared/{sharingLinkCode}/framework` | No | Displays a shared apprenticeship certificate framework for a specific sharing link. |
-| `CertificatesController.SharedCertificateStandard` | `shared/{sharingLinkCode}/standard` | No | Displays a shared apprenticeship certificate standard for a specific sharing link. |
-| `Home.AccessDenied` | `error/403` | No | Shows a page when the user does not have permission to access the requested resource. |
-| `HomeController.AccessibilityStatement` | `accessibility-statement` | No | Displays the accessibility statement for the application. |
-| `HomeController.Antiforgery` | `error/session-expired` | No | Shows an error page if the session has expired or an antiforgery error occurred. |
-| `HomeController.Check` | `check` | Yes | Lets the user review or confirm their account status before continuing. |
-| `HomeController.CookieDetails` | `cookie-details` | No | Displays details about the application's cookies. |
-| `HomeController.Cookies` | `cookies` | No | Lets the user review and consent to analytics cookies. |
-| `HomeController.Help` | `help` | No | Offers help or guidance to the user. |
-| `HomeController.StartPage` | `start-page` | No | Provides an entry point to the service for users. |
-| `HomeController.Verified` | `verified` | Yes | Shows a verified account page and redirects to the certificate list. |
-| `Locations.Get` | `locations` | Yes | Lets the user search for address locations to assist with delivery address selection. |
-| `Service.ServiceSignOut` | `service/signout` | Yes | Signs the user out of the service. |
-| `ServiceController.SignedOut` | `service/signed-out` | Unknown | Shows a confirmation page indicating the user has signed out. |
+| `AuthoriseController.CannotMatch` | `authorise/cannot-match` | No | Informs the user that their information could not be matched to any results. |
+| `AuthoriseController.ChangeCourse` | `authorise/change-course` | Yes | Lets the user change the selected course. |
+| `AuthoriseController.CheckAnswers` | `authorise/check-answers` | Yes | Shows the user a summary of their answers to review and confirm. |
+| `AuthoriseController.EnterYourUln` | `authorise/enter-your-uln` | Yes | Lets the user enter their unique learner number (ULN). |
+| `AuthoriseController.KnowYear` | `authorise/know-year` | Yes | Asks the user if they know the year they completed their apprenticeship and allows entry of the year. |
+| `AuthoriseController.KnowYourUln` | `authorise/know-your-uln` | Yes | Asks the user if they know their unique learner number and allows entry if yes. |
+| `AuthoriseController.NeedMoreInformation` | `authorise/need-more-information` | Yes | Informs the user that more information is required to continue. |
+| `AuthoriseController.NeedMoreInformationContinue` | `authorise/need-more-information` | Yes | — |
+| `AuthoriseController.NotFound` | `authorise/not-found` | No | Informs the user that their information was not found. |
+| `AuthoriseController.SelectCourse` | `authorise/select-course` | Yes | Lets the user select their course from a list. |
+| `AuthoriseController.SelectProvider` | `authorise/select-provider` | Yes | Lets the user select their training provider from a list. |
+| `CertificateSharingController.CertificateSharingLink` | `{certificateId}/sharing/{sharingId}` | Yes | Lets the user view and configure sharing options for a certificate. |
+| `CertificateSharingController.ConfirmShareByEmail` | `{certificateId}/sharing/{sharingId}/confirm-email` | Yes | Allows the user to confirm sending the certificate sharing link by email. |
+| `CertificateSharingController.CreateCertificateSharing` | `{certificateId}/sharing` | Yes | Shows all sharing links for a certificate, and allows the creation of a new sharing link. |
+| `CertificateSharingController.DeleteSharing` | `{certificateId}/sharing/{sharingId}/delete` | Yes | Lets the user delete a certificate sharing link. |
+| `CertificateSharingController.EmailSent` | `{certificateId}/sharing/{sharingId}/email-sent/{sharingEmailId}` | Yes | Shows confirmation that a sharing email has been sent. |
+| `CertificateSharingController.ShareByEmail` | `{certificateId}/sharing/{sharingId}/send-email` | Yes | Handles sending the certificate sharing link by email. |
+| `CertificatesController.AddAddress` | `{certificateId}/delivery-request/add-address` | Yes | Lets the user manually enter an address for certificate delivery. |
+| `CertificatesController.CertificateFramework` | `{certificateId}/framework` | Yes | Displays details for a certificate of a framework type. |
+| `CertificatesController.CertificateStandard` | `{certificateId}/standard` | Yes | Displays details for a certificate of a standard type. |
+| `CertificatesController.CertificatesList` | `list` | Yes | Shows a list of all certificates the user can access. |
+| `CertificatesController.CheckAndSubmit` | `{certificateId}/delivery-request/check-and-submit` | Yes | Lets the user review and submit a delivery request for a certificate. |
+| `CertificatesController.ContactUs` | `contact` | Yes | Lets the user contact support about certificates generally. |
+| `CertificatesController.ContactUsCreate` | `contact/create` | Yes | Creates a reference for a new contact request about certificates generally and redirects to the contact page. |
+| `CertificatesController.ContactUsForCertificate` | `{certificateId}/contact` | Yes | Lets the user contact support about a specific certificate. |
+| `CertificatesController.ContactUsForCertificateCreate` | `{certificateId}/contact/create` | Yes | Creates a reference for a new contact request about a specific certificate and redirects accordingly. |
+| `CertificatesController.DownloadCertificateFrameworkPdf` | `{certificateId}/framework/download` | Yes | Allows the user to download a PDF version of a framework certificate. |
+| `CertificatesController.DownloadCertificateStandardPdf` | `{certificateId}/standard/download` | Yes | Allows the user to download a standard PDF certificate. |
+| `CertificatesController.PrintRequestConfirmation` | `{certificateId}/delivery-request/confirmation` | Yes | Shows a confirmation after the user requests delivery of their certificate. |
+| `CertificatesController.SelectAddress` | `{certificateId}/delivery-request/select-address` | Yes | Lets the user search for and select a delivery address for their certificate. |
+| `Home.AccessDenied` | `error/403` | No | Displays a 403 (access denied) error to the user. |
+| `HomeController.AccessibilityStatement` | `accessibility-statement` | No | Shows the accessibility statement for the website. |
+| `HomeController.Antiforgery` | `error/session-expired` | No | Shows a session expired or antiforgery error. |
+| `HomeController.Check` | `check` | Yes | Lets the user check their account status before continuing. |
+| `HomeController.CookieDetails` | `cookie-details` | No | Displays detailed information about cookies used on the website. |
+| `HomeController.Cookies` | `cookies` | No | Lets the user set their analytics cookie preference. |
+| `HomeController.Help` | `help` | No | Provides help information for users. |
+| `HomeController.StartPage` | `start-page` | No | Provides the starting page for the digital certificates service. |
+| `HomeController.Verified` | `verified` | Yes | Redirects the user to their certificate list after verification. |
+| `Locations.Get` | `locations` | Yes | Lets users search for locations (used to help find an address). |
+| `Service.ServiceSignOut` | `service/signout` | Yes | Signs the user out of the service and clears user and session data. |
+| `ServiceController.SignedOut` | `service/signed-out` | Unknown | Shows a confirmation that the user is signed out. |
+| `SharedCertificatesController.CheckQualification` | `sharing/{sharingLinkCode}/check-code` | No | Shows the qualification sharing link details and verifies if the link is valid. |
+| `SharedCertificatesController.CheckQualificationExpired` | `/certificates/expired` | No | Informs the user that the qualification sharing link has expired or is invalid. |
+| `SharedCertificatesController.DownloadSharedCertificateFrameworkPdf` | `shared/{sharingLinkCode}/framework/download` | No | Allows the user to download a shared certificate (framework) as a PDF. |
+| `SharedCertificatesController.DownloadSharedCertificateStandardPdf` | `shared/{sharingLinkCode}/standard/download` | No | Allows the user to download a shared certificate (standard) as a PDF. |
+| `SharedCertificatesController.SharedCertificateFramework` | `shared/{sharingLinkCode}/framework` | No | Displays the shared certificate for a framework qualification. |
+| `SharedCertificatesController.SharedCertificateStandard` | `shared/{sharingLinkCode}/standard` | No | Displays the shared certificate for a standard qualification. |
 
 ## Form fields
 
 Field definitions only: no values a user enters are recorded.
 
+### `AuthoriseController.EnterYourUln`
+
+| Field | Type | Label | Required | Rules | Options |
+| --- | --- | --- | --- | --- | --- |
+| `Uln` | text | What is your unique learner number? | — | required; must be exactly 10 digits; numbers only | — |
+
 ### `AuthoriseController.KnowYear`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `KnowYear` | radios | Do you know the year you completed your apprenticeship? | — | required; must be true (checked) to enter year | Yes, No |
-| `YearCompleted` | text | Year you completed your apprenticeship, for example 2017 | — | required when KnowYear is true; must be a 4-digit number; must be between 2012 and the current year | — |
+| `KnowYear` | radios | Do you know the year you completed your apprenticeship? | — | required | Yes, No |
+| `YearCompleted` | text | Year you completed your apprenticeship, for example 2017 | — | required when 'KnowYear' is true; must be 4 digits; numbers only; no earlier than 2012; no later than current year | — |
 
 ### `AuthoriseController.KnowYourUln`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `KnowUln` | radios | Do you know your unique learner number? | — | required; must be true (checked) to enter ULN | Yes, No, I'll answer more questions |
-| `Uln` | text | Unique learner number | — | required when KnowUln is true; must be a 10-digit number | — |
+| `KnowUln` | radios | Do you know your unique learner number? | — | required | Yes, No, I'll answer more questions |
+| `Uln` | text | Unique learner number | — | required when 'KnowUln' is true; must be exactly 10 digits; numbers only | — |
 
 ### `AuthoriseController.SelectCourse`
 
@@ -188,7 +159,14 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedProviderName` | radios | Who was your training provider? | — | required unless 'Unknown'; required when SelectedProviderUnknown is not true | — |
+| `SelectedProviderName` | radios | Who was your training provider? | — | required unless 'SelectedProviderUnknown' is true | — |
+
+### `CertificateSharingController.CertificateSharingLink`
+
+| Field | Type | Label | Required | Rules | Options |
+| --- | --- | --- | --- | --- | --- |
+| `secureWebLink` | text | — | — | — | — |
+| `EmailAddress` | email | Share by email | — | — | — |
 
 ### `CertificatesController.AddAddress`
 
@@ -199,20 +177,13 @@ Field definitions only: no values a user enters are recorded.
 | `AddressLine2` | text | Address line 2 (optional) | — | optional; at most 200 characters; must not contain HTML tags | — |
 | `TownOrCity` | text | Town or city | — | required; at most 200 characters; must not contain HTML tags | — |
 | `County` | text | County (optional) | — | optional; at most 200 characters; must not contain HTML tags | — |
-| `Postcode` | text | Postcode | — | required; must match full UK postcode format; must not contain HTML tags; must match an existing location | — |
-
-### `CertificatesController.CertificateSharingLink`
-
-| Field | Type | Label | Required | Rules | Options |
-| --- | --- | --- | --- | --- | --- |
-| `secureWebLink` | text | — | — | — | — |
-| `EmailAddress` | email | Share by email | — | — | — |
+| `Postcode` | text | Postcode | — | required; must match full UK postcode format; must not contain HTML tags; must match an existing postcode | — |
 
 ### `CertificatesController.SelectAddress`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SearchTerm` | text | Select the address that you’d like us to send your certificate to | — | must not contain HTML tags; must be at least 3 characters; must match a valid location name; must not contain '<' or '>' characters | — |
+| `SearchTerm` | text | Select the address that you’d like us to send your certificate to | — | must not contain HTML tags; required, at least 3 characters; must match a valid location; must match a location name if selected | — |
 
 ### `HomeController.Cookies`
 
