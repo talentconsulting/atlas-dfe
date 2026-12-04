@@ -10,12 +10,12 @@
       "type": "api",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/Program.cs",
-          "reason": "Host.CreateDefaultBuilder and WebHost configuration indicating an API entry point."
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/SFA.DAS.ApprenticeFeedback.Api.csproj",
+          "reason": "Project file for an ASP.NET Core web application."
         },
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/SFA.DAS.ApprenticeFeedback.Api.csproj",
-          "reason": "Project file indicates this is an ASP.NET Core Web API project."
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/Program.cs",
+          "reason": "Recognized ASP.NET Core app using WebHost."
         }
       ]
     }
@@ -43,7 +43,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/Startup.cs",
-          "reason": "AddAzureTableStorage registration for remote configuration."
+          "reason": "Adds Azure Table Storage configuration using AddAzureTableStorage."
         }
       ],
       "confidence": "high",
@@ -52,33 +52,37 @@
     },
     {
       "sourceId": "apprentice-feedback",
-      "name": "Apprentice Feedback Database",
+      "name": "Apprentice Feedback",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
-      "client": "ApprenticeFeedbackDataContext",
-      "technology": "SQL Server",
+      "client": "DbContext",
+      "technology": "Microsoft.EntityFrameworkCore.SqlServer",
       "configurationKeys": [
         "ApplicationSettings:DbConnectionString"
       ],
       "authentication": {
-        "type": "Azure Managed Identity",
+        "type": "Azure Identity ChainedTokenCredential",
         "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/AppStart/AddDatabaseRegistrations.cs",
-          "reason": "AddDbContext registered with SQL Server configuration (ApprenticeFeedbackDataContext)."
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Data/ApprenticeFeedbackDataContext.cs",
+          "reason": "Defines ApprenticeFeedbackDataContext as an EF Core DbContext for SQL Server."
         },
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Data/ApprenticeFeedbackDataContext.cs",
-          "reason": "ApprenticeFeedbackDataContext uses SQL Server with Azure Managed Identity."
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/AppStart/AddDatabaseRegistrations.cs",
+          "reason": "Registers ApprenticeFeedbackDataContext with SQL Server using Entity Framework Core."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/Startup.cs",
+          "reason": "Startup file calls AddDatabaseRegistration for dependency injection."
         }
       ],
       "confidence": "high",
-      "targetId": "database-apprentice-feedback-database",
+      "targetId": "database-apprentice-feedback",
       "description": "Reads from and writes to"
     },
     {
@@ -90,7 +94,8 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "AzureAd"
+        "AzureAd:Identifier",
+        "AzureAd:Tenant"
       ],
       "authentication": {
         "type": null,
@@ -101,7 +106,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/Authentication/ServiceCollectionExtensions.cs",
-          "reason": "AddAuthentication and AddJwtBearer configured using Azure Active Directory (AAD)."
+          "reason": "Configures JWT Bearer authentication with Azure Active Directory configuration."
         }
       ],
       "confidence": "high",
@@ -112,9 +117,9 @@
       "sourceId": "apprentice-feedback",
       "name": "Azure Service Bus",
       "kind": "message-broker",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
-      "client": null,
+      "client": "NServiceBus",
       "technology": "Azure Service Bus",
       "configurationKeys": [
         "ApplicationSettings:NServiceBusConnectionString"
@@ -128,7 +133,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/AppStart/NServiceBusRegistration.cs",
-          "reason": "NServiceBus endpoint configured with Azure Service Bus transport."
+          "reason": "Configures Azure Service Bus transport for NServiceBus with a connection string."
         }
       ],
       "confidence": "high",
@@ -155,7 +160,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Api/AppStart/AddOpenTelemetryExtensions.cs",
-          "reason": "Telemetry configured and registered to send data to Azure Monitor via Application Insights."
+          "reason": "Registers telemetry with Azure Monitor and Application Insights."
         }
       ],
       "confidence": "high",

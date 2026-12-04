@@ -11,11 +11,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Program.cs",
-          "reason": "Azure Functions Worker entry point and configuration."
+          "reason": "Entry point for the Azure Functions application"
         },
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/SFA.DAS.ApprenticeFeedback.Jobs.csproj",
-          "reason": "Project file indicating an Azure Functions worker role."
+          "reason": "Project file naming the Azure Functions SDK"
         }
       ]
     }
@@ -43,7 +43,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddConfigurationExtension.cs",
-          "reason": "AddAzureTableStorage registration to load configuration from Azure Table Storage."
+          "reason": "AddAzureTableStorage method call with configuration options"
         }
       ],
       "confidence": "high",
@@ -52,11 +52,11 @@
     },
     {
       "sourceId": "apprentice-feedback-jobs",
-      "name": "Apprentice Feedback Outer",
+      "name": "Apprentice Feedback",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": "RestEaseClient<IApprenticeFeedbackApi>",
+      "client": "IApprenticeFeedbackApi",
       "technology": "RestEase",
       "configurationKeys": [
         "ApprenticeFeedbackApiConfiguration"
@@ -70,21 +70,21 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddServiceRegistrationsExtension.cs",
-          "reason": "AddRestEaseClient registered for IApprenticeFeedbackApi."
+          "reason": "AddRestEaseClient method call using ApprenticeFeedbackApiConfiguration"
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-apprentice-feedback-outer",
+      "targetId": "http-api-apprentice-feedback",
       "description": "Calls the API of"
     },
     {
       "sourceId": "apprentice-feedback-jobs",
-      "name": "Azure Service Bus",
+      "name": "Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
-      "direction": "inbound",
+      "direction": "bidirectional",
       "client": null,
-      "technology": "NServiceBus",
+      "technology": null,
       "configurationKeys": [
         "AzureWebJobsServiceBus",
         "AzureWebJobsStorage",
@@ -95,15 +95,22 @@
         "configurationKeys": []
       },
       "operations": [],
-      "resources": [],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "SFA.DAS.ApprenticeFeedback.Jobs-error",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/ConfigureNServiceBusExtension.cs"
+        }
+      ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/ConfigureNServiceBusExtension.cs",
-          "reason": "NServiceBus functions extension configured to handle messages from Azure Service Bus."
+          "reason": "NServiceBus configuration for message broker with Service Bus"
         }
       ],
       "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
+      "targetId": "message-broker-service-bus",
       "description": "Publishes messages to and consumes messages from"
     },
     {
@@ -113,9 +120,9 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": "BlobServiceClient",
-      "technology": "Azure Blob Storage",
+      "technology": "Azure.Storage.Blobs",
       "configurationKeys": [
-        "FeedbackTargetVariantConfiguration.BlobStorageConnectionString"
+        "FeedbackTargetVariantConfiguration:BlobStorageConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -126,15 +133,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddServiceRegistrationsExtension.cs",
-          "reason": "BlobServiceClient constructed with a connection string from 'FeedbackTargetVariantConfiguration.BlobStorageConnectionString'."
+          "reason": "BlobServiceClient constructed with BlobStorageConnectionString"
         },
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Helpers/FeedbackTargetVariants/FeedbackTargetVariantBlobMover.cs",
-          "reason": "BlobServiceClient used for blob operations."
+          "reason": "BlobServiceClient used in blob moving operations"
         },
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Helpers/FeedbackTargetVariants/FeedbackTargetVariantBlobProcessor.cs",
-          "reason": "BlobServiceClient used for managing blobs in the specified container."
+          "reason": "BlobServiceClient used in blob processing pipeline"
         }
       ],
       "confidence": "high",
@@ -160,8 +167,12 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Program.cs",
+          "reason": "Telemetry configured with Application Insights"
+        },
+        {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor registered to export telemetry to Azure Application Insights."
+          "reason": "UseAzureMonitor method call for telemetry registration"
         }
       ],
       "confidence": "high",

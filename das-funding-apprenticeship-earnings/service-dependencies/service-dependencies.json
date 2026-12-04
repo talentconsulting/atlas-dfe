@@ -11,11 +11,11 @@
       "evidence": [
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "ASP.NET Core WebApplication entry point"
+          "reason": "ASP.NET Core web application entry point with controller registration."
         },
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "Application builder and controllers setup indicate a web API container."
+          "reason": "ASP.NET entry point for the API application"
         }
       ]
     },
@@ -25,12 +25,16 @@
       "type": "job",
       "evidence": [
         {
-          "sourceFile": "src/MessageHandlers/Program.cs",
-          "reason": "Background job entry point"
+          "sourceFile": "src/MessageHandlers/SFA.DAS.Funding.ApprenticeshipEarnings.MessageHandlers.csproj",
+          "reason": "Azure Functions project configuration."
         },
         {
           "sourceFile": "src/MessageHandlers/Program.cs",
-          "reason": "Host builder for Azure Functions indicates this container handles message or event jobs."
+          "reason": "Azure Functions worker entry point."
+        },
+        {
+          "sourceFile": "src/MessageHandlers/Program.cs",
+          "reason": "Host builder entry point for the message handlers"
         }
       ]
     }
@@ -38,14 +42,16 @@
   "dependencies": [
     {
       "sourceId": "funding-apprenticeship-earnings",
-      "name": "Azure Table Storage",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Table Storage",
       "configurationKeys": [
-        "ConfigurationStorageConnectionString"
+        "ConfigurationStorageConnectionString",
+        "EnvironmentName",
+        "SFA.DAS.Funding.ApprenticeshipEarnings"
       ],
       "authentication": {
         "type": null,
@@ -56,16 +62,20 @@
       "evidence": [
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddAzureTableStorage used to load configuration from Azure Table Storage."
+          "reason": "AddAzureTableStorage registration."
+        },
+        {
+          "sourceFile": "src/InnerApi/Program.cs",
+          "reason": "Configuration loaded from Azure Table Storage"
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage",
+      "targetId": "configuration-store-azure-table-storage-configuration",
       "description": "Reads configuration from"
     },
     {
       "sourceId": "funding-apprenticeship-earnings-message-handlers",
-      "name": "Azure Table Storage",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
@@ -83,34 +93,7 @@
       "evidence": [
         {
           "sourceFile": "src/MessageHandlers/Startup.cs",
-          "reason": "AddAzureTableStorage used to load configuration from Azure Table Storage."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage",
-      "description": "Reads configuration from"
-    },
-    {
-      "sourceId": "funding-apprenticeship-earnings",
-      "name": "Azure Table Storage Configuration",
-      "kind": "configuration-store",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "ConfigurationStorageConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddAzureTableStorage usage for remote configuration"
+          "reason": "Configuration loaded from Azure Table Storage"
         }
       ],
       "confidence": "high",
@@ -119,12 +102,12 @@
     },
     {
       "sourceId": "funding-apprenticeship-earnings",
-      "name": "Apprenticeship Earnings",
+      "name": "(localdb) MSSQLLocalDB",
       "kind": "database",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
       "client": "ApprenticeshipEarningsDataContext",
-      "technology": "EntityFrameworkCore",
+      "technology": "Microsoft SQL Server",
       "configurationKeys": [
         "DbConnectionString"
       ],
@@ -137,64 +120,29 @@
       "evidence": [
         {
           "sourceFile": "src/Infrastructure/ServiceCollectionExtensions.cs",
-          "reason": "AddDbContext usage with SQL Server connection"
-        },
-        {
-          "sourceFile": "src/Queries/GetFm36Data/GetFm36DataQueryHandler.cs",
-          "reason": "DbContext (ApprenticeshipEarningsDataContext) usage evidenced for querying the database."
-        },
-        {
-          "sourceFile": "src/Queries/GetShortCourse/GetShortCourseQueryHandler.cs",
-          "reason": "DbContext query and entity setup show database interaction for short course management."
+          "reason": "Entity Framework DbContext registration for SQL Server"
         },
         {
           "sourceFile": "src/DataAccess/ApprenticeshipEarningsDataContext.cs",
-          "reason": "DbContext subclass for entity management"
+          "reason": "Entity Framework DbContext subclass for database operations"
         },
         {
           "sourceFile": "src/TestHelpers/SqlDatabase.cs",
-          "reason": "SqlConnection and database initialization point to an underlying SQL Server database."
+          "reason": "SQL Server connection and DbContext usage."
         }
       ],
       "confidence": "high",
-      "targetId": "database-apprenticeship-earnings",
-      "description": "Reads from and writes to"
-    },
-    {
-      "sourceId": "funding-apprenticeship-earnings-message-handlers",
-      "name": "Apprenticeship Earnings",
-      "kind": "database",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ApprenticeshipEarningsDataContext",
-      "technology": "EntityFrameworkCore",
-      "configurationKeys": [
-        "DbConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/MessageHandlers/Startup.cs",
-          "reason": "Entity Framework database context registered in services"
-        }
-      ],
-      "confidence": "high",
-      "targetId": "database-apprenticeship-earnings",
+      "targetId": "database-localdb-mssqllocaldb",
       "description": "Reads from and writes to"
     },
     {
       "sourceId": "funding-apprenticeship-earnings",
       "name": "Earnings Outer",
       "kind": "http-api",
-      "classification": "internal",
+      "classification": "unknown",
       "direction": "outbound",
-      "client": "EarningsOuterApiClient",
-      "technology": null,
+      "client": "IEarningsOuterApiClient",
+      "technology": "HttpClient",
       "configurationKeys": [
         "EarningOuterApiConfiguration"
       ],
@@ -206,12 +154,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddEarningsOuterApiClient called to register an outbound HTTP client."
-        },
-        {
           "sourceFile": "src/Infrastructure/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IEarningsOuterApiClient using EarningOuterApiConfiguration"
+          "reason": "HTTP client registration for `IEarningsOuterApiClient`"
         }
       ],
       "confidence": "high",
@@ -225,24 +169,26 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Microsoft Entra ID",
       "configurationKeys": [
         "AzureAd"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "oauth2",
+        "configurationKeys": [
+          "AzureAd"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddAuthentication configured with Azure AD settings from 'AzureAd' section."
+          "reason": "AddAuthentication registration with Azure Active Directory."
         },
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddAuthentication with AzureAd configuration usage"
+          "reason": "Microsoft Entra ID (formerly Azure Active Directory) authentication configuration"
         }
       ],
       "confidence": "high",
@@ -250,62 +196,8 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "funding-apprenticeship-earnings",
-      "name": "Azure Service Bus",
-      "kind": "message-broker",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": "MessageSession",
-      "technology": "AzureServiceBus",
-      "configurationKeys": [
-        "NServiceBusConnectionString"
-      ],
-      "authentication": {
-        "type": "azure-ad",
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/Infrastructure/ServiceCollectionExtensions.cs",
-          "reason": "NServiceBus transport configured for Azure Service Bus"
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
-      "description": "Publishes messages to and consumes messages from"
-    },
-    {
       "sourceId": "funding-apprenticeship-earnings-message-handlers",
       "name": "Azure Service Bus",
-      "kind": "message-broker",
-      "classification": "third-party",
-      "direction": "bidirectional",
-      "client": "AzureServiceBusTransport",
-      "technology": "AzureServiceBus",
-      "configurationKeys": [
-        "NServiceBusConnectionString"
-      ],
-      "authentication": {
-        "type": "azure-ad",
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/MessageHandlers/Startup.cs",
-          "reason": "NServiceBus transport configured for Azure Service Bus subscription"
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
-      "description": "Publishes messages to and consumes messages from"
-    },
-    {
-      "sourceId": "funding-apprenticeship-earnings-message-handlers",
-      "name": "Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
       "direction": "inbound",
@@ -337,11 +229,11 @@
       "evidence": [
         {
           "sourceFile": "src/MessageHandlers/NsbCustomTrigger.cs",
-          "reason": "ServiceBusTrigger indicates an Azure Service Bus queue named 'SFA.DAS.Funding.ApprenticeshipEarnings' is being consumed."
+          "reason": "ServiceBusTrigger indicating receive operation from the queue."
         }
       ],
       "confidence": "high",
-      "targetId": "message-broker-service-bus",
+      "targetId": "message-broker-azure-service-bus",
       "description": "Publishes messages to and consumes messages from"
     },
     {
@@ -351,7 +243,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Application Insights",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -362,11 +254,11 @@
       "evidence": [
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddApplicationInsightsTelemetry called for telemetry integration."
+          "reason": "AddApplicationInsightsTelemetry registration."
         },
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddApplicationInsightsTelemetry usage for telemetry"
+          "reason": "Application Insights telemetry registration"
         }
       ],
       "confidence": "high",
@@ -391,11 +283,7 @@
       "evidence": [
         {
           "sourceFile": "src/MessageHandlers/Startup.cs",
-          "reason": "AddApplicationInsightsTelemetryWorkerService suggests a telemetry integration with Application Insights."
-        },
-        {
-          "sourceFile": "src/MessageHandlers/Startup.cs",
-          "reason": "AddApplicationInsightsTelemetryWorkerService usage for telemetry"
+          "reason": "Application Insights telemetry registration"
         }
       ],
       "confidence": "high",

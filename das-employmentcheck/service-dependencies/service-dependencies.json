@@ -5,90 +5,78 @@
   "systemName": "Employment Check",
   "containers": [
     {
-      "id": "employment-check",
-      "name": "Employment Check",
-      "type": "job",
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/SFA.DAS.EmploymentCheck.Functions.csproj",
-          "reason": "Azure Functions application with service and background job registrations."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
-          "reason": "Entry point registering services and configuration for an Azure Functions application."
-        }
-      ]
-    },
-    {
-      "id": "employment-check-2",
+      "id": "employment-check-api",
       "name": "Employment Check",
       "type": "api",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/Program.cs",
-          "reason": "ASP.NET Web application entry point with Startup registration."
+          "reason": "ASP.NET Core application entry point calling WebHost.CreateDefaultBuilder"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/Program.cs",
+          "reason": "ASP.NET Core web application entry point."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/Program.cs",
+          "reason": "ASP.NET Core web entry point."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/SFA.DAS.EmploymentCheck.Api.csproj",
+          "reason": "Project type is set to 'Microsoft.NET.Sdk.Web'."
         }
       ]
     },
     {
-      "id": "employment-check-3",
-      "name": "Employment Check",
-      "type": "other",
+      "id": "employment-check-data-seeder",
+      "name": "Employment Check Data Seeder",
+      "type": "job",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Data/DbConnection.cs",
-          "reason": "Contains utility methods for database connections."
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.DataSeeder/Program.cs",
+          "reason": "Console application entry point for data seed job."
         },
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.DataSeeder/Program.cs",
-          "reason": "Entry point for seeding database data."
+          "reason": "Executable data seeder entry point"
+        }
+      ]
+    },
+    {
+      "id": "employment-check-functions",
+      "name": "Employment Check Functions",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/SFA.DAS.EmploymentCheck.Functions.csproj",
+          "reason": "Azure Functions project file."
         },
         {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Data/Repositories/AccountsResponseRepository.cs",
-          "reason": "Interacts with SQL Server to handle account-related operations."
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
+          "reason": "Azure Functions project with WebJobsStartup attribute"
         },
         {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Data/Repositories/EmploymentCheckRepository.cs",
-          "reason": "Interacts with SQL Server to handle employment check operations."
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
+          "reason": "Azure Functions startup class."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/NServiceBusStartupExtensions.cs",
+          "reason": "NServiceBus setup for message handling in an Azure Functions project"
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "employment-check-2",
+      "sourceId": "employment-check-api",
       "name": "Azure App Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure App Configuration",
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/SFA.DAS.EmploymentCheck.Api.csproj",
-          "reason": "Dependency on SFA.DAS.Configuration.AzureTableStorage indicates remote configuration usage."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "configuration-store-azure-app-configuration",
-      "description": "Reads configuration from"
-    },
-    {
-      "sourceId": "employment-check",
-      "name": "Azure Table Storage configuration",
-      "kind": "configuration-store",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": "Azure Table Storage",
+      "technology": null,
       "configurationKeys": [
+        "ConfigNames",
         "ConfigurationStorageConnectionString"
       ],
       "authentication": {
@@ -100,22 +88,26 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
-          "reason": "AddAzureTableStorage used to load remote configuration."
+          "reason": "Configuration loaded using AddAzureTableStorage with specified connection string and keys."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
+      "targetId": "configuration-store-azure-app-configuration",
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "employment-check",
-      "name": "Employment Check",
-      "kind": "database",
-      "classification": "internal",
+      "sourceId": "employment-check-functions",
+      "name": "Azure Table Storage Configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
       "direction": "outbound",
-      "client": "DatabaseInfo",
-      "technology": "Microsoft SQL Server",
-      "configurationKeys": [],
+      "client": null,
+      "technology": "Azure Table Storage",
+      "configurationKeys": [
+        "ConfigNames",
+        "ConfigurationStorageConnectionString",
+        "EnvironmentName"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -124,89 +116,65 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Tests.Database/SqlDatabase.cs",
-          "reason": "Database connection setup for local or test SQL Server database."
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
+          "reason": "AddAzureTableStorage called for remote configuration"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
+          "reason": "Azure Table Storage configuration added via AddAzureTableStorage."
         }
       ],
-      "confidence": "medium",
-      "targetId": "database-employment-check",
-      "description": "Reads from and writes to"
+      "confidence": "high",
+      "targetId": "configuration-store-azure-table-storage-configuration",
+      "description": "Reads configuration from"
     },
     {
-      "sourceId": "employment-check-2",
-      "name": "Employment Check",
+      "sourceId": "employment-check-api",
+      "name": "Azure SQL Database",
       "kind": "database",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
       "client": "SqlConnection",
-      "technology": "SQL Server",
+      "technology": "Azure SQL",
       "configurationKeys": [
+        "ApplicationSettings:DbConnectionString",
         "EmploymentCheckSettings.DbConnectionString"
       ],
       "authentication": {
-        "type": "Azure AD",
-        "configurationKeys": []
+        "type": "Azure Active Directory",
+        "configurationKeys": [
+          "AzureServiceTokenProvider"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/Repositories/EmploymentCheckRepository.cs",
-          "reason": "DbConnection is used to access the Employment Check database."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/Application/Helpers/DbConnection.cs",
-          "reason": "SqlConnection is constructed with a connection string."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "database-employment-check",
-      "description": "Reads from and writes to"
-    },
-    {
-      "sourceId": "employment-check-3",
-      "name": "Employment Check",
-      "kind": "database",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": "Microsoft.Data.SqlClient.SqlConnection",
-      "technology": "SQL Server",
-      "configurationKeys": [
-        "ApplicationSettings.DbConnectionString"
-      ],
-      "authentication": {
-        "type": "Azure Active Directory",
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.DataSeeder/DataAccess.cs",
-          "reason": "DataSeeder performs Insert and Update operations on SQL Server using SqlConnection."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Data/Repositories/AccountsResponseRepository.cs",
-          "reason": "Handles SQL operations for account response data."
+          "reason": "Database accessed via Dapper and SqlConnection created with Azure Active Directory."
         },
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Data/Repositories/EmploymentCheckRepository.cs",
-          "reason": "Handles SQL operations for employment check data."
+          "reason": "Database interactions with '[Business].[EmploymentCheck]' using SQL Server"
         },
         {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Data/DbConnection.cs",
-          "reason": "Uses SqlConnection to interact with a SQL Server database."
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Data/Repositories/EmploymentCheckCacheRequestRepository.cs",
+          "reason": "Database interactions with '[Cache].[EmploymentCheckCacheRequest]' using SQL Server"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/Application/Helpers/DbConnection.cs",
+          "reason": "SQL connection to database constructed with potentially Azure token-based authentication."
         }
       ],
       "confidence": "high",
-      "targetId": "database-employment-check",
+      "targetId": "database-azure-sql-database",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "employment-check",
+      "sourceId": "employment-check-functions",
       "name": "Apprenticeship Levy",
       "kind": "http-api",
-      "classification": "third-party",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IApprenticeshipLevyApiClient",
       "technology": "HttpClient",
@@ -220,7 +188,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/ServiceCollectionExtensions.cs",
-          "reason": "IApprenticeshipLevyApiClient registered as a transient dependency for HTTP calls."
+          "reason": "IApprenticeshipLevyApiClient registered and instantiated."
         }
       ],
       "confidence": "high",
@@ -228,10 +196,10 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employment-check",
+      "sourceId": "employment-check-functions",
       "name": "Data Collections",
       "kind": "http-api",
-      "classification": "third-party",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IDataCollectionsApiClient",
       "technology": "HttpClient",
@@ -247,7 +215,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/ServiceCollectionExtensions.cs",
-          "reason": "IDataCollectionsApiClient registered with configuration for external API calls."
+          "reason": "IDataCollectionsApiClient registered and associated with DataCollectionsApiConfiguration."
         }
       ],
       "confidence": "high",
@@ -255,22 +223,23 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employment-check-2",
-      "name": "Data Collections Api",
+      "sourceId": "employment-check-api",
+      "name": "Data Collections",
       "kind": "http-api",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
       "client": "DataCollectionsApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "DataCollectionsApiConfiguration"
       ],
       "authentication": {
-        "type": "Azure AD",
+        "type": "Bearer Token",
         "configurationKeys": [
           "DataCollectionsApiConfiguration.ClientId",
           "DataCollectionsApiConfiguration.ClientSecret",
-          "DataCollectionsApiConfiguration.IdentifierUri"
+          "DataCollectionsApiConfiguration.IdentifierUri",
+          "DataCollectionsApiConfiguration.Tenant"
         ]
       },
       "operations": [],
@@ -278,18 +247,18 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Application/Services/Learner/DataCollectionsApiClient.cs",
-          "reason": "DataCollectionsApiClient calls DataCollectionsApi using HttpClient."
+          "reason": "HTTP client configured with DataCollectionsApiConfiguration and uses Bearer Token authentication."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-data-collections-api",
+      "targetId": "http-api-data-collections",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employment-check",
+      "sourceId": "employment-check-functions",
       "name": "Employer Account",
       "kind": "http-api",
-      "classification": "third-party",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IEmployerAccountApiClient",
       "technology": "HttpClient",
@@ -305,7 +274,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/ServiceCollectionExtensions.cs",
-          "reason": "IEmployerAccountApiClient registered with configuration for external API calls."
+          "reason": "IEmployerAccountApiClient registered and associated with EmployerAccountApiConfiguration."
         }
       ],
       "confidence": "high",
@@ -313,18 +282,18 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employment-check-2",
-      "name": "Employer Account Api",
+      "sourceId": "employment-check-api",
+      "name": "Employer Account",
       "kind": "http-api",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
       "client": "EmployerAccountApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "EmployerAccountApiConfiguration"
       ],
       "authentication": {
-        "type": "Azure AD",
+        "type": "Bearer Token",
         "configurationKeys": [
           "EmployerAccountApiConfiguration.Identifier"
         ]
@@ -334,22 +303,24 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Application/Services/EmployerAccount/EmployerAccountApiClient.cs",
-          "reason": "EmployerAccountApiClient calls EmployerAccountApi using HttpClient."
+          "reason": "HTTP client configured with EmployerAccountApiConfiguration and uses Bearer Token authentication."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-employer-account-api",
+      "targetId": "http-api-employer-account",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employment-check",
-      "name": "Token Service",
+      "sourceId": "employment-check-functions",
+      "name": "HMRC",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": "ITokenServiceApiClient",
+      "client": "IApprenticeshipLevyApiClient",
       "technology": "HttpClient",
-      "configurationKeys": [],
+      "configurationKeys": [
+        "HmrcApiConfiguration"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -359,7 +330,34 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/ServiceCollectionExtensions.cs",
-          "reason": "ITokenServiceApiClient registered conditionally as transient for HTTP calls."
+          "reason": "HmrcApiConfiguration used to construct HTTP client."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-hmrc",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "employment-check-functions",
+      "name": "Token Service",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "ITokenServiceApiClient",
+      "technology": "HttpClient",
+      "configurationKeys": [
+        "TokenServiceApiClientConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/ServiceCollectionExtensions.cs",
+          "reason": "ITokenServiceApiClient registered and associated with TokenServiceApiClientConfiguration."
         }
       ],
       "confidence": "high",
@@ -367,14 +365,20 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employment-check-2",
+      "sourceId": "employment-check-api",
       "name": "Microsoft Entra ID",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Microsoft Entra ID",
-      "configurationKeys": [],
+      "technology": null,
+      "configurationKeys": [
+        "DataCollectionsApiConfiguration.ClientId",
+        "DataCollectionsApiConfiguration.ClientSecret",
+        "DataCollectionsApiConfiguration.IdentifierUri",
+        "DataCollectionsApiConfiguration.Tenant",
+        "EmployerAccountApiConfiguration.Identifier"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -384,11 +388,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Application/Services/Learner/DataCollectionsApiClient.cs",
-          "reason": "Authentication headers and Azure AD used for service-to-service authentication."
+          "reason": "Uses Bearer Token obtained from Azure AD for access to DataCollections API."
         },
         {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/Application/Helpers/DbConnection.cs",
-          "reason": "Azure AD authentication used for SQL Database connection."
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Application/Services/EmployerAccount/EmployerAccountApiClient.cs",
+          "reason": "Uses Bearer Token obtained from Azure AD for access to EmployerAccount API."
         }
       ],
       "confidence": "high",
@@ -396,49 +400,13 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "employment-check",
-      "name": "Azure Service Bus",
-      "kind": "message-broker",
+      "sourceId": "employment-check-functions",
+      "name": "Microsoft Entra ID",
+      "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "AzureServiceBusTransport",
-      "technology": "Azure Service Bus",
-      "configurationKeys": [
-        "ApplicationSettings:NServiceBusConnectionString"
-      ],
-      "authentication": {
-        "type": "Azure Active Directory",
-        "configurationKeys": [
-          "ApplicationSettings:NServiceBusConnectionString"
-        ]
-      },
-      "operations": [],
-      "resources": [
-        {
-          "type": "queue",
-          "name": "error",
-          "direction": "outbound",
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/NServiceBusStartupExtensions.cs"
-        }
-      ],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/NServiceBusStartupExtensions.cs",
-          "reason": "Azure Service Bus transport configured for NServiceBus."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
-      "description": "Publishes messages to and consumes messages from"
-    },
-    {
-      "sourceId": "employment-check",
-      "name": "Application Insights",
-      "kind": "telemetry",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": "ITelemetryInitializer",
-      "technology": "Azure Monitor",
+      "client": null,
+      "technology": "Azure Active Directory",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -448,16 +416,43 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
-          "reason": "Telemetry initialized with ITelemetryInitializer for application insights."
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/NServiceBusStartupExtensions.cs",
+          "reason": "DefaultAzureCredential used for authentication with Azure Service Bus"
         }
       ],
       "confidence": "high",
-      "targetId": "telemetry-application-insights",
-      "description": "Sends telemetry to"
+      "targetId": "identity-provider-microsoft-entra-id",
+      "description": "Authenticates with"
     },
     {
-      "sourceId": "employment-check-2",
+      "sourceId": "employment-check-functions",
+      "name": "Azure Service Bus",
+      "kind": "message-broker",
+      "classification": "third-party",
+      "direction": "bidirectional",
+      "client": null,
+      "technology": "Azure Service Bus",
+      "configurationKeys": [
+        "ApplicationSettings:NServiceBusConnectionString"
+      ],
+      "authentication": {
+        "type": "Azure Default Credential",
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/NServiceBusStartupExtensions.cs",
+          "reason": "Configured Azure Service Bus transport with connection string or Azure Default Credential"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-azure-service-bus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "employment-check-functions",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
@@ -473,8 +468,41 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
+          "reason": "Application Insights telemetry initialization found."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
+          "reason": "ITelemetryInitializer registration for telemetry integration"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
+    },
+    {
+      "sourceId": "employment-check-api",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "Application Insights",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmploymentCheck.Functions/StartUp.cs",
+          "reason": "ITelemetryInitializer registration for telemetry integration"
+        },
+        {
           "sourceFile": "src/SFA.DAS.EmploymentCheck.Api/SFA.DAS.EmploymentCheck.Api.csproj",
-          "reason": "Microsoft.ApplicationInsights.AspNetCore package indicates Application Insights telemetry usage."
+          "reason": "Telemetry registered via Microsoft.ApplicationInsights.AspNetCore package."
         }
       ],
       "confidence": "high",

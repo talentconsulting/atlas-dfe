@@ -2,7 +2,7 @@
   "repository": "SkillsFundingAgency/das-digital-certification-web",
   "ref": "main",
   "path": "src",
-  "systemName": "Digital Certification",
+  "systemName": "Digital Certificates",
   "containers": [
     {
       "id": "digital-certificates",
@@ -10,27 +10,12 @@
       "type": "web",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/Startup.cs",
-          "reason": "ASP.NET web configuration and service registrations"
+          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/SFA.DAS.DigitalCertificates.Web.csproj",
+          "reason": "Detected use of Microsoft.NET.Sdk.Web, indicating a web application."
         },
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/Program.cs",
-          "reason": "ASP.NET web entry point with web host configuration"
-        }
-      ]
-    },
-    {
-      "id": "digital-certification",
-      "name": "Digital Certification",
-      "type": "web",
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/ConfigurationExtensions.cs",
-          "reason": "Detected configuration setup and startup extensions for a web application."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/DataProtectionStartupExtensions.cs",
-          "reason": "Detected service registration for Redis-based data protection, indicating a web application."
+          "reason": "Entry point for the web application."
         }
       ]
     }
@@ -38,11 +23,11 @@
   "dependencies": [
     {
       "sourceId": "digital-certificates",
-      "name": "Redis Cache",
+      "name": "Redis",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
-      "client": null,
+      "client": "ConnectionMultiplexer",
       "technology": "StackExchange.Redis",
       "configurationKeys": [
         "RedisConnectionString"
@@ -56,71 +41,20 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/CacheStartupExtensions.cs",
-          "reason": "AddStackExchangeRedisCache registered for distributed caching in production"
-        }
-      ],
-      "confidence": "high",
-      "targetId": "cache-redis-cache",
-      "description": "Caches data in"
-    },
-    {
-      "sourceId": "digital-certification",
-      "name": "StackExchange Redis",
-      "kind": "cache",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": "StackExchange.Redis.ConnectionMultiplexer",
-      "technology": "Redis",
-      "configurationKeys": [
-        "DigitalCertificatesWebConfiguration.DataProtectionKeysDatabase",
-        "DigitalCertificatesWebConfiguration.RedisConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
+          "reason": "Detected Redis cache registration with AddStackExchangeRedisCache."
+        },
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/DataProtectionStartupExtensions.cs",
-          "reason": "Detected Redis connection using ConnectionMultiplexer for data protection key persistence."
+          "reason": "Detected Redis registration for data protection with ConnectionMultiplexer."
         }
       ],
       "confidence": "high",
-      "targetId": "cache-stackexchange-redis",
+      "targetId": "cache-redis",
       "description": "Caches data in"
     },
     {
       "sourceId": "digital-certificates",
       "name": "Azure App Configuration",
-      "kind": "configuration-store",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "SFA.DAS.Configuration.AzureTableStorage"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/SFA.DAS.DigitalCertificates.Web.csproj",
-          "reason": "Azure Table Storage configuration provider included as a NuGet package"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "configuration-store-azure-app-configuration",
-      "description": "Reads configuration from"
-    },
-    {
-      "sourceId": "digital-certification",
-      "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
@@ -140,16 +74,16 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/ConfigurationExtensions.cs",
-          "reason": "Registration of Azure Table Storage to load configuration settings."
+          "reason": "AddAzureTableStorage configured for remote configuration store using AddAzureTableStorage."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
+      "targetId": "configuration-store-azure-app-configuration",
       "description": "Reads configuration from"
     },
     {
       "sourceId": "digital-certificates",
-      "name": "Outer API",
+      "name": "Digital Certificates Outer",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
@@ -159,7 +93,7 @@
         "DigitalCertificatesOuterApiConfiguration"
       ],
       "authentication": {
-        "type": "APIM headers",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -167,22 +101,24 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/AddServiceRegistrationExtensions.cs",
-          "reason": "RestEase client registration for IDigitalCertificatesOuterApi"
+          "reason": "RestEase client IDigitalCertificatesOuterApi registered with a configuration base URL."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-outer-api",
+      "targetId": "http-api-digital-certificates-outer",
       "description": "Calls the API of"
     },
     {
       "sourceId": "digital-certificates",
-      "name": "GOV UK One Login",
+      "name": "GOV.UK One Login",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
-      "configurationKeys": [],
+      "technology": "SFA.DAS.GovUK.Auth",
+      "configurationKeys": [
+        "ServiceBaseUrl"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -192,7 +128,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/AuthenticationExtensions.cs",
-          "reason": "GovUK authentication is configured, integrating GOV UK One Login"
+          "reason": "Detected registration of GOV.UK One Login external authentication."
         }
       ],
       "confidence": "high",
@@ -201,7 +137,7 @@
     },
     {
       "sourceId": "digital-certificates",
-      "name": "Azure Blob Storage",
+      "name": "Blob Storage",
       "kind": "object-storage",
       "classification": "third-party",
       "direction": "outbound",
@@ -219,15 +155,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/AddServiceRegistrationExtensions.cs",
-          "reason": "BlobServiceClient registered with connection string"
+          "reason": "BlobServiceClient registered with a connection string."
         },
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/Services/BlobService.cs",
-          "reason": "BlobServiceClient used for object storage operations"
+          "reason": "Detected usage of BlobServiceClient to interact with Azure Blob Storage."
         }
       ],
       "confidence": "high",
-      "targetId": "object-storage-azure-blob-storage",
+      "targetId": "object-storage-blob-storage",
       "description": "Stores objects in"
     },
     {
@@ -237,7 +173,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Monitor",
+      "technology": null,
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -250,7 +186,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/AddOpenTelemetryExtensions.cs",
-          "reason": "Telemetry configured using AddOpenTelemetry and UseAzureMonitor"
+          "reason": "Telemetry registration with Azure Monitor via UseAzureMonitor."
         }
       ],
       "confidence": "high",

@@ -5,40 +5,29 @@
   "systemName": "Campaign",
   "containers": [
     {
-      "id": "campaign-mockserver",
-      "name": "Campaign MockServer",
-      "type": "other",
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Campaign.MockServer/Program.cs",
-          "reason": "Mock server entry point"
-        }
-      ]
-    },
-    {
-      "id": "campaign-web",
+      "id": "campaign",
       "name": "Campaign",
       "type": "web",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Campaign.Web/Startup.cs",
-          "reason": "ASP.NET Core Startup class"
+          "sourceFile": "src/SFA.DAS.Campaign.Web/SFA.DAS.Campaign.Web.csproj",
+          "reason": "ASP.NET Sdk web project"
         },
         {
           "sourceFile": "src/SFA.DAS.Campaign.Web/Program.cs",
-          "reason": "ASP.NET Core web application entry point: WebHost.CreateDefaultBuilder"
+          "reason": "ASP.NET web application entry point (Program.cs with CreateHostBuilder)"
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "campaign-web",
+      "sourceId": "campaign",
       "name": "Redis",
       "kind": "cache",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
-      "client": "ConnectionMultiplexer",
+      "client": null,
       "technology": "StackExchange.Redis",
       "configurationKeys": [
         "CampaignConfiguration:ConnectionStrings:SharedRedis"
@@ -52,7 +41,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Campaign.Web/Helpers/StartupExtensions.cs",
-          "reason": "Redis-based data protection and connection to shared Redis configured"
+          "reason": "ConnectionMultiplexer.Connect initialized for Redis cache"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Campaign.Web/SFA.DAS.Campaign.Web.csproj",
+          "reason": "StackExchange.Redis package is referenced for caching"
         }
       ],
       "confidence": "high",
@@ -60,7 +53,7 @@
       "description": "Caches data in"
     },
     {
-      "sourceId": "campaign-web",
+      "sourceId": "campaign",
       "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
@@ -68,6 +61,7 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
+        "ConfigNames",
         "ConfigurationStorageConnectionString"
       ],
       "authentication": {
@@ -79,7 +73,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Campaign.Web/Startup.cs",
-          "reason": "AddAzureTableStorage used for configuration during startup"
+          "reason": "AddAzureTableStorage used to load configuration settings"
         }
       ],
       "confidence": "high",
@@ -87,7 +81,7 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "campaign-web",
+      "sourceId": "campaign",
       "name": "Outer",
       "kind": "http-api",
       "classification": "internal",
@@ -98,28 +92,19 @@
         "OuterApiConfiguration"
       ],
       "authentication": {
-        "type": "subscription-key",
-        "configurationKeys": [
-          "CampaignConfiguration:OuterApi:Key"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
-      "operations": [
-        {
-          "method": "GET",
-          "methodName": "Get",
-          "path": "{GetUrl}",
-          "sourceFile": "src/SFA.DAS.Campaign.Infrastructure/Api/ApiClient.cs"
-        }
-      ],
+      "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Campaign.Infrastructure/Api/ApiClient.cs",
-          "reason": "HTTP client using OuterApiConfiguration, outbound calls evidenced"
+          "reason": "HttpClient initialized with OuterApiConfiguration settings"
         },
         {
           "sourceFile": "src/SFA.DAS.Campaign.Web/Startup.cs",
-          "reason": "IApiClient registered in Startup for dependency injection"
+          "reason": "Registered IApiClient dependency with HttpClient and policy handler"
         }
       ],
       "confidence": "high",
@@ -127,7 +112,34 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "campaign-web",
+      "sourceId": "campaign",
+      "name": "Microsoft Entra ID",
+      "kind": "identity-provider",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "TenantId"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Campaign.Web/Helpers/StartupExtensions.cs",
+          "reason": "Registered token credential with chained token providers using TenantId"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "identity-provider-microsoft-entra-id",
+      "description": "Authenticates with"
+    },
+    {
+      "sourceId": "campaign",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
@@ -146,11 +158,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Campaign.Web/Startup.cs",
-          "reason": "Application Insights telemetry configured"
+          "reason": "AddApplicationInsightsTelemetry used to set up telemetry"
         },
         {
           "sourceFile": "src/SFA.DAS.Campaign.Web/MiddleWare/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor configured to export telemetry"
+          "reason": "UseAzureMonitor configured to push telemetry to Azure Monitor (Application Insights)"
         }
       ],
       "confidence": "high",

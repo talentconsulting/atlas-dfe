@@ -11,11 +11,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Api/Program.cs",
-          "reason": "ASP.NET Core application entry point detected with Host.CreateDefaultBuilder."
+          "reason": "ASP.NET Host creation and configuration of startup file."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Api/SFA.DAS.EmployerFeedback.Api.csproj",
-          "reason": "Project SDK set to Microsoft.NET.Sdk.Web, indicating a web API."
+          "reason": "ASP.NET SDK project file for a web API."
         }
       ]
     }
@@ -43,7 +43,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Api/Startup.cs",
-          "reason": "Remote configuration store registration using AddAzureTableStorage."
+          "reason": "Registration of Azure Table Storage configuration source."
         }
       ],
       "confidence": "high",
@@ -52,17 +52,17 @@
     },
     {
       "sourceId": "employer-feedback",
-      "name": "Employer Feedback",
+      "name": "Employer Feedback Database",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
-      "client": "EmployerFeedbackDataContext",
+      "client": null,
       "technology": "SQL Server",
       "configurationKeys": [
         "ApplicationSettings:DbConnectionString"
       ],
       "authentication": {
-        "type": "Azure AD",
+        "type": "managed-identity",
         "configurationKeys": []
       },
       "operations": [],
@@ -70,15 +70,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Data/EmployerFeedbackDataContext.cs",
-          "reason": "DbContext for SQL Server with optional Azure AD token-based authentication."
+          "reason": "DbContext class configured for SQL Server."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Api/AppStart/AddDatabaseRegistrations.cs",
-          "reason": "DbContext registered using AddDbContext and SQL Server provider."
+          "reason": "DbContext registration with SQL Server connection string."
         }
       ],
       "confidence": "high",
-      "targetId": "database-employer-feedback",
+      "targetId": "database-employer-feedback-database",
       "description": "Reads from and writes to"
     },
     {
@@ -90,11 +90,11 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ApplicationSettings:AzureAd:Audiences",
-        "ApplicationSettings:AzureAd:Tenant"
+        "AzureAd.Audiences",
+        "AzureAd.Tenant"
       ],
       "authentication": {
-        "type": null,
+        "type": "jwt-bearer",
         "configurationKeys": []
       },
       "operations": [],
@@ -102,7 +102,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Api/Authentication/AuthenticationServiceCollectionExtensions.cs",
-          "reason": "Authentication configured with Microsoft.IdentityModel.Tokens and AddJwtBearer for Azure AD."
+          "reason": "JwtBearer authentication registered using Microsoft Entra ID Authority and ValidAudiences."
         }
       ],
       "confidence": "high",
@@ -111,7 +111,7 @@
     },
     {
       "sourceId": "employer-feedback",
-      "name": "Azure App Insights",
+      "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
       "direction": "outbound",
@@ -129,11 +129,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Api/AppStart/AddOpenTelemetryExtensions.cs",
-          "reason": "Telemetry registration using AddOpenTelemetry().UseAzureMonitor."
+          "reason": "OpenTelemetry is registered to use Application Insights for telemetry."
         }
       ],
       "confidence": "high",
-      "targetId": "telemetry-azure-app-insights",
+      "targetId": "telemetry-application-insights",
       "description": "Sends telemetry to"
     }
   ]

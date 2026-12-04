@@ -5,36 +5,36 @@
   "systemName": "Provider Commitments",
   "containers": [
     {
-      "id": "provider-commitments-web",
+      "id": "provider-commitments",
       "name": "Provider Commitments",
       "type": "web",
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Program.cs",
+          "reason": "ASP.NET Core web application entry point"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Program.cs",
+          "reason": "ASP.NET web application entry point"
+        },
+        {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
-          "reason": "Project file indicating a web application."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Program.cs",
-          "reason": "Web application entry point using ASP.NET Core host."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Program.cs",
-          "reason": "Web project evidenced by Program.cs with ASP.NET Core host configuration."
+          "reason": "Project type is Microsoft.NET.Sdk.Web"
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "provider-commitments-web",
-      "name": "StackExchange Redis",
+      "sourceId": "provider-commitments",
+      "name": "Redis Cache",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
-      "client": null,
+      "client": "AddStackExchangeRedisCache",
       "technology": "Redis",
       "configurationKeys": [
-        "DataProtectionConnectionStrings:RedisConnectionString"
+        "ProviderCommitmentsConfigurationKeys.DataProtectionConnectionStrings"
       ],
       "authentication": {
         "type": null,
@@ -44,18 +44,101 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "AddCache method shows use of Redis for caching"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
+          "reason": "References Microsoft.AspNetCore.DataProtection.StackExchangeRedis package"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
+          "reason": "References Microsoft.Extensions.Caching.StackExchangeRedis package"
+        },
+        {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Extensions/CacheStartupExtensions.cs",
-          "reason": "AddStackExchangeRedisCache registration with configuration evidences Redis usage."
+          "reason": "StackExchangeRedisCache registration in a production environment"
         }
       ],
       "confidence": "high",
-      "targetId": "cache-stackexchange-redis",
+      "targetId": "cache-redis-cache",
       "description": "Caches data in"
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
+      "name": "Azure Table Storage Configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "Azure Table Storage",
+      "configurationKeys": [
+        "ConfigurationStorageConnectionString",
+        "SFA.DAS.Configuration.AzureTableStorage"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Extensions/ConfigurationExtensions.cs",
+          "reason": "Configuration loaded from Azure Table Storage registration"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "Configures SFA.DAS.Configuration.AzureTableStorage for configuration store in AddConfigurationOptions"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
+          "reason": "References SFA.DAS.Configuration.AzureTableStorage package for remote configuration"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-azure-table-storage-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "provider-commitments",
+      "name": "Approvals Outer",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": null,
+      "technology": "http",
+      "configurationKeys": [
+        "ApprovalsOuterApiConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "Registers ApprovalsOuterApi client"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
+          "reason": "Uses ApprovalsOuterApiConfiguration to create an HTTP client for Approvals Outer API"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
+          "reason": "Uses ApprovalsOuterApiConfiguration to create an HTTP client with authentication headers"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-approvals-outer",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "provider-commitments",
       "name": "Blob File Transfer",
-      "kind": "cloud-service",
+      "kind": "http-api",
       "classification": "unknown",
       "direction": "outbound",
       "client": "IBlobFileTransferClient",
@@ -70,86 +153,21 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/ServiceRegistrations/ApplicationServiceRegistrations.cs",
-          "reason": "IBlobFileTransferClient service registration in ApplicationServiceRegistrations."
+          "reason": "IBlobFileTransferClient registration found in dependency-injection setup"
         }
       ],
       "confidence": "high",
-      "targetId": "cloud-service-blob-file-transfer",
-      "description": "Uses"
-    },
-    {
-      "sourceId": "provider-commitments-web",
-      "name": "Azure Table Storage configuration",
-      "kind": "configuration-store",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "ConfigNames",
-        "ConfigurationStorageConnectionString",
-        "EnvironmentName",
-        "SFA.DAS.Configuration.AzureTableStorage"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Extensions/ConfigurationExtensions.cs",
-          "reason": "AddAzureTableStorage registration evidences remote configuration store usage."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
-          "reason": "Azure Table Storage configuration loaded using SFA.DAS.Configuration.AzureTableStorage."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
-      "description": "Reads configuration from"
-    },
-    {
-      "sourceId": "provider-commitments-web",
-      "name": "Approvals Outer API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "ApprovalsOuterApiConfiguration"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-approvals-outer-api",
+      "targetId": "http-api-blob-file-transfer",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Commitment Permissions API",
+      "sourceId": "provider-commitments",
+      "name": "Commitment Permissions",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "http",
       "configurationKeys": [
         "CommitmentPermissionsApiClientConfiguration"
       ],
@@ -161,22 +179,26 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "Registers Commitment Permissions client"
+        },
+        {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Client/CommitmentPermissionsApiClientFactory.cs",
-          "reason": "Factory creating HTTP client using CommitmentPermissionsApiClientConfiguration."
+          "reason": "Uses CommitmentPermissionsApiClientConfiguration to create an HTTP client for Commitment Permissions API"
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-commitment-permissions-api",
+      "targetId": "http-api-commitment-permissions",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Commitments API",
+      "sourceId": "provider-commitments",
+      "name": "Commitments",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "http",
       "configurationKeys": [
         "CommitmentsClientApiConfiguration"
       ],
@@ -189,20 +211,24 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/LocalDevRegistry/CommitmentApiClientFactory.cs",
-          "reason": "CommitmentsClientApiConfiguration evidences outbound API service."
+          "reason": "CommitmentsClientApiConfiguration associated with building an HTTP client for Commitments API"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "Registers Commitments API client"
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Client/CommitmentApiClientFactory.cs",
-          "reason": "HTTP client built using CommitmentsClientApiConfiguration with BaseAddress for outbound requests."
+          "reason": "Uses CommitmentsClientApiConfiguration to create an HTTP client for Commitments API"
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-commitments-api",
+      "targetId": "http-api-commitments",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Outer API",
+      "sourceId": "provider-commitments",
+      "name": "Outer",
       "kind": "http-api",
       "classification": "unknown",
       "direction": "outbound",
@@ -218,16 +244,16 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/ServiceRegistrations/ApplicationServiceRegistrations.cs",
-          "reason": "IOuterApiClient service registration in ApplicationServiceRegistrations."
+          "reason": "IOuterApiClient registration found in dependency-injection setup"
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-outer-api",
+      "targetId": "http-api-outer",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "PAS Account API",
+      "sourceId": "provider-commitments",
+      "name": "Provider Account",
       "kind": "http-api",
       "classification": "unknown",
       "direction": "outbound",
@@ -245,46 +271,23 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/ServiceRegistrations/ProviderApprenticeshipsApiClientServiceRegistrations.cs",
-          "reason": "IPasAccountApiClient service registration in ProviderApprenticeshipsApiClientServiceRegistrations."
+          "reason": "IPasAccountApiClient registration found in dependency-injection setup"
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/LocalDevRegistry/LocalDevPasAccountApiClientFactory.cs",
-          "reason": "PasAccountApiConfiguration evidences outbound API client."
+          "reason": "PasAccountApiConfiguration associated with building an HTTP client for PasAccount API"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/ServiceRegistrations/ProviderApprenticeshipsApiClientServiceRegistrations.cs",
+          "reason": "PasAccountApiConfiguration associated with building an HTTP client for PasAccount API"
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-pas-account-api",
+      "targetId": "http-api-provider-account",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "DfE Sign-in",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "SFA.DAS.Provider.DfeSignIn"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Authentication/AuthenticationExtensions.cs",
-          "reason": "DfE Sign-in authentication configured with AddAndConfigureDfESignInAuthentication."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "identity-provider-dfe-sign-in",
-      "description": "Authenticates with"
-    },
-    {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Microsoft Entra ID",
       "kind": "identity-provider",
       "classification": "third-party",
@@ -293,18 +296,30 @@
       "technology": null,
       "configurationKeys": [
         "Microsoft.AspNetCore.Authentication.JwtBearer",
-        "Microsoft.AspNetCore.Authentication.OpenIdConnect"
+        "Microsoft.AspNetCore.Authentication.OpenIdConnect",
+        "UserBearerTokenSigningKey"
       ],
       "authentication": {
-        "type": "open-id-connect",
-        "configurationKeys": []
+        "type": "OAuth2",
+        "configurationKeys": [
+          "Microsoft.AspNetCore.Authentication.JwtBearer",
+          "Microsoft.AspNetCore.Authentication.OpenIdConnect"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
-          "reason": "JwtBearer and OpenIdConnect authentication configured in the application."
+          "reason": "Configures JWT Bearer and OpenID Connect authentication with external identity provider"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "Microsoft Entra ID identity provider registration via bearer token signing key"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
+          "reason": "Project references Microsoft.AspNetCore.Authentication.JwtBearer and Microsoft.AspNetCore.Authentication.OpenIdConnect packages"
         }
       ],
       "confidence": "high",
@@ -312,13 +327,13 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Azure Blob Storage",
       "kind": "object-storage",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Storage",
+      "technology": "Azure Blob Storage",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -328,8 +343,12 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.csproj",
+          "reason": "References Azure.Storage.Blobs to interact with Azure Blob Storage"
+        },
+        {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/BlobFileTransferClient.cs",
-          "reason": "BlobServiceClient initialized for uploading, downloading, and deleting files."
+          "reason": "Uses Azure Blob Storage SDK to interact with blob storage"
         }
       ],
       "confidence": "high",
@@ -337,13 +356,13 @@
       "description": "Stores objects in"
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Monitor",
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -355,16 +374,16 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
-          "reason": "Application Insights configured via Microsoft.ApplicationInsights.AspNetCore package."
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Exceptions/AddOpenTelemetryExtensions.cs",
+          "reason": "Azure Monitor telemetry registered with Application Insights"
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
-          "reason": "OpenTelemetry logging configured in services for telemetry export."
+          "reason": "Configures OpenTelemetry logging with Application Insights integration"
         },
         {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Exceptions/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor registration evidences Application Insights for telemetry."
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
+          "reason": "References Microsoft.ApplicationInsights.AspNetCore package for telemetry"
         }
       ],
       "confidence": "high",

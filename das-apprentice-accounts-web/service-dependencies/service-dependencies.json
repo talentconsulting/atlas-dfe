@@ -5,31 +5,31 @@
   "systemName": "Apprentice Accounts",
   "containers": [
     {
-      "id": "apprentice-accounts",
+      "id": "apprentice-accounts-web",
       "name": "Apprentice Accounts",
       "type": "web",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeAccounts.Web/Program.cs",
-          "reason": "ASP.NET web application entry point."
+          "reason": "ASP.NET Core web application entry point evidenced by WebHost.CreateDefaultBuilder and UseStartup."
         }
       ]
     },
     {
-      "id": "apprentice-accounts-mockserver",
-      "name": "Apprentice Accounts MockServer",
+      "id": "apprentice-accounts-web-mockserver",
+      "name": "Apprentice Accounts Web MockServer",
       "type": "other",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeAccounts.Web.MockServer/Program.cs",
-          "reason": "Standalone application entry point."
+          "reason": "Custom mock server setup detected for testing purposes."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "apprentice-accounts",
+      "sourceId": "apprentice-accounts-web",
       "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
@@ -50,7 +50,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeAccounts.Web/Startup/ConfigurationStartup.cs",
-          "reason": "Use of AddAzureTableStorage to configure Azure Table Storage as a configuration store."
+          "reason": "AddAzureTableStorage configuration store registration detected."
         }
       ],
       "confidence": "high",
@@ -58,36 +58,32 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "apprentice-accounts",
+      "sourceId": "apprentice-accounts-web",
       "name": "Microsoft Entra ID",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
-      "configurationKeys": [
-        "Authentication"
-      ],
+      "configurationKeys": [],
       "authentication": {
-        "type": null,
-        "configurationKeys": [
-          "Authentication"
-        ]
+        "type": "OpenID Connect",
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeAccounts.Web/Startup/ApplicationStartup.cs",
-          "reason": "Authentication configured for Microsoft Entra ID using AddAuthentication."
+          "sourceFile": "src/SFA.DAS.ApprenticeAccounts.Web/SFA.DAS.ApprenticeAccounts.Web.csproj",
+          "reason": "AddMicrosoft.AspNetCore.Authentication.OpenIdConnect package included."
         }
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "targetId": "identity-provider-microsoft-entra-id",
       "description": "Authenticates with"
     },
     {
-      "sourceId": "apprentice-accounts",
+      "sourceId": "apprentice-accounts-web",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
@@ -106,11 +102,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeAccounts.Web/Startup/AddTelemetryRegistrationExtension.cs",
-          "reason": "AddApplicationInsightsTelemetry registered for telemetry tracking."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ApprenticeAccounts.Web/Startup/ApplicationStartup.cs",
-          "reason": "AddApplicationInsightsTelemetry registered in application startup."
+          "reason": "Telemetry configuration using Azure Monitor and Application Insights detected."
         }
       ],
       "confidence": "high",

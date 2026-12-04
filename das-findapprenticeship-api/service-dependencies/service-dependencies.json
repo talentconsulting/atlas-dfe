@@ -11,11 +11,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Api/Program.cs",
-          "reason": "ASP.NET application entry point via CreateHostBuilder."
+          "reason": "ASP.NET Core entry point"
         },
         {
           "sourceFile": "src/SFA.DAS.FAA.Api/SFA.DAS.FAA.Api.csproj",
-          "reason": "Project targets Microsoft.NET.Sdk.Web, indicating a web/API application."
+          "reason": "ASP.NET Core project file"
         }
       ]
     }
@@ -23,16 +23,14 @@
   "dependencies": [
     {
       "sourceId": "findapprenticeships",
-      "name": "Azure Table Storage configuration",
+      "name": "Azure App Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ConfigNames",
-        "ConfigurationStorageConnectionString",
-        "Environment"
+        "ConfigurationStorageConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -43,23 +41,23 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Api/Startup.cs",
-          "reason": "Configuration loaded from Azure Table Storage via AddAzureTableStorage."
+          "reason": "AddAzureTableStorage registration with ConfigurationStorageConnectionString"
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
+      "targetId": "configuration-store-azure-app-configuration",
       "description": "Reads configuration from"
     },
     {
       "sourceId": "findapprenticeships",
-      "name": "Find Apprenticeships",
+      "name": "FindApprenticeships Database",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
-      "client": null,
-      "technology": "Microsoft SQL Server",
+      "client": "FindApprenticeshipsDataContext",
+      "technology": "SQL Server",
       "configurationKeys": [
-        "FindApprenticeshipsApi:DatabaseConnectionString"
+        "FindApprenticeshipsApi.DatabaseConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -69,20 +67,20 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.FAA.Api/Startup.cs",
-          "reason": "Database configured via AddDatabaseRegistration in Startup."
+          "sourceFile": "src/SFA.DAS.FAA.Api/AppStart/DatabaseExtensions.cs",
+          "reason": "AddDbContext registration using a SQL Server connection string"
         },
         {
-          "sourceFile": "src/SFA.DAS.FAA.Api/AppStart/DatabaseExtensions.cs",
-          "reason": "DbContext for Find Apprenticeships configured with UseSqlServer and a connection string."
+          "sourceFile": "src/SFA.DAS.FAA.Api/Startup.cs",
+          "reason": "DbContext health check for FindApprenticeshipsDataContext"
         },
         {
           "sourceFile": "src/SFA.DAS.FAA.Data/FindApprenticeshipsDataContext.cs",
-          "reason": "FindApprenticeshipsDataContext connects to a SQL Server database."
+          "reason": "SQL Server configuration in OnConfiguring method"
         }
       ],
       "confidence": "high",
-      "targetId": "database-find-apprenticeships",
+      "targetId": "database-findapprenticeships-database",
       "description": "Reads from and writes to"
     },
     {
@@ -105,11 +103,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Api/Startup.cs",
-          "reason": "Microsoft JWT Bearer authentication configured via AddAuthentication and AzureAd section."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.FAA.Api/SFA.DAS.FAA.Api.csproj",
-          "reason": "Microsoft.AspNetCore.Authentication.JwtBearer package is referenced."
+          "reason": "AddAuthentication with AzureAd configuration"
         }
       ],
       "confidence": "high",
@@ -133,12 +127,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.FAA.Api/SFA.DAS.FAA.Api.csproj",
-          "reason": "Microsoft.ApplicationInsights.AspNetCore package is referenced."
-        },
-        {
           "sourceFile": "src/SFA.DAS.FAA.Api/Startup.cs",
-          "reason": "Telemetry configured with UseAzureMonitor, targeting Application Insights."
+          "reason": "UseAzureMonitor registration"
         }
       ],
       "confidence": "high",

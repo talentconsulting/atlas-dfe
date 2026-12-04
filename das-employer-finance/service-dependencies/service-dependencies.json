@@ -1,40 +1,33 @@
 {
   "repository": "SkillsFundingAgency/das-employer-finance",
-  "ref": "e7794faa88428dfdb66448ca9d709c1320851fd3",
+  "ref": "ea315a660d2219df50447ec5210af496ddacf4f0",
   "path": "src",
   "systemName": "Employer Finance",
   "containers": [
     {
-      "id": "employer-finance",
+      "id": "employer-finance-api",
       "name": "Employer Finance",
       "type": "api",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Program.cs",
-          "reason": "Program file for the web application using .NET's WebHost configuration."
+          "reason": "ASP.NET Core API entry point"
         },
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Startup.cs",
-          "reason": "Startup configuration for an API hosted application."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Program.cs",
+          "reason": "ASP.NET Core app entry point with Startup class for API."
         },
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/SFA.DAS.EmployerFinance.csproj",
-          "reason": "The project file represents the main entry point of the Employer Finance API project."
-        }
-      ]
-    },
-    {
-      "id": "employer-finance-2",
-      "name": "Employer Finance",
-      "type": "web",
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Program.cs",
-          "reason": "ASP.NET Core application entry point."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Program.cs",
+          "reason": "ASP.NET Core web application entry point"
         },
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/SFA.DAS.EmployerFinance.Web.csproj",
-          "reason": "Project uses Microsoft.NET.Sdk.Web."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Program.cs",
+          "reason": "Configures an ASP.NET Core web application entry point."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/SFA.DAS.EmployerFinance.Api.csproj",
+          "reason": "Defines an ASP.NET Core web application project."
         }
       ]
     },
@@ -45,15 +38,23 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Program.cs",
-          "reason": "Entry point with a Main method and hosted-service configuration for a continuous WebJob."
+          "reason": "Background job entry point using WebJobs"
         },
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Extensions/HostExtensions.cs",
-          "reason": "Host extensions for configuring job components."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Program.cs",
+          "reason": "Background jobs/worker entry point"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Program.cs",
+          "reason": "Background worker entry point for scheduling and running jobs."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/SFA.DAS.EmployerFinance.Jobs.csproj",
-          "reason": "Project file declares WebJob settings."
+          "reason": "Defines a WebJob or worker project."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Program.cs",
+          "reason": "Runs a hosted service job."
         }
       ]
     },
@@ -64,24 +65,51 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Program.cs",
-          "reason": "Entry point with a Main method and hosted-service configuration for a continuous WebJob."
+          "reason": "Message handler entry point using NServiceBus for handling messages."
         },
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/SFA.DAS.EmployerFinance.MessageHandlers.csproj",
-          "reason": "Project file declares WebJob settings."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Program.cs",
+          "reason": "Message handler entry point using NServiceBus"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Program.cs",
+          "reason": "Message handler entry point"
+        }
+      ]
+    },
+    {
+      "id": "employer-finance-web",
+      "name": "Employer Finance Web",
+      "type": "web",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Program.cs",
+          "reason": "ASP.NET Core MVC web application entry point"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Program.cs",
+          "reason": "ASP.NET Core Web entry point"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Program.cs",
+          "reason": "ASP.NET Core app entry point with Startup class for web application."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Program.cs",
+          "reason": "Configures an ASP.NET Core web application entry point."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "employer-finance",
+      "sourceId": "employer-finance-api",
       "name": "Redis",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "StackExchange.Redis",
+      "technology": "StackExchange Redis",
       "configurationKeys": [
         "EmployerFinanceConfiguration.RedisConnectionString"
       ],
@@ -94,7 +122,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Api/ServiceRegistrations/CachingServiceRegistrations.cs",
-          "reason": "Redis cache client registered in production environment."
+          "reason": "AddStackExchangeRedisCache is used for caching when isDevelopment is false."
         }
       ],
       "confidence": "high",
@@ -102,39 +130,7 @@
       "description": "Caches data in"
     },
     {
-      "sourceId": "employer-finance-jobs",
-      "name": "Azure App Configuration",
-      "kind": "configuration-store",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "ConfigurationKeys.EmployerFinanceJobs",
-        "ConfigurationKeys.EncodingConfig"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Program.cs",
-          "reason": "Registration of AddAzureTableStorage for remote configuration store."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Extensions/HostExtensions.cs",
-          "reason": "Use of AddAzureTableStorage for configuration loading."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "configuration-store-azure-app-configuration",
-      "description": "Reads configuration from"
-    },
-    {
-      "sourceId": "employer-finance",
+      "sourceId": "employer-finance-web",
       "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
@@ -142,7 +138,6 @@
       "client": null,
       "technology": "Azure Table Storage",
       "configurationKeys": [
-        "AzureTableStorage",
         "ConfigNames",
         "ConfigurationStorageConnectionString",
         "EnvironmentName"
@@ -155,12 +150,35 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Extensions/ConfigurationExtensions.cs",
-          "reason": "Azure Table Storage configuration added with specific options."
-        },
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Extensions/ConfigurationExtensions.cs",
+          "reason": "AddAzureTableStorage registration for configuration storage."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-azure-table-storage-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "employer-finance-api",
+      "name": "Azure Table Storage configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "ConfigurationStorageConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/SFA.DAS.EmployerFinance.csproj",
-          "reason": "Dependency on Azure Table Storage via SFA.DAS.Configuration.AzureTableStorage package reference."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Extensions/ConfigurationExtensions.cs",
+          "reason": "AddAzureTableStorage is configured to load configuration from Azure Table Storage."
         }
       ],
       "confidence": "high",
@@ -174,7 +192,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Table Storage",
+      "technology": null,
       "configurationKeys": [
         "ConfigurationKeys.EmployerFinanceJobs"
       ],
@@ -187,7 +205,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Extensions/HostExtensions.cs",
-          "reason": "Azure Table Storage configuration added for the Jobs environment."
+          "reason": "AddAzureTableStorage is configured to load configuration from Azure Table Storage."
         }
       ],
       "confidence": "high",
@@ -195,15 +213,40 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "employer-finance-2",
-      "name": "Azure Table Storage configuration",
+      "sourceId": "employer-finance-jobs",
+      "name": "Configuration Store",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "Azure Table Storage configuration",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Program.cs",
+          "reason": "Configuration loaded via ConfigureDasAppConfiguration"
+        }
+      ],
+      "confidence": "medium",
+      "targetId": "configuration-store-configuration-store",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "employer-finance-api",
+      "name": "Configuration Store",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "AzureTableStorage"
+        "Azure Table Storage configuration"
       ],
       "authentication": {
         "type": null,
@@ -211,81 +254,57 @@
       },
       "operations": [],
       "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/SFA.DAS.EmployerFinance.Web.csproj",
-          "reason": "Referenced AddAzureTableStorage via package SFA.DAS.Configuration.AzureTableStorage."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
+      "evidence": [],
+      "confidence": "medium",
+      "targetId": "configuration-store-configuration-store",
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "employer-finance",
-      "name": "Employer Finance Database",
+      "sourceId": "employer-finance-api",
+      "name": "SQL Server",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
       "client": "EmployerFinanceDbContext",
-      "technology": "Microsoft SQL Server",
+      "technology": "Entity Framework Core",
       "configurationKeys": [
-        "EmployerFinanceConfiguration.SqlConnectionString"
+        "EmployerFinanceConfiguration",
+        "EmployerFinanceConfiguration.SqlConnectionString",
+        "EmployerFinanceConfiguration:SqlConnectionString"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "connection-string",
+        "configurationKeys": [
+          "EmployerFinanceConfiguration.SqlConnectionString"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/Queries/GetTransferTransactionDetails/GetTransferTransactionDetailsQueryHandler.cs",
-          "reason": "Direct use of EmployerFinanceDbContext for database queries."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Startup.cs",
+          "reason": "AddDatabaseRegistration method registers the database context for SQL Server."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Startup.cs",
-          "reason": "SQL database connection string referenced and health checks configured."
+          "reason": "Database connection registered with AddDbContextCheck using EmployerFinanceDbContext class."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/DatabaseServiceRegistrations.cs",
-          "reason": "The AddDbContext method sets up the use of EmployerFinanceDbContext and connects to a SQL Server database."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "database-employer-finance-database",
-      "description": "Reads from and writes to"
-    },
-    {
-      "sourceId": "employer-finance-jobs",
-      "name": "Employer Finance Database",
-      "kind": "database",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "EmployerFinanceConfiguration.SqlConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
+          "reason": "Database context registered with SQL Server options"
+        },
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Extensions/ServiceCollectionExtensions.cs",
-          "reason": "SQL Server persistence for NServiceBus registered using the database connection string in Jobs."
+          "sourceFile": "src/SFA.DAS.EmployerFinance/Data/EmployerFinanceDbContext.cs",
+          "reason": "SQL Server DbContext detected"
         }
       ],
       "confidence": "high",
-      "targetId": "database-employer-finance-database",
+      "targetId": "database-sql-server",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "employer-finance-2",
-      "name": "Employer Finance Database",
+      "sourceId": "employer-finance-web",
+      "name": "SQL Server",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
@@ -295,37 +314,35 @@
         "EmployerFinanceConfiguration.SqlConnectionString"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "connection-string",
+        "configurationKeys": [
+          "EmployerFinanceConfiguration.SqlConnectionString"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/Data/AuditLogRepository.cs",
-          "reason": "EmployerFinanceDbContext is used for database access."
+          "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/DatabaseServiceRegistrations.cs",
+          "reason": "Database context registered with SQL Server options"
         },
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/EntityFrameworkStartup.cs",
-          "reason": "Registered EmployerFinanceDbContext using SQL Server database connection."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/Data/PaymentStagingRepository.cs",
-          "reason": "Use of SQL Server-specific constructs for database integration."
+          "sourceFile": "src/SFA.DAS.EmployerFinance/Data/EmployerFinanceDbContext.cs",
+          "reason": "SQL Server DbContext detected"
         }
       ],
       "confidence": "high",
-      "targetId": "database-employer-finance-database",
+      "targetId": "database-sql-server",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "employer-finance-2",
+      "sourceId": "employer-finance-web",
       "name": "Account API",
       "kind": "http-api",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
-      "client": "IAccountApiClient",
-      "technology": null,
+      "client": null,
+      "technology": "HTTP",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -336,7 +353,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/ApplicationServiceRegistrations.cs",
-          "reason": "Registered IAccountApiClient for outbound HTTP calls."
+          "reason": "Client registration for IAccountApiClient."
         }
       ],
       "confidence": "high",
@@ -349,8 +366,8 @@
       "kind": "http-api",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "IApprenticeshipLevyApiClient",
-      "technology": null,
+      "client": null,
+      "technology": "HTTP",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -361,7 +378,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/ServiceRegistrations/ClientServiceRegistrations.cs",
-          "reason": "Client interface IApprenticeshipLevyApiClient is registered and initialized with an HTTP client."
+          "reason": "HttpClient instance for IApprenticeshipLevyApiClient."
         }
       ],
       "confidence": "high",
@@ -369,38 +386,13 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employer-finance-messagehandlers",
+      "sourceId": "employer-finance-web",
       "name": "Commitments V2",
       "kind": "http-api",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "ICommitmentsV2ApiClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/ServiceRegistrations/ClientServiceRegistrations.cs",
-          "reason": "Client interface ICommitmentsV2ApiClient is registered via AddHttpClient."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-commitments-v2",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-2",
-      "name": "Commitments V2 API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ICommitmentsV2ApiClient",
-      "technology": null,
+      "client": null,
+      "technology": "HTTP",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -411,21 +403,25 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/ApplicationServiceRegistrations.cs",
-          "reason": "Registered ICommitmentsV2ApiClient for outbound HTTP calls."
+          "reason": "Client registration for ICommitmentsV2ApiClient in the web application."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/ServiceRegistrations/ClientServiceRegistrations.cs",
+          "reason": "HttpClient registration for ICommitmentsV2ApiClient."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-commitments-v2-api",
+      "targetId": "http-api-commitments-v2",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employer-finance",
+      "sourceId": "employer-finance-api",
       "name": "Content API",
       "kind": "http-api",
       "classification": "unknown",
       "direction": "outbound",
       "client": "IContentApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ContentClientApiConfiguration"
       ],
@@ -438,7 +434,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/ContentApiClientServiceRegistrations.cs",
-          "reason": "Registration of IContentApiClient as an HTTP dependency."
+          "reason": "Client `IContentApiClient` registered with HTTP configuration"
         }
       ],
       "confidence": "high",
@@ -446,13 +442,13 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employer-finance",
-      "name": "Employer Finance API",
+      "sourceId": "employer-finance-api",
+      "name": "Employer Finance",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IEmployerFinanceApiClient",
-      "technology": "HttpClient",
+      "technology": null,
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -463,169 +459,146 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/EmployerFinanceApiClientServiceRegistrations.cs",
-          "reason": "Registration of IEmployerFinanceApiClient as an HTTP dependency."
+          "reason": "Client registration for IEmployerFinanceApiClient"
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-employer-finance-api",
+      "targetId": "http-api-employer-finance",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employer-finance",
-      "name": "Outer API",
+      "sourceId": "employer-finance-api",
+      "name": "Employer Finance Outer",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IOuterApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "EmployerFinanceOuterApiConfiguration"
       ],
       "authentication": {
         "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/Infrastructure/OuterApiClient.cs",
-          "reason": "Implementation and usage of IOuterApiClient with configuration-based HTTP client instantiation."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/EmployerFinanceOuterApiServiceRegistrations.cs",
-          "reason": "Registration of IOuterApiClient as an HTTP dependency."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-outer-api",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-messagehandlers",
-      "name": "Outer Api",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": "IOuterApiClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/ServiceRegistrations/ApplicationServiceRegistrations.cs",
-          "reason": "Client interface IOuterApiClient is registered in the service container."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-outer-api",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-2",
-      "name": "Outer API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IOuterApiClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/ApplicationServiceRegistrations.cs",
-          "reason": "Registered IOuterApiClient for outbound HTTP calls."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-outer-api",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance",
-      "name": "Secure HTTP Client",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": "ISecureHttpClient",
-      "technology": "HttpClient",
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/EmployerFinanceApiClientServiceRegistrations.cs",
-          "reason": "Registration of ISecureHttpClient as an HTTP dependency."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-secure-http-client",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-2",
-      "name": "Token Service API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ITokenServiceApiClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/ApplicationServiceRegistrations.cs",
-          "reason": "Registered ITokenServiceApiClient for outbound HTTP calls."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-token-service-api",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance",
-      "name": "Azure Active Directory",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": "OAuth 2.0",
-      "configurationKeys": [
-        "AzureActiveDirectoryApiConfiguration"
-      ],
-      "authentication": {
-        "type": "OAuth 2.0",
         "configurationKeys": [
-          "AzureActiveDirectoryApiConfiguration.ClientId",
-          "AzureActiveDirectoryApiConfiguration.ClientSecret",
-          "AzureActiveDirectoryApiConfiguration.Tenant"
+          "EmployerFinanceOuterApiConfiguration.Key"
         ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.EmployerFinance/Infrastructure/OuterApiClient.cs",
+          "reason": "HTTP client with specific BaseUrl configured for EmployerFinanceOuterApiConfiguration"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/EmployerFinanceOuterApiServiceRegistrations.cs",
+          "reason": "HttpClient registered with configuration type EmployerFinanceOuterApiConfiguration"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-employer-finance-outer",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "employer-finance-web",
+      "name": "Outer API",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": null,
+      "technology": "HTTP",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/ApplicationServiceRegistrations.cs",
+          "reason": "HttpClient registration for IOuterApiClient."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/ServiceRegistrations/ApplicationServiceRegistrations.cs",
+          "reason": "Service registration of IOuterApiClient."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-outer-api",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "employer-finance-api",
+      "name": "Secure Http",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "ISecureHttpClient",
+      "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/EmployerFinanceApiClientServiceRegistrations.cs",
+          "reason": "Client registration for ISecureHttpClient"
+        }
+      ],
+      "confidence": "medium",
+      "targetId": "http-api-secure-http",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "employer-finance-web",
+      "name": "Token Service",
+      "kind": "http-api",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "HTTP",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/ApplicationServiceRegistrations.cs",
+          "reason": "HttpClient registration for ITokenServiceApiClient."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-token-service",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "employer-finance-api",
+      "name": "Azure Active Directory",
+      "kind": "identity-provider",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "AzureActiveDirectoryApiConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Authentication/AuthenticationExtensions.cs",
-          "reason": "Authentication registered for Azure AD in the Startup."
+          "reason": "Identity provider registered using AzureActiveDirectoryApiConfiguration for external authentication."
         }
       ],
       "confidence": "high",
@@ -633,7 +606,32 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "employer-finance-2",
+      "sourceId": "employer-finance-web",
+      "name": "GOV.UK One Login",
+      "kind": "identity-provider",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Startup.cs",
+          "reason": "GOV.UK One Login authentication is configured using AddAndConfigureGovUkAuthentication."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "identity-provider-gov-uk-one-login",
+      "description": "Authenticates with"
+    },
+    {
+      "sourceId": "employer-finance-web",
       "name": "Microsoft Entra ID",
       "kind": "identity-provider",
       "classification": "third-party",
@@ -652,11 +650,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Startup.cs",
-          "reason": "Configured OpenID Connect authentication with Azure Active Directory."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/SFA.DAS.EmployerFinance.Web.csproj",
-          "reason": "Referenced Microsoft.AspNetCore.Authentication.OpenIdConnect."
+          "reason": "Configured Microsoft Entra ID via AddAuthentication/OpenIdConnect."
         }
       ],
       "confidence": "high",
@@ -664,66 +658,12 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "employer-finance",
-      "name": "Azure Service Bus",
-      "kind": "message-broker",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": null,
-      "technology": "Azure Service Bus",
-      "configurationKeys": [
-        "AzureServiceBusConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/Extensions/EndpointConfigurationExtensions.cs",
-          "reason": "Use of AzureServiceBusTransport evidenced via EndpointConfiguration setup."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
-      "description": "Publishes messages to and consumes messages from"
-    },
-    {
       "sourceId": "employer-finance-jobs",
       "name": "Azure Service Bus",
       "kind": "message-broker",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
-      "client": null,
-      "technology": "NServiceBus.AzureServiceBus",
-      "configurationKeys": [
-        "EmployerFinanceConfiguration.ServiceBusConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Extensions/ServiceCollectionExtensions.cs",
-          "reason": "Azure Service Bus transport configured with NServiceBus in Jobs."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
-      "description": "Publishes messages to and consumes messages from"
-    },
-    {
-      "sourceId": "employer-finance-2",
-      "name": "Azure Service Bus",
-      "kind": "message-broker",
-      "classification": "internal",
-      "direction": "bidirectional",
-      "client": null,
+      "client": "NServiceBus",
       "technology": "Azure Service Bus",
       "configurationKeys": [
         "EmployerFinanceConfiguration.ServiceBusConnectionString"
@@ -733,11 +673,18 @@
         "configurationKeys": []
       },
       "operations": [],
-      "resources": [],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "SFA.DAS.EmployerFinance.Jobs-errors",
+          "direction": "outbound",
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Extensions/ServiceCollectionExtensions.cs"
+        }
+      ],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/NServiceBusServiceRegistrations.cs",
-          "reason": "Configured Azure Service Bus transport for NServiceBus."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Extensions/ServiceCollectionExtensions.cs",
+          "reason": "Azure Service Bus transport is configured with UseAzureServiceBusTransport."
         }
       ],
       "confidence": "high",
@@ -746,93 +693,45 @@
     },
     {
       "sourceId": "employer-finance-messagehandlers",
-      "name": "Application Insights",
-      "kind": "telemetry",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "APPLICATIONINSIGHTS_CONNECTION_STRING"
-      ],
+      "name": "NServiceBus",
+      "kind": "message-broker",
+      "classification": "internal",
+      "direction": "bidirectional",
+      "client": "NServiceBus",
+      "technology": "NServiceBus",
+      "configurationKeys": [],
       "authentication": {
-        "type": null,
+        "type": "connection-string",
         "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Extensions/HostExtensions.cs",
-          "reason": "Telemetry registered with AddApplicationInsightsWebJobs for Azure Monitor."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "telemetry-application-insights",
-      "description": "Sends telemetry to"
-    },
-    {
-      "sourceId": "employer-finance",
-      "name": "Application Insights",
-      "kind": "telemetry",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": "Azure Monitor",
-      "configurationKeys": [
-        "APPLICATIONINSIGHTS_CONNECTION_STRING"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
+          "sourceFile": "src/SFA.DAS.EmployerFinance/Extensions/EndpointConfigurationExtensions.cs",
+          "reason": "NServiceBus Azure Service Bus transport configuration detected"
+        },
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Startup.cs",
-          "reason": "Application Insights telemetry registered in the API Startup."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "telemetry-application-insights",
-      "description": "Sends telemetry to"
-    },
-    {
-      "sourceId": "employer-finance-jobs",
-      "name": "Application Insights",
-      "kind": "telemetry",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": "Azure Monitor",
-      "configurationKeys": [
-        "APPLICATIONINSIGHTS_CONNECTION_STRING"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
+          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Program.cs",
+          "reason": "NServiceBus container and configuration detected"
+        },
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/Extensions/HostExtensions.cs",
-          "reason": "Logging configuration using Application Insights in the Jobs host."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Program.cs",
+          "reason": "NServiceBus container usage in message handlers"
         }
       ],
       "confidence": "high",
-      "targetId": "telemetry-application-insights",
-      "description": "Sends telemetry to"
+      "targetId": "message-broker-nservicebus",
+      "description": "Publishes messages to and consumes messages from"
     },
     {
-      "sourceId": "employer-finance-2",
-      "name": "Application Insights",
-      "kind": "telemetry",
-      "classification": "third-party",
-      "direction": "outbound",
+      "sourceId": "employer-finance-api",
+      "name": "NServiceBus",
+      "kind": "message-broker",
+      "classification": "internal",
+      "direction": "bidirectional",
       "client": null,
-      "technology": null,
+      "technology": "NServiceBus",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -842,12 +741,84 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/SFA.DAS.EmployerFinance.Web.csproj",
-          "reason": "Added reference to Microsoft.ApplicationInsights.AspNetCore."
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Program.cs",
+          "reason": "NServiceBus container usage"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-nservicebus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "employer-finance-api",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "Application Insights",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Startup.cs",
+          "reason": "Application Insights telemetry is configured using AddApplicationInsightsTelemetry."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Startup.cs",
+          "reason": "Application Insights telemetry registration"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Startup.cs",
+          "reason": "Application Insights telemetry registration."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Api/Startup.cs",
+          "reason": "Uses AddApplicationInsightsTelemetry"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
+    },
+    {
+      "sourceId": "employer-finance-web",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "Application Insights",
+      "configurationKeys": [
+        "APPINSIGHTS_INSTRUMENTATIONKEY"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Startup.cs",
+          "reason": "Application Insights telemetry is configured using AddApplicationInsightsTelemetry."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Startup.cs",
-          "reason": "Configured Application Insights telemetry."
+          "reason": "Application Insights telemetry registration"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Startup.cs",
+          "reason": "Application Insights telemetry registration."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/Startup.cs",
+          "reason": "Uses AddApplicationInsightsTelemetry"
         }
       ],
       "confidence": "high",

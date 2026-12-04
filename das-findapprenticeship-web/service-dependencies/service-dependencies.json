@@ -2,46 +2,72 @@
   "repository": "SkillsFundingAgency/das-findapprenticeship-web",
   "ref": "main",
   "path": "src",
-  "systemName": "Find An Apprenticeship",
+  "systemName": "Find Apprenticeship",
   "containers": [
     {
-      "id": "faa-web",
-      "name": "FAA",
+      "id": "find-apprenticeship-mockserver",
+      "name": "Find Apprenticeship MockServer",
+      "type": "other",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FAA.MockServer/Program.cs",
+          "reason": "Standalone mock server entry point provided, running on port 5027."
+        }
+      ]
+    },
+    {
+      "id": "find-apprenticeship-web",
+      "name": "Find Apprenticeship",
       "type": "web",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Web/Program.cs",
-          "reason": "ASP.NET Core WebApplication entry point"
+          "reason": "Web application entry point with service registrations and routing configured."
+        }
+      ]
+    },
+    {
+      "id": "findapprenticeship-mockserver",
+      "name": "FindAnApprenticeship MockServer",
+      "type": "other",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FAA.MockServer/SFA.DAS.FAA.MockServer.csproj",
+          "reason": "Project SDK is Microsoft.NET.Sdk"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FAA.MockServer/Program.cs",
+          "reason": "Standalone mock server application entry point"
+        }
+      ]
+    },
+    {
+      "id": "findapprenticeship-web",
+      "name": "FindAnApprenticeship",
+      "type": "web",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FAA.Web/Program.cs",
+          "reason": "ASP.NET Core web application entry point"
         },
         {
           "sourceFile": "src/SFA.DAS.FAA.Web/SFA.DAS.FAA.Web.csproj",
           "reason": "Project SDK is Microsoft.NET.Sdk.Web"
         }
       ]
-    },
-    {
-      "id": "find-an-apprenticeship",
-      "name": "Find An Apprenticeship",
-      "type": "api",
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.FAA.Application/SFA.DAS.FAA.Application.csproj",
-          "reason": "Project file indicates the application logic for the Find An Apprenticeship system."
-        }
-      ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "faa-web",
-      "name": "Redis",
+      "sourceId": "findapprenticeship-web",
+      "name": "StackExchange Redis",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "StackExchange.Redis",
-      "technology": "StackExchange.Redis",
+      "client": null,
+      "technology": "Redis",
       "configurationKeys": [
-        "RedisConnectionString"
+        "FindAnApprenticeship:RedisConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -52,21 +78,21 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Web/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "AddStackExchangeRedisCache configures Redis as the distributed cache"
+          "reason": "Redis cache client configured with AddStackExchangeRedisCache"
         }
       ],
       "confidence": "high",
-      "targetId": "cache-redis",
+      "targetId": "cache-stackexchange-redis",
       "description": "Caches data in"
     },
     {
-      "sourceId": "find-an-apprenticeship",
+      "sourceId": "find-apprenticeship-web",
       "name": "Azure Key Vault",
       "kind": "cloud-service",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "Azure.Security.KeyVault.Secrets",
-      "technology": "Azure SDK",
+      "client": null,
+      "technology": "Azure Key Vault",
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -76,8 +102,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.FAA.Infrastructure/SFA.DAS.FAA.Infrastructure.csproj",
-          "reason": "Azure.Security.KeyVault.Secrets package indicates usage of Azure Key Vault."
+          "sourceFile": "src/SFA.DAS.FAA.Web/Program.cs",
+          "reason": "AzureKeyVaultSecretHealthCheck used for accessing secrets from Azure Key Vault."
         }
       ],
       "confidence": "high",
@@ -85,33 +111,31 @@
       "description": "Uses"
     },
     {
-      "sourceId": "faa-web",
+      "sourceId": "findapprenticeship-web",
       "name": "Azure Key Vault",
       "kind": "cloud-service",
       "classification": "third-party",
       "direction": "outbound",
       "client": "SecretClient",
-      "technology": "Azure.Security.KeyVault.Secrets",
+      "technology": "Azure Key Vault",
       "configurationKeys": [
-        "SecretClientUrl",
-        "SecretName"
+        "FindAnApprenticeshipOuterApi:SecretClientUrl",
+        "FindAnApprenticeshipOuterApi:SecretName"
       ],
       "authentication": {
-        "type": "Azure AD",
-        "configurationKeys": [
-          "Azure.Identity"
-        ]
+        "type": "DefaultAzureCredential",
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.FAA.Web/AppStart/AzureKeyVaultSecretHealthCheck.cs",
-          "reason": "Health check uses SecretClient for Azure Key Vault"
+          "sourceFile": "src/SFA.DAS.FAA.Web/AppStart/AddServiceRegistrationExtensions.cs",
+          "reason": "SecretClient constructed for Azure Key Vault with FindAnApprenticeshipOuterApi configuration"
         },
         {
-          "sourceFile": "src/SFA.DAS.FAA.Web/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "SecretClient is constructed for Azure Key Vault interactions"
+          "sourceFile": "src/SFA.DAS.FAA.Web/AppStart/AzureKeyVaultSecretHealthCheck.cs",
+          "reason": "SecretClient constructed for checking Key Vault health"
         }
       ],
       "confidence": "high",
@@ -119,13 +143,13 @@
       "description": "Uses"
     },
     {
-      "sourceId": "faa-web",
-      "name": "Azure Table Storage configuration",
+      "sourceId": "findapprenticeship-web",
+      "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Table Storage",
+      "technology": null,
       "configurationKeys": [
         "ConfigNames",
         "ConfigurationStorageConnectionString",
@@ -140,7 +164,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Web/AppStart/ConfigurationExtensions.cs",
-          "reason": "AddAzureTableStorage loads configuration from Azure Table Storage"
+          "reason": "Configuration loaded from Azure Table Storage at startup"
         }
       ],
       "confidence": "high",
@@ -148,70 +172,12 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "find-an-apprenticeship",
+      "sourceId": "find-apprenticeship-web",
       "name": "Find An Apprenticeship Outer",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "ApiClient",
-      "technology": ".NET HttpClient",
-      "configurationKeys": [
-        "FindAnApprenticeshipOuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [
-        {
-          "method": "GET",
-          "methodName": "Get",
-          "path": "/test-url/get",
-          "sourceFile": "src/SFA.DAS.FAA.InfrastructureUnitTests/Api/WhenCallingGetOnTheApiClient.cs"
-        },
-        {
-          "method": "POST",
-          "methodName": "Post",
-          "path": "/test-url/post",
-          "sourceFile": "src/SFA.DAS.FAA.InfrastructureUnitTests/Api/WhenCallingPostOnTheApiClient.cs"
-        },
-        {
-          "method": "PUT",
-          "methodName": "Put",
-          "path": "/test-url/put",
-          "sourceFile": "src/SFA.DAS.FAA.InfrastructureUnitTests/Api/WhenCallingPutOnTheApiClient.cs"
-        }
-      ],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.FAA.Infrastructure/SFA.DAS.FAA.Infrastructure.csproj",
-          "reason": "HttpClient and ApiClient indicate an HTTP dependency with configuration pointing to FindAnApprenticeshipOuterApi."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.FAA.InfrastructureUnitTests/Api/WhenCallingGetOnTheApiClient.cs",
-          "reason": "Unit test evidence of HTTP client interacting with defined endpoints."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.FAA.InfrastructureUnitTests/Api/WhenCallingPostOnTheApiClient.cs",
-          "reason": "Unit test using ApiClient with POST operation to defined endpoints."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.FAA.InfrastructureUnitTests/Api/WhenCallingPutOnTheApiClient.cs",
-          "reason": "Unit test using ApiClient with PUT operation to defined endpoints."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-find-an-apprenticeship-outer",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "faa-web",
-      "name": "Find An Apprenticeship Outer",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IApiClient",
       "technology": "HttpClient",
       "configurationKeys": [
         "FindAnApprenticeshipOuterApi"
@@ -224,8 +190,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.FAA.Web/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "AddHttpClient registers IApiClient for a Find An Apprenticeship Outer API"
+          "sourceFile": "src/SFA.DAS.FAA.Web/Program.cs",
+          "reason": "AddConfigurationOptions registers FindAnApprenticeshipOuterApi client for outbound HTTP calls."
         }
       ],
       "confidence": "high",
@@ -233,8 +199,35 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "faa-web",
-      "name": "GOV.UK Authentication",
+      "sourceId": "findapprenticeship-web",
+      "name": "Find An Apprenticeship Outer",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "FindAnApprenticeshipOuterApi"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FAA.Web/AppStart/AddServiceRegistrationExtensions.cs",
+          "reason": "HTTP client built with IApiClient and FindAnApprenticeshipOuterApi configuration"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-find-an-apprenticeship-outer",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "findapprenticeship-web",
+      "name": "Gov.UK Auth",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
@@ -252,16 +245,41 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Web/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "AddAndConfigureGovUkAuthentication registers GOV.UK as the identity provider"
+          "reason": "Gov.UK authentication service registration with AddAndConfigureGovUkAuthentication"
         }
       ],
       "confidence": "high",
-      "targetId": "identity-provider-gov-uk-authentication",
+      "targetId": "identity-provider-gov-uk-auth",
       "description": "Authenticates with"
     },
     {
-      "sourceId": "faa-web",
+      "sourceId": "findapprenticeship-web",
       "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FAA.Web/Program.cs",
+          "reason": "Application Insights telemetry registration in AddApplicationInsightsTelemetry"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
+    },
+    {
+      "sourceId": "find-apprenticeship-web",
+      "name": "Azure App Insights",
       "kind": "telemetry",
       "classification": "third-party",
       "direction": "outbound",
@@ -277,11 +295,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Web/Program.cs",
-          "reason": "AddApplicationInsightsTelemetry configures Application Insights for telemetry"
+          "reason": "AddApplicationInsightsTelemetry registers Application Insights telemetry client."
         }
       ],
       "confidence": "high",
-      "targetId": "telemetry-application-insights",
+      "targetId": "telemetry-azure-app-insights",
       "description": "Sends telemetry to"
     }
   ]

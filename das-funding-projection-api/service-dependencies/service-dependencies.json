@@ -1,6 +1,6 @@
 {
   "repository": "SkillsFundingAgency/das-funding-projection-api",
-  "ref": "23ab140b020c61b422c637389d5595209e8e1e36",
+  "ref": "main",
   "path": "src",
   "systemName": "Funding Projection",
   "containers": [
@@ -10,16 +10,12 @@
       "type": "api",
       "evidence": [
         {
-          "sourceFile": "src/FundingProjection.Domain/Services/EventService.cs",
-          "reason": "Contains a service implementing an operation for outbound messaging."
-        },
-        {
           "sourceFile": "src/FundingProjection.Api/Program.cs",
-          "reason": "Entry point for the Funding Projection API application."
+          "reason": "ASP.NET Core web host registration in the Main method."
         },
         {
           "sourceFile": "src/FundingProjection.Api/FundingProjection.Api.csproj",
-          "reason": "Project file indicates this is an API application."
+          "reason": "Project file referencing the Microsoft.NET.Sdk.Web SDK."
         }
       ]
     }
@@ -27,14 +23,13 @@
   "dependencies": [
     {
       "sourceId": "funding-projection",
-      "name": "Azure App Configuration",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ConfigNames",
         "ConfigurationStorageConnectionString"
       ],
       "authentication": {
@@ -46,42 +41,44 @@
       "evidence": [
         {
           "sourceFile": "src/FundingProjection.Api/Startup.cs",
-          "reason": "AddAzureTableStorage extension method used to register Azure App Configuration."
+          "reason": "AddAzureTableStorage used for configuration registration."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-app-configuration",
+      "targetId": "configuration-store-azure-table-storage-configuration",
       "description": "Reads configuration from"
     },
     {
       "sourceId": "funding-projection",
-      "name": "Funding Projection Database",
+      "name": "SQL Connection",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
-      "client": null,
+      "client": "FundingProjectionDataContext",
       "technology": "SQL Server",
       "configurationKeys": [
-        "ConnectionStrings:SqlConnectionString"
+        "ConnectionStrings.SqlConnectionString"
       ],
       "authentication": {
         "type": null,
-        "configurationKeys": []
+        "configurationKeys": [
+          "ConnectionStrings.SqlConnectionString"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
-          "reason": "SQL Server connection registered for FundingProjectionDataContext."
+          "reason": "Database registration with UseSqlServer evidencing the SQL Server dependency."
         },
         {
           "sourceFile": "src/FundingProjection.Data/FundingProjectionDataContext.cs",
-          "reason": "SQL Server provider configured for EF Core context."
+          "reason": "FundingProjectionDataContext DbContext subclass evidencing SQL database usage."
         }
       ],
       "confidence": "high",
-      "targetId": "database-funding-projection-database",
+      "targetId": "database-sql-connection",
       "description": "Reads from and writes to"
     },
     {
@@ -104,7 +101,7 @@
       "evidence": [
         {
           "sourceFile": "src/FundingProjection.Api/Startup.cs",
-          "reason": "AddAuthentication configured with AzureAd section."
+          "reason": "AzureActiveDirectoryConfiguration used for AddAuthentication."
         }
       ],
       "confidence": "high",
@@ -113,20 +110,20 @@
     },
     {
       "sourceId": "funding-projection",
-      "name": "Azure Service Bus",
+      "name": "Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
-      "direction": "outbound",
+      "direction": "bidirectional",
       "client": "ServiceBusClient",
       "technology": "Azure Service Bus",
       "configurationKeys": [
-        "QueueConstants.ServiceBusConnection",
-        "QueueConstants.ServiceBusConnection:fullyQualifiedNamespace",
         "ServiceBusConnection"
       ],
       "authentication": {
-        "type": "Azure.Identity.DefaultAzureCredential",
-        "configurationKeys": []
+        "type": "azure-identity",
+        "configurationKeys": [
+          "ServiceBusConnection:fullyQualifiedNamespace"
+        ]
       },
       "operations": [
         {
@@ -146,20 +143,16 @@
       ],
       "evidence": [
         {
-          "sourceFile": "src/FundingProjection.Domain/Services/QueueConstants.cs",
-          "reason": "Defines the name of the queue used by the event service."
-        },
-        {
           "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
-          "reason": "Registering ServiceBusClient for Azure Service Bus."
+          "reason": "ServiceBusClient constructed using ServiceBusConnection configuration."
         },
         {
           "sourceFile": "src/FundingProjection.Domain/Services/EventService.cs",
-          "reason": "Uses ServiceBusClient to send a message to a queue."
+          "reason": "ServiceBusClient used to create sender and send messages."
         }
       ],
       "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
+      "targetId": "message-broker-service-bus",
       "description": "Publishes messages to and consumes messages from"
     },
     {
@@ -169,7 +162,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Monitor",
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -182,7 +175,7 @@
       "evidence": [
         {
           "sourceFile": "src/FundingProjection.Api/AppStart/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor registered for telemetry data collection."
+          "reason": "Telemetry service configuration with AddOpenTelemetry and UseAzureMonitor."
         }
       ],
       "confidence": "high",

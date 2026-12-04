@@ -1,70 +1,85 @@
 {
   "repository": "SkillsFundingAgency/das-employer-finance-jobs",
-  "ref": "870a7f698abb41843d0663a663740c404b25ba29",
+  "ref": "5646fdf258517c0d6ac39003354b2d5877749751",
   "path": "src",
   "systemName": "Employer Finance Jobs",
   "containers": [
+    {
+      "id": "employer-finance-jobs",
+      "name": "Employer Finance Jobs",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions/Program.cs",
+          "reason": "Host configuration with functions entry point for generic job."
+        }
+      ]
+    },
+    {
+      "id": "employer-finance-jobs-expire-funds",
+      "name": "Employer Finance Jobs Expire Funds",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ExpireFunds/Program.cs",
+          "reason": "Host configuration with functions entry point for ExpireFunds job."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ExpireFunds/Program.cs",
+          "reason": "HostBuilder with ConfigureFunctionsWorkerDefaults indicates Azure Function job."
+        }
+      ]
+    },
     {
       "id": "employer-finance-jobs-functions",
       "name": "Employer Finance Jobs Functions",
       "type": "job",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions/SFA.DAS.Employer.Finance.Jobs.Functions.csproj",
-          "reason": "Project file with Azure Functions worker support."
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions/Program.cs",
+          "reason": "HostBuilder with ConfigureFunctionsWorkerDefaults indicates Azure Function job."
         }
       ]
     },
     {
-      "id": "employer-finance-jobs-functions-expire-funds",
-      "name": "Employer Finance Jobs Functions Expire Funds",
-      "type": "job",
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ExpireFunds/Program.cs",
-          "reason": "Azure Function App setup identified by ConfigureFunctionsWorkerDefaults in HostBuilder."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ExpireFunds/SFA.DAS.Employer.Finance.Jobs.Functions.ExpireFunds.csproj",
-          "reason": "Azure Function project SDK and OutputType identified."
-        }
-      ]
-    },
-    {
-      "id": "employer-finance-jobs-functions-funding-projection",
-      "name": "Employer Finance Jobs Functions Funding Projection",
+      "id": "employer-finance-jobs-funding-projection",
+      "name": "Employer Finance Jobs Funding Projection",
       "type": "job",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/Program.cs",
-          "reason": "Azure Function App setup identified by ConfigureFunctionsWorkerDefaults in HostBuilder."
+          "reason": "Host configuration with functions entry point for FundingProjection job."
         },
         {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection.csproj",
-          "reason": "Azure Function project SDK and OutputType identified."
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/Program.cs",
+          "reason": "HostBuilder with ConfigureFunctionsWorkerDefaults indicates Azure Function job."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/Functions/ServiceBusTriggers/FundingProjectionQueueTrigger.cs",
+          "reason": "ServiceBusTrigger function indicates Azure Function job."
         }
       ]
     },
     {
-      "id": "employer-finance-jobs-functions-import-levy",
-      "name": "Employer Finance Jobs Functions Import Levy",
+      "id": "employer-finance-jobs-import-levy",
+      "name": "Employer Finance Jobs Import Levy",
       "type": "job",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ImportLevy/Program.cs",
-          "reason": "Azure Function App setup identified by ConfigureFunctionsWorkerDefaults in HostBuilder."
+          "reason": "Host configuration with functions entry point for ImportLevy job."
         },
         {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ImportLevy/SFA.DAS.Employer.Finance.Jobs.Functions.ImportLevy.csproj",
-          "reason": "Azure Function project SDK and OutputType identified."
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ImportLevy/Program.cs",
+          "reason": "HostBuilder with ConfigureFunctionsWorkerDefaults indicates Azure Function job."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "Redis Cache",
+      "sourceId": "employer-finance-jobs-import-levy",
+      "name": "Redis",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
@@ -83,15 +98,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/DataProtectionExtensions.cs",
-          "reason": "StackExchange.Redis is configured for data protection."
+          "reason": "ConnectionMultiplexer.Connect indicates Redis client construction."
         }
       ],
       "confidence": "high",
-      "targetId": "cache-redis-cache",
+      "targetId": "cache-redis",
       "description": "Caches data in"
     },
     {
-      "sourceId": "employer-finance-jobs-functions-expire-funds",
+      "sourceId": "employer-finance-jobs-expire-funds",
       "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
@@ -112,7 +127,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ImportLevy/Extensions/ConfigurationExtensions.cs",
-          "reason": "AddAzureTableStorage method detected for configuration store."
+          "reason": "AddAzureTableStorage registration in configuration extension."
         }
       ],
       "confidence": "high",
@@ -120,7 +135,7 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "employer-finance-jobs-functions-import-levy",
+      "sourceId": "employer-finance-jobs-import-levy",
       "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
@@ -141,7 +156,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ImportLevy/Extensions/ConfigurationExtensions.cs",
-          "reason": "AddAzureTableStorage method detected for configuration store."
+          "reason": "AddAzureTableStorage registration in configuration extension."
         }
       ],
       "confidence": "high",
@@ -149,18 +164,14 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "Azure Table Storage configuration",
+      "sourceId": "employer-finance-jobs",
+      "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
-      "configurationKeys": [
-        "ConfigNames",
-        "ConfigurationStorageConnectionString",
-        "EnvironmentName"
-      ],
+      "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -169,8 +180,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ConfigurationExtensions.cs",
-          "reason": "Azure Table Storage added as a configuration store."
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions/Program.cs",
+          "reason": "Built DasConfiguration using Azure Table Storage."
         }
       ],
       "confidence": "high",
@@ -178,88 +189,13 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "Apprenticeship Levy",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": "IApprenticeshipLevyApiClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
-          "reason": "IApprenticeshipLevyApiClient registered for HTTP calls."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-apprenticeship-levy",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "Commitments",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": "ICommitmentsApiClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
-          "reason": "ICommitmentsApiClient registered for HTTP calls."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-commitments",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "Courses",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": "ICoursesApiClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
-          "reason": "ICoursesApiClient registered for HTTP calls."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-courses",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-jobs-functions",
+      "sourceId": "employer-finance-jobs-funding-projection",
       "name": "Employer Finance Jobs Outer",
       "kind": "http-api",
       "classification": "unknown",
       "direction": "outbound",
-      "client": "IEmployerFinanceJobsOuterApiClient",
-      "technology": null,
+      "client": "EmployerFinanceJobsOuterApiClient",
+      "technology": "HttpClient",
       "configurationKeys": [
         "EmployerFinanceJobsOuterApiConfiguration"
       ],
@@ -272,7 +208,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
-          "reason": "IEmployerFinanceJobsOuterApiClient registered for HTTP calls with configuration evidence."
+          "reason": "Outer API registration AddOuterApiClient with EmployerFinanceJobsOuterApiConfiguration."
         }
       ],
       "confidence": "high",
@@ -280,13 +216,13 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employer-finance-jobs-functions-expire-funds",
+      "sourceId": "employer-finance-jobs-expire-funds",
       "name": "Finance",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "FinanceApiClient",
-      "technology": null,
+      "technology": "HttpClient",
       "configurationKeys": [
         "FinanceApiConfiguration"
       ],
@@ -297,9 +233,13 @@
       "operations": [],
       "resources": [],
       "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
+          "reason": "AddFinanceApiClient registration via HttpClient with FinanceApiConfiguration."
+        },
         {
           "sourceFile": "src/DAS.Employer.Finance.Jobs/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Services/FinanceApiClient.cs",
-          "reason": "FinanceApiClient registered using FinanceApiConfiguration."
+          "reason": "FinanceApiClient constructed with FinanceApiConfiguration."
         }
       ],
       "confidence": "high",
@@ -307,118 +247,16 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "Finance",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": "IFinanceApiClient",
-      "technology": null,
-      "configurationKeys": [
-        "FinanceApiConfiguration"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
-          "reason": "IFinanceApiClient registered for HTTP calls with configuration evidence."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-finance",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "HMRC",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": "IHmrcClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
-          "reason": "IHmrcClient registered for HTTP calls."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-hmrc",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "Provider Payment",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": "IProviderPaymentApiClient",
-      "technology": null,
-      "configurationKeys": [
-        "ProviderEventsApiConfiguration"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
-          "reason": "IProviderPaymentApiClient registered for HTTP calls with configuration evidence."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-provider-payment",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "RoATP",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": "IRoatpApiClient",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
-          "reason": "IRoatpApiClient registered for HTTP calls."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-roatp",
-      "description": "Calls the API of"
-    },
-    {
-      "sourceId": "employer-finance-jobs-functions",
+      "sourceId": "employer-finance-jobs-expire-funds",
       "name": "Token Service",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
-      "client": "ITokenServiceApiClient",
-      "technology": null,
-      "configurationKeys": [],
+      "client": "TokenServiceApiClient",
+      "technology": "HttpClient",
+      "configurationKeys": [
+        "TokenServiceApiClientConfiguration"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -428,7 +266,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/ServiceRegistrationExtensions.cs",
-          "reason": "ITokenServiceApiClient registered for HTTP calls."
+          "reason": "AddTokenServiceApiClient registration with TokenServiceApiClientConfiguration."
         }
       ],
       "confidence": "high",
@@ -436,13 +274,13 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "employer-finance-jobs-functions-funding-projection",
+      "sourceId": "employer-finance-jobs-funding-projection",
       "name": "Azure Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
       "direction": "inbound",
       "client": null,
-      "technology": "Service Bus",
+      "technology": null,
       "configurationKeys": [
         "ServiceBusConnection"
       ],
@@ -463,17 +301,13 @@
           "type": "queue",
           "name": "funding-projection-requests",
           "direction": "inbound",
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/ServiceBus/QueueConstants.cs"
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/Functions/ServiceBusTriggers/FundingProjectionQueueTrigger.cs"
         }
       ],
       "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/ServiceBus/QueueConstants.cs",
-          "reason": "QueueConstants class with queue name detected."
-        },
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/Functions/ServiceBusTriggers/FundingProjectionQueueTrigger.cs",
-          "reason": "ServiceBusTrigger attribute on Run method detected."
+          "reason": "ServiceBusTrigger configured for funding-projection-requests queue."
         }
       ],
       "confidence": "high",
@@ -481,59 +315,7 @@
       "description": "Publishes messages to and consumes messages from"
     },
     {
-      "sourceId": "employer-finance-jobs-functions",
-      "name": "Azure Service Bus",
-      "kind": "message-broker",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": "Azure Service Bus",
-      "configurationKeys": [
-        "AzureWebJobsServiceBus"
-      ],
-      "authentication": {
-        "type": "Azure AD",
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [
-        {
-          "type": "queue",
-          "name": "SFA.DAS.EmployerFinance.Jobs.Levy",
-          "direction": "outbound",
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/NServiceBusExtensions.cs"
-        },
-        {
-          "type": "queue",
-          "name": "SFA.DAS.EmployerFinance.Jobs.Levy-errors",
-          "direction": "outbound",
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/NServiceBusExtensions.cs"
-        },
-        {
-          "type": "queue",
-          "name": "SFA.DAS.EmployerFinance.Jobs.Payments",
-          "direction": "outbound",
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/NServiceBusExtensions.cs"
-        },
-        {
-          "type": "queue",
-          "name": "SFA.DAS.EmployerFinance.Jobs.Payments-errors",
-          "direction": "outbound",
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/NServiceBusExtensions.cs"
-        }
-      ],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Infrastructure/Extensions/NServiceBusExtensions.cs",
-          "reason": "NServiceBus configured for Azure Service Bus with queues for Payments and Levy."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
-      "description": "Publishes messages to and consumes messages from"
-    },
-    {
-      "sourceId": "employer-finance-jobs-functions-expire-funds",
+      "sourceId": "employer-finance-jobs-expire-funds",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
@@ -550,7 +332,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ExpireFunds/Program.cs",
-          "reason": "AddApplicationInsightsTelemetryWorkerService detected."
+          "reason": "AddApplicationInsightsTelemetryWorkerService indicates telemetry dependency."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ExpireFunds/Program.cs",
+          "reason": "AddApplicationInsightsTelemetryWorkerService registration for telemetry."
         }
       ],
       "confidence": "high",
@@ -558,7 +344,7 @@
       "description": "Sends telemetry to"
     },
     {
-      "sourceId": "employer-finance-jobs-functions-funding-projection",
+      "sourceId": "employer-finance-jobs-funding-projection",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
@@ -575,32 +361,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/Program.cs",
-          "reason": "AddApplicationInsightsTelemetryWorkerService detected."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "telemetry-application-insights",
-      "description": "Sends telemetry to"
-    },
-    {
-      "sourceId": "employer-finance-jobs-functions-import-levy",
-      "name": "Application Insights",
-      "kind": "telemetry",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
+          "reason": "AddApplicationInsightsTelemetryWorkerService indicates telemetry dependency."
+        },
         {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ImportLevy/Program.cs",
-          "reason": "AddApplicationInsightsTelemetryWorkerService detected."
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.FundingProjection/Program.cs",
+          "reason": "AddApplicationInsightsTelemetryWorkerService registration for telemetry."
         }
       ],
       "confidence": "high",
@@ -624,8 +389,58 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions/SFA.DAS.Employer.Finance.Jobs.Functions.csproj",
-          "reason": "Package reference to Microsoft.ApplicationInsights.WorkerService."
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions/Program.cs",
+          "reason": "AddApplicationInsightsTelemetryWorkerService indicates telemetry dependency."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
+    },
+    {
+      "sourceId": "employer-finance-jobs-import-levy",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions.ImportLevy/Program.cs",
+          "reason": "AddApplicationInsightsTelemetryWorkerService indicates telemetry dependency."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
+    },
+    {
+      "sourceId": "employer-finance-jobs",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Employer.Finance.Jobs.Functions/Program.cs",
+          "reason": "AddApplicationInsightsTelemetryWorkerService registration for telemetry."
         }
       ],
       "confidence": "high",
