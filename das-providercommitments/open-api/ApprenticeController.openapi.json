@@ -1,13 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Apprentice Management API",
+    "title": "Apprentice API",
     "version": "1.0.0"
   },
   "paths": {
     "/{providerId}/apprentices": {
       "get": {
-        "operationId": "IndexApprentices",
+        "operationId": "Apprentices_Index",
         "parameters": [
           {
             "name": "providerId",
@@ -20,14 +20,14 @@
         ],
         "responses": {
           "200": {
-            "description": "List of apprentices."
+            "description": "Successful response."
           }
         }
       }
     },
     "/{providerId}/apprentices/{apprenticeshipHashedId}": {
       "get": {
-        "operationId": "GetApprenticeDetails",
+        "operationId": "Apprentice_Details",
         "parameters": [
           {
             "name": "providerId",
@@ -48,14 +48,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Details about an apprentice."
+            "description": "Successful response."
           }
         }
       }
     },
-    "/{providerId}/apprentices/{apprenticeshipHashedId}/edit": {
+    "/{providerId}/apprentices/{apprenticeshipHashedId}/changes/view": {
       "get": {
-        "operationId": "EditApprenticeship",
+        "operationId": "Apprentice_ViewApprenticeshipUpdates_GET",
         "parameters": [
           {
             "name": "providerId",
@@ -76,12 +76,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Edit apprenticeship details."
+            "description": "Successful response."
           }
-        }
+        },
+        "security": [
+          {
+            "AccessApprenticeship": []
+          }
+        ]
       },
       "post": {
-        "operationId": "SubmitApprenticeshipEdit",
+        "operationId": "Apprentice_ViewApprenticeshipUpdates_POST",
         "parameters": [
           {
             "name": "providerId",
@@ -100,106 +105,256 @@
             }
           }
         ],
-        "responses": {
-          "200": {
-            "description": "Apprenticeship has been updated."
-          }
-        }
-      }
-    },
-    "/{providerId}/apprentices/{apprenticeshipHashedId}/download": {
-      "get": {
-        "operationId": "DownloadApprentices",
-        "parameters": [
-          {
-            "name": "providerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "apprenticeshipHashedId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Download apprentice information.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "content": {
-                      "type": "string"
-                    },
-                    "contentType": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
-                  }
-                }
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ViewApprenticeshipUpdatesViewModel"
               }
             }
           }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response."
+          }
+        },
+        "security": [
+          {
+            "AccessApprenticeship": [],
+            "HasAccountOwnerPermission": []
+          }
+        ]
+      }
+    },
+    "/{providerId}/apprentices/{apprenticeshipHashedId}/changes/review": {
+      "get": {
+        "operationId": "Apprentice_ReviewApprenticeshipUpdates_GET",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "apprenticeshipHashedId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response."
+          }
+        },
+        "security": [
+          {
+            "AccessApprenticeship": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "Apprentice_ReviewApprenticeshipUpdates_POST",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "apprenticeshipHashedId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewApprenticeshipUpdatesViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response."
+          }
+        },
+        "security": [
+          {
+            "AccessApprenticeship": [],
+            "HasAccountOwnerPermission": []
+          }
+        ]
+      }
+    },
+    "/{providerId}/apprentices/download": {
+      "get": {
+        "operationId": "Apprentices_Download",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful file download."
+          }
         }
+      }
+    },
+    "/{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/confirm-employer": {
+      "get": {
+        "operationId": "Apprentice_ConfirmEmployer_GET",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "apprenticeshipHashedId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response."
+          }
+        },
+        "security": [
+          {
+            "AccessApprenticeship": [],
+            "HasAccountOwnerPermission": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "Apprentice_ConfirmEmployer_POST",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "apprenticeshipHashedId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmployerViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response."
+          }
+        },
+        "security": [
+          {
+            "AccessApprenticeship": [],
+            "HasAccountOwnerPermission": []
+          }
+        ]
       }
     }
   },
   "components": {
     "schemas": {
-      "ApprenticeshipRequest": {
+      "ViewApprenticeshipUpdatesViewModel": {
         "type": "object",
         "properties": {
-          "providerId": {
+          "undoChanges": {
+            "type": "boolean"
+          },
+          "apprenticeshipId": {
             "type": "integer"
           },
-          "apprenticeshipHashedId": {
-            "type": "string"
+          "providerId": {
+            "type": "integer"
           }
-        },
-        "required": [
-          "providerId",
-          "apprenticeshipHashedId"
-        ]
+        }
       },
-      "ApprenticeshipEditRequest": {
+      "ReviewApprenticeshipUpdatesViewModel": {
         "type": "object",
         "properties": {
+          "approveChanges": {
+            "type": "boolean"
+          },
           "providerId": {
             "type": "integer"
           },
           "apprenticeshipHashedId": {
             "type": "string"
+          },
+          "apprenticeshipId": {
+            "type": "integer"
+          },
+          "isValidCourseCode": {
+            "type": "boolean"
           }
-        },
-        "required": [
-          "providerId",
-          "apprenticeshipHashedId"
-        ]
+        }
       },
-      "ApprenticeshipDownloadRequest": {
+      "ConfirmEmployerViewModel": {
         "type": "object",
         "properties": {
           "providerId": {
             "type": "integer"
           },
+          "employerAccountLegalEntityPublicHashedId": {
+            "type": "string"
+          },
+          "accountLegalEntityId": {
+            "type": "integer"
+          },
           "apprenticeshipHashedId": {
             "type": "string"
+          },
+          "employerAccountLegalEntityName": {
+            "type": "string"
+          },
+          "isFlexiJobAgency": {
+            "type": "boolean"
           }
-        },
-        "required": [
-          "providerId",
-          "apprenticeshipHashedId"
-        ]
+        }
       }
     }
   }

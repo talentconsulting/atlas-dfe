@@ -1,20 +1,18 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Content Security Policy Reporting API",
-    "version": "1.0.0",
-    "description": "API for handling Content Security Policy violation reports from end-user browsers."
+    "title": "Content Policy Report API",
+    "version": "1.0.0"
   },
   "paths": {
     "/contentpolicyreport/report": {
       "post": {
-        "operationId": "ReportCspViolation",
-        "summary": "Report a CSP violation",
-        "description": "Allows reporting of Content Security Policy (CSP) violations.",
+        "summary": "Report Content Security Policy violation",
+        "description": "Allows reporting of CSP violations. Accessible without authentication.",
+        "operationId": "ReportContentPolicyViolation",
         "tags": [
-          "CSP"
+          "ContentPolicy"
         ],
-        "security": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -27,14 +25,32 @@
         },
         "responses": {
           "200": {
-            "description": "The CSP violation report was logged successfully.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": "CSP violation reported successfully."
-                }
+            "description": "Successfully logged CSP violation"
+          }
+        }
+      }
+    },
+    "/contentPolicyReport/report": {
+      "post": {
+        "summary": "Report Content Security Policy violation",
+        "description": "Allows reporting of CSP violations. Logs request path and query information.",
+        "operationId": "ReportProviderContentPolicyViolation",
+        "tags": [
+          "ContentPolicy"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CspReportRequest"
               }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully logged CSP violation"
           }
         }
       }
@@ -48,43 +64,43 @@
           "csp-report": {
             "$ref": "#/components/schemas/CspReport"
           }
-        }
+        },
+        "required": [
+          "csp-report"
+        ]
       },
       "CspReport": {
         "type": "object",
         "properties": {
           "document-uri": {
-            "type": "string",
-            "description": "The URI of the document where the violation occurred."
+            "type": "string"
           },
           "referrer": {
-            "type": "string",
-            "description": "The referrer of the document where the violation occurred."
+            "type": "string"
           },
           "violated-directive": {
-            "type": "string",
-            "description": "The directive that was violated."
+            "type": "string"
           },
           "effective-directive": {
-            "type": "string",
-            "description": "The effective directive that the browser applied."
+            "type": "string"
           },
           "original-policy": {
-            "type": "string",
-            "description": "The original policy as received by the user agent."
+            "type": "string"
           },
           "blocked-uri": {
-            "type": "string",
-            "description": "The URI that was blocked by the browser."
+            "type": "string"
           },
           "status-code": {
             "type": "integer",
-            "description": "The HTTP status code of the document causing the violation."
+            "format": "int32"
           }
         },
         "required": [
           "document-uri",
+          "referrer",
           "violated-directive",
+          "effective-directive",
+          "original-policy",
           "blocked-uri",
           "status-code"
         ]

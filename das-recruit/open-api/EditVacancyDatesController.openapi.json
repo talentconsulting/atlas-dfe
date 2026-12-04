@@ -1,24 +1,25 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Edit Vacancy Dates",
+    "title": "Edit Vacancy Dates API",
     "version": "1.0.0",
-    "description": "API for managing the editing of vacancy dates in the Employer module."
+    "description": "API for managing vacancy edit dates for employers."
   },
   "paths": {
-    "/{EmployerAccountId}/{VacancyId}/edit-dates": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/edit-dates": {
       "get": {
-        "operationId": "getEditVacancyDates",
+        "operationId": "VacancyEditDates_Get",
         "summary": "Get Edit Vacancy Dates",
+        "description": "Fetch the edit vacancy dates view model.",
         "parameters": [
           {
             "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "description": "The employer's account ID."
-            }
+              "type": "string"
+            },
+            "description": "The Employer Account ID."
           },
           {
             "name": "VacancyId",
@@ -26,40 +27,41 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
-              "description": "The ID of the vacancy."
-            }
+              "format": "uuid"
+            },
+            "description": "The ID of the vacancy."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response with the vacancy dates data.",
+            "description": "Edit Vacancy Dates View Model.",
             "content": {
-              "text/html": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "description": "HTML content for the edit dates view."
+                  "type": "object",
+                  "properties": {}
                 }
               }
             }
           },
           "400": {
-            "description": "Bad request, possibly due to invalid inputs."
+            "description": "Bad Request"
           }
         }
       },
       "post": {
-        "operationId": "postEditVacancyDates",
-        "summary": "Submit Edited Vacancy Dates",
+        "operationId": "VacancyEditDates_Post",
+        "summary": "Edit Vacancy Dates",
+        "description": "Submit the edited vacancy dates.",
         "parameters": [
           {
             "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "description": "The employer's account ID."
-            }
+              "type": "string"
+            },
+            "description": "The Employer Account ID."
           },
           {
             "name": "VacancyId",
@@ -67,9 +69,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
-              "description": "The ID of the vacancy."
-            }
+              "format": "uuid"
+            },
+            "description": "The ID of the vacancy."
           }
         ],
         "requestBody": {
@@ -84,19 +86,33 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect response upon successful submission.",
+            "description": "Redirect to the all vacancies route.",
             "headers": {
               "Location": {
+                "description": "URL of the redirected route",
                 "schema": {
-                  "type": "string",
-                  "format": "uri",
-                  "description": "URL to redirect the user after successful submission."
+                  "type": "string"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad request, possibly due to invalid inputs."
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -109,62 +125,68 @@
         "properties": {
           "EmployerAccountId": {
             "type": "string",
-            "description": "The employer's account ID."
+            "description": "The Employer Account ID."
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid",
             "description": "The ID of the vacancy."
           }
-        }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
       },
       "EditVacancyDatesEditModel": {
         "type": "object",
         "allOf": [
           {
             "$ref": "#/components/schemas/VacancyRouteModel"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ClosingDay": {
+                "type": "string",
+                "description": "The closing day."
+              },
+              "ClosingMonth": {
+                "type": "string",
+                "description": "The closing month."
+              },
+              "ClosingYear": {
+                "type": "string",
+                "description": "The closing year."
+              },
+              "StartDay": {
+                "type": "string",
+                "description": "The starting day."
+              },
+              "StartMonth": {
+                "type": "string",
+                "description": "The starting month."
+              },
+              "StartYear": {
+                "type": "string",
+                "description": "The starting year."
+              },
+              "Title": {
+                "type": "string",
+                "description": "The title of the vacancy."
+              }
+            },
+            "required": [
+              "ClosingDay",
+              "ClosingMonth",
+              "ClosingYear",
+              "StartDay",
+              "StartMonth",
+              "StartYear",
+              "Title"
+            ]
           }
-        ],
-        "properties": {
-          "ClosingDay": {
-            "type": "string",
-            "description": "Day of the closing date."
-          },
-          "ClosingMonth": {
-            "type": "string",
-            "description": "Month of the closing date."
-          },
-          "ClosingYear": {
-            "type": "string",
-            "description": "Year of the closing date."
-          },
-          "ClosingDate": {
-            "type": "string",
-            "nullable": true,
-            "description": "The closing date formatted as dd/mm/yyyy."
-          },
-          "StartDay": {
-            "type": "string",
-            "description": "Day of the start date."
-          },
-          "StartMonth": {
-            "type": "string",
-            "description": "Month of the start date."
-          },
-          "StartYear": {
-            "type": "string",
-            "description": "Year of the start date."
-          },
-          "StartDate": {
-            "type": "string",
-            "nullable": true,
-            "description": "The start date formatted as dd/mm/yyyy."
-          },
-          "Title": {
-            "type": "string",
-            "description": "The title of the vacancy."
-          }
-        }
+        ]
       }
     }
   }

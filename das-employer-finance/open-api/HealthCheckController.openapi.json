@@ -2,13 +2,14 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Employer Finance API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing employer financial operations, including health checks."
   },
   "paths": {
     "/healthcheck": {
       "get": {
-        "operationId": "getHealthCheck",
-        "summary": "Gets a health check status.",
+        "operationId": "HealthCheck_Get",
+        "summary": "Get the health check status",
         "security": [
           {
             "HasEmployerViewerTransactorOwnerAccount": []
@@ -17,11 +18,11 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "OK - Health check data is retrieved.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetHealthCheckQueryResponse"
+                  "$ref": "#/components/schemas/HealthCheckViewModel"
                 }
               }
             }
@@ -29,8 +30,8 @@
         }
       },
       "post": {
-        "operationId": "runHealthCheck",
-        "summary": "Runs a health check.",
+        "operationId": "HealthCheck_Post",
+        "summary": "Run a health check",
         "security": [
           {
             "HasEmployerViewerTransactorOwnerAccount": []
@@ -48,84 +49,101 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to the Index page."
+            "description": "Redirect to the GET health check endpoint."
           }
         }
       }
     },
     "/Content/lib/govuk-frontend/dist/assets/images/favicon.ico": {
       "get": {
-        "operationId": "fileCheck",
-        "summary": "Checks if the favicon file exists.",
+        "operationId": "FileCheck_Get",
+        "summary": "Check access to favicon file",
         "responses": {
           "200": {
-            "description": "File exists."
+            "description": "OK - Favicon file is accessible."
           }
         }
       }
     }
   },
   "components": {
+    "securitySchemes": {
+      "HasEmployerViewerTransactorOwnerAccount": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Requires `HasEmployerViewerTransactorOwnerAccount` role."
+      }
+    },
     "schemas": {
-      "GetHealthCheckQueryResponse": {
+      "GetHealthCheckQuery": {
         "type": "object",
-        "properties": {
-          "HealthCheck": {
-            "$ref": "#/components/schemas/HealthCheckDto"
-          }
-        }
+        "description": "Represents a query to retrieve health check information.",
+        "properties": {}
       },
       "RunHealthCheckCommand": {
         "type": "object",
+        "description": "Represents a command to run a health check.",
         "properties": {
-          "UserRef": {
+          "userRef": {
             "type": "string",
             "format": "uuid",
-            "nullable": true
+            "nullable": false,
+            "description": "The unique identifier of the user triggering the command."
           }
         },
         "required": [
-          "UserRef"
+          "userRef"
+        ]
+      },
+      "HealthCheckViewModel": {
+        "type": "object",
+        "description": "Represents the health check data for the view.",
+        "properties": {
+          "healthCheck": {
+            "$ref": "#/components/schemas/HealthCheckDto"
+          }
+        },
+        "required": [
+          "healthCheck"
         ]
       },
       "HealthCheckDto": {
         "type": "object",
+        "description": "Represents data related to a health check.",
         "properties": {
-          "Id": {
+          "id": {
             "type": "integer",
-            "format": "int32"
+            "description": "The identifier of the health check."
           },
-          "SentRequest": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "ReceivedResponse": {
+          "sentRequest": {
             "type": "string",
             "format": "date-time",
-            "nullable": true
+            "description": "The timestamp when the health check request was sent."
           },
-          "PublishedEvent": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "ReceivedEvent": {
+          "receivedResponse": {
             "type": "string",
             "format": "date-time",
-            "nullable": true
+            "nullable": true,
+            "description": "The timestamp when the health check response was received."
+          },
+          "publishedEvent": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the health check event was published."
+          },
+          "receivedEvent": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The timestamp when the health check event was received."
           }
-        }
-      }
-    },
-    "securitySchemes": {
-      "HasEmployerViewerTransactorOwnerAccount": {
-        "type": "oauth2",
-        "flows": {
-          "authorizationCode": {
-            "authorizationUrl": "https://example.com/auth",
-            "tokenUrl": "https://example.com/token",
-            "scopes": {}
-          }
-        }
+        },
+        "required": [
+          "id",
+          "sentRequest",
+          "publishedEvent"
+        ]
       }
     }
   }

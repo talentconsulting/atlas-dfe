@@ -2,11 +2,15 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Cohort Management API",
-    "version": "1.0.0"
+    "version": "2.0.0",
+    "description": "API for managing apprenticeships and cohorts within the DAS Employer Commitments V2 service."
   },
   "paths": {
-    "/{accountHashedId}/unapproved/{cohortReference}": {
+    "/{accountHashedId}/unapproved/{cohortReference}/details": {
       "get": {
+        "tags": [
+          "Cohort"
+        ],
         "summary": "Get cohort details",
         "parameters": [
           {
@@ -28,20 +32,37 @@
         ],
         "responses": {
           "200": {
-            "description": "Cohort details retrieved."
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailsViewModel"
+                }
+              }
+            }
           }
         },
         "security": [
           {
-            "HasEmployerTransactorOwnerAccount": []
-          },
-          {
-            "AccessCohort": []
+            "AccessCohortPolicy": []
           }
         ]
       },
       "post": {
-        "summary": "Update cohort details",
+        "tags": [
+          "Cohort"
+        ],
+        "summary": "Submit cohort details",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetailsViewModel"
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "name": "accountHashedId",
@@ -60,35 +81,24 @@
             }
           }
         ],
-        "requestBody": {
-          "description": "Details of the cohort to update.",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DetailsViewModel"
-              }
-            }
-          }
-        },
         "responses": {
-          "200": {
-            "description": "Cohort updated successfully."
+          "303": {
+            "description": "Redirect response based on submitted data"
           }
         },
         "security": [
           {
-            "HasEmployerTransactorOwnerAccount": []
-          },
-          {
-            "AccessCohort": []
+            "AccessCohortPolicy": []
           }
         ]
       }
     },
     "/{accountHashedId}/unapproved/viewAgreement": {
       "get": {
-        "summary": "View agreement",
+        "tags": [
+          "Cohort"
+        ],
+        "summary": "View employer agreement",
         "parameters": [
           {
             "name": "accountHashedId",
@@ -103,20 +113,24 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
         "responses": {
-          "200": {
-            "description": "Agreement URL returned."
+          "303": {
+            "description": "Redirect to employer agreement page"
           }
         }
       }
     },
     "/{accountHashedId}/unapproved/{cohortReference}/delete": {
       "get": {
-        "summary": "View delete confirmation",
+        "tags": [
+          "Cohort"
+        ],
+        "summary": "Confirm cohort deletion",
         "parameters": [
           {
             "name": "accountHashedId",
@@ -137,37 +151,28 @@
         ],
         "responses": {
           "200": {
-            "description": "Delete confirmation details."
+            "description": "Confirmation view",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmDeleteViewModel"
+                }
+              }
+            }
           }
         },
         "security": [
           {
-            "AccessCohort": []
+            "AccessCohortPolicy": []
           }
         ]
       },
       "post": {
-        "summary": "Delete a cohort",
-        "parameters": [
-          {
-            "name": "accountHashedId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "cohortReference",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
+        "tags": [
+          "Cohort"
         ],
+        "summary": "Delete a cohort",
         "requestBody": {
-          "description": "Confirmation details to delete a cohort.",
           "required": true,
           "content": {
             "application/json": {
@@ -177,21 +182,42 @@
             }
           }
         },
+        "parameters": [
+          {
+            "name": "accountHashedId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cohortReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
-          "200": {
-            "description": "Cohort deleted successfully."
+          "303": {
+            "description": "Redirect after deletion"
           }
         },
         "security": [
           {
-            "AccessCohort": []
+            "AccessCohortPolicy": []
           }
         ]
       }
     },
     "/{accountHashedId}/unapproved/{cohortReference}/sent": {
       "get": {
-        "summary": "View sent cohort",
+        "tags": [
+          "Cohort"
+        ],
+        "summary": "Get sent view of cohort",
         "parameters": [
           {
             "name": "accountHashedId",
@@ -212,12 +238,62 @@
         ],
         "responses": {
           "200": {
-            "description": "Sent cohort details returned."
+            "description": "Sent view of cohort",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentViewModel"
+                }
+              }
+            }
           }
         },
         "security": [
           {
-            "AccessCohort": []
+            "AccessCohortPolicy": []
+          }
+        ]
+      }
+    },
+    "/{accountHashedId}/unapproved/{cohortReference}/approved": {
+      "get": {
+        "tags": [
+          "Cohort"
+        ],
+        "summary": "Get approved view of cohort",
+        "parameters": [
+          {
+            "name": "accountHashedId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cohortReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approved view of cohort",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovedViewModel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessCohortPolicy": []
           }
         ]
       }
@@ -227,63 +303,26 @@
     "schemas": {
       "DetailsViewModel": {
         "type": "object",
-        "properties": {
-          "accountHashedId": {
-            "type": "string"
-          },
-          "cohortReference": {
-            "type": "string"
-          },
-          "selection": {
-            "type": "string",
-            "enum": [
-              "Send",
-              "Approve",
-              "ViewEmployerAgreement",
-              "Homepage"
-            ]
-          }
-        }
+        "properties": {}
       },
       "ConfirmDeleteViewModel": {
         "type": "object",
-        "properties": {
-          "accountHashedId": {
-            "type": "string"
-          },
-          "cohortReference": {
-            "type": "string"
-          },
-          "cohortId": {
-            "type": "integer"
-          },
-          "providerName": {
-            "type": "string"
-          },
-          "legalEntityName": {
-            "type": "string"
-          },
-          "confirmDeletion": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "accountHashedId",
-          "cohortReference",
-          "cohortId"
-        ]
+        "properties": {}
+      },
+      "SentViewModel": {
+        "type": "object",
+        "properties": {}
+      },
+      "ApprovedViewModel": {
+        "type": "object",
+        "properties": {}
       }
     },
     "securitySchemes": {
-      "HasEmployerTransactorOwnerAccount": {
+      "AccessCohortPolicy": {
         "type": "apiKey",
-        "in": "header",
-        "name": "Authorization"
-      },
-      "AccessCohort": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "Authorization"
+        "name": "Authorization",
+        "in": "header"
       }
     }
   }

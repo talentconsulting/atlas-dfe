@@ -1,20 +1,28 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Reservations API",
+    "title": "Rules API",
     "version": "1.0.0"
   },
   "paths": {
     "/api/rules": {
       "get": {
-        "operationId": "getRules",
-        "summary": "Retrieve all rules.",
+        "tags": [
+          "Rules"
+        ],
+        "summary": "Retrieve all rules",
+        "operationId": "getAllRules",
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Successful response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GlobalRule"
+                  }
+                }
               }
             }
           }
@@ -23,8 +31,11 @@
     },
     "/api/rules/available-dates/{accountLegalEntityId}": {
       "get": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "Get available dates for an account",
         "operationId": "getAvailableDates",
-        "summary": "Get available dates by account legal entity ID.",
         "parameters": [
           {
             "name": "accountLegalEntityId",
@@ -40,22 +51,27 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "nullable": true
+              "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Available dates retrieved successfully.",
+            "description": "Successful response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
               }
             }
           },
           "400": {
-            "description": "Invalid request parameters.",
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -69,8 +85,11 @@
     },
     "/api/rules/account/{accountId}": {
       "get": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "Get rules for an account",
         "operationId": "getAccountRules",
-        "summary": "Retrieve rules for a specific account ID.",
         "parameters": [
           {
             "name": "accountId",
@@ -84,15 +103,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Account rules retrieved successfully.",
+            "description": "Successful response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GlobalRule"
+                  }
+                }
               }
             }
           },
           "400": {
-            "description": "Invalid account ID.",
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -106,8 +130,11 @@
     },
     "/api/rules/upcoming": {
       "post": {
+        "tags": [
+          "Rules"
+        ],
+        "summary": "Acknowledge a rule as read",
         "operationId": "acknowledgeRuleAsRead",
-        "summary": "Acknowledge a user rule as read.",
         "requestBody": {
           "required": true,
           "content": {
@@ -120,7 +147,7 @@
         },
         "responses": {
           "200": {
-            "description": "Acknowledged successfully."
+            "description": "Successful response"
           }
         }
       }
@@ -150,19 +177,54 @@
             "format": "int64"
           },
           "TypeOfRule": {
-            "type": "string",
-            "enum": [
-              "None",
-              "CourseRule",
-              "GlobalRule"
-            ]
+            "$ref": "#/components/schemas/RuleType"
           }
-        },
-        "required": [
-          "Id",
-          "RuleId",
-          "TypeOfRule"
+        }
+      },
+      "RuleType": {
+        "type": "string",
+        "enum": [
+          "None",
+          "CourseRule",
+          "GlobalRule"
         ]
+      },
+      "GlobalRule": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ActiveTo": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Restriction": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "RuleType": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "UserRuleNotifications": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "GlobalRuleAccountExemptions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
       }
     }
   }

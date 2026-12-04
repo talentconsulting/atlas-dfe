@@ -6,9 +6,58 @@
   },
   "paths": {
     "/api/accounts": {
+      "get": {
+        "operationId": "GetAccounts",
+        "summary": "Retrieve employer accounts",
+        "parameters": [
+          {
+            "name": "toDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1000
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountsQueryResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiRoles": [
+              "ReadAllEmployerAccountBalances"
+            ]
+          }
+        ]
+      },
       "post": {
         "operationId": "CreateEmployerAccountViaProviderRequest",
-        "summary": "Create employer account via provider",
+        "summary": "Create an employer account via provider",
         "requestBody": {
           "required": true,
           "content": {
@@ -21,7 +70,7 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Account created",
             "content": {
               "application/json": {
                 "schema": {
@@ -29,11 +78,14 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Internal Server Error"
           }
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles": []
           }
         ]
       }
@@ -41,22 +93,27 @@
     "/api/accounts/{accountId}": {
       "get": {
         "operationId": "GetAccountById",
-        "summary": "Retrieve employer account by ID",
+        "summary": "Get account details by ID",
         "parameters": [
           {
             "name": "accountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "description": "Account ID"
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
           },
           "404": {
             "description": "Not Found"
@@ -64,37 +121,9 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
-          }
-        ]
-      }
-    },
-    "/api/accounts/{hashedAccountId}": {
-      "get": {
-        "operationId": "GetAccount",
-        "summary": "Retrieve employer account by hashed ID",
-        "parameters": [
-          {
-            "name": "hashedAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Hashed account ID"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
+            "ApiRoles": [
+              "ReadAllAccountUsers"
+            ]
           }
         ]
       }
@@ -102,7 +131,7 @@
     "/api/accounts/{hashedAccountId}/users": {
       "get": {
         "operationId": "GetAccountUsers",
-        "summary": "Retrieve account users by hashed account ID",
+        "summary": "Get users for a specific account by hashed ID",
         "parameters": [
           {
             "name": "hashedAccountId",
@@ -110,18 +139,29 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "Hashed account ID"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserAccountSetting"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles": [
+              "ReadAllAccountUsers"
+            ]
           }
         ]
       }
@@ -129,55 +169,75 @@
     "/api/accounts/internal/{accountId}/users": {
       "get": {
         "operationId": "GetAccountUsersByInternalAccountId",
-        "summary": "Retrieve account users by internal account ID",
+        "summary": "Retrieve users of an account by internal account ID",
         "parameters": [
           {
             "name": "accountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "description": "Internal account ID"
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserAccountSetting"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles": [
+              "ReadAllAccountUsers"
+            ]
           }
         ]
       }
     },
     "/api/accounts/internal/{accountId}/users/which-receive-notifications": {
       "get": {
-        "operationId": "GetAccountUsersByInternalAccountIdWhichReceiveNotifications",
-        "summary": "Retrieve users receiving notifications by internal account ID",
+        "operationId": "GetAccountUsersByInternalIdWhichReceiveNotifications",
+        "summary": "Get users of an account who receive notifications",
         "parameters": [
           {
             "name": "accountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "description": "Internal account ID"
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserAccountSetting"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles": [
+              "ReadAllAccountUsers"
+            ]
           }
         ]
       }
@@ -185,7 +245,7 @@
     "/api/accounts/acknowledge-training-provider-task": {
       "patch": {
         "operationId": "AcknowledgeTrainingProviderTask",
-        "summary": "Acknowledge a training provider task",
+        "summary": "Acknowledge training provider task",
         "requestBody": {
           "required": true,
           "content": {
@@ -198,7 +258,7 @@
         },
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Task acknowledged"
           },
           "500": {
             "description": "Internal Server Error"
@@ -206,7 +266,9 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles": [
+              "ReadAllAccountUsers"
+            ]
           }
         ]
       }
@@ -214,7 +276,7 @@
     "/api/accounts/updated": {
       "get": {
         "operationId": "GetAccountsUpdated",
-        "summary": "Retrieve updated employer accounts",
+        "summary": "Get updated accounts",
         "parameters": [
           {
             "name": "sinceDate",
@@ -223,8 +285,7 @@
             "schema": {
               "type": "string",
               "format": "date-time"
-            },
-            "description": "Retrieve accounts updated since this date"
+            }
           },
           {
             "name": "pageNumber",
@@ -232,8 +293,7 @@
             "schema": {
               "type": "integer",
               "default": 1
-            },
-            "description": "Page number"
+            }
           },
           {
             "name": "pageSize",
@@ -241,13 +301,19 @@
             "schema": {
               "type": "integer",
               "default": 1000
-            },
-            "description": "Number of accounts per page"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountsQueryResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request"
@@ -258,7 +324,9 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles": [
+              "ReadAllAccountUsers"
+            ]
           }
         ]
       }
@@ -266,7 +334,7 @@
     "/api/accounts/search": {
       "get": {
         "operationId": "SearchAccounts",
-        "summary": "Search accounts by employer name",
+        "summary": "Search for accounts by employer name",
         "parameters": [
           {
             "name": "employerName",
@@ -274,13 +342,22 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "Employer name to search by"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Account"
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request"
@@ -288,7 +365,7 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles": []
           }
         ]
       }
@@ -296,7 +373,7 @@
     "/api/accounts/queries": {
       "post": {
         "operationId": "QueryAccounts",
-        "summary": "Query accounts based on filters",
+        "summary": "Query accounts with filter criteria",
         "requestBody": {
           "required": true,
           "content": {
@@ -324,7 +401,9 @@
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles": [
+              "ReadAllAccountUsers"
+            ]
           }
         ]
       }
@@ -332,81 +411,45 @@
   },
   "components": {
     "schemas": {
-      "CreateEmployerAccountViaProviderRequestModel": {
+      "Account": {
         "type": "object",
         "properties": {
-          "RequestId": {
+          "accountId": {
+            "type": "integer"
+          },
+          "accountName": {
             "type": "string"
           },
-          "UserRef": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "Email": {
-            "type": "string",
-            "format": "email"
-          },
-          "FirstName": {
+          "hashedAccountId": {
             "type": "string"
           },
-          "LastName": {
+          "publicAccountHashId": {
             "type": "string"
           },
-          "EmployerOrganisationName": {
+          "href": {
             "type": "string"
           },
-          "EmployerPaye": {
+          "apprenticeshipEmployerType": {
             "type": "string"
           },
-          "EmployerAorn": {
-            "type": "string"
-          },
-          "EmployerAddress": {
-            "type": "string"
-          },
-          "EmployerOrganisationReferenceNumber": {
+          "accountAgreementType": {
             "type": "string"
           }
         }
-      },
-      "CreateEmployerAccountViaProviderResponseModel": {
-        "type": "object",
-        "properties": {
-          "AccountId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "AccountLegalEntityId": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
-      },
-      "AcknowledgeTrainingProviderTaskCommand": {
-        "type": "object",
-        "properties": {
-          "AccountId": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "required": [
-          "AccountId"
-        ]
       },
       "AccountsQueryRequest": {
         "type": "object",
         "properties": {
-          "Filter": {
+          "filter": {
             "$ref": "#/components/schemas/AccountsQueryFilter"
           },
-          "Select": {
+          "select": {
             "type": "array",
             "items": {
               "type": "string"
             }
           },
-          "Include": {
+          "include": {
             "type": "array",
             "items": {
               "type": "string"
@@ -417,11 +460,10 @@
       "AccountsQueryFilter": {
         "type": "object",
         "properties": {
-          "AccountIds": {
+          "accountIds": {
             "type": "array",
             "items": {
-              "type": "integer",
-              "format": "int64"
+              "type": "integer"
             }
           }
         }
@@ -429,7 +471,7 @@
       "AccountsQueryResponse": {
         "type": "object",
         "properties": {
-          "Accounts": {
+          "accounts": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountQueryResult"
@@ -440,14 +482,13 @@
       "AccountQueryResult": {
         "type": "object",
         "properties": {
-          "AccountId": {
-            "type": "integer",
-            "format": "int64"
+          "accountId": {
+            "type": "integer"
           },
-          "ApprenticeshipEmployerType": {
+          "apprenticeshipEmployerType": {
             "type": "string"
           },
-          "LegalEntities": {
+          "legalEntities": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AccountQueryLegalEntityResult"
@@ -458,10 +499,89 @@
       "AccountQueryLegalEntityResult": {
         "type": "object",
         "properties": {
-          "Id": {
+          "id": {
             "type": "string"
           }
         }
+      },
+      "CreateEmployerAccountViaProviderRequestModel": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "userRef": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "employerOrganisationName": {
+            "type": "string"
+          },
+          "employerPaye": {
+            "type": "string"
+          },
+          "employerAorn": {
+            "type": "string"
+          },
+          "employerAddress": {
+            "type": "string"
+          },
+          "employerOrganisationReferenceNumber": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateEmployerAccountViaProviderResponseModel": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer"
+          },
+          "accountLegalEntityId": {
+            "type": "integer"
+          }
+        }
+      },
+      "AcknowledgeTrainingProviderTaskCommand": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer"
+          }
+        }
+      },
+      "UserAccountSetting": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "accountId": {
+            "type": "integer"
+          },
+          "userId": {
+            "type": "integer"
+          },
+          "receiveNotifications": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiRoles": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
       }
     }
   }

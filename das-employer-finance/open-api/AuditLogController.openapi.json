@@ -1,13 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Finance Audit Log API",
-    "version": "1.0.0"
+    "title": "Audit Log API",
+    "version": "1.0.0",
+    "description": "API for managing and retrieving audit logs."
   },
   "paths": {
     "/jobs": {
       "post": {
-        "summary": "Create an audit job",
+        "summary": "Create a new audit job.",
         "operationId": "CreateJob",
         "requestBody": {
           "required": true,
@@ -21,7 +22,7 @@
         },
         "responses": {
           "201": {
-            "description": "Audit job created successfully",
+            "description": "Job successfully created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31,11 +32,11 @@
             }
           },
           "400": {
-            "description": "Invalid request payload",
+            "description": "Invalid request or existing job with the same ID.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuditErrorDetails"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -43,48 +44,51 @@
         }
       },
       "get": {
-        "summary": "Get a list of audit jobs",
+        "summary": "Retrieve a paginated list of audit jobs.",
         "operationId": "GetJobs",
         "parameters": [
           {
             "name": "page",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "integer",
-              "default": 1
+              "default": 1,
+              "minimum": 1
             }
           },
           {
             "name": "pagesize",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "integer",
-              "default": 20
+              "default": 20,
+              "minimum": 10,
+              "maximum": 100
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "List of audit jobs returned successfully",
+            "description": "List of audit jobs.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/CreateAuditJobRequest"
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid paging parameters",
+            "description": "Invalid paging parameters.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuditErrorDetails"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -94,7 +98,7 @@
     },
     "/jobs/{jobId}": {
       "get": {
-        "summary": "Get details of an audit job",
+        "summary": "Retrieve details of a specific audit job.",
         "operationId": "GetJob",
         "parameters": [
           {
@@ -108,24 +112,24 @@
         ],
         "responses": {
           "200": {
-            "description": "Audit job details returned successfully",
+            "description": "Details of the audit job.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/CreateAuditJobRequest"
                 }
               }
             }
           },
           "404": {
-            "description": "Audit job not found"
+            "description": "Job not found."
           }
         }
       }
     },
     "/jobs/{jobId}/logs": {
       "get": {
-        "summary": "Get logs of an audit job",
+        "summary": "Retrieve logs of a specific job.",
         "operationId": "GetJobLogs",
         "parameters": [
           {
@@ -139,42 +143,45 @@
           {
             "name": "page",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "integer",
-              "default": 1
+              "default": 1,
+              "minimum": 1
             }
           },
           {
             "name": "pagesize",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "integer",
-              "default": 20
+              "default": 20,
+              "minimum": 10,
+              "maximum": 100
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Logs of the audit job retrieved successfully",
+            "description": "Job logs for the specified job.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/CreateWorkflowLogRequest"
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid paging parameters",
+            "description": "Invalid paging parameters.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuditErrorDetails"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -184,7 +191,7 @@
     },
     "/jobs/{jobId}/workflows/{workflowId}/logs": {
       "post": {
-        "summary": "Create a workflow log for an audit job",
+        "summary": "Create a workflow log for a specific job and workflow.",
         "operationId": "CreateWorkflowLog",
         "parameters": [
           {
@@ -216,7 +223,7 @@
         },
         "responses": {
           "201": {
-            "description": "Workflow log created successfully",
+            "description": "Workflow log successfully created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -226,11 +233,11 @@
             }
           },
           "400": {
-            "description": "Invalid request payload",
+            "description": "Invalid request or workflow log payload.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuditErrorDetails"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -238,7 +245,7 @@
         }
       },
       "get": {
-        "summary": "Get logs of a workflow for an audit job",
+        "summary": "Retrieve workflow logs for a specific job and workflow.",
         "operationId": "GetWorkflowLogs",
         "parameters": [
           {
@@ -260,42 +267,45 @@
           {
             "name": "page",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "integer",
-              "default": 1
+              "default": 1,
+              "minimum": 1
             }
           },
           {
             "name": "pagesize",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "integer",
-              "default": 20
+              "default": 20,
+              "minimum": 10,
+              "maximum": 100
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Logs of the workflow retrieved successfully",
+            "description": "Workflow logs for the specified job and workflow.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/CreateWorkflowLogRequest"
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid paging parameters",
+            "description": "Invalid paging parameters.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuditErrorDetails"
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -330,11 +340,27 @@
           "NumRecords"
         ]
       },
+      "CreateResourceResponse": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string"
+          },
+          "Message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "Id",
+          "Message"
+        ]
+      },
       "CreateWorkflowLogRequest": {
         "type": "object",
         "properties": {
           "Sequence": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 1
           },
           "SpanId": {
             "type": "string"
@@ -349,10 +375,8 @@
             "type": "string"
           },
           "Data": {
-            "type": [
-              "object",
-              "null"
-            ]
+            "type": "object",
+            "additionalProperties": true
           },
           "Error": {
             "$ref": "#/components/schemas/AuditErrorDetails"
@@ -366,17 +390,6 @@
           "Status"
         ]
       },
-      "CreateResourceResponse": {
-        "type": "object",
-        "properties": {
-          "Id": {
-            "type": "string"
-          },
-          "Message": {
-            "type": "string"
-          }
-        }
-      },
       "AuditErrorDetails": {
         "type": "object",
         "properties": {
@@ -386,7 +399,26 @@
           "Message": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "Code",
+          "Message"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "Code": {
+            "type": "string"
+          },
+          "Message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "Code",
+          "Message"
+        ]
       }
     }
   }

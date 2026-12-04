@@ -1,41 +1,46 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Apprentice Management API",
-    "version": "1.0.0",
-    "description": "API for managing apprenticeships."
+    "title": "Employer Commitments API",
+    "version": "2.0"
   },
   "paths": {
     "/{accountHashedId}/apprentices": {
       "get": {
-        "operationId": "GetApprenticeIndex",
+        "operationId": "ApprenticesIndex",
         "parameters": [
           {
             "name": "accountHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Account Identifier",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "FromSearch",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "OK"
           }
         }
       }
     },
     "/{accountHashedId}/apprentices/download": {
       "get": {
-        "operationId": "DownloadApprenticeData",
+        "operationId": "ApprenticesDownload",
         "parameters": [
           {
             "name": "accountHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Account Identifier",
             "schema": {
               "type": "string"
             }
@@ -43,23 +48,19 @@
         ],
         "responses": {
           "200": {
-            "description": "File downloaded successfully",
-            "content": {
-              "application/octet-stream": {}
-            }
+            "description": "File Download"
           }
         }
       }
     },
     "/{accountHashedId}/apprentices/{apprenticeshipHashedId}/details/editenddate": {
       "get": {
-        "operationId": "EditEndDate",
+        "operationId": "ApprenticeEditEndDateGet",
         "parameters": [
           {
             "name": "accountHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Account Identifier",
             "schema": {
               "type": "string"
             }
@@ -68,7 +69,6 @@
             "name": "apprenticeshipHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Apprenticeship Identifier",
             "schema": {
               "type": "string"
             }
@@ -76,18 +76,17 @@
         ],
         "responses": {
           "200": {
-            "description": "End date view model loaded"
+            "description": "OK"
           }
         }
       },
       "post": {
-        "operationId": "UpdateEndDate",
+        "operationId": "ApprenticeEditEndDatePost",
         "parameters": [
           {
             "name": "accountHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Account Identifier",
             "schema": {
               "type": "string"
             }
@@ -96,7 +95,6 @@
             "name": "apprenticeshipHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Apprenticeship Identifier",
             "schema": {
               "type": "string"
             }
@@ -113,21 +111,20 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "End date successfully updated"
+          "302": {
+            "description": "Redirect"
           }
         }
       }
     },
     "/{accountHashedId}/apprentices/{apprenticeshipHashedId}/details/changestatus": {
       "get": {
-        "operationId": "ChangeApprenticeStatus",
+        "operationId": "ChangeStatusGet",
         "parameters": [
           {
             "name": "accountHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Account Identifier",
             "schema": {
               "type": "string"
             }
@@ -136,7 +133,6 @@
             "name": "apprenticeshipHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Apprenticeship Identifier",
             "schema": {
               "type": "string"
             }
@@ -144,18 +140,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Apprenticeship status view loaded"
+            "description": "OK"
           }
         }
       },
       "post": {
-        "operationId": "UpdateApprenticeStatus",
+        "operationId": "ChangeStatusPost",
         "parameters": [
           {
             "name": "accountHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Account Identifier",
             "schema": {
               "type": "string"
             }
@@ -164,15 +159,89 @@
             "name": "apprenticeshipHashedId",
             "in": "path",
             "required": true,
-            "description": "Hashed Apprenticeship Identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStatusRequestViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirect"
+          }
+        }
+      }
+    },
+    "/{accountHashedId}/apprentices/{apprenticeshipHashedId}/change-provider/{approvalRequestId}/confirmed": {
+      "get": {
+        "operationId": "ChangeProviderConfirmation",
+        "parameters": [
+          {
+            "name": "accountHashedId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apprenticeshipHashedId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "approvalRequestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/{accountHashedId}/approvals/{apprenticeshipHashedId}/{approvalRequestId:guid}": {
+      "get": {
+        "operationId": "GetApprovalData",
+        "parameters": [
+          {
+            "name": "accountHashedId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "approvalRequestId",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "string"
             }
           }
         ],
         "responses": {
-          "302": {
-            "description": "Redirection based on chosen status"
+          "203": {
+            "description": "OK"
           }
         }
       }
@@ -180,29 +249,28 @@
   },
   "components": {
     "schemas": {
+      "ChangePaymentsConfirmationRequest": {
+        "type": "object",
+        "properties": {
+          "AccountHashedId": {
+            "type": "string"
+          },
+          "ApprenticeshipHashedId": {
+            "type": "string"
+          }
+        }
+      },
       "EditEndDateViewModel": {
         "type": "object",
         "properties": {
-          "accountHashedId": {
-            "type": "string"
+          "ApprenticeshipId": {
+            "type": "number"
           },
-          "apprenticeshipHashedId": {
-            "type": "string"
+          "Updated": {
+            "type": "boolean"
           },
-          "apprenticeshipId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "endDate": {
-            "type": "string",
-            "format": "date"
-          }
-        },
-        "required": [
-          "accountHashedId",
-          "apprenticeshipHashedId",
-          "apprenticeshipId"
-        ]
+          "AccountHashedData": {}
+        }
       }
     }
   }

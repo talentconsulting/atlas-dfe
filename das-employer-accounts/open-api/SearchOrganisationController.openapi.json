@@ -1,19 +1,20 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Accounts Search Organisation API",
-    "version": "1.0.0"
+    "title": "Search Organisation API",
+    "version": "1.0.0",
+    "description": "API for searching, confirming, and managing organisation details within employer accounts."
   },
   "paths": {
     "/accounts/{HashedAccountId}/organisations/search": {
       "get": {
-        "operationId": "SearchForOrganisation_Get",
-        "summary": "Search for organisations",
+        "summary": "Search for Organisation",
         "parameters": [
           {
             "name": "HashedAccountId",
             "in": "path",
             "required": true,
+            "description": "Hashed ID for the employer account.",
             "schema": {
               "type": "string"
             }
@@ -21,18 +22,25 @@
         ],
         "responses": {
           "200": {
-            "description": "Search organisation view rendered"
+            "description": "Search organisation form view displayed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOrganisationViewModel"
+                }
+              }
+            }
           }
         }
       },
       "post": {
-        "operationId": "SearchForOrganisation_Post",
-        "summary": "Search for organisations with a search term",
+        "summary": "Submit organisation search",
         "parameters": [
           {
             "name": "HashedAccountId",
             "in": "path",
             "required": true,
+            "description": "Hashed ID for the employer account.",
             "schema": {
               "type": "string"
             }
@@ -46,7 +54,8 @@
                 "type": "object",
                 "properties": {
                   "searchTerm": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Term to search for organisation."
                   }
                 },
                 "required": [
@@ -57,29 +66,28 @@
           }
         },
         "responses": {
-          "302": {
-            "description": "Redirects to organisation search results"
+          "200": {
+            "description": "Search result view displayed or redirected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOrganisationViewModel"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/accounts/organisations/search": {
-      "get": {
-        "$ref": "#/paths/~1accounts~1{HashedAccountId}~1organisations~1search/get"
-      },
-      "post": {
-        "$ref": "#/paths/~1accounts~1{HashedAccountId}~1organisations~1search/post"
-      }
-    },
     "/accounts/{HashedAccountId}/organisations/search/results": {
       "get": {
-        "operationId": "SearchForOrganisationResults",
-        "summary": "View the organisation search results",
+        "summary": "Search for Organisation Results",
         "parameters": [
           {
             "name": "HashedAccountId",
             "in": "path",
             "required": true,
+            "description": "Hashed ID for the employer account.",
             "schema": {
               "type": "string"
             }
@@ -88,6 +96,7 @@
             "name": "searchTerm",
             "in": "query",
             "required": true,
+            "description": "Term to search for organisation.",
             "schema": {
               "type": "string"
             }
@@ -96,15 +105,18 @@
             "name": "pageNumber",
             "in": "query",
             "required": false,
+            "description": "Page number for paginated results.",
             "schema": {
               "type": "integer",
-              "default": 1
+              "default": 1,
+              "minimum": 1
             }
           },
           {
             "name": "organisationType",
             "in": "query",
             "required": false,
+            "description": "Filter by organisation type.",
             "schema": {
               "$ref": "#/components/schemas/OrganisationType"
             }
@@ -112,25 +124,37 @@
         ],
         "responses": {
           "200": {
-            "description": "Search organisation results view rendered"
+            "description": "Search result view displayed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOrganisationResultsViewModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request due to missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOrganisationResultsViewModel"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/accounts/organisations/search/results": {
-      "get": {
-        "$ref": "#/paths/~1accounts~1{HashedAccountId}~1organisations~1search~1results/get"
-      }
-    },
     "/accounts/{HashedAccountId}/organisations/search/confirm": {
       "post": {
-        "operationId": "ConfirmOrganisationSelection",
-        "summary": "Confirm organisation details during search process",
+        "summary": "Confirm Organisation",
         "parameters": [
           {
             "name": "HashedAccountId",
             "in": "path",
             "required": true,
+            "description": "Hashed ID for the employer account.",
             "schema": {
               "type": "string"
             }
@@ -148,60 +172,94 @@
         },
         "responses": {
           "200": {
-            "description": "Confirm organisation details view rendered"
-          },
-          "302": {
-            "description": "Redirect to Employer Account Summary page"
+            "description": "Organisation confirmation view displayed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganisationDetailsViewModel"
+                }
+              }
+            }
           }
         }
-      }
-    },
-    "/accounts/organisations/search/confirm": {
-      "post": {
-        "$ref": "#/paths/~1accounts~1{HashedAccountId}~1organisations~1search~1confirm/post"
       }
     }
   },
   "components": {
     "schemas": {
+      "SearchOrganisationViewModel": {
+        "type": "object",
+        "properties": {
+          "IsExistingAccount": {
+            "type": "boolean",
+            "description": "Indicates if the account exists."
+          }
+        }
+      },
+      "SearchOrganisationResultsViewModel": {
+        "type": "object",
+        "properties": {
+          "Results": {
+            "type": "object",
+            "properties": {
+              "PagedResponse": {
+                "type": "object",
+                "properties": {
+                  "OrganisationDetailsViewModel": {
+                    "$ref": "#/components/schemas/OrganisationDetailsViewModel"
+                  }
+                }
+              }
+            }
+          },
+          "IsExistingAccount": {
+            "type": "boolean",
+            "description": "Indicates if the account exists."
+          }
+        }
+      },
       "OrganisationDetailsViewModel": {
         "type": "object",
         "properties": {
           "HashedId": {
-            "type": "string"
+            "type": "string",
+            "description": "Hashed ID for the organisation."
           },
           "Type": {
             "$ref": "#/components/schemas/OrganisationType"
           },
           "PublicSectorDataSource": {
             "type": "integer",
-            "nullable": true
+            "description": "Data source for public sector organisations."
           },
           "Name": {
-            "type": "string"
+            "type": "string",
+            "description": "Organisation name."
           },
           "Address": {
-            "type": "string"
+            "type": "string",
+            "description": "Organisation registered address."
           },
           "DateOfInception": {
             "type": "string",
             "format": "date-time",
-            "nullable": true
+            "description": "Organisation's date of inception."
           },
           "ReferenceNumber": {
-            "type": "string"
+            "type": "string",
+            "description": "Organisation reference number."
           },
           "Status": {
-            "type": "string"
-          },
-          "AddedToAccount": {
-            "type": "boolean"
+            "type": "string",
+            "description": "Organisation status."
           },
           "Sector": {
-            "type": "string"
+            "type": "string",
+            "description": "Organisation sector."
           },
           "NewSearch": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Flag indicating if it's a new search."
           }
         }
       },

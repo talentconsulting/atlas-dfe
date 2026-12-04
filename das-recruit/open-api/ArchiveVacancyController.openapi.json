@@ -2,14 +2,13 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Archive Vacancy API",
-    "version": "1.0.0",
-    "description": "API for archiving vacancies in the recruitment system."
+    "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/{VacancyId}/archive": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/archive": {
       "get": {
-        "operationId": "getArchiveVacancyConfirmation",
-        "summary": "Get archive vacancy confirmation view",
+        "operationId": "GetArchiveVacancy",
+        "summary": "Retrieve confirmation view for archiving a vacancy.",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -31,33 +30,15 @@
         ],
         "responses": {
           "200": {
-            "description": "Archive vacancy confirmation view returned."
+            "description": "Success. Returns an archive confirmation view."
           }
         }
       },
       "post": {
-        "operationId": "archiveVacancy",
-        "summary": "Archive a vacancy",
-        "parameters": [
-          {
-            "name": "EmployerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "VacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
+        "operationId": "PostArchiveVacancy",
+        "summary": "Archive a vacancy based on the confirmation input.",
         "requestBody": {
+          "description": "Archive confirmation input.",
           "required": true,
           "content": {
             "application/json": {
@@ -68,11 +49,11 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Vacancy archived successfully."
+          "302": {
+            "description": "Redirect after successful archiving or cancellation."
           },
           "400": {
-            "description": "Request invalid."
+            "description": "Bad request. Validation errors in the input."
           }
         }
       }
@@ -83,39 +64,38 @@
       "ArchiveEditModel": {
         "type": "object",
         "properties": {
-          "ConfirmArchive": {
-            "type": "boolean",
-            "description": "User confirmation for archiving the vacancy."
-          },
-          "Status": {
-            "type": "string",
-            "enum": [
-              "Draft",
-              "Review",
-              "Rejected",
-              "Submitted",
-              "Referred",
-              "Live",
-              "Closed",
-              "Approved",
-              "Archived"
-            ],
-            "description": "The status of the vacancy."
-          },
           "EmployerAccountId": {
-            "type": "string",
-            "description": "Employer account ID associated with the vacancy."
+            "type": "string"
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid",
-            "description": "Unique identifier for the vacancy."
+            "format": "uuid"
+          },
+          "ConfirmArchive": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "Status": {
+            "$ref": "#/components/schemas/VacancyStatus"
           }
         },
         "required": [
-          "ConfirmArchive",
           "EmployerAccountId",
           "VacancyId"
+        ]
+      },
+      "VacancyStatus": {
+        "type": "string",
+        "enum": [
+          "Draft",
+          "Review",
+          "Rejected",
+          "Submitted",
+          "Referred",
+          "Live",
+          "Closed",
+          "Approved",
+          "Archived"
         ]
       }
     }

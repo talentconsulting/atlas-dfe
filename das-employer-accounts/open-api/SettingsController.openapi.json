@@ -1,17 +1,22 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "SettingsController API",
+    "title": "Employer Accounts Settings API",
     "version": "1.0.0"
   },
   "paths": {
     "/settings/notifications": {
       "get": {
+        "summary": "Retrieve Notification Settings",
         "operationId": "getNotificationSettings",
-        "summary": "Get the user's notification settings.",
+        "security": [
+          {
+            "PolicyNames.HasEmployerViewerTransactorOwnerAccount": []
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Successful response with notification settings.",
+            "description": "Notification settings view model retrieved successfully.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20,16 +25,16 @@
               }
             }
           }
-        },
+        }
+      },
+      "post": {
+        "summary": "Update Notification Settings",
+        "operationId": "updateNotificationSettings",
         "security": [
           {
             "PolicyNames.HasEmployerViewerTransactorOwnerAccount": []
           }
-        ]
-      },
-      "post": {
-        "operationId": "updateNotificationSettings",
-        "summary": "Update the user's notification settings.",
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -42,20 +47,20 @@
         },
         "responses": {
           "302": {
-            "description": "Redirection to the notification settings page after an update."
+            "description": "Redirect to notification settings page after successful update."
           }
-        },
-        "security": [
-          {
-            "PolicyNames.HasEmployerViewerTransactorOwnerAccount": []
-          }
-        ]
+        }
       }
     },
     "/settings/notifications/unsubscribe/{hashedAccountId}": {
       "get": {
-        "operationId": "unsubscribeNotifications",
-        "summary": "Unsubscribe from notifications for a given account.",
+        "summary": "Unsubscribe from Notifications",
+        "operationId": "unsubscribeFromNotifications",
+        "security": [
+          {
+            "PolicyNames.HasEmployerViewerTransactorOwnerAccount": []
+          }
+        ],
         "parameters": [
           {
             "name": "hashedAccountId",
@@ -63,27 +68,22 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "The hashed account ID for which notifications should be unsubscribed."
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response after unsubscribing.",
+            "description": "Unsubscribe confirmation view model retrieved successfully.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ViewModelBase"
+                  "type": "object",
+                  "additionalProperties": true
                 }
               }
             }
           }
-        },
-        "security": [
-          {
-            "PolicyNames.HasEmployerViewerTransactorOwnerAccount": []
-          }
-        ]
+        }
       }
     }
   },
@@ -100,12 +100,24 @@
             "items": {
               "$ref": "#/components/schemas/UserNotificationSetting"
             }
+          },
+          "PublicHashedAccountId": {
+            "type": "string"
+          },
+          "UserId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Valid": {
+            "type": "boolean"
+          },
+          "ErrorDictionary": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
-        },
-        "required": [
-          "HashedId",
-          "NotificationSettings"
-        ]
+        }
       },
       "UserNotificationSetting": {
         "type": "object",
@@ -131,43 +143,7 @@
           "ReceiveNotifications": {
             "type": "boolean"
           }
-        },
-        "required": [
-          "Id",
-          "AccountId",
-          "HashedAccountId",
-          "UserId",
-          "Name",
-          "ReceiveNotifications"
-        ]
-      },
-      "ViewModelBase": {
-        "type": "object",
-        "properties": {
-          "PublicHashedAccountId": {
-            "type": "string"
-          },
-          "UserId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "Valid": {
-            "type": "boolean"
-          },
-          "ErrorDictionary": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
         }
-      }
-    },
-    "securitySchemes": {
-      "PolicyNames.HasEmployerViewerTransactorOwnerAccount": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "Authorization policy for accessing settings features."
       }
     }
   }

@@ -1,21 +1,20 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Find Apprenticeship API",
-    "version": "1.0.0"
+    "title": "Saved Vacancies API",
+    "version": "1.0.0",
+    "description": "API for managing saved apprenticeship vacancies."
   },
   "paths": {
     "/saved-vacancies": {
       "get": {
-        "tags": [
-          "SavedVacancies"
-        ],
-        "summary": "Retrieve saved vacancies",
-        "operationId": "getSavedVacancies",
+        "summary": "Retrieves a list of saved vacancies.",
+        "operationId": "GetSavedVacancies",
         "parameters": [
           {
             "name": "vacancyReference",
             "in": "query",
+            "description": "Reference ID of the vacancy to delete.",
             "required": false,
             "schema": {
               "type": "string"
@@ -24,6 +23,7 @@
           {
             "name": "sortOrder",
             "in": "query",
+            "description": "Sort order for results.",
             "required": false,
             "schema": {
               "type": "string",
@@ -37,34 +37,38 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successfully retrieved saved vacancies.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetSavedVacanciesResponse"
+                  "$ref": "#/components/schemas/SavedVacanciesResponse"
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthorized access."
+          },
+          "400": {
+            "description": "Invalid input."
           }
         },
         "security": [
           {
-            "FaaUser": []
+            "faaUserAuth": []
           }
         ]
       }
     },
     "/saved-vacancies/{vacancyReference}/delete": {
       "post": {
-        "tags": [
-          "SavedVacancies"
-        ],
-        "summary": "Delete a saved vacancy",
-        "operationId": "deleteSavedVacancy",
+        "summary": "Deletes a specific saved vacancy.",
+        "operationId": "DeleteSavedVacancy",
         "parameters": [
           {
             "name": "vacancyReference",
             "in": "path",
+            "description": "Reference ID of the vacancy to delete.",
             "required": true,
             "schema": {
               "type": "string"
@@ -72,13 +76,19 @@
           }
         ],
         "responses": {
-          "303": {
-            "description": "Redirects to saved vacancies list"
+          "204": {
+            "description": "Successfully deleted the saved vacancy."
+          },
+          "401": {
+            "description": "Unauthorized access."
+          },
+          "400": {
+            "description": "Invalid vacancy reference."
           }
         },
         "security": [
           {
-            "FaaUser": []
+            "faaUserAuth": []
           }
         ]
       }
@@ -86,45 +96,49 @@
   },
   "components": {
     "schemas": {
-      "GetSavedVacanciesResponse": {
+      "SavedVacanciesResponse": {
         "type": "object",
         "properties": {
           "vacancies": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "vacancyReference": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "dateSaved": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "closingDate": {
-                  "type": "string",
-                  "format": "date-time"
-                }
-              },
-              "required": [
-                "vacancyReference",
-                "title",
-                "dateSaved",
-                "closingDate"
-              ]
+              "$ref": "#/components/schemas/SavedVacancy"
             }
+          }
+        }
+      },
+      "SavedVacancy": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the saved vacancy."
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the saved vacancy."
+          },
+          "dateSaved": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date when the vacancy was saved."
+          },
+          "closeDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Closing date of the vacancy."
           }
         },
         "required": [
-          "vacancies"
+          "id",
+          "title",
+          "dateSaved",
+          "closeDate"
         ]
       }
     },
     "securitySchemes": {
-      "FaaUser": {
+      "faaUserAuth": {
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT"

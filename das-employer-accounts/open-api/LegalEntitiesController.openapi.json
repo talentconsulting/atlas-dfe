@@ -7,8 +7,8 @@
   "paths": {
     "/api/accounts/{accountId}/legalentities": {
       "get": {
-        "summary": "Get legal entities for an account",
         "operationId": "GetLegalEntities",
+        "summary": "Get legal entities associated with an account.",
         "parameters": [
           {
             "name": "accountId",
@@ -27,45 +27,46 @@
             "schema": {
               "type": "boolean"
             },
-            "description": "Whether to include details of legal entities."
+            "description": "Whether to include detailed information."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response with legal entities",
+            "description": "A list of legal entities.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "anyOf": [
-                      {
-                        "$ref": "#/components/schemas/LegalEntity"
-                      },
-                      {
-                        "$ref": "#/components/schemas/ResourceList"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ResourceList"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
                       }
-                    ]
-                  }
+                    }
+                  ]
                 }
               }
             }
           },
           "404": {
-            "description": "Legal entities not found"
+            "description": "No legal entities found for the account."
           }
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles_ReadAllEmployerAccountBalances": []
           }
         ]
       }
     },
     "/api/accounts/{accountId}/legalentities/{legalEntityId}": {
       "get": {
-        "summary": "Get a specific legal entity by ID",
         "operationId": "GetLegalEntity",
+        "summary": "Get specific legal entity details.",
         "parameters": [
           {
             "name": "accountId",
@@ -94,27 +95,28 @@
             "schema": {
               "type": "boolean"
             },
-            "description": "Whether to include all agreements for the legal entity."
+            "description": "Whether to include all agreements."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response with legal entity details",
+            "description": "Detailed legal entity information.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LegalEntity"
+                  "type": "object",
+                  "additionalProperties": true
                 }
               }
             }
           },
           "404": {
-            "description": "Legal entity not found"
+            "description": "Legal entity not found."
           }
         },
         "security": [
           {
-            "ApiKeyAuth": []
+            "ApiRoles_ReadAllEmployerAccountBalances": []
           }
         ]
       }
@@ -126,10 +128,12 @@
         "type": "object",
         "properties": {
           "Id": {
-            "type": "string"
+            "type": "string",
+            "description": "The identifier of the resource."
           },
           "Href": {
-            "type": "string"
+            "type": "string",
+            "description": "The resource URL."
           }
         },
         "required": [
@@ -142,17 +146,13 @@
         "items": {
           "$ref": "#/components/schemas/Resource"
         }
-      },
-      "LegalEntity": {
-        "type": "object",
-        "additionalProperties": false
       }
     },
     "securitySchemes": {
-      "ApiKeyAuth": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "Authorization"
+      "ApiRoles_ReadAllEmployerAccountBalances": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

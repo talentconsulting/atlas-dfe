@@ -7,7 +7,7 @@
   "paths": {
     "/accounts/{hashedAccountId}/finance/provider/summary": {
       "get": {
-        "summary": "Get provider payment summary",
+        "operationId": "getProviderPaymentSummary",
         "parameters": [
           {
             "name": "hashedAccountId",
@@ -22,7 +22,8 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -46,14 +47,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Provider payment summary retrieved successfully"
+            "description": "Provider payment summary view",
+            "content": {
+              "text/html": {}
+            }
           }
         }
       }
     },
     "/accounts/{hashedAccountId}/finance": {
       "get": {
-        "summary": "Get finance index view",
+        "operationId": "getFinanceIndex",
         "parameters": [
           {
             "name": "hashedAccountId",
@@ -68,28 +72,45 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "boolean"
+              "type": "boolean",
+              "default": false
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Finance index data retrieved successfully"
+            "description": "Finance index view",
+            "content": {
+              "text/html": {}
+            }
           }
         }
       }
     },
     "/accounts/{hashedAccountId}/finance/downloadtransactions": {
       "get": {
-        "summary": "Download transactions view",
+        "operationId": "getTransactionsDownload",
+        "parameters": [
+          {
+            "name": "hashedAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "View for downloading transactions loaded successfully"
+            "description": "Transaction download view",
+            "content": {
+              "text/html": {}
+            }
           }
         }
       },
       "post": {
-        "summary": "Download transactions file",
+        "operationId": "postTransactionsDownload",
         "parameters": [
           {
             "name": "hashedAccountId",
@@ -112,17 +133,94 @@
         },
         "responses": {
           "200": {
-            "description": "Transactions file downloaded successfully"
+            "description": "Downloaded transactions file",
+            "content": {
+              "application/octet-stream": {}
+            }
           },
           "400": {
-            "description": "Validation error"
+            "description": "Invalid model data"
+          }
+        }
+      }
+    },
+    "/accounts/{hashedAccountId}/finance/estimates": {
+      "get": {
+        "operationId": "getFinanceEstimates",
+        "parameters": [
+          {
+            "name": "hashedAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lastUpdated",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "404": {
+            "description": "Feature not found"
+          },
+          "200": {
+            "description": "Partial view with finance estimates",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      }
+    },
+    "/accounts/{hashedAccountId}/finance/downloadestimates": {
+      "post": {
+        "operationId": "postFinanceEstimatesDownload",
+        "parameters": [
+          {
+            "name": "hashedAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DownloadFormatType"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Downloaded estimates file",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "404": {
+            "description": "Feature not enabled"
           }
         }
       }
     },
     "/accounts/{hashedAccountId}/finance/{year}/{month}": {
       "get": {
-        "summary": "View transactions",
+        "operationId": "getTransactionsView",
         "parameters": [
           {
             "name": "hashedAccountId",
@@ -137,7 +235,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
@@ -145,244 +244,20 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Transactions view loaded successfully"
+            "description": "Monthly transactions view",
+            "content": {
+              "text/html": {}
+            }
           },
           "302": {
-            "description": "Redirection due to missing account information"
-          }
-        }
-      }
-    },
-    "/accounts/{hashedAccountId}/finance/levyDeclaration/details": {
-      "get": {
-        "summary": "Get levy declaration details",
-        "parameters": [
-          {
-            "name": "hashedAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "fromDate",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "toDate",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Levy declaration details retrieved successfully"
-          }
-        }
-      }
-    },
-    "/accounts/{hashedAccountId}/finance/course/standard/summary": {
-      "get": {
-        "summary": "Get course standard payment summary",
-        "parameters": [
-          {
-            "name": "hashedAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "ukprn",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "courseName",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "courseLevel",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "fromDate",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "toDate",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Course standard payment summary retrieved successfully"
-          }
-        }
-      }
-    },
-    "/accounts/{hashedAccountId}/finance/course/framework/summary": {
-      "get": {
-        "summary": "Get course framework payment summary",
-        "parameters": [
-          {
-            "name": "hashedAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "ukprn",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "courseName",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "courseLevel",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "pathwayCode",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "fromDate",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "toDate",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Course framework payment summary retrieved successfully"
-          }
-        }
-      }
-    },
-    "/accounts/{hashedAccountId}/finance/transfer/details": {
-      "get": {
-        "summary": "Get transfer transaction details",
-        "parameters": [
-          {
-            "name": "hashedAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Transfer transaction details retrieved successfully"
-          }
-        }
-      }
-    },
-    "/accounts/{hashedAccountId}/finance/expiredfunds/details": {
-      "get": {
-        "summary": "Get expired funds details",
-        "parameters": [
-          {
-            "name": "hashedAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "fromDate",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "toDate",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Expired funds details retrieved successfully"
+            "description": "Redirect to error/login page"
           }
         }
       }
@@ -394,17 +269,41 @@
         "type": "object",
         "properties": {
           "StartDate": {
-            "$ref": "#/components/schemas/MonthYear"
+            "type": "object",
+            "properties": {
+              "Month": {
+                "type": "integer",
+                "example": 1
+              },
+              "Year": {
+                "type": "integer",
+                "example": 2023
+              }
+            },
+            "required": [
+              "Month",
+              "Year"
+            ]
           },
           "EndDate": {
-            "$ref": "#/components/schemas/MonthYear"
+            "type": "object",
+            "properties": {
+              "Month": {
+                "type": "integer",
+                "example": 1
+              },
+              "Year": {
+                "type": "integer",
+                "example": 2023
+              }
+            },
+            "required": [
+              "Month",
+              "Year"
+            ]
           },
           "DownloadFormat": {
-            "type": "string",
-            "enum": [
-              "CSV",
-              "Excel"
-            ]
+            "$ref": "#/components/schemas/DownloadFormatType"
           },
           "Version": {
             "type": "string"
@@ -417,19 +316,11 @@
           "Version"
         ]
       },
-      "MonthYear": {
-        "type": "object",
-        "properties": {
-          "Month": {
-            "type": "string"
-          },
-          "Year": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "Month",
-          "Year"
+      "DownloadFormatType": {
+        "type": "string",
+        "enum": [
+          "CSV",
+          "Excel"
         ]
       }
     }

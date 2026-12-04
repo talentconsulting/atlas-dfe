@@ -2,20 +2,13 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Employer Finance API",
-    "description": "API for managing English Fractions data.",
     "version": "1.0.0"
   },
   "paths": {
     "/api/english-fractions": {
       "post": {
-        "summary": "Persist English Fractions",
-        "description": "Endpoint to persist English fractions data.",
+        "description": "Persist English fractions data.",
         "operationId": "PersistEnglishFractions",
-        "security": [
-          {
-            "ApiRoles.ReadAllEmployerAccountBalances": []
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -28,7 +21,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "English fractions persisted successfully.",
             "content": {
               "application/json": {
                 "schema": {
@@ -38,9 +31,16 @@
             }
           },
           "400": {
-            "description": "Invalid request payload"
+            "description": "Bad request. Request payload is required."
           }
-        }
+        },
+        "security": [
+          {
+            "ApiRoles": [
+              "ReadAllEmployerAccountBalances"
+            ]
+          }
+        ]
       }
     }
   },
@@ -48,60 +48,61 @@
     "schemas": {
       "EnglishFractionsRequest": {
         "type": "object",
+        "properties": {
+          "EmpRef": {
+            "type": "string"
+          },
+          "UpdateRequired": {
+            "type": "boolean"
+          },
+          "DateCalculated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Fractions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnglishFractionItem"
+            }
+          }
+        },
         "required": [
           "EmpRef",
           "UpdateRequired",
           "DateCalculated",
           "Fractions"
-        ],
-        "properties": {
-          "EmpRef": {
-            "type": "string",
-            "description": "Employer reference"
-          },
-          "UpdateRequired": {
-            "type": "boolean",
-            "description": "Flag indicating whether an update is required"
-          },
-          "DateCalculated": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Date the fractions were calculated"
-          },
-          "Fractions": {
-            "type": "array",
-            "description": "List of English fraction items",
-            "items": {
-              "$ref": "#/components/schemas/EnglishFractionItem"
-            }
-          }
-        }
+        ]
       },
       "EnglishFractionItem": {
         "type": "object",
-        "required": [
-          "DateCalculated",
-          "Amount"
-        ],
         "properties": {
           "DateCalculated": {
             "type": "string",
-            "format": "date-time",
-            "description": "Date the fraction was calculated"
+            "format": "date-time"
           },
           "Amount": {
             "type": "number",
-            "format": "decimal",
-            "description": "Amount of the fraction"
+            "format": "decimal"
           }
-        }
+        },
+        "required": [
+          "DateCalculated",
+          "Amount"
+        ]
       }
     },
     "securitySchemes": {
-      "ApiRoles.ReadAllEmployerAccountBalances": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "Authorization policy for reading all employer account balances."
+      "ApiRoles": {
+        "type": "oauth2",
+        "description": "Authorization based on roles.",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://example.com/oauth/authorize",
+            "scopes": {
+              "ReadAllEmployerAccountBalances": "Permission to read all employer account balances"
+            }
+          }
+        }
       }
     }
   }

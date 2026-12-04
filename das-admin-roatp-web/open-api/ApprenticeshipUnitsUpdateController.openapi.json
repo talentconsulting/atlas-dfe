@@ -7,28 +7,32 @@
   "paths": {
     "/providers/{ukprn}/apprenticeship-units": {
       "get": {
-        "operationId": "getApprenticeshipUnitsUpdate",
-        "summary": "Retrieve apprenticeship units update information for a provider.",
+        "summary": "Get apprenticeship units update view",
+        "description": "Retrieve the apprenticeship units update view for a specific provider based on their UKPRN.",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
+              "type": "integer"
+            },
+            "description": "The UKPRN of the provider."
           }
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Successful response showing the view.",
             "content": {
-              "text/html": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprenticeshipUnitsUpdateViewModel"
+                }
+              }
             }
           },
           "302": {
-            "description": "Redirect to home if organisation cannot be found."
+            "description": "Redirect to another route if organisation details are unavailable."
           }
         },
         "security": [
@@ -38,17 +42,17 @@
         ]
       },
       "post": {
-        "operationId": "updateApprenticeshipUnits",
-        "summary": "Update apprenticeship units for a provider.",
+        "summary": "Submit apprenticeship units update",
+        "description": "Submit the apprenticeship units update for a specific provider based on their UKPRN.",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
+              "type": "integer"
+            },
+            "description": "The UKPRN of the provider."
           }
         ],
         "requestBody": {
@@ -58,31 +62,20 @@
               "schema": {
                 "$ref": "#/components/schemas/ApprenticeshipUnitsUpdateViewModel"
               }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprenticeshipUnitsUpdateViewModel"
+              }
             }
           }
         },
         "responses": {
           "302": {
-            "description": "Redirect to appropriate route based on outcome.",
-            "headers": {
-              "Location": {
-                "description": "Redirection URL.",
-                "schema": {
-                  "type": "string",
-                  "format": "uri"
-                }
-              }
-            }
+            "description": "Redirect to another route."
           },
           "400": {
-            "description": "Validation error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrors"
-                }
-              }
-            }
+            "description": "Validation failed with the provided data."
           }
         },
         "security": [
@@ -98,52 +91,48 @@
       "ApprenticeshipUnitsUpdateViewModel": {
         "type": "object",
         "properties": {
-          "apprenticeshipUnitsSelection": {
+          "ApprenticeshipUnitsSelection": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ApprenticeshipUnitsSelectionModel"
-            }
+            },
+            "description": "List of apprenticeship units selection choices."
           },
-          "offersApprenticeships": {
-            "type": "boolean"
-          },
-          "apprenticeshipUnitsSelectionId": {
+          "OffersApprenticeships": {
             "type": "boolean",
-            "nullable": true
+            "description": "Indicates whether apprenticeships are offered."
+          },
+          "ApprenticeshipUnitsSelectionId": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Indicates the ID of the selected apprenticeship unit."
           }
         },
         "required": [
-          "offersApprenticeships"
+          "ApprenticeshipUnitsSelection",
+          "OffersApprenticeships"
         ]
       },
       "ApprenticeshipUnitsSelectionModel": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "boolean"
+          "Id": {
+            "type": "boolean",
+            "description": "The ID of the apprenticeship units selection."
           },
-          "description": {
-            "type": "string"
+          "Description": {
+            "type": "string",
+            "description": "The description of the apprenticeship units selection."
           },
-          "isSelected": {
-            "type": "boolean"
+          "IsSelected": {
+            "type": "boolean",
+            "description": "Indicates if the choice was selected."
           }
         },
         "required": [
-          "id",
-          "description"
+          "Id",
+          "Description"
         ]
-      },
-      "ValidationErrors": {
-        "type": "object",
-        "properties": {
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
       }
     },
     "securitySchemes": {
@@ -153,7 +142,10 @@
           "authorizationCode": {
             "authorizationUrl": "https://example.com/oauth/authorize",
             "tokenUrl": "https://example.com/oauth/token",
-            "scopes": {}
+            "scopes": {
+              "read": "Read access",
+              "write": "Write access"
+            }
           }
         }
       }

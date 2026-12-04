@@ -1,14 +1,15 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Authorise API",
-    "version": "1.0.0"
+    "title": "Digital Certificates Authorise API",
+    "version": "1.0.0",
+    "description": "API for managing digital certificate authorization flow."
   },
   "paths": {
     "/authorise/need-more-information": {
       "get": {
-        "operationId": "NeedMoreInformation",
-        "summary": "Displays the need-more-information page",
+        "operationId": "NeedMoreInformationRouteGet",
+        "summary": "Need more information view.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -16,16 +17,16 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully rendered the Need More Information page."
+            "description": "Successful response with need more information view."
           },
           "302": {
-            "description": "Redirected to the Not Found page."
+            "description": "Redirect to NotFound route if no matches found."
           }
         }
       },
       "post": {
-        "operationId": "NeedMoreInformationContinue",
-        "summary": "Proceeds from the need-more-information page",
+        "operationId": "NeedMoreInformationContinueRoutePost",
+        "summary": "Continue from need more information page.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -33,15 +34,18 @@
         ],
         "responses": {
           "302": {
-            "description": "Redirected to the Know Your ULN page."
+            "description": "Redirect based on the distinct ULN count.",
+            "content": {
+              "application/json": {}
+            }
           }
         }
       }
     },
-    "/authorise/know-your-uln": {
+    "/authorise/enter-your-uln": {
       "get": {
-        "operationId": "KnowYourUlnGet",
-        "summary": "Displays the know-your-uln page",
+        "operationId": "EnterYourUlnRouteGet",
+        "summary": "Enter your ULN view.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -49,11 +53,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully rendered the Know Your ULN page.",
+            "description": "Page to enter your ULN",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/KnowYourUlnViewModel"
+                  "$ref": "#/components/schemas/EnterYourUlnViewModel"
                 }
               }
             }
@@ -61,8 +65,58 @@
         }
       },
       "post": {
-        "operationId": "KnowYourUlnPost",
-        "summary": "Handles submission for the know-your-uln page",
+        "operationId": "EnterYourUlnRoutePost",
+        "summary": "Submit ULN information.",
+        "security": [
+          {
+            "VerifiedAndNotUlnAuthorised": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnterYourUlnViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirects based on validation of the submitted ULN."
+          }
+        }
+      }
+    },
+    "/authorise/know-your-uln": {
+      "get": {
+        "operationId": "KnowYourUlnRouteGet",
+        "summary": "Know your ULN view.",
+        "security": [
+          {
+            "VerifiedAndNotUlnAuthorised": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page to verify knowledge of ULN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowYourUlnViewModel"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Redirect to appropriate route if multiple ULNs or no matches are detected."
+          }
+        }
+      },
+      "post": {
+        "operationId": "KnowYourUlnRoutePost",
+        "summary": "Submit knowledge of ULN.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -80,16 +134,31 @@
         },
         "responses": {
           "302": {
-            "description": "Redirected based on match outcome.",
-            "content": {}
+            "description": "Redirects based on the submitted ULN knowledge."
+          }
+        }
+      }
+    },
+    "/authorise/change-course": {
+      "get": {
+        "operationId": "ChangeCourseRouteGet",
+        "summary": "Change course selection view.",
+        "security": [
+          {
+            "VerifiedAndNotUlnAuthorised": []
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to select course page."
           }
         }
       }
     },
     "/authorise/select-course": {
       "get": {
-        "operationId": "SelectCourseGet",
-        "summary": "Displays the select-course page",
+        "operationId": "SelectCourseRouteGet",
+        "summary": "Select course view.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -97,7 +166,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully rendered the Select Course page.",
+            "description": "Page to select a course.",
             "content": {
               "application/json": {
                 "schema": {
@@ -107,13 +176,13 @@
             }
           },
           "302": {
-            "description": "Redirected to the Not Found page."
+            "description": "Redirect to NotFound if no courses are available."
           }
         }
       },
       "post": {
-        "operationId": "SelectCoursePost",
-        "summary": "Handles submission for the select-course page",
+        "operationId": "SelectCourseRoutePost",
+        "summary": "Submit course selection.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -131,65 +200,15 @@
         },
         "responses": {
           "302": {
-            "description": "Redirected based on match outcome."
-          }
-        }
-      }
-    },
-    "/authorise/select-provider": {
-      "get": {
-        "operationId": "SelectProviderGet",
-        "summary": "Displays the select-provider page",
-        "security": [
-          {
-            "VerifiedAndNotUlnAuthorised": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successfully rendered the Select Provider page.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelectProviderViewModel"
-                }
-              }
-            }
-          },
-          "302": {
-            "description": "Redirected to the Not Found page."
-          }
-        }
-      },
-      "post": {
-        "operationId": "SelectProviderPost",
-        "summary": "Handles submission for the select-provider page",
-        "security": [
-          {
-            "VerifiedAndNotUlnAuthorised": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SelectProviderViewModel"
-              }
-            }
-          }
-        },
-        "responses": {
-          "302": {
-            "description": "Redirected to the Check Answers page."
+            "description": "Redirects based on the validation and match outcome."
           }
         }
       }
     },
     "/authorise/know-year": {
       "get": {
-        "operationId": "KnowYearGet",
-        "summary": "Displays the know-year page",
+        "operationId": "KnowYearRouteGet",
+        "summary": "Know year view.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -197,7 +216,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully rendered the Know Year page.",
+            "description": "Page to verify knowledge of the year.",
             "content": {
               "application/json": {
                 "schema": {
@@ -207,13 +226,13 @@
             }
           },
           "302": {
-            "description": "Redirected to the Need More Information page."
+            "description": "Redirect to NeedMoreInformation route if no valid data available."
           }
         }
       },
       "post": {
-        "operationId": "KnowYearPost",
-        "summary": "Handles submission for the know-year page",
+        "operationId": "KnowYearRoutePost",
+        "summary": "Submit knowledge of the year.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -231,15 +250,65 @@
         },
         "responses": {
           "302": {
-            "description": "Redirected based on the user's selection."
+            "description": "Redirect to appropriate route based on the year selection."
+          }
+        }
+      }
+    },
+    "/authorise/select-provider": {
+      "get": {
+        "operationId": "SelectProviderRouteGet",
+        "summary": "Select provider view.",
+        "security": [
+          {
+            "VerifiedAndNotUlnAuthorised": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page to select a provider.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelectProviderViewModel"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Redirect to NotFound if no providers are available."
+          }
+        }
+      },
+      "post": {
+        "operationId": "SelectProviderRoutePost",
+        "summary": "Submit provider selection.",
+        "security": [
+          {
+            "VerifiedAndNotUlnAuthorised": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectProviderViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirects to the next route after selecting a provider."
           }
         }
       }
     },
     "/authorise/check-answers": {
       "get": {
-        "operationId": "CheckAnswersGet",
-        "summary": "Displays the check-answers page",
+        "operationId": "CheckAnswersRouteGet",
+        "summary": "View answers to verify selection.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -247,16 +316,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully rendered the Check Answers page."
+            "description": "Page to check answers before submission.",
+            "content": {
+              "application/json": {}
+            }
           },
           "302": {
-            "description": "Redirected to the Need More Information page."
+            "description": "Redirect to NeedMoreInformation if no data available."
           }
         }
       },
       "post": {
-        "operationId": "CheckAnswersPost",
-        "summary": "Handles submission for the check-answers page",
+        "operationId": "CheckAnswersRoutePost",
+        "summary": "Submit verified answers.",
         "security": [
           {
             "VerifiedAndNotUlnAuthorised": []
@@ -264,49 +336,35 @@
         ],
         "responses": {
           "302": {
-            "description": "Redirected based on match outcome."
+            "description": "Redirects based on the result of the answer submission."
           }
         }
       }
     },
     "/authorise/cannot-match": {
       "get": {
-        "operationId": "CannotMatch",
-        "summary": "Displays the cannot-match page",
+        "operationId": "CannotMatchRouteGet",
+        "summary": "View for when the user's input cannot be matched.",
         "responses": {
           "200": {
-            "description": "Successfully rendered the Cannot Match page.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CannotMatchViewModel"
-                }
-              }
-            }
+            "description": "Access granted to the cannot match page."
           },
           "302": {
-            "description": "Redirected to certificates list or access denied page."
+            "description": "Redirect based on user's authentication state."
           }
         }
       }
     },
     "/authorise/not-found": {
       "get": {
-        "operationId": "NotFoundPage",
-        "summary": "Displays the not-found page",
+        "operationId": "NotFoundRouteGet",
+        "summary": "View for when user data is not found.",
         "responses": {
           "200": {
-            "description": "Successfully rendered the Not Found page.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CannotMatchViewModel"
-                }
-              }
-            }
+            "description": "Access granted to the not found page."
           },
           "302": {
-            "description": "Redirected to certificates list or access denied page."
+            "description": "Redirect based on user's authentication state."
           }
         }
       }
@@ -314,182 +372,157 @@
   },
   "components": {
     "schemas": {
-      "KnowYearViewModel": {
+      "EnterYourUlnViewModel": {
         "type": "object",
         "properties": {
-          "knowYear": {
-            "type": "boolean",
+          "Uln": {
+            "type": "string",
             "nullable": true
           },
-          "yearCompleted": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "providerSelected": {
+          "IsReturningToCheck": {
             "type": "boolean"
           },
-          "isReturningToCheck": {
-            "type": "boolean"
-          },
-          "isShortJourney": {
+          "IsShortJourney": {
             "type": "boolean"
           }
-        },
-        "required": [
-          "providerSelected",
-          "isReturningToCheck",
-          "isShortJourney"
-        ]
+        }
       },
       "KnowYourUlnViewModel": {
         "type": "object",
         "properties": {
-          "knowUln": {
+          "KnowUln": {
             "type": "boolean",
             "nullable": true
           },
-          "uln": {
-            "type": "integer",
-            "format": "int64",
+          "Uln": {
+            "type": "string",
             "nullable": true
           },
-          "isReturningToCheck": {
+          "IsReturningToCheck": {
             "type": "boolean"
           },
-          "isShortJourney": {
+          "IsShortJourney": {
             "type": "boolean"
           }
-        },
-        "required": [
-          "isReturningToCheck",
-          "isShortJourney"
-        ]
+        }
       },
       "SelectCourseViewModel": {
         "type": "object",
         "properties": {
-          "selectedCourseCode": {
+          "SelectedCourseCode": {
             "type": "string",
             "nullable": true
           },
-          "courses": {
+          "Courses": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CourseOption"
+              "type": "object",
+              "properties": {
+                "CourseCode": {
+                  "type": "string"
+                },
+                "CourseName": {
+                  "type": "string"
+                },
+                "CourseLevel": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "CertificateType": {
+                  "type": "string",
+                  "enum": [
+                    "Unknown",
+                    "Standard",
+                    "Framework"
+                  ]
+                }
+              },
+              "required": [
+                "CourseCode",
+                "CourseName",
+                "CertificateType"
+              ]
             },
             "nullable": true
           },
-          "isReturningToCheck": {
+          "BackLinkRouteName": {
+            "type": "string"
+          },
+          "IsReturningToCheck": {
             "type": "boolean"
           },
-          "isShortJourney": {
+          "IsShortJourney": {
             "type": "boolean"
           }
-        },
-        "required": [
-          "isReturningToCheck",
-          "isShortJourney"
-        ],
-        "components": {
-          "CourseOption": {
-            "type": "object",
-            "properties": {
-              "courseCode": {
-                "type": "string"
-              },
-              "courseName": {
-                "type": "string"
-              },
-              "courseLevel": {
-                "type": "string",
-                "nullable": true
-              },
-              "certificateType": {
-                "$ref": "#/components/schemas/CertificateType"
-              }
-            },
-            "required": [
-              "courseCode",
-              "courseName",
-              "certificateType"
-            ]
+        }
+      },
+      "KnowYearViewModel": {
+        "type": "object",
+        "properties": {
+          "KnowYear": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "YearCompleted": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "ProviderSelected": {
+            "type": "boolean"
+          },
+          "IsReturningToCheck": {
+            "type": "boolean"
+          },
+          "IsShortJourney": {
+            "type": "boolean"
           }
         }
       },
       "SelectProviderViewModel": {
         "type": "object",
         "properties": {
-          "selectedProviderName": {
+          "SelectedProviderName": {
             "type": "string",
             "nullable": true
           },
-          "selectedProviderUnknown": {
+          "SelectedProviderUnknown": {
             "type": "boolean",
             "nullable": true
           },
-          "providers": {
+          "Providers": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ProviderOption"
+              "type": "object",
+              "properties": {
+                "Ukprn": {
+                  "type": "integer",
+                  "format": "int64",
+                  "nullable": true
+                },
+                "ProviderName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ProviderName"
+              ]
             },
             "nullable": true
           },
-          "isReturningToCheck": {
+          "IsReturningToCheck": {
             "type": "boolean"
           },
-          "isShortJourney": {
+          "IsShortJourney": {
             "type": "boolean"
           }
-        },
-        "required": [
-          "isReturningToCheck",
-          "isShortJourney"
-        ],
-        "components": {
-          "ProviderOption": {
-            "type": "object",
-            "properties": {
-              "ukprn": {
-                "type": "integer",
-                "format": "int64",
-                "nullable": true
-              },
-              "providerName": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "providerName"
-            ]
-          }
         }
-      },
-      "CannotMatchViewModel": {
-        "type": "object",
-        "properties": {
-          "referenceNumber": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "referenceNumber"
-        ]
-      },
-      "CertificateType": {
-        "type": "string",
-        "enum": [
-          "Unknown",
-          "Standard",
-          "Framework"
-        ]
       }
     },
     "securitySchemes": {
       "VerifiedAndNotUlnAuthorised": {
         "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "scheme": "bearer"
       }
     }
   }

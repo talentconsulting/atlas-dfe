@@ -1,27 +1,24 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Custom Wage API",
-    "version": "1.0.0",
-    "description": "API for managing custom wage-related operations on vacancies."
+    "title": "Employer Vacancy Custom Wage API",
+    "description": "API for managing custom wage information for employer vacancies.",
+    "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/{VacancyId}/custom-wage": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/custom-wage": {
       "get": {
-        "tags": [
-          "Custom Wage"
-        ],
-        "summary": "Get Custom Wage Page",
         "operationId": "getCustomWage",
+        "summary": "Fetch custom wage view",
         "parameters": [
           {
             "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            },
-            "description": "The account ID of the employer."
+              "type": "string",
+              "example": "ABC123"
+            }
           },
           {
             "name": "VacancyId",
@@ -29,9 +26,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
-            },
-            "description": "The ID of the vacancy."
+              "format": "uuid",
+              "example": "123e4567-e89b-12d3-a456-426614174000"
+            }
           },
           {
             "name": "wizard",
@@ -39,59 +36,38 @@
             "required": false,
             "schema": {
               "type": "string",
-              "default": "true"
-            },
-            "description": "Indicator for wizard mode."
+              "default": "true",
+              "description": "Indicates if the wizard view is enabled."
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Custom Wage page retrieved successfully.",
+            "description": "Successful response",
             "content": {
-              "text/html": {
-                "example": "HTML content for the custom wage view."
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request"
           }
         }
       },
       "post": {
-        "tags": [
-          "Custom Wage"
-        ],
-        "summary": "Submit Custom Wage Information",
-        "operationId": "postCustomWage",
+        "operationId": "submitCustomWage",
+        "summary": "Submit custom wage edit model",
         "parameters": [
-          {
-            "name": "EmployerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "The account ID of the employer."
-          },
-          {
-            "name": "VacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The ID of the vacancy."
-          },
           {
             "name": "wizard",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "boolean"
-            },
-            "description": "Indicator for wizard mode."
+              "type": "boolean",
+              "default": false,
+              "description": "Indicates if the wizard view is enabled."
+            }
           }
         ],
         "requestBody": {
@@ -102,23 +78,48 @@
                 "$ref": "#/components/schemas/CustomWageEditModel"
               }
             }
-          },
-          "description": "The custom wage details to submit."
+          }
         },
         "responses": {
-          "302": {
-            "description": "Redirects to the Add Extra Information endpoint upon successful data submission.",
-            "headers": {
-              "Location": {
-                "description": "The URL of the redirection endpoint.",
+          "200": {
+            "description": "Successful response, redirect on success",
+            "content": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "type": "object",
+                  "properties": {
+                    "EmployerAccountId": {
+                      "type": "string"
+                    },
+                    "VacancyId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "wizard": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -126,29 +127,45 @@
   },
   "components": {
     "schemas": {
+      "VacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "ID of the employer account."
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the vacancy."
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      },
       "CustomWageEditModel": {
         "type": "object",
         "properties": {
           "EmployerAccountId": {
             "type": "string",
-            "description": "The account ID of the employer."
+            "description": "ID of the employer account."
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid",
-            "description": "The ID of the vacancy."
+            "description": "ID of the vacancy."
           },
           "FixedWageYearlyAmount": {
             "type": "string",
-            "description": "The fixed yearly wage amount.",
-            "pattern": "^[0-9]+(\\.[0-9]+)?$",
-            "errorMessage": "Fixed wage must be a number."
+            "description": "Yearly amount for fixed wage.",
+            "pattern": "^\\d+(\\.\\d{1,2})?$"
           }
         },
         "required": [
           "EmployerAccountId",
-          "VacancyId",
-          "FixedWageYearlyAmount"
+          "VacancyId"
         ]
       }
     }

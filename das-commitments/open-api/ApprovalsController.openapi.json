@@ -2,16 +2,12 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Approvals API",
-    "version": "v1"
+    "version": "1.0.0"
   },
   "paths": {
     "/approvals/{learningKey}": {
       "put": {
-        "tags": [
-          "Approvals"
-        ],
-        "summary": "Update Approval Information",
-        "description": "Updates approval-related data for a given learning key.",
+        "summary": "Update approvals",
         "operationId": "PutApprovals",
         "parameters": [
           {
@@ -22,7 +18,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "The unique identifier for the learning data."
+            "description": "The unique identifier for the learning"
           }
         ],
         "requestBody": {
@@ -37,7 +33,7 @@
         },
         "responses": {
           "200": {
-            "description": "Changes successfully processed and approval request canceled.",
+            "description": "Approvals successfully updated",
             "content": {
               "application/json": {
                 "schema": {
@@ -47,7 +43,7 @@
             }
           },
           "201": {
-            "description": "Changes successfully processed and new approval request created.",
+            "description": "Approvals successfully created",
             "content": {
               "application/json": {
                 "schema": {
@@ -57,28 +53,32 @@
             }
           },
           "400": {
-            "description": "Mismatch between route and body learning key or other bad request.",
+            "description": "Invalid request, learning key mismatch",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
-                  "example": "LearningKey in route does not match LearningKey in body"
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "LearningKey in route does not match LearningKey in body"
+                    }
+                  }
                 }
               }
             }
           },
           "500": {
-            "description": "Internal server error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "example": "An unexpected error occurred."
-                }
-              }
-            }
+            "description": "An unexpected error occurred"
           }
-        }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "commitments:write"
+            ]
+          }
+        ]
       }
     }
   },
@@ -89,47 +89,47 @@
         "properties": {
           "LearningKey": {
             "type": "string",
-            "format": "uuid",
-            "description": "Unique identifier for the learning."
+            "format": "uuid"
           },
           "ApprenticeshipId": {
             "type": "integer",
-            "format": "int64",
-            "description": "Identifier for the apprenticeship."
+            "format": "int64"
           },
           "LearningType": {
             "type": "string",
-            "description": "Type of learning."
+            "enum": [
+              "Apprenticeship",
+              "FoundationApprenticeship",
+              "ApprenticeshipUnit"
+            ]
           },
           "UKPRN": {
-            "type": "string",
-            "description": "UK Provider Reference Number."
+            "type": "string"
           },
           "ULN": {
-            "type": "string",
-            "description": "Unique Learner Number."
+            "type": "string"
           },
           "ApprovedUri": {
-            "type": "string",
-            "description": "URI for approved learning data."
+            "type": "string"
           },
           "Changes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CocApprovalFieldChange"
-            },
-            "description": "List of field changes for the approval."
+            }
           },
           "NewPrices": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PriceRecord"
-            },
-            "description": "New pricing records."
+            }
           }
         },
         "required": [
           "LearningKey",
+          "ApprenticeshipId",
+          "LearningType",
+          "UKPRN",
           "Changes"
         ]
       },
@@ -137,25 +137,24 @@
         "type": "object",
         "properties": {
           "ChangeType": {
-            "type": "string",
-            "description": "The type of change."
+            "type": "string"
           },
           "Data": {
-            "$ref": "#/components/schemas/CocData",
-            "description": "Old and new data regarding the change."
+            "$ref": "#/components/schemas/CocData"
           }
-        }
+        },
+        "required": [
+          "ChangeType"
+        ]
       },
       "CocData": {
         "type": "object",
         "properties": {
           "Old": {
-            "type": "string",
-            "description": "The old value."
+            "type": "string"
           },
           "New": {
-            "type": "string",
-            "description": "The new value."
+            "type": "string"
           }
         }
       },
@@ -164,18 +163,15 @@
         "properties": {
           "TrainingPrice": {
             "type": "number",
-            "format": "decimal",
-            "description": "The training price."
+            "format": "decimal"
           },
           "AssessmentPrice": {
             "type": "number",
-            "format": "decimal",
-            "description": "The assessment price."
+            "format": "decimal"
           },
           "EffectiveFrom": {
             "type": "string",
-            "format": "date-time",
-            "description": "Effective starting date for the pricing."
+            "format": "date-time"
           }
         }
       },
@@ -186,15 +182,16 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ApprovalFieldChange"
-            },
-            "description": "Mapped changes after processing."
+            }
           },
           "NewPrices": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PriceRecord"
-            },
-            "description": "New pricing records after processing."
+            }
+          },
+          "PendingApprovalsExist": {
+            "type": "boolean"
           }
         }
       },
@@ -202,20 +199,34 @@
         "type": "object",
         "properties": {
           "ChangeType": {
-            "type": "string",
-            "description": "Type of change."
+            "type": "string"
           },
           "ApprovalStatus": {
-            "type": "string",
-            "description": "The status of the approval."
+            "type": "string"
           },
           "Reason": {
-            "type": "string",
-            "description": "Reason for the change."
+            "type": "string"
           },
           "Data": {
-            "$ref": "#/components/schemas/CocData",
-            "description": "Data associated with the change."
+            "$ref": "#/components/schemas/CocData"
+          }
+        },
+        "required": [
+          "ChangeType",
+          "ApprovalStatus"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://authorization-server.com/auth",
+            "tokenUrl": "https://authorization-server.com/token",
+            "scopes": {
+              "commitments:write": "Write access to commitments API"
+            }
           }
         }
       }

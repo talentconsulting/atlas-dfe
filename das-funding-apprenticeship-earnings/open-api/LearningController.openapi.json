@@ -1,14 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Apprenticeship Earnings Inner API",
+    "title": "Learning API",
     "version": "1.0.0"
   },
   "paths": {
     "/learning": {
       "post": {
         "operationId": "CreateUnapprovedApprenticeshipLearning",
-        "summary": "Create unapproved apprenticeship learning",
         "requestBody": {
           "required": true,
           "content": {
@@ -21,10 +20,10 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully created unapproved apprenticeship learning"
+            "description": "Successfully created unapproved apprenticeship learning."
           },
           "500": {
-            "description": "Error creating unapproved apprenticeship learning"
+            "description": "Internal Server Error"
           }
         }
       }
@@ -32,7 +31,6 @@
     "/learning/{learningKey}/english-and-maths": {
       "put": {
         "operationId": "SaveMathsAndEnglish",
-        "summary": "Update English and Maths for an apprenticeship",
         "parameters": [
           {
             "name": "learningKey",
@@ -56,7 +54,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully updated English and Maths",
+            "description": "Successfully updated English and Maths.",
             "content": {
               "application/json": {
                 "schema": {
@@ -66,7 +64,7 @@
             }
           },
           "500": {
-            "description": "Error updating English and Maths"
+            "description": "Internal Server Error"
           }
         }
       }
@@ -74,7 +72,6 @@
     "/learning/{learningKey}/on-programme": {
       "put": {
         "operationId": "UpdateOnProgramme",
-        "summary": "Update on-programme details for an apprenticeship",
         "parameters": [
           {
             "name": "learningKey",
@@ -98,7 +95,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully updated on-programme details",
+            "description": "Successfully updated on-programme.",
             "content": {
               "application/json": {
                 "schema": {
@@ -108,7 +105,7 @@
             }
           },
           "500": {
-            "description": "Error updating on-programme details"
+            "description": "Internal Server Error"
           }
         }
       }
@@ -116,7 +113,6 @@
     "/learning/{learningKey}/release-earnings": {
       "post": {
         "operationId": "ReleaseEarnings",
-        "summary": "Release earnings for an apprenticeship",
         "parameters": [
           {
             "name": "learningKey",
@@ -140,10 +136,10 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully released earnings"
+            "description": "Successfully released earnings."
           },
           "500": {
-            "description": "Error releasing earnings"
+            "description": "Internal Server Error"
           }
         }
       }
@@ -151,7 +147,6 @@
     "/learning/{learningKey}": {
       "delete": {
         "operationId": "RemoveLearner",
-        "summary": "Remove a learner by learning key",
         "parameters": [
           {
             "name": "learningKey",
@@ -165,10 +160,10 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully removed learner"
+            "description": "Successfully removed learner."
           },
           "500": {
-            "description": "Error removing learner"
+            "description": "Internal Server Error"
           }
         }
       }
@@ -247,6 +242,10 @@
           "ApprovalsApprenticeshipId",
           "Learner",
           "OnProgramme",
+          "Prices",
+          "PeriodsInLearning",
+          "EnglishAndMaths",
+          "LearningSupport",
           "IsNewApprenticeshipLearner"
         ]
       },
@@ -268,6 +267,25 @@
           "DateOfBirth",
           "Uln",
           "Care"
+        ]
+      },
+      "DraftCare": {
+        "type": "object",
+        "properties": {
+          "HasEHCP": {
+            "type": "boolean"
+          },
+          "IsCareLeaver": {
+            "type": "boolean"
+          },
+          "CareLeaverEmployerConsentGiven": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "HasEHCP",
+          "IsCareLeaver",
+          "CareLeaverEmployerConsentGiven"
         ]
       },
       "DraftApprenticeshipOnProgramme": {
@@ -307,6 +325,13 @@
           "EmployerType"
         ]
       },
+      "EmployerType": {
+        "type": "string",
+        "enum": [
+          "NonLevy",
+          "Levy"
+        ]
+      },
       "UpdateEnglishAndMathsRequest": {
         "type": "object",
         "properties": {
@@ -319,6 +344,93 @@
         },
         "required": [
           "EnglishAndMaths"
+        ]
+      },
+      "EnglishAndMathsItem": {
+        "type": "object",
+        "properties": {
+          "StartDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "EndDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Course": {
+            "type": "string"
+          },
+          "LearnAimRef": {
+            "type": "string"
+          },
+          "Amount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "CombinedFundingAdjustmentPercentage": {
+            "type": "number",
+            "format": "float"
+          },
+          "PauseDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "WithdrawalDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "CompletionDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "PeriodsInLearning": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PeriodInLearningItem"
+            }
+          },
+          "LearningSupport": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningSupportItem"
+            }
+          }
+        }
+      },
+      "ReleaseEarningsRequest": {
+        "type": "object",
+        "properties": {
+          "LearnerKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "LearnerRef": {
+            "type": "string"
+          },
+          "ReleaseType": {
+            "$ref": "#/components/schemas/ReleaseType"
+          },
+          "EnglishAndMathsCourseKeys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "LearnerKey",
+          "LearnerRef",
+          "ReleaseType",
+          "EnglishAndMathsCourseKeys"
+        ]
+      },
+      "ReleaseType": {
+        "type": "string",
+        "enum": [
+          "All",
+          "OnProgramme",
+          "FunctionalSkill"
         ]
       },
       "UpdateOnProgrammeRequest": {
@@ -376,82 +488,12 @@
               "$ref": "#/components/schemas/LearningSupportItem"
             }
           }
-        },
-        "required": [
-          "ApprenticeshipEpisodeKey",
-          "DateOfBirth",
-          "IncludesFundingBandMaximumUpdate",
-          "Care"
-        ]
+        }
       },
-      "ReleaseEarningsRequest": {
-        "type": "object",
-        "properties": {
-          "LearnerKey": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "LearnerRef": {
-            "type": "string"
-          },
-          "ReleaseType": {
-            "$ref": "#/components/schemas/ReleaseType"
-          },
-          "EnglishAndMathsCourseKeys": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        },
-        "required": [
-          "LearnerKey",
-          "LearnerRef",
-          "ReleaseType"
-        ]
-      },
-      "EmployerType": {
-        "type": "string",
-        "enum": [
-          "NonLevy",
-          "Levy"
-        ]
-      },
-      "ReleaseType": {
-        "type": "string",
-        "enum": [
-          "All",
-          "OnProgramme",
-          "FunctionalSkill"
-        ]
-      },
-      "UpdateEnglishAndMathsResult": {
+      "LearningEpisodePrice": {
         "type": "object"
       },
-      "UpdateOnProgrammeResult": {
-        "type": "object"
-      },
-      "DraftCare": {
-        "type": "object",
-        "properties": {
-          "HasEHCP": {
-            "type": "boolean"
-          },
-          "IsCareLeaver": {
-            "type": "boolean"
-          },
-          "CareLeaverEmployerConsentGiven": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "HasEHCP",
-          "IsCareLeaver",
-          "CareLeaverEmployerConsentGiven"
-        ]
-      },
-      "LearningSupportItem": {
+      "ApprenticeshipPeriodInLearningItem": {
         "type": "object",
         "properties": {
           "StartDate": {
@@ -461,14 +503,14 @@
           "EndDate": {
             "type": "string",
             "format": "date-time"
+          },
+          "OriginalExpectedEndDate": {
+            "type": "string",
+            "format": "date-time"
           }
-        },
-        "required": [
-          "StartDate",
-          "EndDate"
-        ]
+        }
       },
-      "EnglishAndMathsItem": {
+      "DraftEnglishAndMathsItem": {
         "type": "object",
         "properties": {
           "StartDate": {
@@ -491,7 +533,7 @@
           },
           "CombinedFundingAdjustmentPercentage": {
             "type": "number",
-            "format": "decimal"
+            "format": "float"
           },
           "PauseDate": {
             "type": "string",
@@ -508,7 +550,7 @@
           "PeriodsInLearning": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PeriodsInLearningItem"
+              "$ref": "#/components/schemas/ApprenticeshipPeriodInLearningItem"
             }
           },
           "LearningSupport": {
@@ -517,14 +559,20 @@
               "$ref": "#/components/schemas/LearningSupportItem"
             }
           }
-        },
-        "required": [
-          "StartDate",
-          "EndDate",
-          "Course",
-          "LearnAimRef",
-          "Amount"
-        ]
+        }
+      },
+      "LearningSupportItem": {
+        "type": "object",
+        "properties": {
+          "StartDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "EndDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "PeriodInLearningItem": {
         "type": "object",
@@ -541,11 +589,7 @@
             "type": "string",
             "format": "date-time"
           }
-        },
-        "required": [
-          "StartDate",
-          "OriginalExpectedEndDate"
-        ]
+        }
       },
       "Care": {
         "type": "object",
@@ -559,12 +603,13 @@
           "CareLeaverEmployerConsentGiven": {
             "type": "boolean"
           }
-        },
-        "required": [
-          "HasEHCP",
-          "IsCareLeaver",
-          "CareLeaverEmployerConsentGiven"
-        ]
+        }
+      },
+      "UpdateEnglishAndMathsResult": {
+        "type": "object"
+      },
+      "UpdateOnProgrammeResult": {
+        "type": "object"
       }
     }
   }

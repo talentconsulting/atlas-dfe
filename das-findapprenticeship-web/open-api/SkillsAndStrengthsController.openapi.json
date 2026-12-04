@@ -1,15 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Find an Apprenticeship API",
-    "version": "1.0.0",
-    "description": "API documentation for managing apprentice applications, including skills and strengths."
+    "title": "Skills and Strengths API",
+    "version": "1.0.0"
   },
   "paths": {
     "/apply/{applicationId}/skillsandstrengths/": {
       "get": {
+        "summary": "Retrieve expected skills and strengths for an application",
         "operationId": "getSkillsAndStrengths",
-        "description": "Retrieve expected skills and strengths for an application.",
         "parameters": [
           {
             "name": "applicationId",
@@ -18,17 +17,16 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "Unique identifier of the application."
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "A successful response containing the skills and strengths for the application.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SkillsAndStrengthsViewModel"
+                  "$ref": "#/components/schemas/GetExpectedSkillsAndStrengthsQueryResult"
                 }
               }
             }
@@ -36,13 +34,13 @@
         },
         "security": [
           {
-            "faaUser": []
+            "Authorization": []
           }
         ]
       },
       "post": {
-        "operationId": "updateSkillsAndStrengths",
-        "description": "Update the skills and strengths for an application.",
+        "summary": "Update skills and strengths for an application",
+        "operationId": "postSkillsAndStrengths",
         "parameters": [
           {
             "name": "applicationId",
@@ -51,12 +49,10 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "Unique identifier of the application."
+            }
           }
         ],
         "requestBody": {
-          "description": "Updated skills and strengths data.",
           "required": true,
           "content": {
             "application/json": {
@@ -68,14 +64,23 @@
         },
         "responses": {
           "200": {
-            "description": "Skills and strengths updated successfully."
-          },
-          "400": {
-            "description": "Invalid input provided.",
+            "description": "Successful response when AutoSave is true",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "null"
+                  "type": "string",
+                  "example": "OK"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request indicating validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
                 }
               }
             }
@@ -83,7 +88,7 @@
         },
         "security": [
           {
-            "faaUser": []
+            "Authorization": []
           }
         ]
       }
@@ -91,56 +96,71 @@
   },
   "components": {
     "schemas": {
+      "GetExpectedSkillsAndStrengthsQueryResult": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employer": {
+            "type": "string"
+          },
+          "expectedSkillsAndStrengths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isSectionCompleted": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "strengths": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "applicationId",
+          "employer",
+          "expectedSkillsAndStrengths"
+        ]
+      },
       "SkillsAndStrengthsViewModel": {
         "type": "object",
         "properties": {
           "applicationId": {
             "type": "string",
-            "format": "uuid",
-            "description": "Unique identifier for the application."
+            "format": "uuid"
+          },
+          "isSectionComplete": {
+            "type": "boolean",
+            "nullable": true
           },
           "skillsAndStrengths": {
             "type": "string",
-            "description": "Text describing skills and strengths."
+            "nullable": true
           },
           "employer": {
             "type": "string",
-            "description": "Employer associated with the application."
+            "nullable": true
           },
           "expectedSkillsAndStrengths": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "List of expected skills and strengths."
-          },
-          "isSectionComplete": {
-            "type": "boolean",
-            "description": "Indicates if the section is marked as complete."
+            "nullable": true
           },
           "autoSave": {
-            "type": "boolean",
-            "description": "Indicates whether the updates are auto-saved."
+            "type": "boolean"
           }
         },
         "required": [
-          "applicationId"
+          "applicationId",
+          "autoSave"
         ]
-      }
-    },
-    "securitySchemes": {
-      "faaUser": {
-        "type": "oauth2",
-        "description": "OAuth2 security scheme for FAA users.",
-        "flows": {
-          "authorizationCode": {
-            "authorizationUrl": "https://auth.example.com/oauth/authorize",
-            "tokenUrl": "https://auth.example.com/oauth/token",
-            "scopes": {
-              "profile": "Access user profile"
-            }
-          }
-        }
       }
     }
   }

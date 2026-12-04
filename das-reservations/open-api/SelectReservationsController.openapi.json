@@ -1,23 +1,21 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Reservations API",
-    "version": "1.0.0",
-    "description": "API for managing reservations related to cohorts, employers, and providers."
+    "title": "Select Reservations API",
+    "version": "1.0.0"
   },
   "paths": {
     "/{ukPrn}/reservations/{accountLegalEntityPublicHashedId}/select": {
       "get": {
-        "summary": "Get reservation selection view",
-        "operationId": "GetReservationSelectionProvider",
+        "summary": "Select a reservation (Provider route)",
+        "operationId": "providerSelectReservation",
         "parameters": [
           {
             "name": "ukPrn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           },
           {
@@ -27,17 +25,48 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "cohortReference",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "providerId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "journeyData",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "useLearnerData",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful operation"
+            "description": "Reservation page",
+            "content": {
+              "text/html": {}
+            }
           },
           "403": {
-            "description": "Access cohort policy required"
+            "description": "Unauthorized access"
           },
           "404": {
-            "description": "Account legal entity not found"
+            "description": "Resource not found"
           },
           "500": {
             "description": "Internal server error"
@@ -45,21 +74,22 @@
         },
         "security": [
           {
-            "AccessCohortPolicy": []
+            "policy": [
+              "AccessCohort"
+            ]
           }
         ]
       },
       "post": {
-        "summary": "Submit reservation selection",
-        "operationId": "PostReservationSelectionProvider",
+        "summary": "Submit reservation selection (Provider route)",
+        "operationId": "postProviderSelectReservation",
         "parameters": [
           {
             "name": "ukPrn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           },
           {
@@ -82,14 +112,11 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Successful operation"
+          "302": {
+            "description": "Redirection based on submission success"
           },
           "403": {
-            "description": "Access cohort policy required"
-          },
-          "404": {
-            "description": "Account legal entity not found"
+            "description": "Unauthorized access"
           },
           "500": {
             "description": "Internal server error"
@@ -97,15 +124,17 @@
         },
         "security": [
           {
-            "AccessCohortPolicy": []
+            "policy": [
+              "AccessCohort"
+            ]
           }
         ]
       }
     },
     "/accounts/{employerAccountId}/reservations/{accountLegalEntityPublicHashedId}/select": {
       "get": {
-        "summary": "Get reservation selection view for employer",
-        "operationId": "GetReservationSelectionEmployer",
+        "summary": "Select a reservation (Employer route)",
+        "operationId": "employerSelectReservation",
         "parameters": [
           {
             "name": "employerAccountId",
@@ -122,17 +151,48 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "cohortReference",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "providerId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "journeyData",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "useLearnerData",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful operation"
+            "description": "Reservation page",
+            "content": {
+              "text/html": {}
+            }
           },
           "403": {
-            "description": "Access cohort policy required"
+            "description": "Unauthorized access"
           },
           "404": {
-            "description": "Account legal entity not found"
+            "description": "Resource not found"
           },
           "500": {
             "description": "Internal server error"
@@ -140,13 +200,15 @@
         },
         "security": [
           {
-            "AccessCohortPolicy": []
+            "policy": [
+              "AccessCohort"
+            ]
           }
         ]
       },
       "post": {
-        "summary": "Submit reservation selection for employer",
-        "operationId": "PostReservationSelectionEmployer",
+        "summary": "Submit reservation selection (Employer route)",
+        "operationId": "postEmployerSelectReservation",
         "parameters": [
           {
             "name": "employerAccountId",
@@ -176,14 +238,11 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Successful operation"
+          "302": {
+            "description": "Redirection based on submission success"
           },
           "403": {
-            "description": "Access cohort policy required"
-          },
-          "404": {
-            "description": "Account legal entity not found"
+            "description": "Unauthorized access"
           },
           "500": {
             "description": "Internal server error"
@@ -191,7 +250,9 @@
         },
         "security": [
           {
-            "AccessCohortPolicy": []
+            "policy": [
+              "AccessCohort"
+            ]
           }
         ]
       }
@@ -202,85 +263,66 @@
       "SelectReservationViewModel": {
         "type": "object",
         "properties": {
-          "CohortReference": {
-            "type": "string",
-            "nullable": true
+          "cohortReference": {
+            "type": "string"
           },
-          "TransferSenderId": {
-            "type": "string",
-            "nullable": true
+          "transferSenderId": {
+            "type": "string"
           },
-          "EncodedPledgeApplicationId": {
-            "type": "string",
-            "nullable": true
+          "encodedPledgeApplicationId": {
+            "type": "string"
           },
-          "JourneyData": {
-            "type": "string",
-            "nullable": true
+          "journeyData": {
+            "type": "string"
           },
-          "SelectedReservationId": {
+          "selectedReservationId": {
             "type": "string",
-            "format": "uuid",
-            "nullable": true
+            "format": "uuid"
           },
-          "AvailableReservations": {
+          "availableReservations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AvailableReservationViewModel"
-            },
-            "nullable": true
+            }
           },
-          "AccountId": {
-            "type": "integer",
-            "format": "int64"
+          "accountId": {
+            "type": "integer"
           },
-          "BackLink": {
-            "type": "string",
-            "nullable": true
+          "backLink": {
+            "type": "string"
           },
-          "ProviderId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
+          "providerId": {
+            "type": "integer"
           },
-          "MoreReservationsAvailable": {
+          "moreReservationsAvailable": {
             "type": "boolean"
           },
-          "ApprenticeshipSessionKey": {
+          "apprenticeshipSessionKey": {
             "type": "string",
-            "format": "uuid",
-            "nullable": true
+            "format": "uuid"
           },
-          "BeforeProviderSelected": {
-            "type": "boolean",
-            "nullable": true
+          "beforeProviderSelected": {
+            "type": "boolean"
           }
         }
       },
       "AvailableReservationViewModel": {
         "type": "object",
         "properties": {
-          "ReservationId": {
+          "reservationId": {
             "type": "string",
             "format": "uuid"
           },
-          "CourseDescription": {
+          "courseDescription": {
             "type": "string"
           },
-          "TrainingDateDescription": {
+          "trainingDateDescription": {
             "type": "string"
           },
-          "CreatedDateDescription": {
-            "type": "string",
-            "format": "date-time"
+          "createdDateDescription": {
+            "type": "string"
           }
         }
-      }
-    },
-    "securitySchemes": {
-      "AccessCohortPolicy": {
-        "type": "http",
-        "scheme": "bearer"
       }
     }
   }

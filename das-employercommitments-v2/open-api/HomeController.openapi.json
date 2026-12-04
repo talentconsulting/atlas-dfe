@@ -1,16 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Commitments V2 API",
+    "title": "Employer Commitments API",
     "version": "1.0.0"
   },
   "paths": {
     "/{accountHashedId}": {
       "get": {
-        "summary": "Fetch Home Index View",
-        "tags": [
-          "Home"
-        ],
+        "summary": "Get Home Index",
+        "operationId": "getHomeIndex",
         "parameters": [
           {
             "name": "accountHashedId",
@@ -19,23 +17,125 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "SortField",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ReverseSort",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "SearchTerm",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SelectedProvider",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SelectedCourse",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SelectedEndDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "SelectedStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WaitingToStart",
+                "Live",
+                "Paused",
+                "Stopped",
+                "Completed"
+              ]
+            }
+          },
+          {
+            "name": "FromSearch",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "SelectedAlert",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "IlrDataMismatch",
+                "ChangesPending",
+                "ChangesRequested",
+                "ChangesForReview",
+                "ConfirmDates",
+                "IlrChangeInvalid",
+                "ChangesDeclined",
+                "IlrChangesPending",
+                "ViewChanges"
+              ]
+            }
+          },
+          {
+            "name": "SelectedApprenticeConfirmation",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "None",
+                "Confirmed",
+                "Declined"
+              ]
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IndexViewModel"
-                }
-              }
-            }
+            "description": "Successful response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
           }
         },
         "security": [
           {
-            "PolicyNames.HasEmployerTransactorOwnerAccount": []
+            "HasEmployerTransactorOwnerAccount": []
           }
         ]
       }
@@ -46,29 +146,76 @@
       "IndexRequest": {
         "type": "object",
         "properties": {
+          "PageNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
           "AccountHashedId": {
             "type": "string"
           },
-          "AccountId": {
-            "type": "integer",
-            "format": "int64"
+          "SortField": {
+            "type": "string"
+          },
+          "ReverseSort": {
+            "type": "boolean"
+          },
+          "SearchTerm": {
+            "type": "string"
+          },
+          "SelectedProvider": {
+            "type": "string"
+          },
+          "SelectedCourse": {
+            "type": "string"
+          },
+          "SelectedEndDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "SelectedStatus": {
+            "type": "string",
+            "enum": [
+              "WaitingToStart",
+              "Live",
+              "Paused",
+              "Stopped",
+              "Completed"
+            ]
+          },
+          "FromSearch": {
+            "type": "boolean"
+          },
+          "SelectedAlert": {
+            "type": "string",
+            "enum": [
+              "IlrDataMismatch",
+              "ChangesPending",
+              "ChangesRequested",
+              "ChangesForReview",
+              "ConfirmDates",
+              "IlrChangeInvalid",
+              "ChangesDeclined",
+              "IlrChangesPending",
+              "ViewChanges"
+            ]
+          },
+          "SelectedApprenticeConfirmation": {
+            "type": "string",
+            "enum": [
+              "None",
+              "Confirmed",
+              "Declined"
+            ]
           }
-        },
-        "required": [
-          "AccountHashedId",
-          "AccountId"
-        ]
-      },
-      "IndexViewModel": {
-        "type": "object"
+        }
       }
     },
     "securitySchemes": {
-      "PolicyNames.HasEmployerTransactorOwnerAccount": {
-        "type": "apiKey",
-        "description": "Policy enforcing Employer Transactor Owner Account access",
-        "name": "Authorization",
-        "in": "header"
+      "HasEmployerTransactorOwnerAccount": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

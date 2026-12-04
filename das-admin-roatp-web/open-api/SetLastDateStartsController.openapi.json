@@ -1,22 +1,19 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Set Last Date of Starts API",
+    "title": "Set Last Start Date API",
     "version": "1.0.0"
   },
   "paths": {
     "/restricted-courses/{larsCode}/providers/{ukprn}/set-last-start-date": {
       "get": {
-        "tags": [
-          "SetLastDateStarts"
-        ],
-        "summary": "Get the last date of starts for a course provider",
+        "summary": "Get the last start date for a restricted course provider",
+        "operationId": "GetSetLastStartDate",
         "parameters": [
           {
             "name": "larsCode",
             "in": "path",
             "required": true,
-            "description": "The LARS code of the course",
             "schema": {
               "type": "string"
             }
@@ -25,33 +22,35 @@
             "name": "ukprn",
             "in": "path",
             "required": true,
-            "description": "UKPRN of the provider",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "The view of the last start date page is shown"
+            "description": "Successful response"
           },
           "404": {
-            "description": "The course or provider was not found"
+            "description": "Course details or provider not found"
           }
-        }
+        },
+        "security": [
+          {
+            "roleBasedAuth": [
+              "RoatpAdminTeam"
+            ]
+          }
+        ]
       },
       "post": {
-        "tags": [
-          "SetLastDateStarts"
-        ],
-        "summary": "Set the last date of starts for a course provider",
+        "summary": "Set the last start date for a restricted course provider",
+        "operationId": "SetLastStartDate",
         "parameters": [
           {
             "name": "larsCode",
             "in": "path",
             "required": true,
-            "description": "The LARS code of the course",
             "schema": {
               "type": "string"
             }
@@ -60,17 +59,15 @@
             "name": "ukprn",
             "in": "path",
             "required": true,
-            "description": "UKPRN of the provider",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/SetLastDateStartsSubmitModel"
               }
@@ -79,15 +76,30 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to the restricted course details page upon successful update"
-          },
-          "400": {
-            "description": "Validation errors or invalid input data"
+            "description": "Redirected to Restricted Course Details page"
           },
           "404": {
-            "description": "The session, course, or provider was not found"
+            "description": "Session not found"
+          },
+          "400": {
+            "description": "Validation errors occurred",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "roleBasedAuth": [
+              "RoatpAdminTeam"
+            ]
+          }
+        ]
       }
     }
   },
@@ -99,31 +111,37 @@
           "Day": {
             "type": "string",
             "nullable": true,
-            "description": "Day component of the date"
+            "description": "Day of the last start date"
           },
           "Month": {
             "type": "string",
             "nullable": true,
-            "description": "Month component of the date"
+            "description": "Month of the last start date"
           },
           "Year": {
             "type": "string",
             "nullable": true,
-            "description": "Year component of the date"
+            "description": "Year of the last start date"
           },
           "LarsCode": {
             "type": "string",
             "nullable": true,
-            "description": "The LARS code of the course"
+            "description": "LARS code of the course"
           },
           "CourseLastDateStarts": {
             "type": "string",
-            "format": "date",
+            "format": "date-time",
             "nullable": true,
-            "description": "The last start date of the course"
+            "description": "Last allowed course start date"
           }
-        },
-        "required": []
+        }
+      }
+    },
+    "securitySchemes": {
+      "roleBasedAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization required with role 'RoatpAdminTeam'"
       }
     }
   }

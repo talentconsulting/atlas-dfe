@@ -2,13 +2,14 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Employer Finance API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing employer finance account transactions."
   },
   "paths": {
     "/api/accounts/{hashedAccountId}/transactions": {
       "get": {
         "operationId": "GetTransactionSummary",
-        "summary": "Get a summary of transactions for an account.",
+        "summary": "Get transaction summary for an account",
         "parameters": [
           {
             "name": "hashedAccountId",
@@ -37,20 +38,23 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response with transaction summary.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransactionSummary"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TransactionSummary"
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Bad request due to missing or invalid query parameters."
+            "description": "Bad Request"
           },
           "404": {
-            "description": "Transaction summary not found."
+            "description": "Not Found"
           }
         },
         "security": [
@@ -63,7 +67,7 @@
     "/api/accounts/{hashedAccountId}/transactions/{year}/{month}": {
       "get": {
         "operationId": "GetTransactions",
-        "summary": "Get transaction lines for a specific year and month.",
+        "summary": "Get transactions for a specific month and year",
         "parameters": [
           {
             "name": "hashedAccountId",
@@ -92,7 +96,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response with transaction details.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -102,7 +106,7 @@
             }
           },
           "404": {
-            "description": "Transactions not found for the given year and month."
+            "description": "Not Found"
           }
         },
         "security": [
@@ -115,7 +119,7 @@
     "/api/accounts/{hashedAccountId}/transactions/query": {
       "get": {
         "operationId": "QueryAccountTransactions",
-        "summary": "Query transactions within a date range.",
+        "summary": "Query account transactions within a date range",
         "parameters": [
           {
             "name": "hashedAccountId",
@@ -146,7 +150,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response with transactions within the date range.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -156,10 +160,10 @@
             }
           },
           "400": {
-            "description": "Bad request due to missing or invalid query parameters."
+            "description": "Bad Request"
           },
           "404": {
-            "description": "Transactions not found for the provided date range."
+            "description": "Not Found"
           }
         },
         "security": [
@@ -173,21 +177,17 @@
   "components": {
     "schemas": {
       "TransactionSummary": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "year": {
-              "type": "integer"
-            },
-            "month": {
-              "type": "integer"
-            },
-            "href": {
-              "type": "string"
-            }
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer"
           },
-          "additionalProperties": false
+          "month": {
+            "type": "integer"
+          },
+          "href": {
+            "type": "string"
+          }
         }
       },
       "Transactions": {
@@ -204,23 +204,31 @@
           },
           "previousMonthUri": {
             "type": "string"
+          },
+          "transactionItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
           }
-        },
-        "additionalProperties": false
+        }
       }
     },
     "securitySchemes": {
       "ApiRoles_ReadAllEmployerAccountBalances": {
-        "type": "oauth2",
-        "description": "Authorization required using the ReadAllEmployerAccountBalances policy.",
-        "flows": {
-          "implicit": {
-            "authorizationUrl": "https://example.com/oauth/authorize",
-            "scopes": {
-              "ReadAllEmployerAccountBalances": "Access employer account balances."
-            }
-          }
-        }
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

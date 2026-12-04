@@ -1,19 +1,22 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Finance API",
-    "version": "1.0.0"
+    "title": "EmployerFinance API",
+    "version": "1.0.0",
+    "description": "API for Employer Finance Payment Metadata."
   },
   "paths": {
     "/api/payments/{paymentId}/metadata/staging": {
       "put": {
         "summary": "Update Payment Metadata Staging",
-        "description": "Updates payment metadata and stores it in staging.",
+        "description": "Updates the metadata associated with a payment in the staging system.",
+        "operationId": "updatePaymentMetaDataStaging",
         "parameters": [
           {
             "name": "paymentId",
             "in": "path",
             "required": true,
+            "description": "The unique identifier of the payment.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -32,7 +35,7 @@
         },
         "responses": {
           "200": {
-            "description": "Payment metadata updated successfully.",
+            "description": "Payment metadata successfully updated.",
             "content": {
               "application/json": {
                 "schema": {
@@ -40,12 +43,12 @@
                   "properties": {
                     "upserted": {
                       "type": "boolean",
-                      "description": "Indicates if the metadata was created or updated."
+                      "description": "Indicates whether a new record was created or an existing record was updated."
                     },
                     "metadataId": {
                       "type": "string",
                       "format": "uuid",
-                      "description": "The ID of the metadata record."
+                      "description": "The ID of the updated metadata record."
                     }
                   }
                 }
@@ -53,28 +56,29 @@
             }
           },
           "400": {
-            "description": "Bad Request - Invalid input.",
+            "description": "Bad request due to validation errors or missing request body.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
                     "type": "string"
-                  }
+                  },
+                  "description": "List of validation error messages."
                 }
               }
             }
           },
           "404": {
-            "description": "Not Found - Payment not found."
+            "description": "Payment not found."
           },
           "500": {
-            "description": "Internal Server Error - Could not update Payment Metadata Staging."
+            "description": "Internal server error occurred during the update process."
           }
         },
         "security": [
           {
-            "OAuth2": []
+            "BearerAuth": []
           }
         ]
       }
@@ -173,15 +177,9 @@
       }
     },
     "securitySchemes": {
-      "OAuth2": {
-        "type": "oauth2",
-        "flows": {
-          "authorizationCode": {
-            "authorizationUrl": "https://example.com/oauth/authorize",
-            "tokenUrl": "https://example.com/oauth/token",
-            "scopes": {}
-          }
-        }
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

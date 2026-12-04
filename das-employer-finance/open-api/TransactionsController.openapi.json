@@ -8,11 +8,7 @@
     "/api/transaction-lines/staging": {
       "post": {
         "operationId": "BulkTransactionLineStagingIngest",
-        "summary": "Bulk Transaction Line Staging Ingest",
-        "description": "Ingest transaction lines for staging.",
-        "tags": [
-          "Transactions"
-        ],
+        "summary": "Ingest bulk transaction lines for staging.",
         "requestBody": {
           "required": true,
           "content": {
@@ -24,8 +20,29 @@
           }
         },
         "responses": {
+          "201": {
+            "description": "Transaction lines successfully ingested.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "IsSuccess": {
+                      "type": "boolean"
+                    },
+                    "Message": {
+                      "type": "string"
+                    },
+                    "insertedCount": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "400": {
-            "description": "Bad Request",
+            "description": "Invalid request. TransactionLines payload is required or validation errors occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44,55 +61,12 @@
                       }
                     }
                   }
-                },
-                "examples": {
-                  "Validation Error": {
-                    "value": {
-                      "IsSuccess": false,
-                      "Message": "Validation errors occurred.",
-                      "validationErrors": [
-                        "Example error 1",
-                        "Example error 2"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "IsSuccess": {
-                      "type": "boolean"
-                    },
-                    "Message": {
-                      "type": "string"
-                    },
-                    "insertedCount": {
-                      "type": "integer",
-                      "format": "int64"
-                    }
-                  }
-                },
-                "examples": {
-                  "Success": {
-                    "value": {
-                      "IsSuccess": true,
-                      "Message": "Transaction lines inserted successfully.",
-                      "insertedCount": 100
-                    }
-                  }
                 }
               }
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Server error occurred while processing the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -103,14 +77,6 @@
                     },
                     "Message": {
                       "type": "string"
-                    }
-                  }
-                },
-                "examples": {
-                  "Failure": {
-                    "value": {
-                      "IsSuccess": false,
-                      "Message": "An unexpected error occurred."
                     }
                   }
                 }
@@ -118,6 +84,42 @@
             }
           }
         }
+      }
+    },
+    "/api/transaction-lines/{accountId}/latest-transaction-type-ids": {
+      "get": {
+        "operationId": "GetLatestTransactionTypeTransactionIdsForAccount",
+        "summary": "Retrieve latest transaction IDs for specific account by transaction type.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with latest transaction IDs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestTransactionTypeTransactionIdsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiRolesAuthorization": [
+              "ReadAllEmployerAccountBalances"
+            ]
+          }
+        ]
       }
     }
   },
@@ -228,6 +230,39 @@
           "SfaCoInvestmentAmount",
           "EmployerCoInvestmentAmount"
         ]
+      },
+      "LatestTransactionTypeTransactionIdsResponse": {
+        "type": "object",
+        "properties": {
+          "LatestDeclarationId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "LatestPaymentId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "LatestExpiryId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiRolesAuthorization": {
+        "type": "oauth2",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://example.com/oauth/authorize",
+            "scopes": {
+              "ReadAllEmployerAccountBalances": "Access to read employer account balances."
+            }
+          }
+        }
       }
     }
   }

@@ -2,12 +2,16 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Enter Location Manually API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing manual entry of location details in the Employer project."
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/{VacancyId}/enter-location": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/enter-location": {
       "get": {
-        "operationId": "EnterLocationManually_Get",
+        "tags": [
+          "EnterLocationManually"
+        ],
+        "operationId": "enterLocationManually_Get",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -46,18 +50,21 @@
         ],
         "responses": {
           "200": {
-            "description": "Render the view with location form",
+            "description": "Successfully retrieved manual entry location view.",
             "content": {
-              "application/json": {}
+              "text/html": {}
             }
           },
           "400": {
-            "description": "Invalid model state or parameters"
+            "description": "Invalid data provided."
           }
         }
       },
       "post": {
-        "operationId": "EnterLocationManually_Post",
+        "tags": [
+          "EnterLocationManually"
+        ],
+        "operationId": "enterLocationManually_Post",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -88,11 +95,11 @@
           }
         },
         "responses": {
-          "302": {
-            "description": "Redirect to appropriate route for location handling"
+          "303": {
+            "description": "Redirect to next location route."
           },
           "400": {
-            "description": "Validation errors or invalid postcode"
+            "description": "Validation errors in the submitted data."
           }
         }
       }
@@ -100,51 +107,56 @@
   },
   "components": {
     "schemas": {
-      "AddLocationJourneyModel": {
-        "type": "object",
-        "properties": {
-          "Origin": {
-            "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
-          },
-          "Wizard": {
-            "type": "boolean"
-          },
-          "EmployerAccountId": {
-            "type": "string"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "EnterLocationManuallyEditModel": {
-        "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/AddLocationJourneyModel"
-          }
-        ],
-        "properties": {
-          "AddressLine1": {
-            "type": "string"
-          },
-          "AddressLine2": {
-            "type": "string"
-          },
-          "City": {
-            "type": "string"
-          },
-          "Postcode": {
-            "type": "string"
-          }
-        }
-      },
       "MultipleLocationsJourneyOrigin": {
         "type": "string",
         "enum": [
           "One",
           "Many"
+        ],
+        "description": "Defines the origin of the multiple locations journey."
+      },
+      "EnterLocationManuallyEditModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "ID of the employer account."
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the vacancy."
+          },
+          "Origin": {
+            "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin",
+            "description": "Origin of the journey."
+          },
+          "Wizard": {
+            "type": "boolean",
+            "default": true,
+            "description": "Indicates if the wizard is enabled."
+          },
+          "AddressLine1": {
+            "type": "string",
+            "description": "First line of the address."
+          },
+          "AddressLine2": {
+            "type": "string",
+            "description": "Second line of the address."
+          },
+          "City": {
+            "type": "string",
+            "description": "City name."
+          },
+          "Postcode": {
+            "type": "string",
+            "description": "Postal code."
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId",
+          "Postcode"
         ]
       }
     }

@@ -1,13 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Find Apprenticeship API",
+    "title": "Users API",
     "version": "1.0.0"
   },
   "paths": {
-    "/api/Users/{userReference}/SavedSearches": {
+    "/api/users/{userReference}/SavedSearches": {
       "get": {
         "operationId": "GetSavedSearchesByUserReference",
+        "summary": "Get saved searches for a user",
         "parameters": [
           {
             "name": "userReference",
@@ -21,7 +22,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful response with saved searches",
             "content": {
               "application/json": {
                 "schema": {
@@ -37,6 +38,7 @@
       },
       "delete": {
         "operationId": "DeleteSavedSearches",
+        "summary": "Delete all saved searches for a user",
         "parameters": [
           {
             "name": "userReference",
@@ -58,40 +60,10 @@
         }
       }
     },
-    "/api/Users/{userReference}/SavedSearches/count": {
-      "get": {
-        "operationId": "GetSavedSearchCount",
-        "parameters": [
-          {
-            "name": "userReference",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetSavedSearchCountResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error"
-          }
-        }
-      }
-    },
-    "/api/Users/{userReference}/SavedSearches/{id}": {
+    "/api/users/{userReference}/SavedSearches/{id}": {
       "get": {
         "operationId": "GetUserSavedSearch",
+        "summary": "Get a specific saved search",
         "parameters": [
           {
             "name": "userReference",
@@ -114,7 +86,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful response with saved search details",
             "content": {
               "application/json": {
                 "schema": {
@@ -124,7 +96,7 @@
             }
           },
           "404": {
-            "description": "Not found"
+            "description": "Saved search not found"
           },
           "500": {
             "description": "Internal server error"
@@ -132,7 +104,8 @@
         }
       },
       "put": {
-        "operationId": "UpsertSavedSearch",
+        "operationId": "UpsertSaveSearch",
+        "summary": "Save or update a saved search",
         "parameters": [
           {
             "name": "userReference",
@@ -165,7 +138,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Saved search successfully updated",
             "content": {
               "application/json": {
                 "schema": {
@@ -175,7 +148,7 @@
             }
           },
           "400": {
-            "description": "Bad request"
+            "description": "Invalid request"
           },
           "500": {
             "description": "Internal server error"
@@ -184,6 +157,7 @@
       },
       "delete": {
         "operationId": "DeleteUserSavedSearch",
+        "summary": "Delete a specific saved search",
         "parameters": [
           {
             "name": "userReference",
@@ -213,10 +187,73 @@
           }
         }
       }
+    },
+    "/api/users/{userReference}/SavedSearches/count": {
+      "get": {
+        "operationId": "GetSavedSearchCount",
+        "summary": "Get count of saved searches for a user",
+        "parameters": [
+          {
+            "name": "userReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with count of saved searches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSavedSearchCountResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "GetSavedSearchesResponse": {
+        "type": "object",
+        "properties": {
+          "SavedSearches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedSearchDto"
+            }
+          },
+          "TotalCount": {
+            "type": "integer"
+          },
+          "PageIndex": {
+            "type": "integer"
+          },
+          "PageSize": {
+            "type": "integer"
+          },
+          "TotalPages": {
+            "type": "integer"
+          }
+        }
+      },
+      "GetSavedSearchResponse": {
+        "type": "object",
+        "properties": {
+          "SavedSearch": {
+            "$ref": "#/components/schemas/SavedSearchDto"
+          }
+        }
+      },
       "SavedSearchDto": {
         "type": "object",
         "properties": {
@@ -307,37 +344,6 @@
           }
         }
       },
-      "GetSavedSearchResponse": {
-        "type": "object",
-        "properties": {
-          "SavedSearch": {
-            "$ref": "#/components/schemas/SavedSearchDto"
-          }
-        }
-      },
-      "GetSavedSearchesResponse": {
-        "type": "object",
-        "properties": {
-          "SavedSearches": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SavedSearchDto"
-            }
-          },
-          "TotalCount": {
-            "type": "integer"
-          },
-          "PageIndex": {
-            "type": "integer"
-          },
-          "PageSize": {
-            "type": "integer"
-          },
-          "TotalPages": {
-            "type": "integer"
-          }
-        }
-      },
       "SaveSearchRequest": {
         "type": "object",
         "properties": {
@@ -345,7 +351,63 @@
             "type": "string"
           },
           "SearchParameters": {
-            "$ref": "#/components/schemas/SearchParametersDto"
+            "$ref": "#/components/schemas/SearchParameters"
+          }
+        }
+      },
+      "SearchParameters": {
+        "type": "object",
+        "properties": {
+          "SearchTerm": {
+            "type": "string",
+            "nullable": true
+          },
+          "SelectedRouteIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "nullable": true
+          },
+          "Distance": {
+            "type": "integer",
+            "nullable": true
+          },
+          "DisabilityConfident": {
+            "type": "boolean"
+          },
+          "ExcludeNational": {
+            "type": "boolean"
+          },
+          "SelectedLevelIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "nullable": true
+          },
+          "Location": {
+            "type": "string",
+            "nullable": true
+          },
+          "Latitude": {
+            "type": "string",
+            "nullable": true
+          },
+          "Longitude": {
+            "type": "string",
+            "nullable": true
+          },
+          "SelectedApprenticeshipTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Standard",
+                "Foundation"
+              ]
+            },
+            "nullable": true
           }
         }
       },

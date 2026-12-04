@@ -1,14 +1,15 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Provider Commitments Learner Controller",
-    "version": "1.0.0"
+    "title": "Provider Commitments API",
+    "version": "1.0.0",
+    "description": "API for managing provider commitments and learner records."
   },
   "paths": {
     "/{providerId}/unapproved/add/learners/select": {
       "get": {
-        "summary": "Select a learner record",
         "operationId": "SelectLearnerRecord",
+        "summary": "Select a learner record for a provider",
         "parameters": [
           {
             "name": "providerId",
@@ -19,15 +20,9 @@
             }
           },
           {
-            "name": "EmployerAccountLegalEntityPublicHashedId",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "CacheKey",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -36,21 +31,24 @@
           {
             "name": "ReservationId",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "string",
               "format": "uuid"
             }
           },
           {
-            "name": "AccountLegalEntityId",
+            "name": "EmployerAccountLegalEntityPublicHashedId",
             "in": "query",
+            "required": false,
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
             "name": "SearchTerm",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -58,6 +56,7 @@
           {
             "name": "SortField",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -65,6 +64,7 @@
           {
             "name": "ReverseSort",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "boolean"
             }
@@ -72,6 +72,7 @@
           {
             "name": "Page",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -80,6 +81,7 @@
           {
             "name": "CohortReference",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -87,6 +89,7 @@
           {
             "name": "CohortId",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer"
             }
@@ -94,6 +97,7 @@
           {
             "name": "StartMonth",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer"
             }
@@ -101,6 +105,7 @@
           {
             "name": "StartYear",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 2023
@@ -109,6 +114,7 @@
           {
             "name": "CourseCode",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -116,14 +122,23 @@
           {
             "name": "LearningType",
             "in": "query",
+            "required": false,
             "schema": {
               "$ref": "#/components/schemas/LearningType"
+            }
+          },
+          {
+            "name": "OnlyShowLearnersLinkedToEmployer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -132,13 +147,18 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/{providerId}/unapproved/add/learners/select-multiple": {
       "get": {
-        "summary": "Select multiple learner records",
         "operationId": "SelectMultipleLearnerRecords",
+        "summary": "Select multiple learner records for a provider",
         "parameters": [
           {
             "name": "providerId",
@@ -151,6 +171,7 @@
           {
             "name": "CacheKey",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -159,6 +180,7 @@
           {
             "name": "Page",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
@@ -167,7 +189,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -176,23 +198,18 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       },
       "post": {
-        "summary": "Submit selection of multiple learner records",
-        "operationId": "SubmitSelectMultipleLearnerRecords",
-        "parameters": [
-          {
-            "name": "providerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
+        "operationId": "SelectMultipleLearnerRecordsPost",
+        "summary": "Post selected multiple learner records",
         "requestBody": {
-          "description": "Submit selection",
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -203,50 +220,130 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to cohort details"
+            "description": "Redirect on success"
           }
-        }
-      }
-    },
-    "/{providerId}/unapproved/add/learners/select-multiple-validation-errors": {
-      "get": {
-        "summary": "Get validation errors for multiple learner records",
-        "operationId": "GetSelectMultipleLearnerRecordsValidationErrors",
-        "parameters": [
+        },
+        "security": [
           {
-            "name": "providerId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "CacheKey",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
+            "BearerAuth": []
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelectMultipleLearnerRecordsValidationErrorsViewModel"
-                }
-              }
-            }
-          }
-        }
+        ]
       }
     }
   },
   "components": {
     "schemas": {
+      "AddAnotherLearnerSelectedRequest": {
+        "type": "object",
+        "properties": {
+          "ProviderId": {
+            "type": "integer"
+          },
+          "CacheKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "LearnerDataId": {
+            "type": "integer"
+          },
+          "CohortReference": {
+            "type": "string"
+          },
+          "CohortId": {
+            "type": "integer"
+          }
+        }
+      },
+      "SelectLearnerRecordRequest": {
+        "type": "object",
+        "properties": {
+          "ProviderId": {
+            "type": "integer"
+          },
+          "EmployerAccountLegalEntityPublicHashedId": {
+            "type": "string"
+          },
+          "CacheKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ReservationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "AccountLegalEntityId": {
+            "type": "integer"
+          },
+          "SearchTerm": {
+            "type": "string"
+          },
+          "SortField": {
+            "type": "string"
+          },
+          "ReverseSort": {
+            "type": "boolean"
+          },
+          "Page": {
+            "type": "integer",
+            "default": 1
+          },
+          "CohortReference": {
+            "type": "string"
+          },
+          "CohortId": {
+            "type": "integer"
+          },
+          "StartMonth": {
+            "type": "integer"
+          },
+          "StartYear": {
+            "type": "integer",
+            "default": 2023
+          },
+          "CourseCode": {
+            "type": "string"
+          },
+          "LearningType": {
+            "$ref": "#/components/schemas/LearningType"
+          },
+          "OnlyShowLearnersLinkedToEmployer": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SelectMultipleLearnerRecordsPostRequest": {
+        "type": "object",
+        "properties": {
+          "CacheKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProviderId": {
+            "type": "integer"
+          }
+        }
+      },
+      "SelectMultipleLearnerRecordsViewModel": {
+        "type": "object",
+        "properties": {
+          "ProviderId": {
+            "type": "integer"
+          },
+          "CacheKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Page": {
+            "type": "integer"
+          },
+          "Learners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearnerSummary"
+            }
+          }
+        }
+      },
       "SelectLearnerRecordViewModel": {
         "type": "object",
         "properties": {
@@ -256,20 +353,15 @@
           "EmployerAccountName": {
             "type": "string"
           },
-          "EmployerAccountLegalEntityPublicHashedId": {
-            "type": "string"
-          },
-          "AccountLegalEntityId": {
-            "type": "integer"
-          },
-          "CohortReference": {
-            "type": "string"
-          },
           "Learners": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LearnerSummary"
             }
+          },
+          "LastIlrSubmittedOn": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -300,29 +392,6 @@
           }
         }
       },
-      "SelectMultipleLearnerRecordsViewModel": {
-        "type": "object",
-        "properties": {
-          "ProviderId": {
-            "type": "integer"
-          },
-          "Page": {
-            "type": "integer"
-          }
-        }
-      },
-      "SelectMultipleLearnerRecordsPostRequest": {
-        "type": "object",
-        "properties": {
-          "CacheKey": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "ProviderId": {
-            "type": "integer"
-          }
-        }
-      },
       "LearningType": {
         "type": "string",
         "enum": [
@@ -330,18 +399,12 @@
           "FoundationApprenticeship",
           "ApprenticeshipUnit"
         ]
-      },
-      "SelectMultipleLearnerRecordsValidationErrorsViewModel": {
-        "type": "object",
-        "properties": {
-          "ProviderId": {
-            "type": "integer"
-          },
-          "CacheKey": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

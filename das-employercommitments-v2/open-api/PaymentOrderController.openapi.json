@@ -1,18 +1,24 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "PaymentOrderController API",
-    "version": "1.0.0"
+    "title": "Payment Order API",
+    "version": "1.0.0",
+    "description": "API for managing payment order operations within employer commitments."
   },
   "paths": {
     "/accounts/{accountHashedId}/apprentices/manage/paymentorder": {
       "get": {
-        "operationId": "getProviderPaymentOrder",
+        "tags": [
+          "PaymentOrder"
+        ],
+        "operationId": "GetProviderPaymentOrder",
+        "summary": "Retrieve a view representing the provider payment order.",
         "parameters": [
           {
             "name": "accountHashedId",
             "in": "path",
             "required": true,
+            "description": "The hashed ID of the account.",
             "schema": {
               "type": "string"
             }
@@ -20,7 +26,8 @@
           {
             "name": "AccountId",
             "in": "query",
-            "required": true,
+            "required": false,
+            "description": "The numeric ID of the account.",
             "schema": {
               "type": "integer",
               "format": "int64"
@@ -29,26 +36,37 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Successfully retrieved the provider payment order view.",
             "content": {
               "text/html": {}
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HasEmployerTransactorOwnerAccount": []
+          }
+        ]
       },
       "post": {
-        "operationId": "postProviderPaymentOrder",
+        "tags": [
+          "PaymentOrder"
+        ],
+        "operationId": "PostProviderPaymentOrder",
+        "summary": "Submit and update the provider payment order.",
         "parameters": [
           {
             "name": "accountHashedId",
             "in": "path",
             "required": true,
+            "description": "The hashed ID of the account.",
             "schema": {
               "type": "string"
             }
           }
         ],
         "requestBody": {
+          "description": "The provider payment order data to submit.",
           "required": true,
           "content": {
             "application/json": {
@@ -60,21 +78,14 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect on successful update",
-            "headers": {
-              "Location": {
-                "description": "URL of the redirect target",
-                "schema": {
-                  "type": "string",
-                  "format": "uri"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Server error"
+            "description": "Redirect to another page indicating successful update or an error occurred."
           }
-        }
+        },
+        "security": [
+          {
+            "HasEmployerTransactorOwnerAccount": []
+          }
+        ]
       }
     }
   },
@@ -84,65 +95,75 @@
         "type": "object",
         "properties": {
           "AccountHashedId": {
-            "type": "string"
+            "type": "string",
+            "description": "The hashed ID of the account."
           },
           "AccountId": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "The numeric ID of the account."
           }
-        },
-        "required": [
-          "AccountHashedId",
-          "AccountId"
-        ]
+        }
       },
       "PaymentOrderViewModel": {
         "type": "object",
         "properties": {
           "AccountHashedId": {
-            "type": "string"
+            "type": "string",
+            "description": "The hashed ID of the account."
           },
           "AccountId": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "The numeric ID of the account."
           },
           "PaymentOrderItems": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PaymentOrderItem"
-            }
+            },
+            "description": "The list of payment order items."
           },
           "ProviderPaymentOrder": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "An array representing the provider payment order priorities."
           }
-        },
-        "required": [
-          "AccountHashedId",
-          "AccountId"
-        ]
+        }
       },
       "PaymentOrderItem": {
         "type": "object",
         "properties": {
           "ProviderName": {
-            "type": "string"
+            "type": "string",
+            "description": "The name of the provider."
           },
           "ProviderId": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "The ID of the provider."
           },
           "Priority": {
-            "type": "integer"
+            "type": "integer",
+            "description": "The priority of the provider."
           }
-        },
-        "required": [
-          "ProviderName",
-          "ProviderId",
-          "Priority"
-        ]
+        }
+      }
+    },
+    "securitySchemes": {
+      "HasEmployerTransactorOwnerAccount": {
+        "type": "oauth2",
+        "description": "Authorization scheme for users with Employer Transactor Owner account access.",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://example.com/oauth/authorize",
+            "scopes": {
+              "HasEmployerTransactorOwnerAccount": "Access to perform employer transactions."
+            }
+          }
+        }
       }
     }
   }

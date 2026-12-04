@@ -1,14 +1,15 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Expired Levy API",
-    "version": "1.0.0"
+    "title": "Employer Finance API",
+    "version": "1.0.0",
+    "description": "API for managing expired levy funds in the Employer Finance application."
   },
   "paths": {
     "/api/expired-levy/{accountId}": {
       "get": {
-        "summary": "Get expired levy funds for an account",
-        "operationId": "GetExpiredFunds",
+        "summary": "Retrieve expired levy funds for an account",
+        "operationId": "getExpiredFunds",
         "parameters": [
           {
             "name": "accountId",
@@ -18,12 +19,12 @@
               "type": "integer",
               "format": "int64"
             },
-            "description": "The account ID to retrieve expired levy funds for."
+            "description": "The ID of the employer account."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response containing expired levy funds.",
+            "description": "The details of expired levy funds.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35,9 +36,7 @@
         },
         "security": [
           {
-            "ApiRoles": [
-              "ReadAllEmployerAccountBalances"
-            ]
+            "ApiRoles.ReadAllEmployerAccountBalances": []
           }
         ]
       }
@@ -53,42 +52,45 @@
             "items": {
               "$ref": "#/components/schemas/CalendarPeriodAmount"
             },
-            "description": "Expired funds with the 24-month expiry."
+            "description": "Expired funds with a 24-month expiry period."
           },
           "ShortTerm": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CalendarPeriodAmount"
             },
-            "description": "Expired funds with the 12-month expiry."
+            "description": "Expired funds with a 12-month expiry period."
           }
-        }
+        },
+        "description": "Response containing details of expired levy funds."
       },
       "CalendarPeriodAmount": {
         "type": "object",
         "properties": {
           "Year": {
             "type": "integer",
+            "format": "int32",
             "description": "The year of the calendar period."
           },
           "Month": {
             "type": "integer",
+            "format": "int32",
             "description": "The month of the calendar period."
           },
           "Amount": {
             "type": "number",
             "format": "decimal",
-            "description": "The amount for the calendar period."
+            "description": "The amount of expired funds for the specified period."
           }
-        }
+        },
+        "description": "Details of funds expiring in a specific calendar period."
       }
     },
     "securitySchemes": {
-      "ApiRoles": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "Authorization",
-        "description": "Roles used for fine-grained API access control. Example: 'ReadAllEmployerAccountBalances'."
+      "ApiRoles.ReadAllEmployerAccountBalances": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization based on the `ReadAllEmployerAccountBalances` policy."
       }
     }
   }

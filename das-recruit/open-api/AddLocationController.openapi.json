@@ -1,15 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Web API",
-    "version": "1.0.0",
-    "description": "API for managing employer vacancies and locations."
+    "title": "Add Location API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/{VacancyId}/add-location": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/add-location": {
       "get": {
-        "operationId": "AddLocation_Get",
-        "summary": "Retrieve the 'Add Location' page for a vacancy.",
+        "operationId": "GetAddLocation",
+        "summary": "Get Add Location View",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -17,8 +16,7 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "Employer account identifier."
+            }
           },
           {
             "name": "VacancyId",
@@ -27,8 +25,7 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "Vacancy identifier."
+            }
           },
           {
             "name": "Origin",
@@ -36,8 +33,7 @@
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
-            },
-            "description": "Origin of the journey, e.g., One or Many."
+            }
           },
           {
             "name": "Wizard",
@@ -46,26 +42,18 @@
             "schema": {
               "type": "boolean",
               "default": true
-            },
-            "description": "Indicates whether wizard mode is enabled."
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved the 'Add Location' page.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AddLocationViewModel"
-                }
-              }
-            }
+            "description": "Success"
           }
         }
       },
       "post": {
-        "operationId": "AddLocation_Post",
-        "summary": "Submit a location to be added to a vacancy.",
+        "operationId": "PostAddLocation",
+        "summary": "Submit Add Location Form",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -73,8 +61,7 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "Employer account identifier."
+            }
           },
           {
             "name": "VacancyId",
@@ -83,8 +70,7 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "Vacancy identifier."
+            }
           }
         ],
         "requestBody": {
@@ -98,11 +84,8 @@
           }
         },
         "responses": {
-          "302": {
-            "description": "Successfully added the location. Redirected to the 'Select an Address' page."
-          },
-          "400": {
-            "description": "Validation errors occurred."
+          "200": {
+            "description": "Success"
           }
         }
       }
@@ -110,16 +93,36 @@
   },
   "components": {
     "schemas": {
-      "AddLocationJourneyModel": {
+      "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "Origin": {
-            "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
+          "EmployerAccountId": {
+            "type": "string"
           },
-          "Wizard": {
-            "type": "boolean"
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
+      },
+      "AddLocationJourneyModel": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Origin": {
+                "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
+              },
+              "Wizard": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        ]
       },
       "AddLocationEditModel": {
         "allOf": [
@@ -130,37 +133,11 @@
             "type": "object",
             "properties": {
               "Postcode": {
-                "type": "string",
-                "nullable": false
+                "type": "string"
               }
             }
           }
         ]
-      },
-      "AddLocationViewModel": {
-        "type": "object",
-        "properties": {
-          "ApprenticeshipTitle": {
-            "type": "string"
-          },
-          "EmployerAccountId": {
-            "type": "string"
-          },
-          "Origin": {
-            "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
-          },
-          "PageInfo": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "Postcode": {
-            "type": "string"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
       },
       "MultipleLocationsJourneyOrigin": {
         "type": "string",
@@ -168,6 +145,89 @@
           "One",
           "Many"
         ]
+      },
+      "PostcodeData": {
+        "type": "object",
+        "properties": {
+          "Postcode": {
+            "type": "string"
+          },
+          "Country": {
+            "type": "string"
+          },
+          "Latitude": {
+            "type": "number",
+            "format": "float"
+          },
+          "Longitude": {
+            "type": "number",
+            "format": "float"
+          }
+        }
+      },
+      "GetAddressesListResponse": {
+        "type": "object",
+        "properties": {
+          "Addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetAddressesListItem"
+            }
+          }
+        }
+      },
+      "GetAddressesListItem": {
+        "type": "object",
+        "properties": {
+          "Uprn": {
+            "type": "string"
+          },
+          "House": {
+            "type": "string"
+          },
+          "Street": {
+            "type": "string"
+          },
+          "Locality": {
+            "type": "string"
+          },
+          "PostTown": {
+            "type": "string"
+          },
+          "County": {
+            "type": "string"
+          },
+          "Postcode": {
+            "type": "string"
+          },
+          "Country": {
+            "type": "string"
+          },
+          "Longitude": {
+            "type": "number",
+            "format": "float"
+          },
+          "Latitude": {
+            "type": "number",
+            "format": "float"
+          },
+          "Match": {
+            "type": "number",
+            "format": "float"
+          },
+          "Thoroughfare": {
+            "type": "string"
+          },
+          "AddressLine1": {
+            "type": "string"
+          },
+          "AddressLine2": {
+            "type": "string"
+          },
+          "AddressLine3": {
+            "type": "string"
+          }
+        }
       }
     }
   }

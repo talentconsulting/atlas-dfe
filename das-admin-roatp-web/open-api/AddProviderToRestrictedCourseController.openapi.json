@@ -1,14 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Add Provider to Restricted Course API",
+    "title": "Restricted Courses API",
     "version": "1.0.0"
   },
   "paths": {
     "/restricted-courses/{larsCode}/providers/add": {
       "get": {
-        "operationId": "GetAddProviderToRestrictedCourseIndex",
-        "summary": "Displays the form for adding a provider to a restricted course.",
+        "summary": "Display add provider to restricted course page.",
         "parameters": [
           {
             "name": "larsCode",
@@ -17,28 +16,27 @@
             "schema": {
               "type": "string"
             },
-            "description": "The course identifier."
+            "description": "The LARS code for the restricted course."
           }
         ],
         "responses": {
           "200": {
-            "description": "The form to add a provider is displayed.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
+            "description": "Page rendered successfully."
           },
           "404": {
-            "description": "Course not found or not restricted."
+            "description": "Restricted course or provider not found."
           }
-        }
+        },
+        "security": [
+          {
+            "roles": [
+              "RoatpAdminTeam"
+            ]
+          }
+        ]
       },
       "post": {
-        "operationId": "PostAddProviderToRestrictedCourseIndex",
-        "summary": "Processes the submission to add a provider to a restricted course.",
+        "summary": "Submit add provider to restricted course.",
         "parameters": [
           {
             "name": "larsCode",
@@ -47,13 +45,13 @@
             "schema": {
               "type": "string"
             },
-            "description": "The course identifier."
+            "description": "The LARS code for the restricted course."
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/x-www-form-urlencoded": {
+            "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AddProviderToRestrictedCourseSubmitModel"
               }
@@ -62,22 +60,22 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to a confirmation page for adding the provider to the restricted course."
+            "description": "Redirected to confirm add provider page."
           },
           "404": {
-            "description": "Course or provider not found."
+            "description": "Restricted course or provider not found."
           },
           "400": {
-            "description": "Validation errors occurred.",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
+            "description": "Validation errors occurred."
           }
-        }
+        },
+        "security": [
+          {
+            "roles": [
+              "RoatpAdminTeam"
+            ]
+          }
+        ]
       }
     }
   },
@@ -89,10 +87,18 @@
           "SelectedUkprn": {
             "type": "string",
             "nullable": true,
-            "description": "The UKPRN (UK Provider Reference Number) of the provider to be added."
+            "description": "The UKPRN of the provider to add."
           }
         },
         "required": []
+      }
+    },
+    "securitySchemes": {
+      "roles": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header",
+        "description": "Roles-based access using 'RoatpAdminTeam' role."
       }
     }
   }
