@@ -1,36 +1,10 @@
 # User journeys: SkillsFundingAgency/das-assessor-service
 
-Generated from `master/src`: 165 pages, 234 transitions, 7 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
+Generated from `master/src`: 165 pages, 234 transitions, 6 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
 
-## Add a Standard to Organisation
+## Edit organisation details
 
-A user searches for a standard, chooses versions, confirms, and completes the addition to their organisation.
-
-```mermaid
-flowchart LR
-  p0["AddStandardSearch 🔒"] -->|"after submitting a valid search form"| p1["AddStandardSearchResults 🔒"]
-  p1["AddStandardSearchResults 🔒"] --> p2["AddStandardChooseVersions 🔒"]
-  p2["AddStandardChooseVersions 🔒"] -->|"after submitting the chosen versions and confirmation"| p3["AddStandardConfirm 🔒"]
-  p3["AddStandardConfirm 🔒"] -->|"after confirming selected versions"| p4["AddStandardConfirmation 🔒"]
-```
-
-## Assessment Opportunity Finder
-
-A (potential) assessor browses, filters, and expresses interest in assessment opportunities, including navigating to standard details.
-
-Complete the sections in any order, returning to the hub.
-
-```mermaid
-flowchart LR
-  p0["Index"] --> p1["Search"]
-  p0["Index"] --> p2["ShowApprovedStandardDetails"]
-  p0["Index"] --> p3["ShowInDevelopmentStandardDetails"]
-  p0["Index"] --> p4["ShowProposedStandardDetails"]
-```
-
-## Manage Organisation Profile
-
-A user views and edits detailed organisation information such as address, email, phone, website, and contacts.
+The user reviews, edits and updates their organisation’s contact and address details.
 
 Complete the sections in any order, returning to the hub.
 
@@ -46,229 +20,249 @@ flowchart LR
   p4["ChangeWebsite 🔒"] -.-> p0["OrganisationDetails 🔒"]
   p0["OrganisationDetails 🔒"] --> p5["SelectOrChangeContactName 🔒"]
   p5["SelectOrChangeContactName 🔒"] -.-> p0["OrganisationDetails 🔒"]
+  p0["OrganisationDetails 🔒"] --> p6["ApiSubscriptionRequestAccess 🔒"]
+  p6["ApiSubscriptionRequestAccess 🔒"] -.-> p0["OrganisationDetails 🔒"]
 ```
 
-## Complete an End-Point Assessment Application
+## Create and submit a certificate for an apprentice
 
-A user starts from the applications dashboard, chooses to apply, selects a standard, completes the application sections, and submits.
+A user starts the certificate process, enters apprentice and achievement details, chooses delivery options, reviews, and confirms the certificate.
+
+```mermaid
+flowchart LR
+  p0["Start 🔒"] -->|"if there are multiple versions"| p1["Version 🔒"]
+  p1["Version 🔒"] -->|"after saving the selected version unless other redirects occur"| p2["Declare 🔒"]
+  p2["Declare 🔒"] -->|"after saving the declaration form"| p3["Grade 🔒"]
+  p3["Grade 🔒"] -->|"after saving the form"| p4["Date 🔒"]
+  p4["Date 🔒"] -->|"if SelectedGrade is not Fail"| p5["SendTo 🔒"]
+  p5["SendTo 🔒"] -->|"if SendTo is selected as Apprentice"| p6["Address 🔒"]
+  p6["Address 🔒"] -->|"if SendTo is 'Apprentice' after saving the form"| p7["ConfirmAddress 🔒"]
+  p7["ConfirmAddress 🔒"] -->|"after saving the form"| p8["Check 🔒"]
+  p8["Check 🔒"] -->|"after saving the form"| p9["Confirm 🔒"]
+```
+
+## Start, complete and submit an assessment application
+
+A user starts a new application and completes required steps to submit it for approval.
 
 Complete the sections in any order, returning to the hub.
 
 ```mermaid
 flowchart LR
-  p0["Index 🔒"] -->|"when the user or their organisation is applying"| p1["Applications 🔒"]
-  p1["Applications 🔒"] -->|"if organisation approved or multiple/single approved applications exist"| p2["StandardApplications 🔒"]
-  p1["Applications 🔒"] -->|"if application is in progress (single, not approved)"| p3["SequenceSignPost 🔒"]
-  p3["SequenceSignPost 🔒"] -.-> p1["Applications 🔒"]
+  p0["Applications 🔒"] -->|"when starting a new application"| p1["StartApplication 🔒"]
+  p0["Applications 🔒"] -->|"if application is in progress"| p2["SequenceSignPost 🔒"]
+  p2["SequenceSignPost 🔒"] -.->|"when application is null"| p0["Applications 🔒"]
 ```
 
-## Create and Confirm a Certificate
+## Withdraw an organisation from delivering a standard
 
-A user initiates certificate creation and proceeds through version selection, declaration, grading, date, delivery options, address steps, and final confirmation.
-
-```mermaid
-flowchart LR
-  p0["Start 🔒"] -->|"when more than one certificate version is available"| p1["Version 🔒"]
-  p1["Version 🔒"] -->|"after saving or when only one version and only one option (or no options)"| p2["Declare 🔒"]
-  p2["Declare 🔒"] -->|"after saving the declaration form"| p3["Grade 🔒"]
-  p3["Grade 🔒"] -->|"after saving the form"| p4["Date 🔒"]
-  p4["Date 🔒"] -->|"when SelectedGrade is not 'Fail'"| p5["SendTo 🔒"]
-  p5["SendTo 🔒"] -->|"if SendTo is Apprentice"| p6["Address 🔒"]
-  p6["Address 🔒"] --> p7["Recipient 🔒"]
-  p7["Recipient 🔒"] --> p8["ConfirmAddress 🔒"]
-  p8["ConfirmAddress 🔒"] --> p9["Check 🔒"]
-  p9["Check 🔒"] --> p10["Confirm 🔒"]
-```
-
-## Apply for Withdrawal of a Standard
-
-A user initiates a withdrawal, selects the type, and proceeds to view submitted withdrawal applications.
+A user initiates a withdrawal, selects what to withdraw, and confirms the request.
 
 ```mermaid
 flowchart LR
   p0["ChooseStandardForWithdrawal 🔒"] --> p1["TypeOfWithdrawal 🔒"]
   p1["TypeOfWithdrawal 🔒"] --> p2["WithdrawalApplications 🔒"]
+  p2["WithdrawalApplications 🔒"] --> p3["Index 🔒"]
 ```
 
-## Organisational Registration (New User Onboarding)
+## Add a new standard for assessment to the organisation portfolio
 
-A new user creates an account and finds or creates their organisation before entering the system dashboard.
+A user searches and confirms adding a new standard to their organisation.
 
 ```mermaid
 flowchart LR
-  p0["CreateAnAccount 🔒"] -->|"after successful invite"| p1["Index 🔒"]
-  p1["Index 🔒"] --> p2["Results 🔒"]
+  p0["AddStandardSearch 🔒"] -->|"after submitting a valid search"| p1["AddStandardSearchResults 🔒"]
+  p1["AddStandardSearchResults 🔒"] --> p2["AddStandardChooseVersions 🔒"]
+  p2["AddStandardChooseVersions 🔒"] -->|"after selecting at least one version and confirming reading the assessment plan"| p3["AddStandardConfirm 🔒"]
+  p3["AddStandardConfirm 🔒"] -->|"after saving the standard and versions"| p4["AddStandardConfirmation 🔒"]
+```
+
+## Create and check a certificate for an apprentice
+
+A user enters apprentice and delivery details for a certificate, reviews, and confirms.
+
+```mermaid
+flowchart LR
+  p0["Start 🔒"] -->|"if there are multiple options"| p1["Option 🔒"]
+  p1["Option 🔒"] -->|"after saving the selected option"| p2["Declare 🔒"]
+  p2["Declare 🔒"] -->|"after saving the declaration form"| p3["Grade 🔒"]
+  p3["Grade 🔒"] -->|"after saving the form"| p4["Date 🔒"]
+  p4["Date 🔒"] -->|"if SelectedGrade is not Fail"| p5["SendTo 🔒"]
+  p5["SendTo 🔒"] -->|"if SendTo is selected as Apprentice"| p6["Address 🔒"]
+  p6["Address 🔒"] -->|"if SendTo is 'Apprentice' after saving the form"| p7["ConfirmAddress 🔒"]
+  p7["ConfirmAddress 🔒"] -->|"after saving the form"| p8["Check 🔒"]
+  p8["Check 🔒"] -->|"after saving the form"| p9["Confirm 🔒"]
 ```
 
 ## Pages
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `Account.AccessDenied` | — | Unknown | Shows the user that access was denied, with possible redirects if conditions are met. |
+| `Account.AccessDenied` | — | Unknown | Informs the user they do not have access to the requested feature or area. |
 | `Account.Callback` | — | Unknown | — |
-| `Account.ChangeSignInDetails` | — | Yes | Allows the user to change their sign-in details. |
-| `Account.CreateAnAccount` | — | Yes | Allows a new user to create an account by entering their given and family names. |
-| `Account.PostSignIn` | — | Unknown | Handles post-sign-in logic to determine where the user should be redirected based on their account status. |
-| `Account.SignIn` | — | Unknown | Starts the sign-in process for the user. |
-| `Account.SignedOut` | — | Unknown | Displays the signed-out page or redirects if the user is already authenticated. |
-| `Address` | `certificate/address/enter` | Yes | Allows the user to enter a certificate address. |
+| `Account.ChangeSignInDetails` | — | Yes | Lets the user change their sign-in details. |
+| `Account.CreateAnAccount` | — | Yes | Lets a new user set up their account by providing name details. |
+| `Account.PostSignIn` | — | Unknown | — |
+| `Account.SignIn` | — | Unknown | Lets the user sign into the application. |
+| `Account.SignedOut` | — | Unknown | Shows the user they are signed out. |
+| `Address` | `certificate/address/enter` | Yes | Lets the user enter an address for certificate delivery. |
 | `Application.ApplicationCancelled` | `/Application/{id}/Cancelled` | Yes | Informs the user that their application has been cancelled. |
-| `Application.Applications` | `/Application` | Yes | Displays a list of the user's applications and handles starting a new application. |
-| `Application.ConfirmCancelApplication` | `/Application/{id}/ConfirmCancel` | Yes | Lets the user confirm whether they want to cancel their application. |
-| `Application.DeleteAnswer` | `/Application/DeleteAnswer` | Yes | Allows the user to delete a specific answer from their application. |
-| `Application.DeleteFile` | `Application/{Id}/SequenceNo/{sequenceNo}/Section/{sectionId}/Page/{pageId}/Question/{questionId}/Filename/{filename}/RedirectAction/{__redirectAction}` | Yes | Allows the user to delete an uploaded file from their application. |
-| `Application.Download` | `Application/{Id}/Section/{sectionId}/Page/{pageId}/Question/{questionId}/{filename}/Download` | Yes | Lets the user download a file related to an application question. |
-| `Application.Feedback` | `/Application/{id}/Feedback` | Yes | Displays the feedback page for an application. |
-| `Application.FinancialExpiredRedir` | — | Yes | Shows the user a page indicating that a financial assessment is due or expired. |
-| `Application.NotSubmitted` | `/Application/{Id}/NotSubmitted` | Yes | Shows that an application was not successfully submitted. |
-| `Application.Page` | `/Application/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}/Pages/{pageId}` | Yes | Displays a question page within a specific section and sequence of the application. |
-| `Application.SaveAnswers` | `/Application/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}/Pages/{pageId}` | Yes | Handles saving answers to a question page in the application. |
-| `Application.SaveMultiplePageAnswers` | `/Application/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}/Pages/{pageId}/multiple` | Yes | Handles saving answers when a question page allows multiple sets of answers. |
-| `Application.Section` | `/Application/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}` | Yes | Displays a section of the application, which may include one or more pages or questions. |
-| `Application.SequenceSignPost` | `/Application/{Id}` | Yes | Provides an overview or signposting for the application, redirecting to the relevant sequence or section. |
-| `Application.StartApplication` | `/Application` | Yes | Begins a new application for the user. |
-| `Application.StartOrResumeApplication` | — | Yes | Starts or resumes a finance-related application. |
-| `Application.Submit` | `/Application/{Id}/Submit/{sequenceNo}` | Yes | Handles submission of a sequence within an application. |
-| `Application.Submitted` | `/Application/{Id}/Submitted` | Yes | Shows that an application has been successfully submitted. |
-| `ApplicationController.Sequence` | `/Application/{Id}/Sequence/{sequenceNo}` | Yes | Displays a sequence step within an application flow. |
-| `ApplicationController.StandardApplications` | `/Application/StandardApplications` | Yes | Shows the standard applications available to the user. |
-| `ApplyForWithdrawal.CheckWithdrawalRequest` | — | Yes | Lets the user confirm whether they wish to submit their withdrawal request. |
-| `ApplyForWithdrawal.ChooseStandardForWithdrawal` | — | Yes | Allows the user to select a standard for withdrawal. |
-| `ApplyForWithdrawal.Index` | — | Yes | Shows the initial withdrawal page, listing available withdrawal types or requests. |
-| `ApplyForWithdrawal.TypeOfWithdrawal` | — | Yes | Lets the user select what they are withdrawing from. |
-| `ApplyForWithdrawalController.WithdrawalApplications` | `withdrawal/requests` | Yes | Displays the user's withdrawal applications. |
-| `ApplyToAssessStandard.GoToApplyToAssessStandard` | — | Unknown | Redirects the user to the application page for assessing a standard. |
-| `ApplyToAssessStandard.Index` | — | Unknown | Displays the main page for applying to assess a standard. |
-| `Back` | `certificate/declaration/back` | Yes | Lets the user go back from the certificate declaration step. |
-| `Certificate.Start` | `certificate` | Yes | Starts the certificate creation process. |
-| `CertificateAddress.Address` | `certificate/address/enter` | Yes | Allows the user to enter a certificate address. |
-| `CertificateAddress.ConfirmAddress` | `certificate/address/confirm` | Yes | Allows the user to confirm the address for the certificate. |
-| `CertificateAddress.PreviousAddress` | `certificate/address/select-previous` | Yes | Allows the user to select a previous address for the certificate. |
-| `CertificateAddress.Recipient` | `certificate/address/recipient` | Yes | Allows the user to specify the certificate recipient. |
-| `CertificateCheck.Check` | `certificate/check` | Yes | Lets the user check and confirm certificate details before submission. |
-| `CertificateConfirmation.Confirm` | `certificate/confirmation` | Yes | Shows confirmation that the certificate process has been completed. |
-| `CertificateDate.Date` | `certificate/date` | Yes | Shows the achievement date form for the certificate. |
-| `CertificateDeclaration.Declare` | `certificate/declaration` | Yes | Displays the declaration form for the certificate process. |
+| `Application.Applications` | `/Application` | Yes | Shows the user's applications and lets them start a new application. |
+| `Application.ConfirmCancelApplication` | `/Application/{id}/ConfirmCancel` | Yes | Lets the user confirm whether they wish to cancel their application. |
+| `Application.DeleteAnswer` | `/Application/DeleteAnswer` | Yes | Removes a previously submitted answer from an application. |
+| `Application.DeleteFile` | `Application/{Id}/SequenceNo/{sequenceNo}/Section/{sectionId}/Page/{pageId}/Question/{questionId}/Filename/{filename}/RedirectAction/{__redirectAction}` | Yes | Lets the user delete a previously uploaded file for a question in their application. |
+| `Application.Download` | `Application/{Id}/Section/{sectionId}/Page/{pageId}/Question/{questionId}/{filename}/Download` | Yes | Lets the user download a file previously uploaded to a question. |
+| `Application.Feedback` | `/Application/{id}/Feedback` | Yes | Lets the user review and submit feedback for their application. |
+| `Application.FinancialExpiredRedir` | — | Yes | Redirects and informs the user that financial information stage 1 has expired. |
+| `Application.NotSubmitted` | `/Application/{Id}/NotSubmitted` | Yes | Shows that the application was not successfully submitted. |
+| `Application.Page` | `/Application/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}/Pages/{pageId}` | Yes | Displays a specific page of questions within an application section for the user to answer. |
+| `Application.SaveAnswers` | `/Application/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}/Pages/{pageId}` | Yes | Handles submission of answers to a single application page. |
+| `Application.SaveMultiplePageAnswers` | `/Application/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}/Pages/{pageId}/multiple` | Yes | Handles submission of answers to a page that allows multiple answers. |
+| `Application.Section` | `/Application/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}` | Yes | Displays a section of the application, which may contain pages or questions for the user to answer. |
+| `Application.SequenceSignPost` | `/Application/{Id}` | Yes | Directs the user to the relevant next sequence, section, or status for their application. |
+| `Application.StartApplication` | `/Application` | Yes | Starts a new application for the user. |
+| `Application.StartOrResumeApplication` | — | Yes | Starts a new application or resumes an existing one if available. |
+| `Application.Submit` | `/Application/{Id}/Submit/{sequenceNo}` | Yes | Handles the submission of a sequence within an application. |
+| `Application.Submitted` | `/Application/{Id}/Submitted` | Yes | Shows that the application has been submitted successfully. |
+| `ApplicationController.Sequence` | `/Application/{Id}/Sequence/{sequenceNo}` | Yes | Displays details of a specific application sequence and its sections. |
+| `ApplicationController.StandardApplications` | `/Application/StandardApplications` | Yes | Shows the user's standard applications and relevant actions. |
+| `ApplyForWithdrawal.CheckWithdrawalRequest` | — | Yes | Asks the user to confirm if they want to continue with the withdrawal request. |
+| `ApplyForWithdrawal.ChooseStandardForWithdrawal` | — | Yes | Lets the user choose which standard to withdraw from. |
+| `ApplyForWithdrawal.Index` | — | Yes | Shows the withdrawal application overview. |
+| `ApplyForWithdrawal.TypeOfWithdrawal` | — | Yes | Lets the user choose what they are withdrawing from. |
+| `ApplyForWithdrawalController.WithdrawalApplications` | `withdrawal/requests` | Yes | Displays a list of withdrawal applications for the user. |
+| `ApplyToAssessStandard.GoToApplyToAssessStandard` | — | Unknown | Redirects the user to the application process for assessing a standard. |
+| `ApplyToAssessStandard.Index` | — | Unknown | Displays the page to start an application to assess a standard. |
+| `Back` | `certificate/declaration/back` | Yes | — |
+| `Certificate.Start` | `certificate` | Yes | Starts the process to create a new certificate for an apprentice. |
+| `CertificateAddress.Address` | `certificate/address/enter` | Yes | Lets the user enter an address for certificate delivery. |
+| `CertificateAddress.ConfirmAddress` | `certificate/address/confirm` | Yes | Lets the user confirm the address for certificate delivery. |
+| `CertificateAddress.PreviousAddress` | `certificate/address/select-previous` | Yes | Lets the user select a previous address for certificate delivery. |
+| `CertificateAddress.Recipient` | `certificate/address/recipient` | Yes | Lets the user specify the recipient for the certificate delivery. |
+| `CertificateCheck.Check` | `certificate/check` | Yes | Lets the user review and check certificate information before submission. |
+| `CertificateConfirmation.Confirm` | `certificate/confirmation` | Yes | Shows confirmation that the certificate process is completed. |
+| `CertificateDate.Date` | `certificate/date` | Yes | — |
+| `CertificateDeclaration.Declare` | `certificate/declaration` | Yes | — |
 | `CertificateFamilyName.FamilyName` | `certificate/familyname` | Unknown | Lets the user enter the apprentice's last name for the certificate. |
 | `CertificateGivenNames.GivenNames` | `certificate/givennames` | Unknown | Lets the user enter the apprentice's given names for the certificate. |
-| `CertificateGrade.Grade` | `certificate/grade` | Yes | Lets the user select the grade for a certificate. |
-| `CertificateHistory.ChangePageCertificateHistory` | — | Unknown | Lets the user change the results page in certificate history. |
-| `CertificateHistory.Index` | — | Unknown | Displays a history of certificates with search and paging. |
-| `CertificateHistory.ResetSession` | — | Unknown | Resets the session data for certificate history and returns to the main history page. |
-| `CertificateHistory.Search` | — | Unknown | Performs a search of the certificate history with a search term. |
-| `CertificateHistory.SortCertificateHistory` | — | Unknown | Changes the sorting order in certificate history. |
-| `CertificateOption.Option` | `certificate/option` | Yes | Lets the user select an option for the certificate after choosing a version. |
-| `CertificateOptionBack` | `certificate/option/back` | Yes | Handles the back navigation from the certificate option page, returning to the appropriate previous page based on session state. |
-| `CertificateSendTo.SendTo` | `certificate/sendto` | Yes | Lets the user choose who the certificate should be sent to (apprentice or previous address). |
-| `CertificateVersion.Version` | `certificate/version` | Yes | Lets the user select the version for the certificate. |
-| `CertificateVersionNotApproved.NotApprovedToAssess` | `certificate/version/not-approved` | Yes | Informs the user that their chosen certificate version is not approved to assess. |
-| `Check` | `certificate/check` | Yes | Lets the user check and confirm certificate details before submission. |
-| `ConfirmAddress` | `certificate/address/confirm` | Yes | Allows the user to confirm the address for the certificate. |
-| `Dashboard.Index` | — | Yes | Shows the user's assessment dashboard, if their account and organisation are active. |
-| `Date` | `certificate/date` | Yes | Lets the user enter and validate the achievement date for the certificate. |
-| `Declare` | `certificate/declaration` | Yes | Lets the user submit their declaration for the certificate. |
-| `Grade` | `certificate/grade` | Yes | Lets the user select the grade for a certificate. |
-| `Home.AccessDenied` | — | Unknown | Informs the user they do not have access to the requested resource. |
-| `Home.Accessibility` | — | Unknown | Provides accessibility information for the application. |
-| `Home.ContactUs` | — | Unknown | Lets the user contact support or submit an enquiry. |
-| `Home.CookieDetails` | — | Unknown | Shows details about cookies used on the site. |
-| `Home.Cookies` | — | Unknown | Lets the user set their cookie preferences for analytics and marketing. |
-| `Home.Index` | `/` | Unknown | Displays the site's home page. |
-| `Home.InvalidRole` | — | Yes | Informs the user their role is invalid for the requested operation. |
-| `Home.InvitePending` | — | Yes | Informs the user their invite is pending activation. |
-| `Home.NotActivated` | — | Yes | Informs the user their organisation is not yet activated. |
-| `Home.NotRegistered` | — | Yes | Informs the user they are not registered with an organisation. |
-| `Home.Privacy` | — | Unknown | Displays the site's privacy policy. |
-| `Home.Rejected` | — | Yes | Informs the user their registration or invitation has been rejected. |
-| `InviteUser.Invite` | `/ManageUsers/Invite` | Unknown | Lets a user invite someone to join their organisation, specifying their details and privileges. |
-| `InviteUser.Invited` | `/ManageUsers/{contactId}/Invited` | Unknown | Confirms that a user has been successfully invited to join. |
-| `ManageUsers.Index` | — | Unknown | Displays a list of users and their privileges for the organisation. |
-| `ManageUsers.SetStatusAndNotify` | — | Unknown | Lets the approver set a user's status to approved or rejected and optionally notify them. |
-| `OppFinder.ApplyFilters` | — | Unknown | Lets the user apply filters to the assessment opportunities search. |
-| `OppFinder.ApplyFiltersPartial` | — | Unknown | Lets the user select sectors and levels to filter assessment opportunities (partial view). |
-| `OppFinder.ChangePageApprovedStandards` | — | Unknown | Lets the user change the page of approved standards displayed. |
-| `OppFinder.ChangePageApprovedStandardsPartial` | — | Unknown | Lets the user change the page of approved standards in a partial view. |
-| `OppFinder.ChangePageInDevelopmentStandards` | — | Unknown | Lets the user change the page of in-development standards displayed. |
-| `OppFinder.ChangePageInDevelopmentStandardsPartial` | — | Unknown | Lets the user change the page of in-development standards in a partial view. |
-| `OppFinder.ChangePageProposedStandards` | — | Unknown | Lets the user change the page of proposed standards displayed. |
-| `OppFinder.ChangePageProposedStandardsPartial` | — | Unknown | Lets the user change the page of proposed standards in a partial view. |
-| `OppFinder.ContactUs` | — | Unknown | Lets the user view contact information or a contact form. |
-| `OppFinder.Cookies` | — | Unknown | Lets the user set preferences for analytics and marketing cookies. |
-| `OppFinder.ExpressionOfInterest` | — | Unknown | Lets the user express an interest in an assessment opportunity by entering their details. |
-| `OppFinder.Index` | — | Unknown | Lets the user browse and search for assessment opportunities, including filters and pagination options. |
-| `OppFinder.Privacy` | — | Unknown | Displays the privacy policy to the user. |
-| `OppFinder.RefreshFiltersPartial` | — | Unknown | Lets the user refresh filters for sectors and levels (partial view). |
-| `OppFinder.ResetFilters` | — | Unknown | Lets the user reset all applied filters on assessment opportunities. |
-| `OppFinder.ResetFiltersPartial` | — | Unknown | Lets the user reset sector and level filters for the assessment opportunity finder. |
-| `OppFinder.ResetSession` | — | Unknown | Resets all session data for the assessment opportunity finder. |
-| `OppFinder.Search` | — | Unknown | Lets the user search for assessment opportunities using a search term. |
-| `OppFinder.SearchPartial` | — | Unknown | Lets the user update sector and level filters for the assessment opportunity finder, in a partial view. |
-| `OppFinder.ShowApprovedStandardDetails` | — | Unknown | Shows detailed information about an approved assessment standard. |
-| `OppFinder.ShowApprovedStandardsPerPage` | — | Unknown | Lets the user set the number of approved standards displayed per page. |
-| `OppFinder.ShowApprovedStandardsPerPagePartial` | — | Unknown | Lets the user set the number of approved standards displayed per page in a partial view. |
-| `OppFinder.ShowInDevelopmentStandardDetails` | — | Unknown | Shows detailed information about an in-development assessment standard. |
-| `OppFinder.ShowInDevelopmentStandardsPerPage` | — | Unknown | Lets the user set the number of in-development standards displayed per page. |
-| `OppFinder.ShowInDevelopmentStandardsPerPagePartial` | — | Unknown | Lets the user set the number of in-development standards displayed per page in a partial view. |
-| `OppFinder.ShowProposedStandardDetails` | — | Unknown | Shows detailed information about a proposed assessment standard. |
-| `OppFinder.ShowProposedStandardsPerPage` | — | Unknown | Lets the user set the number of proposed standards displayed per page. |
-| `OppFinder.ShowProposedStandardsPerPagePartial` | — | Unknown | Lets the user set the number of proposed standards displayed per page in a partial view. |
-| `OppFinder.SortApprovedStandards` | — | Unknown | Lets the user sort the list of approved standards. |
-| `OppFinder.SortApprovedStandardsPartial` | — | Unknown | Lets the user sort the list of approved standards in a partial view. |
-| `OppFinder.SortInDevelopmentStandards` | — | Unknown | Lets the user sort the list of in-development standards in the assessment opportunity finder. |
-| `OppFinder.SortInDevelopmentStandardsPartial` | — | Unknown | Lets the user apply sorting to a partial view of in-development standards in the assessment opportunity finder. |
-| `OppFinder.SortProposedStandards` | — | Unknown | Lets the user sort the list of proposed standards in the assessment opportunity finder. |
-| `OppFinder.SortProposedStandardsPartial` | — | Unknown | Lets the user apply sorting to a partial view of proposed standards in the assessment opportunity finder. |
-| `Option` | `certificate/option` | Yes | Lets the user select an option after choosing a version for the certificate. |
-| `Organisation.ApiSubscriptionRequestAccess` | — | Yes | Lets the user request access to the organisation's API subscription. |
-| `Organisation.ChangeAddress` | — | Yes | Lets the user change the organisation's address. |
-| `Organisation.ChangeEmail` | — | Yes | Lets the user change the organisation's contact email. |
-| `Organisation.ChangePhoneNumber` | — | Yes | Lets the user change the organisation's phone number. |
-| `Organisation.ChangeWebsite` | — | Yes | Lets the user change the organisation's website address. |
-| `Organisation.Index` | — | Yes | Shows an overview of the organisation. |
-| `Organisation.OrganisationDetails` | — | Yes | Lets the user view and edit detailed information about the organisation. |
-| `Organisation.RenewApiKey` | — | Yes | Lets the user renew the organisation's API key. |
-| `Organisation.SelectOrChangeContactName` | — | Yes | Lets the user select or change the primary contact name for the organisation. |
-| `OrganisationSearch.Confirm` | — | Yes | Lets the user confirm organisation search selection and type. |
-| `OrganisationSearch.DealingWithRequest` | — | Yes | Handles the process after the user submits a request related to the organisation search. |
-| `OrganisationSearch.FromResults` | — | Yes | Displays search results for organisations after the user navigates from a previous results page. |
-| `OrganisationSearch.Index` | — | Yes | Lets the user start an organisation search by entering a search string. |
-| `OrganisationSearch.NextResults` | — | Yes | Shows the next page of organisation search results. |
-| `OrganisationSearch.NoAccess` | — | Yes | Informs the user they do not have access to the requested organisation or action. |
-| `OrganisationSearch.OrganisationChosen` | — | Yes | Lets the user choose the type of an organisation after selecting it from search results. |
-| `OrganisationSearch.Results` | — | Yes | Shows organisation search results based on the provided search string. |
-| `OrganisationStandards.Index` | — | Yes | Shows the registered standards (with versions) for the user's organisation. |
-| `OrganisationStandards.OrderPipeline` | — | Yes | Lets the user view or order their EPA pipeline standards using filters and sorting. |
-| `OrganisationStandards.Pipeline` | — | Yes | Shows the end-point assessment organisation's pipeline standards with available filters. |
-| `PreviousAddress` | `certificate/address/select-previous` | Yes | Allows the user to select a previous address for the certificate. |
-| `Recipient` | `certificate/address/recipient` | Yes | Allows the user to specify the certificate recipient. |
-| `RequestAccess.RequestAccess` | — | Yes | Lets a user request access to a specific privilege. |
-| `RequestAccess.RequestSent` | `/RequestAccess/RequestSent/{privilegeId}` | Yes | Informs the user that their privilege access request has been sent. |
-| `Search.Index` | — | Unknown | Lets the user search for a learner by surname and unique learner number. |
-| `Search.PrivatelyFundedDraft` | — | Unknown | Shows draft privately funded certificates from search. |
-| `Search.Result` | — | Unknown | Displays individual search result details and lets the user choose a standard. |
-| `SendTo` | `certificate/sendto` | Yes | Lets the user choose who the certificate should be sent to (apprentice or previous address). |
-| `StandardController.AddStandardChooseVersions` | `standard/add-standard/{search}/{referenceNumber}/choose-versions`, `standard/add-standard/choose-versions` | Yes | Lets the user choose which versions of a standard to add and confirm they have read the assessment plan. |
-| `StandardController.AddStandardConfirm` | `standard/add-standard/{search}/{referenceNumber}/confirm`, `standard/add-standard/confirm` | Yes | Lets the user confirm their choice to add selected versions of a standard. |
-| `StandardController.AddStandardConfirmation` | `standard/add-standard/{referenceNumber}/confirmation` | Yes | Shows confirmation that a standard has been added to the organisation. |
-| `StandardController.AddStandardSearch` | `standard/add-standard/{search?}`, `standard/add-standard` | Yes | Allows the user to search for an apprenticeship standard to add. |
-| `StandardController.AddStandardSearchResults` | `standard/add-standard/{search}/results` | Yes | Shows the results for the apprenticeship standard search. |
-| `StandardController.ApplyStandardConfirm` | `standard/{id}/apply-standard/{search}/{referenceNumber}/confirm` | Yes | Lets the user confirm their intention to apply for a standard. |
-| `StandardController.ApplyStandardConfirmOfqual` | `standard/{id}/apply-standard/{search}/{referenceNumber}/confirm-ofqual` | Yes | Lets the user confirm applying for a standard regulated by Ofqual. |
-| `StandardController.ApplyStandardOfsShutterPage` | `standard/{id}/confirm-ofs` | Yes | Shows information about Office for Students restrictions when applying for a standard. |
-| `StandardController.ApplyStandardSearch` | `standard/{id}/apply-standard/{search?}`, `standard/{id}/apply-standard` | Yes | Lets the user search for the standard they want to apply for. |
-| `StandardController.ApplyStandardSearchResults` | `standard/{id}/apply-standard/{search}/results` | Yes | Displays the results for searched standards to apply for. |
-| `StandardController.OptInStandardVersion` | `standard/opt-in/{referenceNumber}/{version}`, `standard/opt-in` | Yes | Allows the user to opt in to a specific version of a standard. |
-| `StandardController.OptInStandardVersionConfirmation` | `standard/opt-in/{referenceNumber}/{version}/confirmation` | Yes | Confirms that the user has opted in to a specific version of a standard. |
-| `StandardController.OptOutStandardVersion` | `standard/opt-out/{referenceNumber}/{version}`, `standard/opt-out` | Yes | Allows the user to opt out of a specific version of a standard. |
-| `StandardController.OptOutStandardVersionConfirmation` | `standard/opt-out/{referenceNumber}/{version}/confirmation` | Yes | Confirms that the user has opted out of a specific version of a standard. |
-| `StandardController.StandardDetails` | `standard/standard-details/{referenceNumber}` | Yes | Shows detailed information about a particular standard, including its versions. |
-| `UserDetails.Details` | — | Unknown | Shows details of a user's account and assigned privileges. |
-| `UserDetails.EditPermissions` | `/ManageUsers/{contactId}/permissions` | Unknown | Lets the user or approver edit permissions for a user. |
+| `CertificateGrade.Grade` | `certificate/grade` | Yes | Allows the user to view or edit the certificate grade. |
+| `CertificateHistory.ChangePageCertificateHistory` | — | Unknown | Changes the page of the certificate history list (pagination). |
+| `CertificateHistory.Index` | — | Unknown | Shows the certificate history and allows searching or sorting. |
+| `CertificateHistory.ResetSession` | — | Unknown | Resets the search and session for the certificate history. |
+| `CertificateHistory.Search` | — | Unknown | Searches the certificate history using a search term. |
+| `CertificateHistory.SortCertificateHistory` | — | Unknown | Allows sorting of the certificate history. |
+| `CertificateOption.Option` | `certificate/option` | Yes | Displays selectable options for the certificate if more than one exists. |
+| `CertificateOptionBack` | `certificate/option/back` | Yes | Handles navigation back from the certificate option selection to the appropriate page (version, check, result, or search index). |
+| `CertificateSendTo.SendTo` | `certificate/sendto` | Yes | Displays the form for selecting who the certificate is sent to. |
+| `CertificateVersion.Version` | `certificate/version` | Yes | Displays available standard versions for the certificate (if more than one). |
+| `CertificateVersionNotApproved.NotApprovedToAssess` | `certificate/version/not-approved` | Yes | Informs the user that they are not approved to assess the selected standard version. |
+| `Check` | `certificate/check` | Yes | Lets the user review and check certificate information before submission. |
+| `ConfirmAddress` | `certificate/address/confirm` | Yes | Lets the user confirm the address for certificate delivery. |
+| `Dashboard.Index` | — | Yes | Shows the main dashboard for the user after login. |
+| `Date` | `certificate/date` | Yes | Lets the user enter the apprentice's achievement date. |
+| `Declare` | `certificate/declaration` | Yes | Lets the user make a declaration related to the certificate. |
+| `Grade` | `certificate/grade` | Yes | Allows the user to submit the certificate grade form. |
+| `Home.AccessDenied` | — | Unknown | Informs the user they do not have access to the requested page. |
+| `Home.Accessibility` | — | Unknown | Provides information about accessibility of the website. |
+| `Home.ContactUs` | — | Unknown | Displays contact information or options to contact support. |
+| `Home.CookieDetails` | — | Unknown | Shows detailed information about the site's cookies. |
+| `Home.Cookies` | — | Unknown | Lets users manage their cookie preferences for analytics and marketing. |
+| `Home.Index` | `/` | Unknown | Displays the home page of the application. |
+| `Home.InvalidRole` | — | Yes | Informs the user their assigned role is invalid. |
+| `Home.InvitePending` | — | Yes | Notifies the user that their invitation to join the organisation is pending. |
+| `Home.NotActivated` | — | Yes | Informs the user their organisation is not activated yet. |
+| `Home.NotRegistered` | — | Yes | Informs the user they are not registered with any organisation. |
+| `Home.Privacy` | — | Unknown | Displays information about the privacy policy. |
+| `Home.Rejected` | — | Yes | Notifies the user that their invitation or access request was rejected. |
+| `InviteUser.Invite` | `/ManageUsers/Invite` | Unknown | Lets a privileged user invite another user to their organisation. |
+| `InviteUser.Invited` | `/ManageUsers/{contactId}/Invited` | Unknown | Shows confirmation of a successful user invitation. |
+| `ManageUsers.Index` | — | Unknown | Shows a list of users for the organisation, including their privileges. |
+| `ManageUsers.SetStatusAndNotify` | — | Unknown | Lets an admin approve or reject a user and notifies them. |
+| `OppFinder.ApplyFilters` | — | Unknown | Lets users apply sector and level filters to the assessment opportunity search results. |
+| `OppFinder.ApplyFiltersPartial` | — | Unknown | Lets users apply sector and level filters to a partial section of the opportunity finder results. |
+| `OppFinder.ChangePageApprovedStandards` | — | Unknown | Changes the current page of approved standards in the opportunities finder. |
+| `OppFinder.ChangePageApprovedStandardsPartial` | — | Unknown | Changes the page of approved standards within a partial view. |
+| `OppFinder.ChangePageInDevelopmentStandards` | — | Unknown | Changes the current page of in-development standards in the opportunities finder. |
+| `OppFinder.ChangePageInDevelopmentStandardsPartial` | — | Unknown | Changes the page of in-development standards within a partial view. |
+| `OppFinder.ChangePageProposedStandards` | — | Unknown | Changes the current page of proposed standards in the opportunities finder. |
+| `OppFinder.ChangePageProposedStandardsPartial` | — | Unknown | Changes the page of proposed standards within a partial view. |
+| `OppFinder.ContactUs` | — | Unknown | Displays a contact page for users who want to get in touch about assessment opportunities. |
+| `OppFinder.Cookies` | — | Unknown | Lets users review and set their cookies consent preferences. |
+| `OppFinder.ExpressionOfInterest` | — | Unknown | Lets a user submit an expression of interest for an assessment opportunity standard. |
+| `OppFinder.Index` | — | Unknown | Main page for searching apprenticeship assessment opportunities, with filters for sectors, levels, and paginated lists. |
+| `OppFinder.Privacy` | — | Unknown | Displays privacy information for users of the assessment opportunity finder. |
+| `OppFinder.RefreshFiltersPartial` | — | Unknown | Updates the displayed sector and level filters in a partial view. |
+| `OppFinder.ResetFilters` | — | Unknown | Resets all sector and level filters in the opportunity finder. |
+| `OppFinder.ResetFiltersPartial` | — | Unknown | Lets the user reset sector and level filters for assessment opportunities. |
+| `OppFinder.ResetSession` | — | Unknown | Resets the user's assessment opportunity search session to default state. |
+| `OppFinder.Search` | — | Unknown | Lets the user search for assessment opportunities by search term. |
+| `OppFinder.SearchPartial` | — | Unknown | Partially updates sector and level filters for assessment opportunities based on search term. |
+| `OppFinder.ShowApprovedStandardDetails` | — | Unknown | Shows detailed information about an approved standard. |
+| `OppFinder.ShowApprovedStandardsPerPage` | — | Unknown | Lets the user select how many approved standards to view per page. |
+| `OppFinder.ShowApprovedStandardsPerPagePartial` | — | Unknown | Partially updates the number of approved standards shown per page. |
+| `OppFinder.ShowInDevelopmentStandardDetails` | — | Unknown | Shows detailed information about a standard that is in development. |
+| `OppFinder.ShowInDevelopmentStandardsPerPage` | — | Unknown | Lets the user select how many in-development standards to view per page. |
+| `OppFinder.ShowInDevelopmentStandardsPerPagePartial` | — | Unknown | Partially updates the number of in-development standards shown per page. |
+| `OppFinder.ShowProposedStandardDetails` | — | Unknown | Shows detailed information about a proposed standard. |
+| `OppFinder.ShowProposedStandardsPerPage` | — | Unknown | Lets the user select how many proposed standards to view per page. |
+| `OppFinder.ShowProposedStandardsPerPagePartial` | — | Unknown | Partially updates the number of proposed standards shown per page. |
+| `OppFinder.SortApprovedStandards` | — | Unknown | Allows sorting of approved standards list. |
+| `OppFinder.SortApprovedStandardsPartial` | — | Unknown | Partially updates sorting of approved standards. |
+| `OppFinder.SortInDevelopmentStandards` | — | Unknown | — |
+| `OppFinder.SortInDevelopmentStandardsPartial` | — | Unknown | — |
+| `OppFinder.SortProposedStandards` | — | Unknown | — |
+| `OppFinder.SortProposedStandardsPartial` | — | Unknown | — |
+| `Option` | `certificate/option` | Yes | Handles submission of the selected certificate option. |
+| `Organisation.ApiSubscriptionRequestAccess` | — | Yes | Redirects the organisation user to the API subscription access details. |
+| `Organisation.ChangeAddress` | — | Yes | Lets an organisation update its address details. |
+| `Organisation.ChangeEmail` | — | Yes | Lets an organisation update its contact email address. |
+| `Organisation.ChangePhoneNumber` | — | Yes | Lets an organisation update its contact phone number. |
+| `Organisation.ChangeWebsite` | — | Yes | Lets an organisation update its website address. |
+| `Organisation.Index` | — | Yes | Displays summary information about the organisation. |
+| `Organisation.OrganisationDetails` | — | Yes | Shows details and options for the organisation, including editing contact info. |
+| `Organisation.RenewApiKey` | — | Yes | Lets the organisation renew its API key. |
+| `Organisation.SelectOrChangeContactName` | — | Yes | Lets the organisation choose or change its primary contact person. |
+| `OrganisationSearch.Confirm` | — | Yes | Lets the user confirm their selected organisation when registering or searching. |
+| `OrganisationSearch.DealingWithRequest` | — | Yes | Handles the user's request to join or create an organisation. |
+| `OrganisationSearch.FromResults` | — | Yes | Shows a page of search results allowing the user to select their organisation from a previous search query. |
+| `OrganisationSearch.Index` | — | Yes | Lets the user search for their organisation by entering a search string. |
+| `OrganisationSearch.NextResults` | — | Yes | Shows the next page of organisation search results to the user. |
+| `OrganisationSearch.NoAccess` | — | Yes | Informs the user that they do not have access to the selected organisation and may start a request to gain access. |
+| `OrganisationSearch.OrganisationChosen` | — | Yes | Lets the user select their organisation type after choosing an organisation from the search results. |
+| `OrganisationSearch.Results` | — | Yes | Shows the search results for organisations matching the user's search string. |
+| `OrganisationStandards.Index` | — | Yes | Allows the user to view the list of standards their organisation is approved for. |
+| `OrganisationStandards.OrderPipeline` | — | Yes | Enables the user to view and sort the pipeline of apprentices by standard, provider, and estimated EPA date. |
+| `OrganisationStandards.Pipeline` | — | Yes | Lets the user view their current EPA pipeline, optionally filtered by standard, provider, or EPA date. |
+| `PreviousAddress` | `certificate/address/select-previous` | Yes | Lets the user select a previous address for certificate delivery. |
+| `Recipient` | `certificate/address/recipient` | Yes | Lets the user specify the recipient for the certificate delivery. |
+| `RequestAccess.RequestAccess` | — | Yes | Lets a user request access to a privilege. |
+| `RequestAccess.RequestSent` | `/RequestAccess/RequestSent/{privilegeId}` | Yes | Shows confirmation that the access request for a privilege has been sent. |
+| `Search.Index` | — | Unknown | Allows the user to search for a learner by surname and unique learner number (ULN). |
+| `Search.PrivatelyFundedDraft` | — | Unknown | Informs the user about privately funded apprentice records with a draft certificate. |
+| `Search.Result` | — | Unknown | Displays the main search result for an apprentice or, if multiple, allows the user to choose the correct standard. |
+| `SendTo` | `certificate/sendto` | Yes | Handles form submission for who the certificate is sent to, and transitions to the relevant address form. |
+| `StandardController.AddStandardChooseVersions` | `standard/add-standard/{search}/{referenceNumber}/choose-versions`, `standard/add-standard/choose-versions` | Yes | Lets the user select one or more versions of a standard to add and confirm that they have read the assessment plan. |
+| `StandardController.AddStandardConfirm` | `standard/add-standard/{search}/{referenceNumber}/confirm`, `standard/add-standard/confirm` | Yes | Confirms the addition of a selected standard and its versions to the organisation. |
+| `StandardController.AddStandardConfirmation` | `standard/add-standard/{referenceNumber}/confirmation` | Yes | Confirms that a new standard has been added to the organisation. |
+| `StandardController.AddStandardSearch` | `standard/add-standard/{search?}`, `standard/add-standard` | Yes | Lets the user search for a standard to add. |
+| `StandardController.AddStandardSearchResults` | `standard/add-standard/{search}/results` | Yes | Shows the results of the standard search. |
+| `StandardController.ApplyStandardConfirm` | `standard/{id}/apply-standard/{search}/{referenceNumber}/confirm` | Yes | Lets the user confirm their intent to apply for a standard before proceeding. |
+| `StandardController.ApplyStandardConfirmOfqual` | `standard/{id}/apply-standard/{search}/{referenceNumber}/confirm-ofqual` | Yes | Lets the user confirm intent to apply for a standard regulated by Ofqual. |
+| `StandardController.ApplyStandardOfsShutterPage` | `standard/{id}/confirm-ofs` | Yes | Shows information if the selected standard is regulated by the Office for Students, possibly advising further action before proceeding. |
+| `StandardController.ApplyStandardSearch` | `standard/{id}/apply-standard/{search?}`, `standard/{id}/apply-standard` | Yes | Lets the user search for an apprenticeship standard to apply for. |
+| `StandardController.ApplyStandardSearchResults` | `standard/{id}/apply-standard/{search}/results` | Yes | Displays the list of results for standards matching the user's search criteria during their application. |
+| `StandardController.OptInStandardVersion` | `standard/opt-in/{referenceNumber}/{version}`, `standard/opt-in` | Yes | Allows the user to opt in to deliver a specific version of a standard. |
+| `StandardController.OptInStandardVersionConfirmation` | `standard/opt-in/{referenceNumber}/{version}/confirmation` | Yes | Confirms that the user has opted in to deliver a specific version of a standard. |
+| `StandardController.OptOutStandardVersion` | `standard/opt-out/{referenceNumber}/{version}`, `standard/opt-out` | Yes | Allows the user to opt out of delivering a specific version of a standard. |
+| `StandardController.OptOutStandardVersionConfirmation` | `standard/opt-out/{referenceNumber}/{version}/confirmation` | Yes | Confirms that the user has opted out of delivering a specific version of a standard. |
+| `StandardController.StandardDetails` | `standard/standard-details/{referenceNumber}` | Yes | Displays details and available versions for a selected apprenticeship standard. |
+| `UserDetails.Details` | — | Unknown | Shows details of a specific user's account and privileges. |
+| `UserDetails.EditPermissions` | `/ManageUsers/{contactId}/permissions` | Unknown | Lets an admin edit the permissions (privileges) for a user. |
 | `UserDetails.Remove` | — | Unknown | Shows a confirmation page for removing a user from the organisation. |
-| `UserDetails.RemoveConfirmed` | — | Unknown | Processes removal of a user from the organisation. |
-| `UserDetails.Removed` | — | Unknown | Informs the user that the removal action has been completed. |
-| `Version` | `certificate/version` | Yes | Lets the user select the version for the certificate. |
-| `choose` | — | Unknown | Lets the user choose a standard from multiple search results. |
+| `UserDetails.RemoveConfirmed` | — | Unknown | Confirms removal of a user from the organisation. |
+| `UserDetails.Removed` | — | Unknown | Shows a confirmation that the user has been removed from the organisation. |
+| `Version` | `certificate/version` | Yes | Handles submission of the selected certificate standard version. |
+| `choose` | — | Unknown | Lets the user select the correct standard from multiple search result options. |
 
 ## Form fields
 
@@ -278,26 +272,26 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `GivenName` | text | Given name | — | required | — |
-| `FamilyName` | text | Family name | — | required | — |
+| `GivenName` | text | Given name | — | required; must not be empty | — |
+| `FamilyName` | text | Family name | — | required; must not be empty | — |
 
 ### `Application.ConfirmCancelApplication`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `AreYouSure` | radios | Are you sure you want to cancel your application to assess this standard?! Warning If you select yes, we will not take into account any answers you entered as part of your application to assess If you | — | required | Yes, No |
+| `AreYouSure` | radios | Are you sure you want to cancel your application to assess this standard?! Warning If you select yes, we will not take into account any answers you entered as part of your application to assess If you | — | required; user must select Yes or No | Yes, No |
 
 ### `ApplyForWithdrawal.CheckWithdrawalRequest`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Continue` | radios | Do you want to continue with this withdrawal request? | — | required; must be 'yes' or 'no' | Yes, No, return to your withdrawal requests |
+| `Continue` | radios | Do you want to continue with this withdrawal request? | — | required; value must be 'yes' or 'no' | Yes, No, return to your withdrawal requests |
 
 ### `ApplyForWithdrawal.TypeOfWithdrawal`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `TypeOfWithdrawal` | radios | What are you withdrawing from? | — | required; must be either 'StandardWithdrawal' or 'OrganisationWithdrawal' | — |
+| `TypeOfWithdrawal` | radios | What are you withdrawing from? | — | required; must be 'StandardWithdrawal' or 'OrganisationWithdrawal' | — |
 
 ### `CertificateFamilyName.FamilyName`
 
@@ -321,9 +315,9 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Day` | text | Day | — | required; must be numeric; must be in range 1-31; must form a valid date with Month and Year; date must not be in the future; date must not be before January 1, 2017 | — |
-| `Month` | text | Month | — | required; must be numeric; must be in range 1-12; must form a valid date with Day and Year; date must not be in the future; date must not be before January 1, 2017 | — |
-| `Year` | text | Year | — | required; must be exactly 4 digits; must be numeric; must form a valid date with Day and Month; date must not be in the future; date must not be before January 1, 2017 | — |
+| `Day` | text | Day | — | required; must be a number; must be between 1 and 31; must form a valid date with month and year; date must not be before 2017-01-01 nor in the future | — |
+| `Month` | text | Month | — | required; must be a number; must be between 1 and 12; must form a valid date with day and year; date must not be before 2017-01-01 nor in the future | — |
+| `Year` | text | Year | — | required; must be 4 characters; must be a number; must form a valid date with day and month; date must not be before 2017-01-01 nor in the future | — |
 
 ### `Home.Cookies`
 
@@ -377,10 +371,10 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Email` | email | Email address | Yes | required; must be a valid email address | — |
+| `Email` | email | Email address | Yes | required | — |
 | `OrganisationName` | text | Organisation name | Yes | required | — |
 | `ContactName` | text | Full name | Yes | required | — |
-| `ContactNumber` | telephone | Telephone number (optional) | — | optional; must be a valid phone number if entered | — |
+| `ContactNumber` | telephone | Telephone number (optional) | — | — | — |
 
 ### `OppFinder.Index`
 
@@ -506,20 +500,20 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedVersions` | checkboxes | Select all that apply | — | required; must select at least one version | — |
-| `IsConfirmed` | checkboxes | — | — | required; must be true (Confirm you have read the assessment plan) | — |
+| `SelectedVersions` | checkboxes | Select all that apply | — | required; at least one version must be selected | — |
+| `IsConfirmed` | checkboxes | — | — | required; must be true (must confirm you have read the assessment plan) | — |
 
 ### `StandardController.AddStandardSearch`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Search` | text | Which standard would you like to add? | — | required; must be at least 3 characters and not whitespace | — |
+| `Search` | text | Which standard would you like to add? | — | required; must be at least 3 characters and not whitespace only | — |
 
 ### `StandardController.ApplyStandardSearch`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Search` | text | What standard are you applying for? | — | required; must be at least 3 characters; cannot be whitespace | — |
+| `Search` | text | What standard are you applying for? | — | required; must be at least 3 characters; must not be only whitespace | — |
 
 ### `UserDetails.EditPermissions`
 

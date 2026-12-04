@@ -17,7 +17,7 @@
       "line": 43,
       "requiresAuthentication": false,
       "isEntryPoint": true,
-      "purpose": "Displays the home page if running locally or in development, otherwise redirects to the accounts link.",
+      "purpose": "Displays the home page or redirects depending on environment.",
       "fields": []
     },
     {
@@ -33,7 +33,7 @@
       "line": 74,
       "requiresAuthentication": true,
       "isEntryPoint": false,
-      "purpose": "Clears all filters applied to the provider list.",
+      "purpose": "Allows the user to clear provider search filters.",
       "fields": []
     },
     {
@@ -50,7 +50,7 @@
       "line": 82,
       "requiresAuthentication": true,
       "isEntryPoint": false,
-      "purpose": "Lets the user confirm the selected training provider before giving feedback.",
+      "purpose": "Lets the user confirm if the selected training provider is correct before giving feedback.",
       "fields": [
         {
           "name": "Confirmed",
@@ -89,7 +89,7 @@
       "line": 41,
       "requiresAuthentication": true,
       "isEntryPoint": false,
-      "purpose": "Lets the user search for and filter training providers.",
+      "purpose": "Lets the user search for providers and filter by training provider and feedback status.",
       "fields": [
         {
           "name": "SelectedProviderName",
@@ -130,7 +130,7 @@
       "line": 66,
       "requiresAuthentication": true,
       "isEntryPoint": true,
-      "purpose": "Sorts the list of providers based on selected criteria.",
+      "purpose": "Enables sorting of provider search results.",
       "fields": []
     },
     {
@@ -147,7 +147,7 @@
       "line": 47,
       "requiresAuthentication": true,
       "isEntryPoint": false,
-      "purpose": "Lets the user select up to 3 strengths of the provider.",
+      "purpose": "Allows the user to answer the first feedback question about provider strengths.",
       "fields": []
     },
     {
@@ -194,7 +194,7 @@
       "line": 73,
       "requiresAuthentication": true,
       "isEntryPoint": false,
-      "purpose": "Lets the employer select weaknesses of the provider for feedback.",
+      "purpose": "Lets the user provide feedback about weaknesses.",
       "fields": []
     },
     {
@@ -210,7 +210,7 @@
       "line": 40,
       "requiresAuthentication": true,
       "isEntryPoint": false,
-      "purpose": "Starts the feedback process for the selected provider.",
+      "purpose": "Starts the feedback process for a selected provider.",
       "fields": []
     },
     {
@@ -226,7 +226,7 @@
       "line": 71,
       "requiresAuthentication": true,
       "isEntryPoint": false,
-      "purpose": "Informs the employer that feedback was already submitted for this provider.",
+      "purpose": "Informs the user that feedback has already been submitted.",
       "fields": []
     },
     {
@@ -242,7 +242,7 @@
       "line": 64,
       "requiresAuthentication": true,
       "isEntryPoint": false,
-      "purpose": "Confirms to the employer that their feedback was submitted successfully.",
+      "purpose": "Confirms that the user's feedback has been submitted.",
       "fields": []
     },
     {
@@ -259,7 +259,7 @@
       "line": 40,
       "requiresAuthentication": true,
       "isEntryPoint": false,
-      "purpose": "Allows the employer to review their answers before submitting feedback.",
+      "purpose": "Allows the user to review their provided answers before submission.",
       "fields": []
     }
   ],
@@ -268,7 +268,7 @@
       "from": "ProviderController.SortProviders",
       "to": "ProviderController.ProviderSearch",
       "trigger": "redirect",
-      "condition": null,
+      "condition": "after sorting providers",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/ProviderController.cs:69"
       ]
@@ -277,7 +277,7 @@
       "from": "ProviderController.ClearFilters",
       "to": "ProviderController.ProviderSearch",
       "trigger": "redirect",
-      "condition": null,
+      "condition": "after clearing search filters",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/ProviderController.cs:77"
       ]
@@ -286,7 +286,7 @@
       "from": "ProviderController.ProviderConfirm",
       "to": "ProviderController.ProviderSearch",
       "trigger": "redirect",
-      "condition": "when the provider confirmation view model is not valid or not confirmed",
+      "condition": "when provider confirmation view model is invalid OR when user selects 'No'",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/ProviderController.cs:87",
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/ProviderController.cs:104"
@@ -296,7 +296,7 @@
       "from": "ProviderController.ProviderConfirm",
       "to": "QuestionsController.StartFeedback",
       "trigger": "redirect",
-      "condition": "after successful confirmation and creating new survey",
+      "condition": "when provider confirmation is valid and user selects 'Yes'",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/ProviderController.cs:108"
       ]
@@ -305,7 +305,7 @@
       "from": "QuestionsController.QuestionOne",
       "to": "ReviewAnswersController.ReviewAnswers",
       "trigger": "redirect",
-      "condition": "if returnToReviewAnswers is true after validation",
+      "condition": "if returning to review answers",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/QuestionsController.cs:65"
       ]
@@ -314,7 +314,7 @@
       "from": "QuestionsController.QuestionOne",
       "to": "QuestionsController.QuestionTwo",
       "trigger": "redirect",
-      "condition": "after updating answers when returnToReviewAnswers is false and validation succeeds",
+      "condition": "after answering question one",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/QuestionsController.cs:68"
       ]
@@ -323,7 +323,7 @@
       "from": "QuestionsController.QuestionTwo",
       "to": "ReviewAnswersController.ReviewAnswers",
       "trigger": "redirect",
-      "condition": "if returning to review answers after saving the form",
+      "condition": "if the user chooses to return to review answers",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/QuestionsController.cs:91"
       ]
@@ -332,7 +332,7 @@
       "from": "QuestionsController.QuestionTwo",
       "to": "QuestionsController.QuestionThree",
       "trigger": "redirect",
-      "condition": "after saving the form and not returning to review answers",
+      "condition": "after saving the question two form",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/QuestionsController.cs:94"
       ]
@@ -341,7 +341,7 @@
       "from": "QuestionsController.QuestionThree",
       "to": "ReviewAnswersController.ReviewAnswers",
       "trigger": "redirect",
-      "condition": "after updating answers and validation succeeds",
+      "condition": "after answering question three",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/QuestionsController.cs:115"
       ]
@@ -350,7 +350,7 @@
       "from": "ReviewAnswersController.ReviewAnswers",
       "to": "ReviewAnswersController.FeedbackAlreadySubmitted",
       "trigger": "redirect",
-      "condition": "if feedback has already been submitted",
+      "condition": "if feedback cannot be submitted",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/ReviewAnswersController.cs:51"
       ]
@@ -359,7 +359,7 @@
       "from": "ReviewAnswersController.ReviewAnswers",
       "to": "ReviewAnswersController.FeedbackConfirmation",
       "trigger": "redirect",
-      "condition": "after submitting feedback successfully",
+      "condition": "after successfully submitting feedback",
       "evidence": [
         "src/SFA.DAS.EmployerFeedback.Web/Controllers/ReviewAnswersController.cs:59"
       ]
@@ -480,8 +480,8 @@
   "selfLinkCount": 10,
   "journeys": [
     {
-      "name": "Submit provider feedback",
-      "description": "An employer searches for a provider, confirms their choice, gives feedback through a set of questions, reviews their answers, and submits the feedback.",
+      "name": "Give Feedback on a Training Provider",
+      "description": "A user searches for a training provider, starts the feedback process, answers all required questions, reviews their answers, and submits feedback.",
       "kind": "linear",
       "steps": [
         "ProviderController.ProviderSearch",
@@ -498,16 +498,10 @@
       "then": []
     },
     {
-      "name": "Review and update feedback answers before submission",
-      "description": "Allows the employer to revisit and update any feedback question from the review page before submitting their feedback.",
+      "name": "Review and Edit Feedback Before Submission",
+      "description": "A user reviews and edits their answers before submitting feedback.",
       "kind": "hub",
       "steps": [
-        "ProviderController.ProviderSearch",
-        "ProviderController.ProviderConfirm",
-        "QuestionsController.StartFeedback",
-        "QuestionsController.QuestionOne",
-        "QuestionsController.QuestionTwo",
-        "QuestionsController.QuestionThree",
         "ReviewAnswersController.ReviewAnswers"
       ],
       "hub": "ReviewAnswersController.ReviewAnswers",
@@ -521,26 +515,21 @@
       ]
     },
     {
-      "name": "Attempt to submit duplicate feedback",
-      "description": "An employer attempts to resubmit feedback for a provider they already reviewed and sees the duplicate submission notice.",
+      "name": "Clear Provider Search Filters",
+      "description": "A user clears filters from the provider search to view an updated list.",
       "kind": "linear",
       "steps": [
         "ProviderController.ProviderSearch",
-        "ProviderController.ProviderConfirm",
-        "QuestionsController.StartFeedback",
-        "QuestionsController.QuestionOne",
-        "QuestionsController.QuestionTwo",
-        "QuestionsController.QuestionThree",
-        "ReviewAnswersController.ReviewAnswers",
-        "ReviewAnswersController.FeedbackAlreadySubmitted"
+        "ProviderController.ClearFilters",
+        "ProviderController.ProviderSearch"
       ],
       "hub": null,
       "sections": [],
       "then": []
     },
     {
-      "name": "Give feedback on a training provider",
-      "description": "An employer selects a provider and completes the end-to-end feedback process, reviewing and submitting their responses.",
+      "name": "Give Feedback to a Provider",
+      "description": "A user searches for a provider, confirms the provider, answers questions, reviews answers, and submits feedback.",
       "kind": "linear",
       "steps": [
         "ProviderController.ProviderSearch",
@@ -558,6 +547,8 @@
     }
   ],
   "journeyWarnings": [
-    "Journey 'Sort and filter providers before giving feedback' was dropped: a linear journey needs at least 3 steps and no hub, sections or then."
+    "Journey 'Attempt to Resubmit Feedback Already Submitted' was dropped: a linear journey needs at least 3 steps and no hub, sections or then.",
+    "Journey 'Start Provider Search and Apply Filters' was dropped: there is no transition ProviderController.ProviderSearch -> ProviderController.SortProviders.",
+    "Journey 'Sort Provider Search Results' was dropped: a linear journey needs at least 3 steps and no hub, sections or then."
   ]
 }

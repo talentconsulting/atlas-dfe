@@ -2,192 +2,193 @@
 
 Generated from `main/src`: 45 pages, 103 transitions, 11 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
 
-## Add a new provider
+## Add a New Provider
 
-Add a new provider by searching for a UKPRN, completing required details, and confirming the addition.
+Add a new provider by entering their UKPRN, organisation type, provider route, and other onboarding details.
 
 ```mermaid
 flowchart LR
-  p0["AddProvider"] -->|"when provider UKPRN is found in UKRLP and does not already exist"| p1["ProviderDetails"]
-  p1["ProviderDetails"] --> p2["SelectProviderType"]
-  p2["SelectProviderType"] -->|"when 'Supporting' provider type is selected"| p3["SelectOrganisationType"]
-  p3["SelectOrganisationType"] -->|"after submitting valid organisation type selection"| p4["ProviderDetailsSummary"]
-  p4["ProviderDetailsSummary"] -->|"after successfully validating and submitting the provider details"| p5["AddProviderConfirmation"]
-  p5["AddProviderConfirmation"] --> p6["Home 🔒"]
+  p0["Home 🔒"] --> p1["AddProvider"]
+  p1["AddProvider"] -->|"when the UKPRN is valid and found in UKRLP, but does not already exist as a provider"| p2["ProviderDetails"]
+  p2["ProviderDetails"] --> p3["SelectProviderType"]
+  p3["SelectProviderType"] -->|"when selected provider type is not 'Supporting'"| p4["SelectOfferApprenticeships"]
+  p4["SelectOfferApprenticeships"] -->|"otherwise, after saving selection"| p5["SelectOfferApprenticeshipUnits"]
+  p5["SelectOfferApprenticeshipUnits"] -->|"otherwise, after saving selection"| p6["SelectOrganisationType"]
+  p6["SelectOrganisationType"] --> p7["ProviderDetailsSummary"]
+  p7["ProviderDetailsSummary"] -->|"after successful validation and submission"| p8["AddProviderConfirmation"]
 ```
 
-## Manage an existing provider
+## Set or Change Provider Type and Delivery Options
 
-Select a provider to update their details, status, type, courses, or view summaries.
+Change a provider's type, delivery route, and options such as apprenticeships and apprenticeship units.
+
+```mermaid
+flowchart LR
+  p0["ProviderSummary 🔒"] --> p1["ProviderTypeUpdate 🔒"]
+  p1["ProviderTypeUpdate 🔒"] -->|"if current type is 'Supporting' and new type is 'Main' or 'Employer'"| p2["ApprenticeshipsUpdate"]
+  p2["ApprenticeshipsUpdate"] -->|"when session indicates course types change and user selects to offer apprenticeships"| p3["ApprenticeshipUnitsUpdate 🔒"]
+```
+
+## Restrict Provider to Approved Courses
+
+Restrict a provider so they can only deliver approved and allowed courses.
+
+```mermaid
+flowchart LR
+  p0["ProviderSummary 🔒"] --> p1["RestrictProvider 🔒"]
+  p1["RestrictProvider 🔒"] -->|"after confirming provider details"| p2["ConfirmRestrictProvider 🔒"]
+```
+
+## Add Course Restriction for Provider
+
+Select a course to restrict for a provider and confirm the restriction, including setting a last start date if needed.
+
+```mermaid
+flowchart LR
+  p0["ProviderRestrictedApprenticeships 🔒"] --> p1["ProviderRestrictedCourseSearch 🔒"]
+  p1["ProviderRestrictedCourseSearch 🔒"] -->|"when the provider does not have the course"| p2["ConfirmProviderRestrictedCourse 🔒"]
+```
+
+## View and Manage Restricted Courses
+
+Find restricted courses, view details, and manage provider access restrictions.
+
+Complete the sections in any order, returning to the hub.
+
+```mermaid
+flowchart LR
+  p0["Home 🔒"] --> p1["RestrictedCourses 🔒"]
+  p1["RestrictedCourses 🔒"] --> p2["RestrictedCourseDetails 🔒"]
+  p1["RestrictedCourses 🔒"] --> p3["UnrestrictedCourseSearch 🔒"]
+```
+
+## Add a Provider to a Restricted Course
+
+Select a provider for a restricted course and confirm the addition.
+
+```mermaid
+flowchart LR
+  p0["RestrictedCourseDetails 🔒"] --> p1["AddProviderToRestrictedCourse 🔒"]
+  p1["AddProviderToRestrictedCourse 🔒"] -->|"after submitting a valid provider selection"| p2["ConfirmAddProviderToRestrictedCourse 🔒"]
+```
+
+## Restrict a Course for All Providers
+
+Restrict a course from being delivered by all providers via confirmation.
+
+```mermaid
+flowchart LR
+  p0["UnrestrictedCourseSearch 🔒"] -->|"after selecting a course"| p1["UnrestrictedCourseDetails 🔒"]
+  p1["UnrestrictedCourseDetails 🔒"] -->|"after saving the form"| p2["RestrictCourseConfirm 🔒"]
+```
+
+## Manage Provider
+
+Search, select, and manage a registered training provider's status, courses, and details.
 
 Complete the sections in any order, returning to the hub.
 
 ```mermaid
 flowchart LR
   p0["Home 🔒"] --> p1["SelectProvider 🔒"]
-  p1["SelectProvider 🔒"] -->|"after searching and selecting a provider"| p2["ProviderSummary 🔒"]
+  p1["SelectProvider 🔒"] -->|"after successful provider selection"| p2["ProviderSummary 🔒"]
   p2["ProviderSummary 🔒"] --> p3["ProviderStatusUpdate 🔒"]
-  p3["ProviderStatusUpdate 🔒"] -.->|"if organisation patch unsuccessful"| p2["ProviderSummary 🔒"]
+  p3["ProviderStatusUpdate 🔒"] -.->|"if patching organisation status fails"| p2["ProviderSummary 🔒"]
   p2["ProviderSummary 🔒"] --> p4["ProviderTypeUpdate 🔒"]
   p4["ProviderTypeUpdate 🔒"] -.->|"after saving the provider type"| p2["ProviderSummary 🔒"]
   p2["ProviderSummary 🔒"] --> p5["OrganisationTypeUpdate"]
   p5["OrganisationTypeUpdate"] -.->|"after saving the organisation type"| p2["ProviderSummary 🔒"]
-  p2["ProviderSummary 🔒"] --> p6["ApprenticeshipUnitsUpdate 🔒"]
-  p6["ApprenticeshipUnitsUpdate 🔒"] -.->|"after successfully updating apprenticeship units"| p2["ProviderSummary 🔒"]
-  p2["ProviderSummary 🔒"] --> p7["ProviderRestrictedApprenticeships 🔒"]
-  p7["ProviderRestrictedApprenticeships 🔒"] -.-> p2["ProviderSummary 🔒"]
-  p2["ProviderSummary 🔒"] --> p8["ProviderAllowedCourses 🔒"]
-  p8["ProviderAllowedCourses 🔒"] -.-> p2["ProviderSummary 🔒"]
-  p2["ProviderSummary 🔒"] --> p9["RestrictProvider 🔒"]
-  p9["RestrictProvider 🔒"] -.-> p2["ProviderSummary 🔒"]
+  p2["ProviderSummary 🔒"] --> p6["ApprenticeshipsUpdate"]
+  p6["ApprenticeshipsUpdate"] -.->|"after saving the form when provider already offers apprenticeships or after updating course types"| p2["ProviderSummary 🔒"]
+  p2["ProviderSummary 🔒"] --> p7["ApprenticeshipUnitsUpdate 🔒"]
+  p7["ApprenticeshipUnitsUpdate 🔒"] -.->|"after saving the form"| p2["ProviderSummary 🔒"]
+  p2["ProviderSummary 🔒"] --> p8["ProviderRestrictedApprenticeships 🔒"]
+  p8["ProviderRestrictedApprenticeships 🔒"] -.-> p2["ProviderSummary 🔒"]
+  p2["ProviderSummary 🔒"] --> p9["ProviderAllowedCourses 🔒"]
+  p9["ProviderAllowedCourses 🔒"] -.-> p2["ProviderSummary 🔒"]
+  p2["ProviderSummary 🔒"] --> p10["RestrictProvider 🔒"]
+  p10["RestrictProvider 🔒"] -.-> p2["ProviderSummary 🔒"]
 ```
 
-## Add a restricted apprenticeship course to a provider
+## Add Restricted Course to Provider
 
-Add a restricted apprenticeship course for a provider, including setting last allowed start date if needed.
+Add a course restriction for a provider, including setting a last start date.
 
 ```mermaid
 flowchart LR
-  p0["ProviderSummary 🔒"] --> p1["ProviderRestrictedApprenticeships 🔒"]
-  p1["ProviderRestrictedApprenticeships 🔒"] --> p2["ProviderRestrictedCourseSearch 🔒"]
-  p2["ProviderRestrictedCourseSearch 🔒"] -->|"if provider does not already have the course"| p3["ConfirmProviderRestrictedCourse 🔒"]
-  p3["ConfirmProviderRestrictedCourse 🔒"] -->|"after confirming the addition"| p1["ProviderRestrictedApprenticeships 🔒"]
+  p0["ProviderRestrictedApprenticeships 🔒"] --> p1["ProviderRestrictedCourseSearch 🔒"]
+  p1["ProviderRestrictedCourseSearch 🔒"] -->|"when the provider does not have the course"| p2["ConfirmProviderRestrictedCourse 🔒"]
 ```
 
-## Add an allowed course to a restricted provider
+## Change or Remove Restriction for Provider's Course
 
-Add an allowed course to a restricted provider and set its last allowed start date if required.
+Change the last start date or remove a restriction from a specific course for a provider.
+
+```mermaid
+flowchart LR
+  p0["RestrictedCourseChangeRestriction 🔒"] -->|"if option AddOrChange is selected"| p1["ChangeRestrictedCourseLastStartDate 🔒"]
+  p1["ChangeRestrictedCourseLastStartDate 🔒"] -->|"after saving the form"| p2["ProviderRestrictedApprenticeships 🔒"]
+```
+
+## Add Allowed Course with Last Start Date
+
+Add an allowed course for a provider and then set its last start date.
 
 ```mermaid
 flowchart LR
   p0["ProviderAllowedCourses 🔒"] --> p1["AddAllowedCourse 🔒"]
-  p1["AddAllowedCourse 🔒"] -->|"after successfully adding the allowed course"| p0["ProviderAllowedCourses 🔒"]
-```
-
-## Set or change last allowed start date for provider’s course
-
-Set, change, or remove the last allowed start date for an allowed course for a provider.
-
-```mermaid
-flowchart LR
-  p0["ProviderAllowedCourses 🔒"] --> p1["ChangeAllowedCourseLastStartDate 🔒"]
-  p1["ChangeAllowedCourseLastStartDate 🔒"] -->|"if the admin selects the change option"| p2["EditAllowedCourseLastStartDate 🔒"]
-  p2["EditAllowedCourseLastStartDate 🔒"] -->|"after saving the form"| p0["ProviderAllowedCourses 🔒"]
-```
-
-## Restrict a provider’s delivery to specific courses
-
-Restrict a provider's ability to deliver apprenticeships only to specific, approved courses.
-
-```mermaid
-flowchart LR
-  p0["ProviderSummary 🔒"] --> p1["RestrictProvider 🔒"]
-  p1["RestrictProvider 🔒"] -->|"after confirming restriction"| p2["ConfirmRestrictProvider 🔒"]
-  p2["ConfirmRestrictProvider 🔒"] --> p0["ProviderSummary 🔒"]
-```
-
-## Search and view all restricted courses
-
-View the list of all restricted courses and see their details or manage providers for those courses.
-
-```mermaid
-flowchart LR
-  p0["Home 🔒"] --> p1["RestrictedCourses 🔒"]
-  p1["RestrictedCourses 🔒"] --> p2["RestrictedCourseDetails 🔒"]
-```
-
-## Restrict a course
-
-Restrict an unrestricted apprenticeship course and confirm restriction.
-
-```mermaid
-flowchart LR
-  p0["RestrictedCourses 🔒"] --> p1["UnrestrictedCourseSearch 🔒"]
-  p1["UnrestrictedCourseSearch 🔒"] -->|"after submitting the course search and selection"| p2["UnrestrictedCourseDetails 🔒"]
-  p2["UnrestrictedCourseDetails 🔒"] -->|"after submitting the form to restrict the course"| p3["RestrictCourseConfirm 🔒"]
-  p3["RestrictCourseConfirm 🔒"] -->|"after confirming restricting the course"| p4["RestrictedCourseDetails 🔒"]
-```
-
-## Add a provider to a restricted course
-
-Add a new provider to an apprenticeship course that is already restricted.
-
-```mermaid
-flowchart LR
-  p0["RestrictedCourseDetails 🔒"] --> p1["AddProviderToRestrictedCourse 🔒"]
-  p1["AddProviderToRestrictedCourse 🔒"] -->|"after submitting a valid provider selection"| p2["ConfirmAddProviderToRestrictedCourse 🔒"]
-  p2["ConfirmAddProviderToRestrictedCourse 🔒"] -->|"after confirming adding the provider"| p0["RestrictedCourseDetails 🔒"]
-```
-
-## Change or remove a restriction for a provider’s restricted course
-
-Change or remove restriction details (e.g. last start date) for a restricted course for a provider.
-
-```mermaid
-flowchart LR
-  p0["RestrictedCourseChangeRestriction 🔒"] -->|"if user selects 'AddOrChange'"| p1["ChangeRestrictedCourseLastStartDate 🔒"]
-  p1["ChangeRestrictedCourseLastStartDate 🔒"] -->|"after saving the form"| p2["ProviderRestrictedApprenticeships 🔒"]
-```
-
-## Remove a restriction from a provider’s restricted course
-
-Remove the restriction from a restricted course for a provider.
-
-```mermaid
-flowchart LR
-  p0["RestrictedCourseChangeRestriction 🔒"] -->|"if user selects removal"| p1["RemoveRestrictedCourseRestriction 🔒"]
-  p1["RemoveRestrictedCourseRestriction 🔒"] -->|"after removing restriction"| p2["ProviderRestrictedApprenticeships 🔒"]
+  p1["AddAllowedCourse 🔒"] -->|"after successfully adding a course"| p0["ProviderAllowedCourses 🔒"]
 ```
 
 ## Pages
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `Account.SignedOut` | `SignedOut` | Unknown | Shows that the user has signed out of their account. |
-| `AddAllowedCourse` | `providers/{ukprn}/{routeLearningType}/allowed-courses/add` | Yes | Lets the admin add a new allowed course for a restricted training provider. |
-| `AddAllowedCourseLastStartDate` | `providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/set-last-date-start` | Yes | Lets the admin set the last possible start date for a newly allowed course. |
-| `AddProvider` | `providers/new/select` | Unknown | Lets the user enter a provider UKPRN to search for their details. |
-| `AddProviderConfirmation` | `providers/new/provider-details-summary/providers/new/provider-added` | Unknown | Confirms the provider has been successfully added. |
-| `AddProviderToRestrictedCourse` | `restricted-courses/{larsCode}/providers/add` | Yes | Lets the admin select a provider to be added to a restricted course. |
-| `AddRestrictedCourseLastStartDate` | `providers/{ukprn}/restricted-courses/add/set-last-start-date` | Yes | Lets the user set the last date for new starts when restricting a provider's course. |
-| `ApprenticeshipUnitsUpdate` | `providers/{ukprn}/apprenticeship-units` | Yes | Lets the user update whether a provider offers apprenticeship units. |
-| `ApprenticeshipsUpdate` | `providers/{ukprn}/apprenticeships` | Unknown | Lets the user update whether a provider offers apprenticeships. |
-| `ChangeAllowedCourseLastStartDate` | `providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/change` | Yes | Allows the admin to choose whether to change or remove the last possible start date for an allowed course. |
-| `ChangeCourseRestriction` | `restricted-courses/{larsCode}/providers/{ukprn}/change-restriction` | Yes | Lets the admin choose what restriction to change for a provider on a restricted course. |
-| `ChangeRestrictedCourseLastStartDate` | `providers/{ukprn}/restricted-courses/{larsCode}/change-restriction/set-last-start-date` | Yes | Lets the user change the last date for new starts for a restricted provider's course. |
-| `ConfirmAddProviderToRestrictedCourse` | `restricted-courses/{larsCode}/providers/confirm-add` | Yes | Allows the admin to confirm adding a provider to a restricted course. |
-| `ConfirmProviderRestrictedCourse` | `providers/{ukprn}/restricted-courses/add/confirm` | Yes | Lets the user confirm that the course has been added to the provider's list of restricted apprenticeships. |
-| `ConfirmRestrictProvider` | `providers/{ukprn}/restrict/confirm` | Yes | Lets the user confirm restricting a provider to only deliver approved courses. |
-| `Dashboard` | `/dashboard` | Unknown | Provides an entry point to administer the application. |
-| `EditAllowedCourseLastStartDate` | `providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/set-last-date-starts` | Yes | Lets the user edit the last date that new starts are allowed for a provider's course. |
-| `Home` | — | Yes | Serves as the start page for managing training providers and restricted courses. |
-| `OrganisationTypeUpdate` | `providers/{ukprn}/type` | Unknown | Lets the user change the type of organisation for a provider. |
-| `ProviderAllowedCourses` | `providers/{ukprn}/{routeLearningType}/allowed-courses` | Yes | Shows the list of courses that are currently allowed for a provider, with options to edit or add. |
-| `ProviderDetails` | `providers/new/details` | Unknown | Displays provider details before beginning the provider addition process. |
-| `ProviderDetailsSummary` | `providers/new/provider-details-summary` | Unknown | Lets the user review and submit a summary of provider details before adding a provider. |
-| `ProviderNotFoundInUkrlp` | `providers/new/not-found` | Unknown | Tells the user that the provider UKPRN was not found in UKRLP. |
-| `ProviderRemovalReasonUpdate` | `providers/{ukprn}/removal-reason` | Yes | Lets the user select the reason for removing a provider. |
-| `ProviderRestrictedApprenticeships` | `providers/{ukprn}/restricted-courses` | Yes | Shows a list of restricted apprenticeships for a provider and allows filtering, viewing, or managing them. |
-| `ProviderRestrictedCourseSearch` | `providers/{ukprn}/restricted-courses/add` | Yes | Lets the user search for and select an apprenticeship course to restrict for a provider. |
-| `ProviderStatusUpdate` | `providers/{ukprn}/status` | Yes | Lets the user update the status for a training provider. |
-| `ProviderStatusUpdateConfirmed` | `providers/{ukprn}/status/confirmed` | Yes | Shows a confirmation after updating a provider's status. |
-| `ProviderSummary` | `providers/{ukprn}` | Yes | Shows a summary and management links for a training provider. |
-| `ProviderTypeUpdate` | `providers/{ukprn}/route` | Yes | Lets the user change what provider route a provider is using. |
-| `RegisteredProviders.Index` | — | Unknown | Lets the user search for registered providers by query. |
-| `RemoveAllowedCourseLastStartDate` | `providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/remove-last-date-starts` | Yes | Lets the user remove the last date for new starts from a provider's allowed course. |
-| `RemoveRestrictedCourseRestriction` | `providers/{ukprn}/restricted-courses/{larsCode}/change-restriction/remove-restriction` | Yes | Lets the user remove a restriction from a restricted course for a provider. |
-| `RestrictCourseConfirm` | `restricted-courses/add/{larsCode}/confirm` | Yes | Lets the admin confirm restricting a course. |
-| `RestrictProvider` | `providers/{ukprn}/restrict` | Yes | Lets the user begin restricting a provider's courses. |
-| `RestrictedCourseChangeRestriction` | `providers/{ukprn}/restricted-courses/{larsCode}/change-restriction` | Yes | Lets the user choose how to change a restriction for a specific course for a provider. |
-| `RestrictedCourseDetails` | `restricted-courses/{larsCode}` | Yes | Shows details of a restricted course and its allowed providers. |
-| `RestrictedCourses` | `restricted-courses` | Yes | Shows a list of all restricted courses, with optional filtering. |
-| `SelectOfferApprenticeshipUnits` | `providers/new/offer-apprenticeship-units` | Unknown | Lets the user specify if the provider offers apprenticeship units. |
-| `SelectOfferApprenticeships` | `providers/new/offer-apprenticeships` | Unknown | Lets the user specify if the provider offers apprenticeships. |
-| `SelectOrganisationType` | `providers/new/organisation-type` | Unknown | Lets the user choose the organisation type for a new provider. |
+| `Account.SignedOut` | `SignedOut` | Unknown | Shows the signed out screen after logging out. |
+| `AddAllowedCourse` | `providers/{ukprn}/{routeLearningType}/allowed-courses/add` | Yes | Lets the user add a course to the allowed list for a provider. |
+| `AddAllowedCourseLastStartDate` | `providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/set-last-date-start` | Yes | Lets the user set the last possible start date for an allowed course. |
+| `AddProvider` | `providers/new/select` | Unknown | Allows the user to enter a UKPRN to add a new provider. |
+| `AddProviderConfirmation` | `providers/new/provider-details-summary/providers/new/provider-added` | Unknown | Confirms that the provider has been added. |
+| `AddProviderToRestrictedCourse` | `restricted-courses/{larsCode}/providers/add` | Yes | Lets the user select a provider to add to a restricted training course. |
+| `AddRestrictedCourseLastStartDate` | `providers/{ukprn}/restricted-courses/add/set-last-start-date` | Yes | Lets the user set the last start date for a new restricted course. |
+| `ApprenticeshipUnitsUpdate` | `providers/{ukprn}/apprenticeship-units` | Yes | Lets the user indicate if the provider offers apprenticeship units. |
+| `ApprenticeshipsUpdate` | `providers/{ukprn}/apprenticeships` | Unknown | Lets the user specify if the provider offers apprenticeships. |
+| `ChangeAllowedCourseLastStartDate` | `providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/change` | Yes | Lets the user choose what to change about the last start date of an allowed course. |
+| `ChangeCourseRestriction` | `restricted-courses/{larsCode}/providers/{ukprn}/change-restriction` | Yes | Lets the user choose what aspect of the provider's course restriction to change. |
+| `ChangeRestrictedCourseLastStartDate` | `providers/{ukprn}/restricted-courses/{larsCode}/change-restriction/set-last-start-date` | Yes | Lets the user change the last start date for a restricted course. |
+| `ConfirmAddProviderToRestrictedCourse` | `restricted-courses/{larsCode}/providers/confirm-add` | Yes | Lets the user confirm adding the selected provider to the restricted course. |
+| `ConfirmProviderRestrictedCourse` | `providers/{ukprn}/restricted-courses/add/confirm` | Yes | Lets the user confirm that a course should be added to the restricted apprenticeships list. |
+| `ConfirmRestrictProvider` | `providers/{ukprn}/restrict/confirm` | Yes | Lets the admin confirm restricting the provider to only deliver approved courses. |
+| `Dashboard` | `/dashboard` | Unknown | Redirects to an external dashboard. |
+| `EditAllowedCourseLastStartDate` | `providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/set-last-date-starts` | Yes | Lets the user update the last start date for an allowed course for a restricted provider. |
+| `Home` | — | Yes | Lets the user manage training providers and view the dashboard. |
+| `OrganisationTypeUpdate` | `providers/{ukprn}/type` | Unknown | Lets the administrator choose the type of organisation for a provider. |
+| `ProviderAllowedCourses` | `providers/{ukprn}/{routeLearningType}/allowed-courses` | Yes | Shows all allowed courses for a provider, with possible filters. |
+| `ProviderDetails` | `providers/new/details` | Unknown | Displays the details of the provider being added. |
+| `ProviderDetailsSummary` | `providers/new/provider-details-summary` | Unknown | Shows a summary of provider details for review and submission. |
+| `ProviderNotFoundInUkrlp` | `providers/new/not-found` | Unknown | Informs the user that the entered provider UKPRN was not found in UKRLP. |
+| `ProviderRemovalReasonUpdate` | `providers/{ukprn}/removal-reason` | Yes | Lets the user select a reason for removing a training provider. |
+| `ProviderRestrictedApprenticeships` | `providers/{ukprn}/restricted-courses` | Yes | Shows the provider's list of restricted apprenticeships and lets the admin filter or add restrictions. |
+| `ProviderRestrictedCourseSearch` | `providers/{ukprn}/restricted-courses/add` | Yes | Lets the admin select a course to restrict for the provider. |
+| `ProviderStatusUpdate` | `providers/{ukprn}/status` | Yes | Lets the administrator update the status for a provider. |
+| `ProviderStatusUpdateConfirmed` | `providers/{ukprn}/status/confirmed` | Yes | Shows confirmation that the provider's status update was successful. |
+| `ProviderSummary` | `providers/{ukprn}` | Yes | Shows summary information and management options for a provider. |
+| `ProviderTypeUpdate` | `providers/{ukprn}/route` | Yes | Lets the administrator update which provider route the organisation is using. |
+| `RegisteredProviders.Index` | — | Unknown | Lets the administrator search for registered providers by name or UKPRN. |
+| `RemoveAllowedCourseLastStartDate` | `providers/{ukprn}/{routeLearningType}/allowed-courses/{larsCode}/remove-last-date-starts` | Yes | Lets the user remove the last start date for an allowed course. |
+| `RemoveRestrictedCourseRestriction` | `providers/{ukprn}/restricted-courses/{larsCode}/change-restriction/remove-restriction` | Yes | Lets the admin remove a restriction from a specific course for the provider. |
+| `RestrictCourseConfirm` | `restricted-courses/add/{larsCode}/confirm` | Yes | Lets the user confirm restricting the course for all providers. |
+| `RestrictProvider` | `providers/{ukprn}/restrict` | Yes | Lets the admin view provider details and proceed to restrict the provider. |
+| `RestrictedCourseChangeRestriction` | `providers/{ukprn}/restricted-courses/{larsCode}/change-restriction` | Yes | Lets the admin choose how to change a restriction on a specific course for the provider. |
+| `RestrictedCourseDetails` | `restricted-courses/{larsCode}` | Yes | Shows details for a restricted course, including allowed providers and options to manage them. |
+| `RestrictedCourses` | `restricted-courses` | Yes | Shows a list of all restricted courses, with options to filter and view their details. |
+| `SelectOfferApprenticeshipUnits` | `providers/new/offer-apprenticeship-units` | Unknown | Lets the user indicate if the provider offers apprenticeship units. |
+| `SelectOfferApprenticeships` | `providers/new/offer-apprenticeships` | Unknown | Lets the user indicate if the provider offers apprenticeships. |
+| `SelectOrganisationType` | `providers/new/organisation-type` | Unknown | Lets the user choose the type of organisation for the provider they are adding. |
 | `SelectProvider` | `providers` | Yes | Lets the user search for and select a training provider. |
-| `SelectProviderType` | `providers/new/provider-type` | Unknown | Lets the user choose the provider type for a new provider. |
-| `UnrestrictedCourseDetails` | `unrestricted-courses/{larsCode}` | Yes | Displays details for a course that is not currently restricted. |
-| `UnrestrictedCourseSearch` | `unrestricted-courses/search` | Yes | Allows searching for and selecting an unrestricted course to view details or restrict. |
+| `SelectProviderType` | `providers/new/provider-type` | Unknown | Lets the user select the provider route type. |
+| `UnrestrictedCourseDetails` | `unrestricted-courses/{larsCode}` | Yes | Shows details of an unrestricted course and allows restricting the course. |
+| `UnrestrictedCourseSearch` | `unrestricted-courses/search` | Yes | Lets the user search for and select an unrestricted course. |
 
 ## Form fields
 
@@ -197,27 +198,27 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedLarsCode` | select | Start typing in the box and its name will appear | — | required; must be a valid value from the list of allowable courses for the provider | — |
+| `SelectedLarsCode` | select | Start typing in the box and its name will appear | — | unknown; no explicit validation rules in the supplied files | — |
 
 ### `AddAllowedCourseLastStartDate`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Day` | text | — | — | required; must form a valid date with Month and Year | — |
-| `Month` | text | Month | — | required; must form a valid date with Day and Year | — |
-| `Year` | text | Year | — | required; must form a valid date with Day and Month | — |
+| `Day` | text | — | — | unknown; no explicit validation rules in the supplied files | — |
+| `Month` | text | Month | — | unknown; no explicit validation rules in the supplied files | — |
+| `Year` | text | Year | — | unknown; no explicit validation rules in the supplied files | — |
 
 ### `AddProvider`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Ukprn` | text | — | — | required; must be a valid UKPRN; must not already exist as a provider | — |
+| `Ukprn` | text | — | — | required; must not already exist as a provider; must correspond to an entry in UKRLP | — |
 
 ### `AddProviderToRestrictedCourse`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedUkprn` | select | Start typing the provider’s legal name or UKPRN | — | required; must match a provider's UKPRN for the course | — |
+| `SelectedUkprn` | select | Start typing the provider’s legal name or UKPRN | — | required; must match a known provider for the specified course | — |
 
 ### `AddRestrictedCourseLastStartDate`
 
@@ -231,19 +232,19 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `ApprenticeshipUnitsSelectionId` | radios | Do they offer apprenticeship units? | — | required; training providers must offer either apprenticeships or apprenticeship units; required when offersApprenticeships is false | — |
+| `ApprenticeshipUnitsSelectionId` | radios | Do they offer apprenticeship units? | — | required; must be 'Yes' if provider does not offer apprenticeships | — |
 
 ### `ApprenticeshipsUpdate`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `IsApprenticeshipsOffered` | radios | Do they offer apprenticeships? | — | required; must select if apprenticeships are offered | — |
+| `IsApprenticeshipsOffered` | radios | Do they offer apprenticeships? | — | required | — |
 
 ### `ChangeAllowedCourseLastStartDate`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `nameof(Model.SelectedOption)` | radios | What would you like to change? | — | required; must be a valid option | — |
+| `nameof(Model.SelectedOption)` | radios | What would you like to change? | — | unknown; no explicit validation rules in the supplied files | — |
 
 ### `ChangeCourseRestriction`
 
@@ -273,6 +274,12 @@ Field definitions only: no values a user enters are recorded.
 | --- | --- | --- | --- | --- | --- |
 | `OrganisationTypeId` | radios | Choose the type of organisation for | — | — | — |
 
+### `ProviderAllowedCourses`
+
+| Field | Type | Label | Required | Rules | Options |
+| --- | --- | --- | --- | --- | --- |
+| `For` | text | — | — | — | — |
+
 ### `ProviderRemovalReasonUpdate`
 
 | Field | Type | Label | Required | Rules | Options |
@@ -289,7 +296,7 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedLarsCode` | select | Start typing in the box and its name will appear | — | required; must be a valid course selection | — |
+| `SelectedLarsCode` | select | Start typing in the box and its name will appear | — | — | — |
 
 ### `ProviderStatusUpdate`
 
@@ -307,7 +314,7 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `nameof(Model.SelectedOption)` | radios | What would you like to change? | — | required | — |
+| `nameof(Model.SelectedOption)` | radios | What would you like to change? | — | — | — |
 
 ### `RestrictedCourseDetails`
 
@@ -337,7 +344,7 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `OrganisationTypeId` | radios | Choose the type of organisation for | — | required; must select an organisation type | — |
+| `OrganisationTypeId` | radios | Choose the type of organisation for | — | required | — |
 
 ### `SelectProvider`
 
@@ -349,11 +356,11 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedProviderTypeId` | radios | What provider route are they using? | — | required; must select a provider type | — |
+| `SelectedProviderTypeId` | radios | What provider route are they using? | — | required | — |
 
 ### `UnrestrictedCourseSearch`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedLarsCode` | select | Start typing in the box and its name will appear | — | required; must be a valid value from the list of unrestricted courses | — |
+| `SelectedLarsCode` | select | Start typing in the box and its name will appear | — | unknown; no explicit validation rules in the supplied files | — |
 

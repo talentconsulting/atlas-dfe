@@ -1,21 +1,21 @@
 # User journeys: SkillsFundingAgency/das-findapprenticeship-web
 
-Generated from `main/src`: 84 pages, 223 transitions, 8 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
+Generated from `main/src`: 83 pages, 222 transitions, 12 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
 
-## Search and Apply for an Apprenticeship
+## Find and Apply for an Apprenticeship
 
-The user searches for apprenticeship vacancies, reviews details, and applies for a vacancy.
+A user searches for vacancies, views details, and completes an application for an apprenticeship.
 
 ```mermaid
 flowchart LR
-  p0["ServiceStartDefault"] -->|"when search is valid"| p1["SearchResults"]
+  p0["ServiceStartDefault"] -->|"after successful validation and search"| p1["SearchResults"]
   p1["SearchResults"] --> p2["Vacancies"]
   p2["Vacancies"] --> p3["Apply 🔒"]
 ```
 
 ## Complete and Submit an Apprenticeship Application
 
-The user completes all sections of the application and submits it.
+A user completes all required sections of an application and submits it for consideration.
 
 Complete the sections in any order, returning to the hub.
 
@@ -24,11 +24,11 @@ flowchart LR
   p0["Apply 🔒"] --> p1["Qualifications 🔒"]
   p1["Qualifications 🔒"] -.-> p0["Apply 🔒"]
   p0["Apply 🔒"] --> p2["TrainingCourses 🔒"]
-  p2["TrainingCourses 🔒"] -.->|"when section is marked complete or no courses to add"| p0["Apply 🔒"]
+  p2["TrainingCourses 🔒"] -.->|"after marking section as complete or choosing not to add courses"| p0["Apply 🔒"]
   p0["Apply 🔒"] --> p3["Jobs 🔒"]
   p3["Jobs 🔒"] -.-> p0["Apply 🔒"]
   p0["Apply 🔒"] --> p4["VolunteeringAndWorkExperience 🔒"]
-  p4["VolunteeringAndWorkExperience 🔒"] -.->|"if the user chooses not to add volunteering or work experience"| p0["Apply 🔒"]
+  p4["VolunteeringAndWorkExperience 🔒"] -.->|"after saving form and user does not want to add volunteering/work experience"| p0["Apply 🔒"]
   p0["Apply 🔒"] --> p5["SkillsAndStrengths 🔒"]
   p5["SkillsAndStrengths 🔒"] -.-> p0["Apply 🔒"]
   p0["Apply 🔒"] --> p6["WhatInterestsYou 🔒"]
@@ -42,38 +42,28 @@ flowchart LR
   p0["Apply 🔒"] --> p10["AddEmploymentLocations 🔒"]
   p10["AddEmploymentLocations 🔒"] -.-> p0["Apply 🔒"]
   p0["Apply 🔒"] --> p11["Preview 🔒"]
-  p11["Preview 🔒"] -->|"after submitting the application"| p12["ApplicationSubmitted 🔒"]
+  p11["Preview 🔒"] -->|"after successfully submitting the application"| p12["ApplicationSubmitted 🔒"]
 ```
 
-## Complete Equality and Diversity Questions After Application
+## Manage Apprenticeship Applications
 
-After submitting an application, the user answers equality and diversity questions.
-
-```mermaid
-flowchart LR
-  p0["ApplicationSubmitted 🔒"] -->|"if 'AnswerEqualityQuestions' is true"| p1["EqualityFlowGender 🔒"]
-  p1["EqualityFlowGender 🔒"] -->|"after saving the form (not in edit mode)"| p2["EqualityFlowEthnicGroup 🔒"]
-```
-
-## Manage and Withdraw Apprenticeship Applications
-
-The user reviews, views, deletes, or withdraws their apprenticeship applications.
+A user views, deletes, or withdraws existing apprenticeship applications.
 
 Complete the sections in any order, returning to the hub.
 
 ```mermaid
 flowchart LR
-  p0["ViewApplications 🔒"] --> p1["ViewApplication 🔒"]
-  p1["ViewApplication 🔒"] -.-> p0["ViewApplications 🔒"]
-  p0["ViewApplications 🔒"] --> p2["DeleteApplication 🔒"]
-  p2["DeleteApplication 🔒"] -.-> p0["ViewApplications 🔒"]
-  p0["ViewApplications 🔒"] --> p3["WithdrawApplication 🔒"]
-  p3["WithdrawApplication 🔒"] -.-> p0["ViewApplications 🔒"]
+  p0["ViewApplications 🔒"] --> p1["DeleteApplication 🔒"]
+  p1["DeleteApplication 🔒"] -.-> p0["ViewApplications 🔒"]
+  p0["ViewApplications 🔒"] --> p2["WithdrawApplication 🔒"]
+  p2["WithdrawApplication 🔒"] -.-> p0["ViewApplications 🔒"]
+  p0["ViewApplications 🔒"] --> p3["ViewApplication 🔒"]
+  p3["ViewApplication 🔒"] -.-> p0["ViewApplications 🔒"]
 ```
 
 ## Manage Account Settings
 
-The user updates their personal details, notification preferences, or requests account deletion.
+A user views and updates their personal details and account preferences.
 
 Complete the sections in any order, returning to the hub.
 
@@ -93,20 +83,9 @@ flowchart LR
   p10["SavedSearches 🔒"] -.-> p0["Settings 🔒"]
 ```
 
-## Browse Apprenticeships by Interests or Location
+## Delete Your Account
 
-The user browses apprenticeship vacancies by interests or location to view search results.
-
-```mermaid
-flowchart LR
-  p0["ServiceStartDefault"] --> p1["BrowseByInterests"]
-  p1["BrowseByInterests"] -->|"after submitting valid job category selection"| p2["Location"]
-  p2["Location"] -->|"after submitting valid location or national selection"| p3["SearchResults"]
-```
-
-## Request Account Deletion
-
-The user requests account deletion, withdraws applications if needed, and confirms deletion.
+A user initiates and completes the account deletion process.
 
 ```mermaid
 flowchart LR
@@ -115,104 +94,171 @@ flowchart LR
   p2["AccountDeleteWithDrawApplication 🔒"] --> p3["AccountDelete 🔒"]
 ```
 
-## Unsubscribe from Saved Search Notifications
+## Browse Apprenticeship Vacancies by Interests
 
-The user unsubscribes from saved search notifications and receives confirmation.
+A user browses apprenticeship opportunities filtered by their selected interests.
 
 ```mermaid
 flowchart LR
-  p0["GetSavedSearchesUnsubscribe"] --> p1["ConfirmDeleteSavedSearch 🔒"]
-  p1["ConfirmDeleteSavedSearch 🔒"] --> p2["SavedSearches 🔒"]
+  p0["BrowseByInterests"] -->|"after selecting at least one job category"| p1["Location"]
+  p1["Location"] -->|"after valid location selection"| p2["SearchResults"]
+```
+
+## Submit an Apprenticeship Application
+
+A user completes and submits an apprenticeship application online.
+
+```mermaid
+flowchart LR
+  p0["Vacancies"] --> p1["Apply 🔒"]
+  p1["Apply 🔒"] --> p2["Preview 🔒"]
+  p2["Preview 🔒"] -->|"after successfully submitting the application"| p3["ApplicationSubmitted 🔒"]
+```
+
+## Complete Optional Equality and Diversity Questions After Application
+
+A user answers optional equality and diversity questions after applying.
+
+```mermaid
+flowchart LR
+  p0["ApplicationSubmitted 🔒"] -->|"when 'AnswerEqualityQuestions' is true"| p1["EqualityFlowGender 🔒"]
+  p1["EqualityFlowGender 🔒"] -->|"if IsEdit is false"| p2["EqualityFlowEthnicGroup 🔒"]
+```
+
+## Search and Save an Apprenticeship Vacancy
+
+A signed-in user searches for apprenticeships and saves a vacancy.
+
+```mermaid
+flowchart LR
+  p0["SearchResults"] -->|"after submitting save vacancy form"| p1["SaveVacancyFromSearchResultsPage 🔒"]
+  p1["SaveVacancyFromSearchResultsPage 🔒"] --> p0["SearchResults"]
+```
+
+## Apply for an Apprenticeship from Saved Vacancy
+
+A user applies for an apprenticeship starting from their saved vacancies.
+
+```mermaid
+flowchart LR
+  p0["SavedVacancies 🔒"] --> p1["Vacancies"]
+  p1["Vacancies"] --> p2["Apply 🔒"]
+```
+
+## Manage Multiple Applications
+
+A user reviews their apprenticeship applications and deletes an application.
+
+```mermaid
+flowchart LR
+  p0["ViewApplications 🔒"] --> p1["DeleteApplication 🔒"]
+  p1["DeleteApplication 🔒"] --> p0["ViewApplications 🔒"]
+```
+
+## Edit Profile Settings
+
+A user navigates to their settings and updates their name or contact details.
+
+Complete the sections in any order, returning to the hub.
+
+```mermaid
+flowchart LR
+  p0["Settings 🔒"] --> p1["UserName 🔒"]
+  p0["Settings 🔒"] --> p2["DateOfBirth 🔒"]
+  p0["Settings 🔒"] --> p3["PostcodeAddress 🔒"]
+  p0["Settings 🔒"] --> p4["EnterAddressManually 🔒"]
+  p0["Settings 🔒"] --> p5["PhoneNumber 🔒"]
+  p0["Settings 🔒"] --> p6["Email 🔒"]
+  p0["Settings 🔒"] --> p7["NotificationPreferences 🔒"]
 ```
 
 ## Pages
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `AccessibilityStatement` | `accessibility-statement` | No | Shows the service accessibility statement. |
-| `AccountDelete` | `account-delete` | Yes | Lets the user request deletion of their account by confirming their email address. |
-| `AccountDeleteWithDrawApplication` | `account-deletion-withdraw-applications` | Yes | Lets the user review and withdraw applications before deleting their account. |
-| `AccountUnavailable` | `account-unavailable` | Yes | Informs the user that their account is unavailable. |
-| `Applications.DeleteApplication` | `applications/{applicationId}/delete`, `applications/{applicationId:guid}/delete` | Yes | Lets the user delete an apprenticeship application. |
-| `Applications.ViewApplication` | `applications/{applicationId}/view` | Yes | Shows the details of a single apprenticeship application. |
-| `Applications.ViewApplications` | `applications` | Yes | Shows a list of all apprenticeship applications for the user. |
+| `AccountDelete` | `account-delete` | Yes | Enables the user to request deletion of their account. |
+| `AccountDeleteWithDrawApplication` | `account-deletion-withdraw-applications` | Yes | Lets the user withdraw applications before account deletion. |
+| `AccountUnavailable` | `account-unavailable` | Yes | Tells the user their account is unavailable. |
+| `Applications.DeleteApplication` | `applications/{applicationId}/delete`, `applications/{applicationId:guid}/delete` | Yes | Lets the user confirm and delete an apprenticeship application. |
+| `Applications.ViewApplication` | `applications/{applicationId}/view` | Yes | Displays information about a specific apprenticeship application. |
+| `Applications.ViewApplications` | `applications` | Yes | Shows a list of the user's apprenticeship applications. |
 | `Applications.WithdrawApplication` | `applications/{applicationId:guid}/withdraw`, `applications/{applicationId}/withdraw` | Yes | Lets the user withdraw an apprenticeship application. |
-| `Apply` | `applications/{applicationId}` | Yes | Shows the applicant a summary of their apprenticeship application. |
-| `ApplyApprenticeship.AddAdditionalQuestion` | `apply/{applicationId}/additional-question/{additionalQuestion}/{additionalQuestionId}` | Yes | Lets the user answer an additional question for their apprenticeship application. |
-| `ApplyApprenticeship.AddEmploymentLocations` | `apply/{applicationId:guid}/employmentLocations` | Yes | Lets the applicant select the locations where they want to apply for an apprenticeship. |
-| `ApplyApprenticeship.AddJob` | `apply/{applicationId}/jobs/add` | Yes | Lets the applicant add a new job to their work history. |
-| `ApplyApprenticeship.AddQualification` | `apply/{applicationId}/qualifications/{qualificationReferenceId}/modify` | Yes | Lets the candidate enter details for a qualification, including subject, level, grade and additional information. |
-| `ApplyApprenticeship.AddQualificationSelectType` | `apply/{applicationId}/qualifications/add/select-type` | Yes | Lets the candidate select the type of their most recent qualification to add. |
-| `ApplyApprenticeship.AddTrainingCourse` | `apply/{applicationId}/trainingcourses/add` | Yes | Lets the applicant add a new training course to their application. |
-| `ApplyApprenticeship.AddVolunteeringAndWorkExperience` | `apply/{applicationId}/volunteering-and-work-experience/add` | Yes | Allows the applicant to add details of their volunteering or work experience. |
-| `ApplyApprenticeship.ApplicationSubmitted` | `applications/{applicationId}/application-submitted` | Yes | Tells the user their apprenticeship application was submitted and asks if they want to answer equality questions. |
-| `ApplyApprenticeship.DeleteJob` | `apply/{applicationId}/jobs/{jobId}/delete` | Yes | Lets the applicant confirm the deletion of a job from their work history. |
-| `ApplyApprenticeship.DeleteQualifications` | `apply/{applicationId}/qualifications/delete/{qualificationReferenceId}` | Yes | Lets the candidate confirm deleting a qualification from their application. |
-| `ApplyApprenticeship.DeleteTrainingCourse` | `apply/{applicationId}/trainingcourses/{trainingCourseId}/delete` | Yes | Allows the applicant to delete a previously added training course from their application. |
-| `ApplyApprenticeship.DeleteVolunteeringOrWorkExperience` | `apply/{applicationId}/volunteering-and-work-experience/{volunteeringWorkExperienceId}/delete` | Yes | Allows the applicant to delete a volunteering or work experience entry from their application. |
-| `ApplyApprenticeship.DisabilityConfident` | `apply/{applicationId}/disability-confident` | Yes | Lets the user choose whether to apply under the Disability Confident scheme. |
-| `ApplyApprenticeship.DisabilityConfidentConfirmation` | `apply/{applicationId}/disability-confident/confirm` | Yes | Shows a summary and confirmation for the Disability Confident section of the application. |
-| `ApplyApprenticeship.EditJob` | `apply/{applicationId}/jobs/{jobId}` | Yes | Lets the applicant edit the details of a job in their work history. |
-| `ApplyApprenticeship.EditTrainingCourse` | `apply/{applicationId}/trainingcourses/{trainingCourseId}` | Yes | Lets the applicant edit the details of a previously added training course. |
-| `ApplyApprenticeship.EditVolunteeringAndWorkExperience` | `apply/{applicationId}/volunteering-and-work-experience/{volunteeringWorkExperienceId}` | Yes | Allows the applicant to edit details of a volunteering or work experience entry. |
-| `ApplyApprenticeship.EmploymentLocationsSummary` | `apply/{applicationId:guid}/employmentLocations/summary` | Yes | Shows a summary of the selected employment locations and asks if the section is complete. |
-| `ApplyApprenticeship.EqualityQuestions.EditEqualityQuestions` | `equality-questions/edit` | Yes | Starts editing equality questions for the applicant. |
+| `Apply` | `applications/{applicationId}` | Yes | Displays an overview of the apprenticeship application, including section navigation and completion status. |
+| `ApplyApprenticeship.AddAdditionalQuestion` | `apply/{applicationId}/additional-question/{additionalQuestion}/{additionalQuestionId}` | Yes | Lets the user answer an additional question required for their apprenticeship application. |
+| `ApplyApprenticeship.AddEmploymentLocations` | `apply/{applicationId:guid}/employmentLocations` | Yes | Lets the applicant select the employment locations they want to apply for. |
+| `ApplyApprenticeship.AddJob` | `apply/{applicationId}/jobs/add` | Yes | Lets the applicant add details about a past or current job to their application. |
+| `ApplyApprenticeship.AddQualification` | `apply/{applicationId}/qualifications/{qualificationReferenceId}/modify` | Yes | Lets the user add or modify details for a specific qualification. |
+| `ApplyApprenticeship.AddQualificationSelectType` | `apply/{applicationId}/qualifications/add/select-type` | Yes | Lets the user select the type of qualification they want to add. |
+| `ApplyApprenticeship.AddTrainingCourse` | `apply/{applicationId}/trainingcourses/add` | Yes | Lets the applicant add a training course to their application. |
+| `ApplyApprenticeship.AddVolunteeringAndWorkExperience` | `apply/{applicationId}/volunteering-and-work-experience/add` | Yes | Lets the applicant add a volunteering or work experience entry to their application. |
+| `ApplyApprenticeship.ApplicationSubmitted` | `applications/{applicationId}/application-submitted` | Yes | Lets the user confirm if they want to answer equality questions after submitting their apprenticeship application. |
+| `ApplyApprenticeship.DeleteJob` | `apply/{applicationId}/jobs/{jobId}/delete` | Yes | Lets the applicant confirm deletion of a job from their application. |
+| `ApplyApprenticeship.DeleteQualifications` | `apply/{applicationId}/qualifications/delete/{qualificationReferenceId}` | Yes | Lets the user confirm the deletion of a qualification. |
+| `ApplyApprenticeship.DeleteTrainingCourse` | `apply/{applicationId}/trainingcourses/{trainingCourseId}/delete` | Yes | Lets the applicant delete a training course from their application. |
+| `ApplyApprenticeship.DeleteVolunteeringOrWorkExperience` | `apply/{applicationId}/volunteering-and-work-experience/{volunteeringWorkExperienceId}/delete` | Yes | Lets the applicant delete a volunteering or work experience entry from their application. |
+| `ApplyApprenticeship.DisabilityConfident` | `apply/{applicationId}/disability-confident` | Yes | Lets the user indicate if they want to apply under the Disability Confident scheme. |
+| `ApplyApprenticeship.DisabilityConfidentConfirmation` | `apply/{applicationId}/disability-confident/confirm` | Yes | Lets the user confirm completion of the Disability Confident section in their application. |
+| `ApplyApprenticeship.EditJob` | `apply/{applicationId}/jobs/{jobId}` | Yes | Lets the applicant edit the details of a past or current job on their application. |
+| `ApplyApprenticeship.EditTrainingCourse` | `apply/{applicationId}/trainingcourses/{trainingCourseId}` | Yes | Lets the applicant edit details of a previously added training course. |
+| `ApplyApprenticeship.EditVolunteeringAndWorkExperience` | `apply/{applicationId}/volunteering-and-work-experience/{volunteeringWorkExperienceId}` | Yes | Lets the applicant edit a volunteering or work experience entry in their application. |
+| `ApplyApprenticeship.EmploymentLocationsSummary` | `apply/{applicationId:guid}/employmentLocations/summary` | Yes | Allows the applicant to confirm if they have completed the employment locations section. |
+| `ApplyApprenticeship.EqualityQuestions.EditEqualityQuestions` | `equality-questions/edit` | Yes | Starts an edit flow for equality questions, loading answers for editing. |
 | `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicGroup` | `equality-questions/ethnic-group` | Yes | Lets the applicant select their ethnic group. |
-| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupAsian` | `equality-questions/ethnic-group/asian` | Yes | Lets the applicant specify their Asian or Asian British ethnic subgroup, or describe their background. |
-| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupBlack` | `equality-questions/ethnic-group/black` | Yes | Lets the user select their Black, African, Caribbean or Black British ethnic sub-group and optionally describe their background. |
-| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupMixed` | `equality-questions/ethnic-group/mixed` | Yes | Lets the user select their mixed or multiple ethnic groups sub-group and optionally describe their background. |
-| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupOther` | `equality-questions/ethnic-group/other` | Yes | Lets the user choose another ethnic sub-group and optionally describe their background. |
-| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupWhite` | `equality-questions/ethnic-group/white` | Yes | Lets the user select their White ethnic sub-group and optionally describe their background. |
-| `ApplyApprenticeship.EqualityQuestions.EqualityFlowGender` | `equality-questions/gender` | Yes | Lets the user provide their sex and indicate if their gender identity matches their sex assigned at birth. |
-| `ApplyApprenticeship.EqualityQuestions.EqualityFlowSummary` | `equality-questions/summary` | Yes | Shows a summary of the answers given in the equality questions flow. |
-| `ApplyApprenticeship.InterviewAdjustments` | `apply/{applicationId}/interview-adjustments` | Yes | Lets the candidate request support or adjustments needed for an interview and provide details. |
-| `ApplyApprenticeship.InterviewAdjustmentsSummary` | `apply/{applicationId}/interview-adjustments/summary` | Yes | Lets the candidate confirm if they have completed the interview adjustments section and review their interview support request. |
-| `ApplyApprenticeship.Jobs` | `apply/{applicationId}/jobs` | Yes | Lets the applicant manage their work history section, including adding jobs and marking the section as complete. |
-| `ApplyApprenticeship.Preview` | `applications/{applicationId}/preview` | Yes | Lets the applicant review their application and give consent before submitting. |
-| `ApplyApprenticeship.Qualifications` | `apply/{applicationId}/qualifications` | Yes | Lets the candidate provide information about their qualifications, confirm completion, or add new qualifications. |
-| `ApplyApprenticeship.SkillsAndStrengths` | `apply/{applicationId}/skillsandstrengths/` | Yes | Lets the applicant provide information about their skills and strengths, and mark the section as complete. |
-| `ApplyApprenticeship.TrainingCourses` | `apply/{applicationId}/training-courses/` | Yes | Allows the applicant to view, add, edit, or mark training courses as complete for their application. |
-| `ApplyApprenticeship.VolunteeringAndWorkExperience` | `apply/{applicationId}/volunteering-and-work-experience` | Yes | Asks the applicant if they want to add any volunteering or work experience. |
-| `ApplyApprenticeship.VolunteeringAndWorkExperienceSummary` | `apply/{applicationId}/volunteering-and-work-experience/summary` | Yes | Shows a summary of the applicant’s volunteering or work experience entries. |
-| `ApplyApprenticeship.WhatInterestsYou` | `apply/{applicationId}/what-interests-you` | Yes | Lets the applicant describe their interest in this apprenticeship and mark the section as complete. |
-| `BrowseByInterests` | `browse-by-interests` | Unknown | Lets the user select job categories to browse apprenticeship vacancies by interests. |
-| `ConfirmAccountDelete` | `confirm-account-deletion` | Yes | Lets the user confirm their account deletion. |
-| `ConfirmAccountDetails` | `create-account/check-answers` | Yes | Lets the user review and confirm their account details before creating their account. |
+| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupAsian` | `equality-questions/ethnic-group/asian` | Yes | Lets the applicant select their Asian or Asian British ethnic sub-group, or describe their background. |
+| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupBlack` | `equality-questions/ethnic-group/black` | Yes | Lets the applicant specify which Black, African, Caribbean or Black British background best describes them. |
+| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupMixed` | `equality-questions/ethnic-group/mixed` | Yes | Lets the applicant specify which mixed or multiple ethnic groups background best describes them. |
+| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupOther` | `equality-questions/ethnic-group/other` | Yes | Lets the applicant specify which other ethnic group background best describes them. |
+| `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupWhite` | `equality-questions/ethnic-group/white` | Yes | Lets the applicant specify which White background best describes them. |
+| `ApplyApprenticeship.EqualityQuestions.EqualityFlowGender` | `equality-questions/gender` | Yes | Lets the applicant specify their sex and whether their gender identity matches their sex at birth. |
+| `ApplyApprenticeship.EqualityQuestions.EqualityFlowSummary` | `equality-questions/summary` | Yes | Shows a summary of the applicant's equality questions answers. |
+| `ApplyApprenticeship.InterviewAdjustments` | `apply/{applicationId}/interview-adjustments` | Yes | Lets the user request support or adjustments for an interview. |
+| `ApplyApprenticeship.InterviewAdjustmentsSummary` | `apply/{applicationId}/interview-adjustments/summary` | Yes | Lets the user confirm if they have completed the interview adjustments section. |
+| `ApplyApprenticeship.Jobs` | `apply/{applicationId}/jobs` | Yes | Shows the applicant's work history and asks if they want to add jobs or mark the section as complete. |
+| `ApplyApprenticeship.Preview` | `applications/{applicationId}/preview` | Yes | Allows the applicant to review and submit their completed application. |
+| `ApplyApprenticeship.Qualifications` | `apply/{applicationId}/qualifications` | Yes | Lets the user review qualifications and choose to add more or mark the section as complete. |
+| `ApplyApprenticeship.SkillsAndStrengths` | `apply/{applicationId}/skillsandstrengths/` | Yes | Lets the applicant describe their skills and strengths and mark the section as complete. |
+| `ApplyApprenticeship.TrainingCourses` | `apply/{applicationId}/training-courses/` | Yes | Lets the applicant view and manage their list of training courses in the application. |
+| `ApplyApprenticeship.VolunteeringAndWorkExperience` | `apply/{applicationId}/volunteering-and-work-experience` | Yes | Asks the applicant if they want to add volunteering or work experience to their application. |
+| `ApplyApprenticeship.VolunteeringAndWorkExperienceSummary` | `apply/{applicationId}/volunteering-and-work-experience/summary` | Yes | Shows a summary of volunteering and work experience entries, lets the applicant confirm completion. |
+| `ApplyApprenticeship.WhatInterestsYou` | `apply/{applicationId}/what-interests-you` | Yes | Lets the applicant describe their interest in the apprenticeship and mark the section as complete. |
+| `BrowseByInterests` | `browse-by-interests` | Unknown | Lets the user choose job categories of interest to browse relevant apprenticeships. |
+| `ConfirmAccountDelete` | `confirm-account-deletion` | Yes | Lets the user confirm they want to delete their account. |
+| `ConfirmAccountDetails` | `create-account/check-answers` | Yes | Lets the user check and confirm their account details during account creation. |
 | `ConfirmDeleteSavedSearch` | `saved-searches/{savedSearchId}/delete` | Yes | Lets the user confirm deletion of a saved search. |
-| `Cookies` | `Cookies` | No | Lets the user select their cookie consent preferences. |
-| `CreateAccount` | `create-account` | Yes | Starts the account creation process for the user. |
-| `DateOfBirth` | `date-of-birth` | Yes | Lets the user enter or update their date of birth. |
-| `DeleteSavedSearch` | `saved-searches/{savedSearchId}/delete` | Yes | Deletes a saved search after user confirmation. |
+| `Cookies` | `Cookies` | No | Allows the user to configure their consent for functional and analytics cookies. |
+| `CreateAccount` | `create-account` | Yes | Starts the process of creating a new user account. |
+| `DateOfBirth` | `date-of-birth` | Yes | Lets the user view or update their date of birth. |
+| `DeleteSavedSearch` | `saved-searches/{savedSearchId}/delete` | Yes | Deletes a saved search after the user confirms. |
 | `DeleteSavedVacancy` | `saved-vacancies/{vacancyReference}/delete` | Yes | Deletes a saved vacancy for the user. |
-| `DeleteSavedVacancyFromDetailsPage` | `vacancy/delete/{vacancyId}` | Yes | Deletes a saved vacancy and returns the user to the vacancy details page. |
-| `DeleteSavedVacancyFromSearchResultsPage` | `search-results/delete/{vacancyId}` | Yes | Lets the user remove a saved vacancy from their search results. |
-| `Email` | `email` | Yes | Shows the user's email address. |
-| `EnterAddressManually` | `enter-address` | Yes | Lets the user manually enter their address details. |
-| `FinishAccountSetup` | `finish-account-setup` | Yes | Confirms the completion of account setup. |
-| `GetHelp` | `get-help` | No | Provides help and support information. |
-| `GetSavedSearchesUnsubscribe` | `saved-searches/unsubscribe` | Unknown | Lets the user start unsubscribing from a saved search. |
-| `Location` | `location` | Unknown | Lets the user select a location or specify if they want to search nationally. |
-| `Locations.LocationsBySearch` | — | Unknown | Returns location search results as JSON. |
+| `DeleteSavedVacancyFromDetailsPage` | `vacancy/delete/{vacancyId}` | Yes | Removes a saved vacancy from the user's list. |
+| `DeleteSavedVacancyFromSearchResultsPage` | `search-results/delete/{vacancyId}` | Yes | Allows the user to delete a saved apprenticeship vacancy from their search results. |
+| `Email` | `email` | Yes | Displays or manages the user's email address. |
+| `EnterAddressManually` | `enter-address` | Yes | Allows the user to manually enter their address. |
+| `FinishAccountSetup` | `finish-account-setup` | Yes | Informs the user how to complete setting up their account. |
+| `GetHelp` | `get-help` | No | Provides help or support information to the user. |
+| `GetSavedSearchesUnsubscribe` | `saved-searches/unsubscribe` | Unknown | Shows confirmation for unsubscribing from a saved search. |
+| `Location` | `location` | Unknown | Lets the user select their search location or choose a national search for apprenticeship vacancies. |
+| `Locations.LocationsBySearch` | — | Unknown | Returns location search results as data. |
 | `MapSearchResults` | `map-search-results` | Unknown | Shows apprenticeship search results on a map. |
-| `NotificationPreferences` | `notification-preferences` | Yes | Lets the user specify whether they want reminders about unfinished applications. |
+| `NotificationPreferences` | `notification-preferences` | Yes | Lets the user choose whether to get reminders about unfinished applications. |
 | `PhoneNumber` | `phone-number` | Yes | Lets the user enter their telephone number. |
-| `PostSavedSearchesUnsubscribe` | `saved-searches/unsubscribe` | Unknown | Processes the request to unsubscribe from a saved search. |
+| `PostSavedSearchesUnsubscribe` | `saved-searches/unsubscribe` | Unknown | Handles the user's request to unsubscribe from a saved search. |
 | `PostcodeAddress` | `postcode-address` | Yes | Lets the user enter their UK postcode to find their address. |
-| `SaveSearch` | `apprenticeships/save-search` | Yes | Lets the user save their current apprenticeship search. |
-| `SaveVacancyFromDetailsPage` | `vacancy/save/{vacancyId}` | Yes | Saves a vacancy to the user's profile and returns the user to the vacancy details page. |
-| `SaveVacancyFromSearchResultsPage` | `search-results/save/{vacancyId}` | Yes | Lets the user save a vacancy from the search results page. |
-| `SavedSearches` | `saved-searches` | Yes | Shows a list of the user's saved searches. |
-| `SavedVacancies` | `saved-vacancies` | Yes | Lists the user's saved vacancies and allows sorting. |
-| `SearchResults` | `apprenticeships` | Unknown | Displays apprenticeship search results, allowing users to filter and sort vacancies. |
-| `SelectAddress` | `select-address` | Yes | Lets the user select their address from a list of addresses found for the provided postcode. |
-| `ServiceStartDefault` | — | Unknown | Allows the user to start searching for apprenticeships by entering search terms. |
-| `Settings` | `settings` | Yes | Provides account settings for the user. |
-| `SignIn` | `signin` | Yes | Lets the user sign in to their account. |
-| `SignOut` | `signout` | Unknown | Lets the user sign out of their account. |
-| `TermsAndConditions` | `terms-and-conditions` | No | Displays the service's terms and conditions. |
-| `UnsubscribeSavedSearchComplete` | `saved-searches/unsubscribe-complete` | Unknown | Shows confirmation that the saved search unsubscribe is complete. |
+| `SaveSearch` | `apprenticeships/save-search` | Yes | Lets the user save their apprenticeship search criteria. |
+| `SaveVacancyFromDetailsPage` | `vacancy/save/{vacancyId}` | Yes | Lets the user save a vacancy to their account from its details page. |
+| `SaveVacancyFromSearchResultsPage` | `search-results/save/{vacancyId}` | Yes | Lets the user save an apprenticeship vacancy from the search results. |
+| `SavedSearches` | `saved-searches` | Yes | Shows the user's list of saved searches. |
+| `SavedVacancies` | `saved-vacancies` | Yes | Displays the user's saved vacancies and allows sorting. |
+| `SearchResults` | `apprenticeships` | Unknown | Displays the list of apprenticeship vacancies based on the user's search criteria. |
+| `SelectAddress` | `select-address` | Yes | Lets the user select their address from a list after entering a postcode. |
+| `ServiceStartDefault` | — | Unknown | Lets the user start an apprenticeship search by entering basic search information. |
+| `Settings` | `settings` | Yes | Displays and allows changes to the user's account settings. |
+| `SignIn` | `signin` | Yes | Signs the user into their account. |
+| `SignOut` | `signout` | Unknown | Signs the user out of their account. |
+| `TermsAndConditions` | `terms-and-conditions` | No | Displays the service's terms and conditions to the user. |
+| `UnsubscribeSavedSearchComplete` | `saved-searches/unsubscribe-complete` | Unknown | Shows completion message for unsubscribing from a saved search. |
 | `UserName` | `user-name` | Yes | Lets the user enter their first and last name. |
-| `Vacancies` | `apprenticeship/{vacancyReference}` | Unknown | Shows detailed information about an apprenticeship vacancy and allows the user to apply, save, or delete the vacancy. |
+| `Vacancies` | `apprenticeship/{vacancyReference}` | Unknown | Shows details about a specific apprenticeship vacancy and allows actions such as applying or saving. |
 
 ## Form fields
 
@@ -222,7 +268,7 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Email` | text | Your email address | — | — | — |
+| `Email` | text | Your email address | — | required; must match the user's account email address | — |
 
 ### `Applications.WithdrawApplication`
 
@@ -234,14 +280,14 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `AdditionalQuestionAnswer` | textarea | — | — | required; at most 300 words; must use permitted free text characters | — |
+| `AdditionalQuestionAnswer` | textarea | — | — | required; at most 300 words; must use valid free text characters | — |
 | `IsSectionCompleted` | radios | Have you completed this section? | — | required | Yes, I’ve completed this section, No, I’ll come back to it later (saves your answer) |
 
 ### `ApplyApprenticeship.AddEmploymentLocations`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedAddressIds` | checkboxes | Where do you want to apply for? | — | required; at least one location must be selected | — |
+| `SelectedAddressIds` | checkboxes | Where do you want to apply for? | — | required; must select at least one address | — |
 
 ### `ApplyApprenticeship.AddJob`
 
@@ -256,38 +302,38 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `subjects[0][name]` | select | — | — | required unless IsDeleted is true; must be valid free text characters; additional requirements if qualification type is 'Other' | — |
-| `subjects[0][level]` | select | — | — | required when CanShowLevel is true and not 'select'; must be valid free text characters | Select a level |
-| `subjects[0][AdditionalInformation]` | text | — | — | required when ShouldDisplayAdditionalInformationField is true; at most 500 characters; must be valid free text characters | — |
-| `subjects[0][grade]` | text | — | — | required unless IsDeleted is true and for certain qualification types; must be valid free text characters | — |
+| `subjects[0][name]` | select | — | — | required; must contain valid free text characters | — |
+| `subjects[0][level]` | select | — | — | required when level must be shown; must not be 'select'; must contain valid free text characters | Select a level |
+| `subjects[0][AdditionalInformation]` | text | — | — | required when should display additional information; at most 500 characters; must contain valid free text characters | — |
+| `subjects[0][grade]` | text | — | — | required in some cases; must contain valid free text characters | — |
 | `subjects[0][IsPredicted]` | checkboxes | — | — | — | Predicted grade |
 
 ### `ApplyApprenticeship.AddQualificationSelectType`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `QualificationReferenceId` | radios | — | — | required; must not be empty | — |
+| `QualificationReferenceId` | radios | — | — | required | — |
 
 ### `ApplyApprenticeship.AddTrainingCourse`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `CourseName` | text | Course name | — | required; must contain valid free text characters | — |
-| `YearAchieved` | text | Year | — | required; must be a 4-digit year; must be a real year; must not be in the future | — |
+| `CourseName` | text | Course name | — | Required; must be valid free text characters. | — |
+| `YearAchieved` | text | Year | — | Required; must be a 4-digit year; must not be in the future. | — |
 
 ### `ApplyApprenticeship.AddVolunteeringAndWorkExperience`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `CompanyName` | text | Company or organisation | — | required; must contain only valid free text characters | — |
-| `Description` | textarea | What you did | — | required; at most 100 words; must contain only valid free text characters | — |
+| `CompanyName` | text | Company or organisation | — | required; must use valid free text characters | — |
+| `Description` | textarea | What you did | — | required; must use valid free text characters; at most 100 words | — |
 | `IsCurrentRole` | radios | Are you still doing this volunteering or work experience? | — | required | Yes, No |
 
 ### `ApplyApprenticeship.ApplicationSubmitted`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `AnswerEqualityQuestions` | radios | Do you want to answer the equality questions? | — | required (must select an option) | Yes, answer the equality questions (4 questions), No, don't answer the equality questions |
+| `AnswerEqualityQuestions` | radios | Do you want to answer the equality questions? | — | required | Yes, answer the equality questions (4 questions), No, don't answer the equality questions |
 
 ### `ApplyApprenticeship.DisabilityConfident`
 
@@ -314,77 +360,77 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `CourseName` | text | Course name | — | required; must contain valid free text characters | — |
-| `YearAchieved` | text | Year | — | required; must be a 4-digit year; must be a real year; must not be in the future | — |
+| `CourseName` | text | Course name | — | Required; must be valid free text characters. | — |
+| `YearAchieved` | text | Year | — | Required; must be a 4-digit year; must not be in the future. | — |
 
 ### `ApplyApprenticeship.EditVolunteeringAndWorkExperience`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `CompanyName` | text | Company or organisation | — | required; must contain only valid free text characters | — |
-| `Description` | textarea | What you did | — | required; at most 100 words; must contain only valid free text characters | — |
+| `CompanyName` | text | Company or organisation | — | required; must use valid free text characters | — |
+| `Description` | textarea | What you did | — | required; must use valid free text characters; at most 100 words | — |
 | `IsCurrentRole` | radios | Are you still doing this volunteering or work experience? | — | required | Yes, No |
 
 ### `ApplyApprenticeship.EmploymentLocationsSummary`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `IsSectionCompleted` | radios | Have you completed this section? | — | required; must indicate if section is completed | Yes, I've completed this section, No, I'll come back to it later |
+| `IsSectionCompleted` | radios | Have you completed this section? | — | required; must select if section is completed | Yes, I've completed this section, No, I'll come back to it later |
 
 ### `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicGroup`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `EthnicGroup` | radios | Select your ethnic group | — | required; must select an ethnic group or 'Prefer not to say' | White, Mixed or multiple ethnic groups, Asian or Asian British, Black, African, Caribbean or Black British, Other ethnic group, Prefer not to say |
+| `EthnicGroup` | radios | Select your ethnic group | — | required; must select an ethnic group | White, Mixed or multiple ethnic groups, Asian or Asian British, Black, African, Caribbean or Black British, Other ethnic group, Prefer not to say |
 
 ### `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupAsian`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `EthnicSubGroup` | radios | Which of the following best describes your Asian or Asian British background? | — | required; must select a subgroup or 'Prefer not to say' | Indian, Pakistani, Bangladeshi, Chinese, Any other Asian background, Prefer not to say |
+| `EthnicSubGroup` | radios | Which of the following best describes your Asian or Asian British background? | — | required; must select an Asian or Asian British background | Indian, Pakistani, Bangladeshi, Chinese, Any other Asian background, Prefer not to say |
 | `OtherEthnicSubGroupAnswer` | text | How would you describe your background? (optional) | — | must use valid free text characters | — |
 
 ### `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupBlack`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `EthnicSubGroup` | radios | Which of the following best describes your Black, African, Caribbean or Black British background? | — | required (must select an option or 'Prefer not to say') | African, Caribbean, Any other Black, African or Caribbean background, Prefer not to say |
-| `OtherEthnicSubGroupAnswer` | text | How would you describe your background? (optional) | — | must use valid free text characters | — |
+| `EthnicSubGroup` | radios | Which of the following best describes your Black, African, Caribbean or Black British background? | — | required; must not be null or empty | African, Caribbean, Any other Black, African or Caribbean background, Prefer not to say |
+| `OtherEthnicSubGroupAnswer` | text | How would you describe your background? (optional) | — | must use valid free-text characters | — |
 
 ### `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupMixed`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `EthnicSubGroup` | radios | Which of the following best describes your mixed or multiple ethnic groups background? | — | required (must select an option or 'Prefer not to say') | White and Black Caribbean, White and Black African, White and Asian, Any other mixed or multiple ethnic background, Prefer not to say |
-| `OtherEthnicSubGroupAnswer` | text | How would you describe your background? (optional) | — | must use valid free text characters | — |
+| `EthnicSubGroup` | radios | Which of the following best describes your mixed or multiple ethnic groups background? | — | required; must not be null or empty | White and Black Caribbean, White and Black African, White and Asian, Any other mixed or multiple ethnic background, Prefer not to say |
+| `OtherEthnicSubGroupAnswer` | text | How would you describe your background? (optional) | — | must use valid free-text characters | — |
 
 ### `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupOther`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `EthnicSubGroup` | radios | Which of the following best describes your background? | — | required (must select an option or 'Prefer not to say') | Arab, Any other ethnic group, Prefer not to say |
-| `OtherEthnicSubGroupAnswer` | text | How would you describe your background? (optional) | — | must use valid free text characters | — |
+| `EthnicSubGroup` | radios | Which of the following best describes your background? | — | required; must not be null or empty | Arab, Any other ethnic group, Prefer not to say |
+| `OtherEthnicSubGroupAnswer` | text | How would you describe your background? (optional) | — | must use valid free-text characters | — |
 
 ### `ApplyApprenticeship.EqualityQuestions.EqualityFlowEthnicSubGroupWhite`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `EthnicSubGroup` | radios | Which of the following best describes your White background? | — | required (must select an option or 'Prefer not to say') | English, Welsh, Scottish, Northern Irish or British, Irish, Gypsy or Irish Traveller, Any other White background, Prefer not to say |
-| `OtherEthnicSubGroupAnswer` | text | How would you describe your background? (optional) | — | must use valid free text characters | — |
+| `EthnicSubGroup` | radios | Which of the following best describes your White background? | — | required; must not be null or empty | English, Welsh, Scottish, Northern Irish or British, Irish, Gypsy or Irish Traveller, Any other White background, Prefer not to say |
+| `OtherEthnicSubGroupAnswer` | text | How would you describe your background? (optional) | — | must use valid free-text characters | — |
 
 ### `ApplyApprenticeship.EqualityQuestions.EqualityFlowGender`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Sex` | radios | What is your sex? | — | required (must select an option or 'Prefer not to say') | Female, Male, Prefer not to say |
-| `IsGenderIdentifySameSexAtBirth` | radios | Is the gender you identify with the same as your sex registered at birth? | — | required (must select if gender identity matches sex at birth or 'Prefer not to say') | Yes, No, Prefer not to say |
+| `Sex` | radios | What is your sex? | — | required; must not be null or empty | Female, Male, Prefer not to say |
+| `IsGenderIdentifySameSexAtBirth` | radios | Is the gender you identify with the same as your sex registered at birth? | — | required; must not be null or empty | Yes, No, Prefer not to say |
 
 ### `ApplyApprenticeship.InterviewAdjustments`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
 | `DoYouWantInterviewAdjustments` | radios | Do you want to request support at an interview? | — | required | Yes, No, I don't need support or I'll discuss it if I get an interview |
-| `InterviewAdjustmentsDescription` | textarea | Interview support request | — | required when DoYouWantInterviewAdjustments is true; must be valid free text characters; at most 500 words | — |
+| `InterviewAdjustmentsDescription` | textarea | Interview support request | — | required when 'DoYouWantInterviewAdjustments' is true; at most 500 words; must contain valid free text characters | — |
 
 ### `ApplyApprenticeship.InterviewAdjustmentsSummary`
 
@@ -396,8 +442,8 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `IsSectionCompleted` | radios | Have you completed this section? | — | required when there is job history | Yes, I’ve completed this section, No, I’ll come back to it later |
-| `DoYouWantToAddAnyJobs` | radios | Do you want to add any jobs? | — | required when there is no job history | Yes, No |
+| `IsSectionCompleted` | radios | Have you completed this section? | — | required when jobs are present | Yes, I’ve completed this section, No, I’ll come back to it later |
+| `DoYouWantToAddAnyJobs` | radios | Do you want to add any jobs? | — | required when no jobs are present | Yes, No |
 
 ### `ApplyApprenticeship.Preview`
 
@@ -409,22 +455,22 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `IsSectionCompleted` | radios | Have you completed this section? | — | required when ShowQualifications is true | Yes, I’ve completed this section, No, I’ll come back to it later |
-| `DoYouWantToAddAnyQualifications` | radios | Do you want to add any qualifications? | — | required when ShowQualifications is false | Yes, No |
+| `IsSectionCompleted` | radios | Have you completed this section? | — | required when qualifications are shown | Yes, I’ve completed this section, No, I’ll come back to it later |
+| `DoYouWantToAddAnyQualifications` | radios | Do you want to add any qualifications? | — | required when qualifications are not shown | Yes, No |
 
 ### `ApplyApprenticeship.SkillsAndStrengths`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SkillsAndStrengths` | textarea | Your skills and strengths | — | required when 'IsSectionComplete' is true; must be at most 300 words; must contain valid free text characters | — |
-| `IsSectionComplete` | radios | Have you completed this section? | — | required when not autosave; must be selected | Yes, I've completed this section, No, I'll come back to it later (saves your answer) |
+| `SkillsAndStrengths` | textarea | Your skills and strengths | — | Required when 'IsSectionComplete' is true; must be valid free text characters; at most 300 words. | — |
+| `IsSectionComplete` | radios | Have you completed this section? | — | Required unless auto-save is used. | Yes, I've completed this section, No, I'll come back to it later (saves your answer) |
 
 ### `ApplyApprenticeship.TrainingCourses`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `IsSectionComplete` | radios | Have you completed this section? | — | required when training courses exist; must be selected | Yes, I've completed this section, No, I'll come back to it later |
-| `DoYouWantToAddAnyTrainingCourses` | radios | Do you want to add any training courses? | — | required when no training courses exist; must be selected | Yes, No |
+| `IsSectionComplete` | radios | Have you completed this section? | — | Required when any training course is achieved. | Yes, I've completed this section, No, I'll come back to it later |
+| `DoYouWantToAddAnyTrainingCourses` | radios | Do you want to add any training courses? | — | Required when no training course is achieved. | Yes, No |
 
 ### `ApplyApprenticeship.VolunteeringAndWorkExperience`
 
@@ -442,14 +488,14 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `AnswerText` | textarea | Your interest in this apprenticeship | — | required when IsSectionCompleted is true; at most 300 words; must use valid free text characters | — |
-| `IsSectionCompleted` | radios | Have you completed this section? | — | required unless AutoSave is true | Yes, I’ve completed this section, No, I’ll come back to it later (saves your answer) |
+| `AnswerText` | textarea | Your interest in this apprenticeship | — | required when IsSectionCompleted is true; must be 300 words or less; must use valid free text characters | — |
+| `IsSectionCompleted` | radios | Have you completed this section? | — | required unless autosave is true | Yes, I’ve completed this section, No, I’ll come back to it later (saves your answer) |
 
 ### `BrowseByInterests`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedRouteIds` | checkboxes | — | — | required; at least one job category must be selected | — |
+| `SelectedRouteIds` | checkboxes | — | — | required; must select at least one job category | — |
 
 ### `Cookies`
 
@@ -480,19 +526,19 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `UnfinishedApplicationReminders` | radios | Do you want to get reminders about unfinished applications? | — | required; must choose whether to receive reminders | Yes, No |
+| `UnfinishedApplicationReminders` | radios | Do you want to get reminders about unfinished applications? | — | required | Yes, No |
 
 ### `PhoneNumber`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `PhoneNumber` | text | Telephone number | — | required; must match valid UK phone number formats | — |
+| `PhoneNumber` | text | Telephone number | — | required; must match telephone number format | — |
 
 ### `PostcodeAddress`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Postcode` | text | UK postcode | — | required; at most 10 characters; must only contain alphanumeric characters and spaces; must be a full UK postcode | — |
+| `Postcode` | text | UK postcode | — | required; at most 10 characters; must contain only letters, numbers, and spaces | — |
 
 ### `SavedVacancies`
 
@@ -529,8 +575,8 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `FirstName` | text | First name | — | required; must contain only valid free text characters | — |
-| `LastName` | text | Last name | — | required; must contain only valid free text characters | — |
+| `FirstName` | text | First name | — | required; must use valid free text characters | — |
+| `LastName` | text | Last name | — | required; must use valid free text characters | — |
 
 ### `Vacancies`
 
