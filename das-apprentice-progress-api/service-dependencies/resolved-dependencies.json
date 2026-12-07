@@ -11,64 +11,47 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Program.cs",
-          "reason": "ASP.NET Core WebHost configured in Program.cs"
+          "reason": "ASP.NET Core API entry point using IWebHostBuilder and Startup class."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Program.cs",
+          "reason": "Main entry point for the API application."
         },
         {
           "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/SFA.DAS.ApprenticeProgress.Api.csproj",
-          "reason": "Project SDK indicates a web application"
+          "reason": "Project file defines the web project for this container."
         }
       ]
     },
     {
-      "id": "apprentice-progress-2",
-      "name": "Apprentice Progress",
+      "id": "apprentice-progress-functions",
+      "name": "Apprentice Progress Functions",
       "type": "job",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Program.cs",
-          "reason": "Azure Functions entry point with HostBuilder and ConfigureFunctionsWorkerDefaults."
+          "reason": "Azure Functions entry point using HostBuilder and ConfigureFunctionsWorkerDefaults."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Program.cs",
+          "reason": "Main entry point for Azure Functions."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/SFA.DAS.ApprenticeProgress.Functions.csproj",
+          "reason": "Project file defines the Azure Functions project for this container."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "apprentice-progress-2",
-      "name": "Contentful",
-      "kind": "cloud-service",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": "ContentfulService",
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Program.cs",
-          "reason": "AddScoped<IContentfulService, ContentfulService> evidences dependency on Contentful."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Infrastructure/SFA.DAS.ApprenticeProgress.Infrastructure.csproj",
-          "reason": "PackageReference to contentful.csharp indicates dependency on Contentful."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "cloud-service-contentful",
-      "description": "Uses"
-    },
-    {
       "sourceId": "apprentice-progress",
-      "name": "Azure App Configuration",
+      "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Table Storage",
+      "technology": null,
       "configurationKeys": [
         "ConfigNames",
         "ConfigurationStorageConnectionString",
@@ -83,15 +66,23 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Startup.cs",
-          "reason": "AddAzureTableStorage configuration found in Startup.cs"
+          "reason": "AddAzureTableStorage registration for configuration loaded from a remote store."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Startup.cs",
+          "reason": "Configuration registered using AddAzureTableStorage."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Startup.cs",
+          "reason": "Options.ConfigurationKeys and StorageConnectionString properties set to load configuration from Azure Table Storage."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-app-configuration",
+      "targetId": "configuration-store-azure-table-storage-configuration",
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "apprentice-progress-2",
+      "sourceId": "apprentice-progress-functions",
       "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
@@ -99,7 +90,9 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "AzureTableStorage"
+        "ConfigNames",
+        "ConfigurationStorageConnectionString",
+        "EnvironmentName"
       ],
       "authentication": {
         "type": null,
@@ -109,8 +102,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/SFA.DAS.ApprenticeProgress.Functions.csproj",
-          "reason": "PackageReference to SFA.DAS.Configuration.AzureTableStorage."
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Extensions/AddConfigurationExtension.cs",
+          "reason": "AddAzureTableStorage registration for configuration loaded from a remote store."
         }
       ],
       "confidence": "high",
@@ -119,42 +112,50 @@
     },
     {
       "sourceId": "apprentice-progress",
-      "name": "In-Memory Database",
+      "name": "Apprentice Progress SQL Database",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
-      "client": null,
-      "technology": "Entity Framework Core (In-Memory)",
+      "client": "ApprenticeProgressDataContext",
+      "technology": "SQL Server",
       "configurationKeys": [
-        "ApplicationSettings:SqlConnectionString"
+        "ApplicationSettings:SqlConnectionString",
+        "EnvironmentName",
+        "SqlConnectionString"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "managed-identity",
+        "configurationKeys": [
+          "ApplicationSettings:SqlConnectionString"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/AppStart/AddDatabaseExtension.cs",
+          "reason": "AddDbContext registration with UseSqlServer and AzureServiceTokenProvider for database access."
+        },
+        {
           "sourceFile": "src/SFA.DAS.ApprenticeProgress.Data/ApprenticeProgressDataContext.cs",
-          "reason": "Database context constructed with SQL Server"
+          "reason": "ApprenticeProgressDataContext class uses SqlConnection with managed identity for SQL Server access."
         },
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/AppStart/AddDatabaseExtension.cs",
-          "reason": "In-memory database configured for DEV environment"
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Startup.cs",
+          "reason": "Database health check registration using AddDbContextCheck with ApprenticeProgressDataContext."
         },
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/AppStart/AddDatabaseExtension.cs",
-          "reason": "SQL Server connection configured for non-DEV environments"
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Program.cs",
+          "reason": "DbContext registered with SQL Server connection string for ApprenticeProgressDataContext."
         }
       ],
       "confidence": "high",
-      "targetId": "database-in-memory-database",
+      "targetId": "database-apprentice-progress-sql-database",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "apprentice-progress-2",
-      "name": "In-Memory Database",
+      "sourceId": "apprentice-progress-functions",
+      "name": "Apprentice Progress SQL Database",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
@@ -172,21 +173,52 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Program.cs",
-          "reason": "AddDbContext<ApprenticeProgressDataContext> with connection string key 'SqlConnectionString'."
+          "reason": "DbContext registered with SQL Server connection string for ApprenticeProgressDataContext."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Program.cs",
+          "reason": "DbContext registration with UseSqlServer in Azure Functions."
         }
       ],
       "confidence": "high",
-      "targetId": "database-in-memory-database",
+      "targetId": "database-apprentice-progress-sql-database",
       "description": "Reads from and writes to"
     },
     {
+      "sourceId": "apprentice-progress-functions",
+      "name": "Apprentice Progress API",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IApprenticeProgressApiClient",
+      "technology": null,
+      "configurationKeys": [
+        "ApplicationConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/HttpClientConfiguration/HttpClientConfigurationExtension.cs",
+          "reason": "AddRestEaseClient registration for outbound HTTP calls to Apprentice Progress API."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-apprentice-progress-api",
+      "description": "Calls the API of"
+    },
+    {
       "sourceId": "apprentice-progress",
-      "name": "Microsoft Entra ID",
+      "name": "Azure Active Directory",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Microsoft Identity",
+      "technology": null,
       "configurationKeys": [
         "AzureAd"
       ],
@@ -199,15 +231,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Startup.cs",
-          "reason": "Azure AD authentication configured in Startup.cs"
+          "reason": "Authentication registered using AddAuthentication with AzureAd section."
         }
       ],
       "confidence": "high",
-      "targetId": "identity-provider-microsoft-entra-id",
+      "targetId": "identity-provider-azure-active-directory",
       "description": "Authenticates with"
     },
     {
-      "sourceId": "apprentice-progress-2",
+      "sourceId": "apprentice-progress",
       "name": "Microsoft Entra ID",
       "kind": "identity-provider",
       "classification": "third-party",
@@ -215,7 +247,6 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "AzureActiveDirectoryConfiguration",
         "AzureAd"
       ],
       "authentication": {
@@ -226,8 +257,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/SFA.DAS.ApprenticeProgress.Functions.csproj",
-          "reason": "PackageReference to Microsoft.Identity.Client, associated with Microsoft Entra ID."
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Startup.cs",
+          "reason": "AddAuthentication with AzureAd configuration section."
         }
       ],
       "confidence": "high",
@@ -235,28 +266,44 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "apprentice-progress-2",
-      "name": "NServiceBus",
+      "sourceId": "apprentice-progress-functions",
+      "name": "Learner Notifications",
       "kind": "message-broker",
-      "classification": "third-party",
-      "direction": "bidirectional",
+      "classification": "internal",
+      "direction": "outbound",
       "client": null,
-      "technology": "NServiceBus",
-      "configurationKeys": [],
+      "technology": "Azure Service Bus",
+      "configurationKeys": [
+        "NServiceBusConnectionString"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
       },
-      "operations": [],
-      "resources": [],
+      "operations": [
+        {
+          "method": "SEND",
+          "methodName": null,
+          "path": "SFA.DAS.LearnerNotifications.LearnerNotificationService",
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Extensions/AddNServiceBusExtension.cs"
+        }
+      ],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "SFA.DAS.LearnerNotifications.LearnerNotificationService",
+          "direction": "outbound",
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Extensions/AddNServiceBusExtension.cs"
+        }
+      ],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Program.cs",
-          "reason": "AddNServiceBus method registration in Program.cs."
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Extensions/AddNServiceBusExtension.cs",
+          "reason": "Azure Service Bus transport and queue configuration for Learner Notification Service."
         }
       ],
       "confidence": "high",
-      "targetId": "message-broker-nservicebus",
+      "targetId": "message-broker-learner-notifications",
       "description": "Publishes messages to and consumes messages from"
     },
     {
@@ -266,7 +313,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Monitor",
+      "technology": null,
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -279,46 +326,25 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Startup.cs",
-          "reason": "AddOpenTelemetryRegistration invoked in Startup.cs"
+          "reason": "AddOpenTelemetryRegistration called with Application Insights connection string."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/Startup.cs",
+          "reason": "Telemetry registration using AddOpenTelemetryRegistration with APPLICATIONINSIGHTS_CONNECTION_STRING."
         },
         {
           "sourceFile": "src/SFA.DAS.ApprenticeProgress.Api/AppStart/AddOpenTelemetryExtension.cs",
-          "reason": "UseAzureMonitor configured with connection string for telemetry"
+          "reason": "UseAzureMonitor registration for telemetry export to Application Insights."
         }
       ],
       "confidence": "high",
-      "targetId": "telemetry-application-insights",
-      "description": "Sends telemetry to"
-    },
-    {
-      "sourceId": "apprentice-progress-2",
-      "name": "Application Insights",
-      "kind": "telemetry",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.ApprenticeProgress.Functions/Program.cs",
-          "reason": "ConfigureFunctionsWorkerDefaults includes Application Insights telemetry by default in Azure Functions."
-        }
-      ],
-      "confidence": "medium",
       "targetId": "telemetry-application-insights",
       "description": "Sends telemetry to"
     }
   ],
   "resolution": {
     "overlay": "dfe-overlay/apim-routing.json",
-    "apimCommit": "cb28ce9d593dcd27df01e56dfe6b143479db94ff",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
     "precision": "area"
   }
 }
