@@ -1,85 +1,25 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Organisation Search API",
-    "version": "1.0.0"
+    "title": "Assessor Service Organisation API",
+    "version": "1.0.0",
+    "description": "API for managing organisation data in the SFA DAS Assessor Service."
   },
   "paths": {
-    "/api/v1/organisation-search": {
+    "/organisation/search/results": {
       "get": {
-        "operationId": "getOrganisationSearchIndex",
-        "summary": "Render the organisation search index page.",
-        "tags": [
-          "organisation-search"
-        ],
-        "responses": {
-          "200": {
-            "description": "HTML response showing the organisation search index page."
-          }
-        }
-      }
-    },
-    "/api/v1/organisation-search/results": {
-      "get": {
-        "operationId": "getOrganisationSearchResults",
-        "summary": "Search for organisations based on the search criteria.",
-        "tags": [
-          "organisation-search"
-        ],
-        "parameters": [
-          {
-            "name": "searchString",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Search string for organisation."
-          },
-          {
-            "name": "pageIndex",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "description": "Page index for pagination."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Results of the organisation search.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrganisationSearchViewModel"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid search criteria."
-          }
-        }
-      }
-    },
-    "/api/v1/organisation-search/next-results": {
-      "get": {
-        "operationId": "getNextOrganisationSearchResults",
-        "summary": "Get paginated search results for organisations.",
-        "tags": [
-          "organisation-search"
-        ],
+        "operationId": "fetchOrganisationSearchResults",
+        "summary": "Fetch Organisation Search Results",
         "parameters": [
           {
             "name": "searchString",
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 2
             },
-            "description": "Search string for the organisations."
+            "description": "Search string minimally two characters long."
           },
           {
             "name": "pageIndex",
@@ -87,14 +27,14 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 1
+              "default": 1
             },
-            "description": "Page index for pagination."
+            "description": "Index of the page for paginated results."
           }
         ],
         "responses": {
           "200": {
-            "description": "Results retrieved successfully.",
+            "description": "Successfully retrieved paginated organisation search results.",
             "content": {
               "application/json": {
                 "schema": {
@@ -104,62 +44,47 @@
             }
           },
           "400": {
-            "description": "Invalid pagination request."
-          }
-        }
-      }
-    },
-    "/api/v1/organisation-search/confirm": {
-      "post": {
-        "operationId": "postOrganisationSearchConfirm",
-        "summary": "Confirm the selection of the organisation.",
-        "tags": [
-          "organisation-search"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OrganisationSearchViewModel"
+            "description": "Invalid input parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
               }
             }
           }
-        },
-        "responses": {
-          "200": {
-            "description": "Organisation confirmed successfully."
+        }
+      }
+    },
+    "/organisation/from-results": {
+      "get": {
+        "operationId": "fetchOrganisationFromResults",
+        "summary": "Fetch Organisation Search Results From Previous",
+        "parameters": [
+          {
+            "name": "searchString",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2
+            },
+            "description": "Search string minimally two characters long."
           },
-          "400": {
-            "description": "Validation errors occurred."
+          {
+            "name": "pageIndex",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "Index of the page for results transfer."
           }
-        }
-      }
-    },
-    "/api/v1/organisation-search/no-access": {
-      "get": {
-        "operationId": "getOrganisationNoAccess",
-        "summary": "Render the 'no access' page.",
-        "tags": [
-          "organisation-search"
         ],
         "responses": {
           "200": {
-            "description": "HTML response showing the 'no access' page."
-          }
-        }
-      }
-    },
-    "/api/v1/organisation-search/chosen": {
-      "get": {
-        "operationId": "getOrganisationChosen",
-        "summary": "Retrieve the organisation chosen in the previous session.",
-        "tags": [
-          "organisation-search"
-        ],
-        "responses": {
-          "200": {
-            "description": "Organisation chosen details.",
+            "description": "Results successfully propagated based on prior actions.",
             "content": {
               "application/json": {
                 "schema": {
@@ -167,58 +92,16 @@
                 }
               }
             }
-          }
-        }
-      },
-      "post": {
-        "operationId": "postOrganisationChosen",
-        "summary": "Finalize the selection of the chosen organisation.",
-        "tags": [
-          "organisation-search"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OrganisationSearchViewModel"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successfully finalized the chosen organisation."
           },
           "400": {
-            "description": "Validation errors occurred."
-          }
-        }
-      }
-    },
-    "/api/v1/organisation-search/request": {
-      "post": {
-        "operationId": "postDealingWithRequest",
-        "summary": "Handle applicant requests related to organisations.",
-        "tags": [
-          "organisation-search"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OrganisationSearchViewModel"
+            "description": "Invalid input parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
               }
             }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Request handled successfully."
-          },
-          "400": {
-            "description": "Validation errors."
           }
         }
       }
@@ -229,181 +112,172 @@
       "OrganisationSearchViewModel": {
         "type": "object",
         "properties": {
-          "SearchString": {
-            "type": "string",
-            "description": "String to search for organisations."
+          "searchString": {
+            "type": "string"
           },
-          "Name": {
-            "type": "string",
-            "description": "Name of the organisation."
+          "name": {
+            "type": "string"
           },
-          "Ukprn": {
+          "ukprn": {
             "type": "integer",
-            "description": "UKPRN of the organisation."
+            "nullable": true
           },
-          "Postcode": {
+          "postcode": {
             "type": "string",
-            "description": "Postcode associated with the organisation."
+            "nullable": true
           },
-          "OrganisationType": {
+          "organisationType": {
             "type": "string",
-            "description": "Type of the organisation."
+            "nullable": true
           },
-          "OrganisationTypeId": {
+          "organisationTypeId": {
             "type": "integer",
-            "description": "ID of the organisation type."
+            "nullable": true
           },
-          "PageIndex": {
+          "pageIndex": {
             "type": "integer",
-            "description": "Page index for the organisation search results."
+            "nullable": true
           },
-          "Organisations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrganisationSearchResult"
-            },
-            "description": "List of organisations matching the search criteria."
+          "organisations": {
+            "type": "object",
+            "$ref": "#/components/schemas/PaginatedList"
           },
-          "OrganisationTypes": {
+          "organisationTypes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrganisationType"
-            },
-            "description": "List of available organisation types."
+            }
           }
-        }
+        },
+        "required": [
+          "searchString"
+        ]
+      },
+      "PaginatedList": {
+        "type": "object",
+        "properties": {
+          "pageIndex": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "totalRecordCount": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganisationSearchResult"
+            }
+          }
+        },
+        "required": [
+          "pageIndex",
+          "pageSize",
+          "totalRecordCount",
+          "items"
+        ]
       },
       "OrganisationSearchResult": {
         "type": "object",
         "properties": {
-          "Id": {
+          "id": {
             "type": "string",
-            "description": "Unique identifier for the organisation."
+            "nullable": true
           },
-          "Ukprn": {
-            "type": "integer",
-            "description": "UKPRN of the organisation."
+          "name": {
+            "type": "string"
           },
-          "Name": {
+          "email": {
             "type": "string",
-            "description": "Name of the organisation."
+            "nullable": true
           },
-          "Email": {
-            "type": "string",
-            "format": "email",
-            "description": "Email address of the organisation."
-          },
-          "Address": {
+          "address": {
+            "type": "object",
             "$ref": "#/components/schemas/OrganisationAddress"
           },
-          "OrganisationType": {
+          "organisationType": {
             "type": "string",
-            "description": "Type of the organisation."
+            "nullable": true
           },
-          "OrganisationReferenceType": {
+          "ukprn": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "address"
+        ]
+      },
+      "OrganisationAddress": {
+        "type": "object",
+        "properties": {
+          "address1": {
             "type": "string",
-            "description": "Type of the organisation reference."
+            "nullable": true
           },
-          "OrganisationReferenceId": {
+          "address2": {
             "type": "string",
-            "description": "Reference ID of the organisation."
+            "nullable": true
           },
-          "TradingName": {
+          "address3": {
             "type": "string",
-            "description": "Trading name of the organisation."
+            "nullable": true
           },
-          "LegalName": {
+          "city": {
             "type": "string",
-            "description": "Legal name of the organisation."
+            "nullable": true
           },
-          "ProviderName": {
+          "postcode": {
             "type": "string",
-            "description": "Provider name of the organisation."
-          },
-          "CompanyNumber": {
-            "type": "string",
-            "description": "Company registration number."
-          },
-          "CharityNumber": {
-            "type": "string",
-            "description": "Charity registration number."
-          },
-          "RoEPAOApproved": {
-            "type": "boolean",
-            "description": "Indicates if the organisation is approved for RoEPAO."
-          },
-          "RoATPApproved": {
-            "type": "boolean",
-            "description": "Indicates if the organisation is approved for RoATP."
-          },
-          "EasApiOrganisationType": {
-            "type": "string",
-            "description": "EAS API organisation type."
-          },
-          "FinancialDueDate": {
-            "type": "string",
-            "format": "date",
-            "description": "Financial due date of the organisation."
-          },
-          "FinancialExempt": {
-            "type": "boolean",
-            "description": "Indicates if the organisation is financially exempt."
-          },
-          "OrganisationIsLive": {
-            "type": "boolean",
-            "description": "Indicates if the organisation is live."
+            "nullable": true
           }
         }
       },
       "OrganisationType": {
         "type": "object",
         "properties": {
-          "Id": {
-            "type": "integer",
-            "description": "ID of the organisation type."
+          "id": {
+            "type": "integer"
           },
-          "Type": {
+          "type": {
+            "type": "string"
+          },
+          "status": {
             "type": "string",
-            "description": "Type of the organisation."
+            "nullable": true
           },
-          "TypeDescription": {
+          "typeDescription": {
             "type": "string",
-            "description": "Description of the organisation type."
+            "nullable": true
           },
-          "Status": {
-            "type": "string",
-            "description": "Status of the organisation type."
-          },
-          "FinancialExempt": {
-            "type": "boolean",
-            "description": "Indicates if the organisation type is financially exempt."
+          "financialExempt": {
+            "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "id",
+          "type"
+        ]
       },
-      "OrganisationAddress": {
+      "ApiErrorResponse": {
         "type": "object",
         "properties": {
-          "Address1": {
-            "type": "string",
-            "description": "First line of the address."
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status code of the response."
           },
-          "Address2": {
+          "message": {
             "type": "string",
-            "description": "Second line of the address."
-          },
-          "Address3": {
-            "type": "string",
-            "description": "Third line of the address."
-          },
-          "City": {
-            "type": "string",
-            "description": "City of the address."
-          },
-          "Postcode": {
-            "type": "string",
-            "description": "Postcode of the address."
+            "nullable": true,
+            "description": "Details about the error."
           }
-        }
+        },
+        "required": [
+          "statusCode"
+        ]
       }
     }
   }

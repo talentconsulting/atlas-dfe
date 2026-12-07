@@ -1,27 +1,31 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Additional Questions Controller API",
-    "version": "1.0.0"
+    "title": "Additional Questions API",
+    "version": "1.0.0",
+    "description": "API for managing additional questions related to vacancies for providers."
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/{VacancyId}/additional-questions": {
+    "/accounts/{Ukprn}/vacancies/{VacancyId}/additional-questions": {
       "get": {
         "operationId": "getAdditionalQuestions",
         "summary": "Retrieve additional questions for a vacancy",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
+            "description": "Unique Provider Reference Number.",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
             "name": "VacancyId",
             "in": "path",
             "required": true,
+            "description": "Unique identifier for the vacancy.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -30,11 +34,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful response.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/AdditionalQuestionsViewModel"
                 }
               }
             }
@@ -46,17 +50,20 @@
         "summary": "Submit additional questions for a vacancy",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
+            "description": "Unique Provider Reference Number.",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
             "name": "VacancyId",
             "in": "path",
             "required": true,
+            "description": "Unique identifier for the vacancy.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -75,21 +82,32 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Redirects to the task list or check your answers page based on the state of the vacancy.",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object"
+                "examples": {
+                  "RedirectToTaskList": {
+                    "summary": "Redirect to task list.",
+                    "value": {
+                      "redirect": "/accounts/{Ukprn}/vacancies/{VacancyId}/tasklist"
+                    }
+                  },
+                  "RedirectToCheckYourAnswers": {
+                    "summary": "Redirect to check your answers.",
+                    "value": {
+                      "redirect": "/accounts/{Ukprn}/vacancies/{VacancyId}/check-your-answers"
+                    }
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error",
+            "description": "Validation errors.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ValidationError"
                 }
               }
             }
@@ -100,16 +118,28 @@
   },
   "components": {
     "schemas": {
-      "AdditionalQuestionsEditModel": {
+      "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string"
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid"
-          },
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "AdditionalQuestionsEditModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          }
+        ],
+        "properties": {
           "AdditionalQuestion1": {
             "type": "string"
           },
@@ -117,17 +147,31 @@
             "type": "string"
           },
           "QuestionCount": {
-            "type": "integer",
-            "format": "int32"
+            "type": "integer"
           }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId",
-          "AdditionalQuestion1",
-          "AdditionalQuestion2",
-          "QuestionCount"
-        ]
+        }
+      },
+      "AdditionalQuestionsViewModel": {
+        "type": "object",
+        "properties": {
+          "AdditionalQuestion1": {
+            "type": "string"
+          },
+          "AdditionalQuestion2": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       }
     }
   }

@@ -1,23 +1,23 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Certificate Given Names API",
+    "title": "Certificate Given Names and EPA API",
     "version": "1.0.0",
-    "description": "API for managing certificate given names in the Assessor Service."
+    "description": "API for managing certificate given names and EPA records."
   },
   "paths": {
     "/certificate/givennames": {
       "get": {
-        "operationId": "GetCertificateGivenNames",
-        "summary": "Fetch Certificate Given Names View",
+        "operationId": "GetGivenNames",
+        "summary": "Retrieve Certificate Given Names View",
         "responses": {
           "200": {
-            "description": "Successfully retrieved the view for certificate given names."
+            "description": "Returns a view with CertificateGivenNamesViewModel"
           }
         }
       },
       "post": {
-        "operationId": "UpdateCertificateGivenNames",
+        "operationId": "PostGivenNames",
         "summary": "Update Certificate Given Names",
         "requestBody": {
           "required": true,
@@ -31,14 +31,153 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully updated certificate given names."
+            "description": "Successfully updated the given names on the certificate."
           },
           "400": {
-            "description": "Validation errors occurred.",
+            "description": "Validation errors when updating the certificate's given names."
+          }
+        }
+      }
+    },
+    "/api/v1/epa": {
+      "post": {
+        "operationId": "CreateEpaRecords",
+        "summary": "Create EPA Records",
+        "description": "Creates an initial EPA record for each valid item within the request.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CreateEpaRequest"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "For each item: The created EPA record if valid, else a list of validation errors.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationErrors"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreateCertificateResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "There are too many EPA records specified within the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "UpdateEpaRecords",
+        "summary": "Update EPA Records",
+        "description": "Updates the specified EPA record with the information contained in each valid request.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UpdateEpaRequest"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "For each item: The updated EPA records if valid, else a list of validation errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UpdateEpaResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "There are too many EPA records specified within the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/epa/{uln}/{familyName}/{standard}/{epaReference}": {
+      "delete": {
+        "operationId": "DeleteEpaRecord",
+        "summary": "Delete EPA Record",
+        "description": "Deletes the specified EPA record.",
+        "parameters": [
+          {
+            "name": "uln",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "familyName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "standard",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Standard Code or Standard Reference Number"
+          },
+          {
+            "name": "epaReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The specified EPA record has been deleted."
+          },
+          "403": {
+            "description": "There are validation errors preventing you from deleting the EPA record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
                 }
               }
             }
@@ -52,72 +191,184 @@
       "CertificateGivenNamesViewModel": {
         "type": "object",
         "properties": {
-          "Id": {
+          "id": {
             "type": "string",
             "format": "uuid"
           },
-          "GivenNames": {
-            "type": "string",
-            "description": "Learner's given names."
+          "familyName": {
+            "type": "string"
           },
-          "FamilyName": {
-            "type": "string",
-            "description": "Learner's family name."
+          "givenNames": {
+            "type": "string"
           },
-          "FullName": {
-            "type": "string",
-            "description": "Full name of the learner."
+          "fullName": {
+            "type": "string"
           },
-          "StandardReference": {
-            "type": "string",
-            "description": "Reference of the standard related to the learner."
+          "standardReference": {
+            "type": "string"
           },
-          "Standard": {
-            "type": "string",
-            "description": "Name of the standard related to the learner."
+          "standard": {
+            "type": "string"
           },
-          "StandardUId": {
-            "type": "string",
-            "description": "Unique identifier for the standard."
+          "standardUId": {
+            "type": "string"
           },
-          "Uln": {
-            "type": "string",
-            "description": "Unique Learner Number."
+          "uln": {
+            "type": "string"
           },
-          "Level": {
+          "level": {
+            "type": "integer"
+          },
+          "backToCheckPage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateEpaRequest": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "learner": {
+            "$ref": "#/components/schemas/Learner"
+          },
+          "learningDetails": {
+            "$ref": "#/components/schemas/LearningDetails"
+          },
+          "standard": {
+            "$ref": "#/components/schemas/Standard"
+          },
+          "epaDetails": {
+            "$ref": "#/components/schemas/EpaDetails"
+          }
+        }
+      },
+      "UpdateEpaRequest": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "epaReference": {
+            "type": "string"
+          },
+          "learner": {
+            "$ref": "#/components/schemas/Learner"
+          },
+          "learningDetails": {
+            "$ref": "#/components/schemas/LearningDetails"
+          },
+          "standard": {
+            "$ref": "#/components/schemas/Standard"
+          },
+          "epaDetails": {
+            "$ref": "#/components/schemas/EpaDetails"
+          }
+        }
+      },
+      "Learner": {
+        "type": "object",
+        "properties": {
+          "uln": {
             "type": "integer",
-            "description": "Standard level of the learner."
+            "format": "int64"
           },
-          "BackToCheckPage": {
-            "type": "boolean",
-            "description": "Indicator to navigate back to the check page."
+          "familyName": {
+            "type": "string"
+          },
+          "givenNames": {
+            "type": "string"
           }
         },
         "required": [
-          "Id",
-          "GivenNames",
-          "FamilyName",
-          "StandardReference"
+          "uln",
+          "familyName"
         ]
       },
-      "ValidationErrors": {
+      "LearningDetails": {
         "type": "object",
         "properties": {
-          "Errors": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "PropertyName": {
-                  "type": "string",
-                  "description": "Name of the property that failed validation."
-                },
-                "ErrorMessage": {
-                  "type": "string",
-                  "description": "Error message related to validation failure."
-                }
-              }
-            }
+          "courseOption": {
+            "type": "string"
+          },
+          "overallGrade": {
+            "type": "string"
+          },
+          "achievementDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "overallGrade",
+          "achievementDate"
+        ]
+      },
+      "Standard": {
+        "type": "object",
+        "properties": {
+          "standardCode": {
+            "type": "integer"
+          },
+          "standardReference": {
+            "type": "string"
+          }
+        }
+      },
+      "EpaDetails": {
+        "type": "object",
+        "properties": {
+          "epaDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "epaOutcome": {
+            "type": "string"
+          },
+          "resit": {
+            "type": "boolean"
+          },
+          "retake": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status code."
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CreateCertificateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateEpaResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
           }
         }
       }

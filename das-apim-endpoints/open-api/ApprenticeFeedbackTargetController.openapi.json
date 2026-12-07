@@ -1,0 +1,254 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Apprentice Feedback API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/ApprenticeFeedbackTarget": {
+      "post": {
+        "operationId": "CreateFeedbackTarget",
+        "summary": "Create a new apprentice feedback target.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApprenticeFeedbackTargetCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response with created apprentice feedback target ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateApprenticeFeedbackTargetResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "UpdateFeedbackTarget",
+        "summary": "Trigger an update for an apprentice feedback target.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriggerFeedbackTargetUpdateCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response with update status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriggerFeedbackTargetUpdateResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error."
+          }
+        }
+      }
+    },
+    "/ApprenticeFeedbackTarget/requiresupdate": {
+      "get": {
+        "operationId": "GetFeedbackTargetsForUpdate",
+        "summary": "Retrieve apprentice feedback targets that require updates.",
+        "parameters": [
+          {
+            "name": "batchSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of feedback targets requiring updates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error."
+          }
+        }
+      }
+    },
+    "/ApprenticeFeedbackTarget/{apprenticeId}": {
+      "get": {
+        "operationId": "GetAllForApprentice",
+        "summary": "Get all feedback targets for an apprentice.",
+        "parameters": [
+          {
+            "name": "apprenticeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of feedback targets for the apprentice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error."
+          }
+        }
+      }
+    },
+    "/ApprenticeFeedbackTarget/{id}/exitsurvey": {
+      "get": {
+        "operationId": "GetExitSurveyForApprenticeFeedbackTarget",
+        "summary": "Get the exit survey for an apprentice feedback target.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exit survey responses.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateApprenticeFeedbackTargetCommand": {
+        "type": "object",
+        "properties": {
+          "ApprenticeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ApprenticeshipId": {
+            "type": "integer"
+          },
+          "ConfirmationId": {
+            "type": "integer"
+          },
+          "ConfirmedOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "CommitmentsApprenticeshipId": {
+            "type": "integer"
+          },
+          "CommitmentsApprovedOn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "ApprenticeId",
+          "ApprenticeshipId",
+          "ConfirmationId",
+          "ConfirmedOn",
+          "CommitmentsApprenticeshipId",
+          "CommitmentsApprovedOn"
+        ]
+      },
+      "CreateApprenticeFeedbackTargetResponse": {
+        "type": "object",
+        "properties": {
+          "ApprenticeFeedbackTargetId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ApprenticeFeedbackTargetId"
+        ]
+      },
+      "TriggerFeedbackTargetUpdateCommand": {
+        "type": "object",
+        "properties": {
+          "ApprenticeFeedbackTargetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ApprenticeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ApprenticeshipId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ApprenticeFeedbackTargetId",
+          "ApprenticeId",
+          "ApprenticeshipId"
+        ]
+      },
+      "TriggerFeedbackTargetUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "Success": {
+            "type": "boolean"
+          },
+          "Message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "Success",
+          "Message"
+        ]
+      }
+    }
+  }
+}

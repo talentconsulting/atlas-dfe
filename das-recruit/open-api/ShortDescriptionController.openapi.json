@@ -2,65 +2,67 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Short Description API",
-    "description": "API for managing the short description of a vacancy in the DAS Recruit system.",
     "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/description": {
+    "/accounts/{ukprn}/vacancies/{vacancyId}/description": {
       "get": {
+        "summary": "Get Short Description",
         "operationId": "getShortDescription",
-        "summary": "Get the short description for a vacancy",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "description": "The UKPRN of the provider"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "description": "The ID of the vacancy"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Short description retrieved successfully.",
+            "description": "Successful response",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ShortDescriptionViewModel"
-                }
-              }
+              "text/html": {}
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       },
       "post": {
-        "operationId": "updateShortDescription",
-        "summary": "Update the short description for a vacancy",
+        "summary": "Post Short Description",
+        "operationId": "postShortDescription",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "description": "The UKPRN of the provider"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "description": "The ID of the vacancy"
             }
           }
         ],
@@ -76,26 +78,23 @@
         },
         "responses": {
           "200": {
-            "description": "Short description updated successfully.",
+            "description": "Successful response with redirection logic",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RedirectResponse"
-                }
-              }
+              "application/json": {}
             }
           },
           "400": {
-            "description": "Invalid request payload or validation error.",
+            "description": "Validation errors in the request",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
+              "application/json": {}
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       }
     }
   },
@@ -104,88 +103,48 @@
       "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "The unique identifier for the employer account."
+          "ukprn": {
+            "type": "integer",
+            "description": "The UKPRN of the provider"
           },
-          "VacancyId": {
+          "vacancyId": {
             "type": "string",
-            "format": "uuid",
-            "description": "The unique identifier for the vacancy."
+            "description": "The ID of the vacancy"
           }
         },
         "required": [
-          "EmployerAccountId",
-          "VacancyId"
+          "ukprn",
+          "vacancyId"
         ]
       },
       "ShortDescriptionEditModel": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "ShortDescription": {
-                "type": "string",
-                "description": "The short description for the vacancy."
-              }
-            },
-            "required": [
-              "ShortDescription"
-            ]
-          }
-        ]
-      },
-      "ShortDescriptionViewModel": {
         "type": "object",
         "properties": {
-          "ShortDescription": {
+          "shortDescription": {
             "type": "string",
-            "description": "The short description for the vacancy."
+            "description": "The short description for the vacancy"
           },
-          "IsTaskListCompleted": {
-            "type": "boolean",
-            "description": "Indicates if the task list is fully completed."
-          },
-          "VacancyId": {
+          "vacancyId": {
             "type": "string",
-            "format": "uuid",
-            "description": "The unique identifier for the vacancy."
+            "description": "The ID of the vacancy"
           },
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "The unique identifier for the employer account."
+          "ukprn": {
+            "type": "integer",
+            "description": "The UKPRN of the provider"
           }
         },
         "required": [
-          "ShortDescription"
+          "shortDescription",
+          "vacancyId",
+          "ukprn"
         ]
-      },
-      "RedirectResponse": {
-        "type": "object",
-        "properties": {
-          "redirectUrl": {
-            "type": "string",
-            "description": "URL to redirect after successful request."
-          }
-        },
-        "required": [
-          "redirectUrl"
-        ]
-      },
-      "ValidationErrorResponse": {
-        "type": "object",
-        "properties": {
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "List of validation error messages."
-          }
-        }
+      }
+    },
+    "securitySchemes": {
+      "HasContributorOrAbovePermission": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization scheme requiring contributor-level permissions"
       }
     }
   }

@@ -1,25 +1,26 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Duration API",
+    "title": "Provider Recruitment API",
     "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/{VacancyId}/duration": {
+    "/{ukprn}/{vacancyId}/duration": {
       "get": {
-        "operationId": "getDuration",
-        "description": "Retrieve the duration view model for a specific vacancy.",
+        "summary": "Get Duration View",
+        "operationId": "GetDuration",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -41,15 +42,35 @@
           "200": {
             "description": "Successful response",
             "content": {
-              "text/html": {}
+              "text/html": {
+                "example": "HTML content for the duration page"
+              }
             }
           }
         }
       },
       "post": {
-        "operationId": "postDuration",
-        "description": "Submit the duration edit model for a vacancy.",
+        "summary": "Submit Duration Form",
+        "operationId": "PostDuration",
         "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           {
             "name": "wizard",
             "in": "query",
@@ -62,7 +83,7 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/x-www-form-urlencoded": {
+            "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DurationEditModel"
               }
@@ -71,10 +92,24 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to the next step in the process."
+            "description": "Redirect after successful processing",
+            "headers": {
+              "Location": {
+                "description": "New location of the resource",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Bad request. Model validation failed."
+            "description": "Invalid request data",
+            "content": {
+              "text/html": {
+                "example": "HTML content displaying validation errors"
+              }
+            }
           }
         }
       }
@@ -85,50 +120,48 @@
       "DurationEditModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "ID of the employer's account.",
-            "example": "ABC123"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Unique identifier for the vacancy.",
-            "example": "550e8400-e29b-41d4-a716-446655440000"
-          },
           "Duration": {
             "type": "string",
-            "description": "Expected duration of the vacancy.",
             "example": "12",
-            "pattern": "\\d+"
+            "description": "Expected duration as a numeric string"
           },
           "DurationUnit": {
             "type": "string",
-            "description": "Unit of time for the duration of the vacancy.",
             "enum": [
               "Week",
               "Month",
               "Year"
-            ]
+            ],
+            "description": "Unit of duration"
           },
           "WorkingWeekDescription": {
             "type": "string",
-            "description": "Description of the working week.",
-            "example": "Monday to Friday, 9 AM to 5 PM"
+            "example": "40 hours per week",
+            "description": "Description of the working week"
           },
           "WeeklyHours": {
             "type": "string",
-            "description": "Number of hours worked per week.",
-            "example": "37.5",
-            "pattern": "\\d+(\\.\\d{1,2})?"
+            "example": "40.0",
+            "description": "Number of weekly hours as a numeric string with up to 2 decimal places"
+          },
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "example": 12345678,
+            "description": "Provider UKPRN"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "description": "Unique identifier for the vacancy"
           }
         },
         "required": [
-          "EmployerAccountId",
+          "Ukprn",
           "VacancyId",
           "Duration",
-          "DurationUnit",
-          "WeeklyHours"
+          "DurationUnit"
         ]
       }
     }

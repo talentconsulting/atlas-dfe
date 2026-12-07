@@ -2,20 +2,20 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Assessor Service API",
+    "description": "API documentation for the Assessor Service",
     "version": "1.0.0"
   },
   "paths": {
     "/api/v1/search/learners": {
       "post": {
-        "operationId": "SearchLearners",
-        "summary": "Search for learners",
-        "description": "Search for learners using specified criteria.",
+        "summary": "Search Learners",
+        "operationId": "searchLearners",
         "tags": [
           "Search"
         ],
         "security": [
           {
-            "BearerAuth": []
+            "bearerAuth": []
           }
         ],
         "requestBody": {
@@ -30,7 +30,7 @@
         },
         "responses": {
           "200": {
-            "description": "List of learners matching search criteria",
+            "description": "Returns a list of learner search responses",
             "content": {
               "application/json": {
                 "schema": {
@@ -43,7 +43,7 @@
             }
           },
           "400": {
-            "description": "Bad request",
+            "description": "Invalid request data",
             "content": {
               "application/json": {
                 "schema": {
@@ -67,6 +67,156 @@
           }
         }
       }
+    },
+    "/api/v1/epa": {
+      "post": {
+        "summary": "Create EPA Records",
+        "operationId": "createEpaRecords",
+        "tags": [
+          "Epa"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CreateEpaRequest"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "For each item: The created EPA record if valid, else a list of validation errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreateCertificateResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "There are too many EPA records specified within the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update EPA Records",
+        "operationId": "updateEpaRecords",
+        "tags": [
+          "Epa"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UpdateEpaRequest"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "For each item: The updated EPA records if valid, else a list of validation errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UpdateEpaResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "There are too many EPA records specified within the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/epa/{uln}/{familyName}/{standard}/{epaReference}": {
+      "delete": {
+        "summary": "Delete EPA Record",
+        "operationId": "deleteEpaRecord",
+        "tags": [
+          "Epa"
+        ],
+        "parameters": [
+          {
+            "name": "uln",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "familyName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "standard",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "epaReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The specified EPA record has been deleted."
+          },
+          "403": {
+            "description": "There are validation errors preventing you from deleting the EPA record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -74,217 +224,135 @@
       "LearnerSearchRequest": {
         "type": "object",
         "properties": {
-          "Uln": {
-            "type": "integer",
-            "format": "int64"
+          "uln": {
+            "type": "integer"
           },
-          "Surname": {
+          "surname": {
             "type": "string"
           },
-          "EpaOrgId": {
+          "epaOrgId": {
             "type": "string"
           },
-          "Username": {
+          "username": {
             "type": "string"
           }
-        },
-        "required": [
-          "Uln",
-          "Surname",
-          "EpaOrgId",
-          "Username"
-        ]
+        }
       },
       "LearnerSearchResponse": {
         "type": "object",
         "properties": {
-          "Uln": {
-            "type": "integer",
-            "format": "int64"
+          "uln": {
+            "type": "integer"
           },
-          "GivenNames": {
+          "givenNames": {
             "type": "string"
           },
-          "FamilyName": {
+          "familyName": {
             "type": "string"
           },
-          "DateOfBirth": {
+          "dateOfBirth": {
             "type": "string",
             "format": "date-time"
           },
-          "StdCode": {
-            "type": "integer",
-            "format": "int32"
+          "stdCode": {
+            "type": "integer"
           },
-          "StandardReferenceNumber": {
+          "standardReferenceNumber": {
             "type": "string"
           },
-          "Versions": {
+          "versions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StandardVersion"
             }
           },
-          "Standard": {
+          "standard": {
             "type": "string"
           },
-          "Level": {
-            "type": "integer",
-            "format": "int32"
+          "level": {
+            "type": "integer"
           },
-          "CoronationEmblem": {
+          "coronationEmblem": {
             "type": "boolean"
           },
-          "FundingModel": {
+          "fundingModel": {
             "type": "integer",
-            "format": "int32",
             "nullable": true
           },
-          "UkPrn": {
-            "type": "integer",
-            "format": "int32"
+          "ukPrn": {
+            "type": "integer"
           },
-          "Version": {
+          "version": {
             "type": "string"
           },
-          "VersionConfirmed": {
+          "versionConfirmed": {
             "type": "boolean"
           },
-          "StandardUId": {
+          "standardUId": {
             "type": "string"
           },
-          "Option": {
+          "option": {
             "type": "string"
           },
-          "LearnStartDate": {
+          "learnStartDate": {
             "type": "string",
             "format": "date-time",
             "nullable": true
           },
-          "OverallGrade": {
-            "type": "string"
+          "overallGrade": {
+            "type": "string",
+            "nullable": true
           },
-          "AchDate": {
+          "achDate": {
             "type": "string",
             "format": "date-time",
             "nullable": true
           },
-          "CertificateId": {
+          "certificateId": {
             "type": "string",
             "format": "uuid"
           },
-          "CertificateReference": {
+          "certificateReference": {
             "type": "string"
           },
-          "CertificateStatus": {
+          "certificateStatus": {
             "type": "string"
           },
-          "IsPrivatelyFunded": {
+          "isPrivatelyFunded": {
             "type": "boolean"
           },
-          "CreatedAt": {
+          "createdAt": {
             "type": "string",
             "format": "date-time"
           },
-          "CreatedBy": {
+          "createdBy": {
             "type": "string"
           },
-          "SubmittedAt": {
+          "submittedAt": {
             "type": "string",
             "format": "date-time",
             "nullable": true
           },
-          "SubmittedBy": {
-            "type": "string"
+          "submittedBy": {
+            "type": "string",
+            "nullable": true
           },
-          "UpdatedAt": {
+          "updatedAt": {
             "type": "string",
             "format": "date-time",
             "nullable": true
           },
-          "UpdatedBy": {
-            "type": "string"
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
           },
-          "ShowExtraInfo": {
+          "showExtraInfo": {
             "type": "boolean"
           },
-          "UlnAlreadyExits": {
+          "ulnAlreadyExits": {
             "type": "boolean"
           },
-          "IsNoMatchingFamilyName": {
-            "type": "boolean"
-          }
-        }
-      },
-      "StandardVersion": {
-        "type": "object",
-        "properties": {
-          "StandardUId": {
-            "type": "string"
-          },
-          "Title": {
-            "type": "string"
-          },
-          "Version": {
-            "type": "string"
-          },
-          "IFateReferenceNumber": {
-            "type": "string"
-          },
-          "LarsCode": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "Level": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "CoronationEmblem": {
-            "type": "boolean"
-          },
-          "EffectiveFrom": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "EffectiveTo": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "LastDateStarts": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "VersionEarliestStartDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "VersionLatestStartDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "VersionLatestEndDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "Options": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "EPAChanged": {
-            "type": "boolean"
-          },
-          "StandardPageUrl": {
-            "type": "string"
-          },
-          "EpaoMustBeApprovedByRegulatorBody": {
+          "isNoMatchingFamilyName": {
             "type": "boolean"
           }
         }
@@ -292,13 +360,230 @@
       "ApiResponse": {
         "type": "object",
         "properties": {
-          "StatusCode": {
-            "type": "integer",
-            "format": "int32"
+          "statusCode": {
+            "type": "integer"
           },
-          "Message": {
+          "message": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "StandardVersion": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "standardUId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "CreateEpaRequest": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "standard": {
+            "$ref": "#/components/schemas/Standard"
+          },
+          "learner": {
+            "$ref": "#/components/schemas/Learner"
+          },
+          "learningDetails": {
+            "$ref": "#/components/schemas/LearningDetails"
+          },
+          "epaDetails": {
+            "$ref": "#/components/schemas/EpaDetails"
+          }
+        }
+      },
+      "Standard": {
+        "type": "object",
+        "properties": {
+          "standardCode": {
+            "type": "integer",
+            "nullable": true
+          },
+          "standardReference": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Learner": {
+        "type": "object",
+        "properties": {
+          "uln": {
+            "type": "integer"
+          },
+          "familyName": {
+            "type": "string"
+          }
+        }
+      },
+      "LearningDetails": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "nullable": true
+          },
+          "courseOption": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "EpaDetails": {
+        "type": "object",
+        "properties": {
+          "epas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EpaRecord"
+            }
+          }
+        }
+      },
+      "EpaRecord": {
+        "type": "object",
+        "properties": {
+          "epaDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "epaOutcome": {
+            "type": "string"
+          },
+          "resit": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "retake": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
+      },
+      "CreateCertificateResponse": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "certificate": {
+            "$ref": "#/components/schemas/Certificate"
+          },
+          "validationErrors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Certificate": {
+        "type": "object",
+        "properties": {
+          "certificateReference": {
+            "type": "string"
+          },
+          "certificateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "printed": {
+            "$ref": "#/components/schemas/Printed"
+          }
+        }
+      },
+      "Printed": {
+        "type": "object",
+        "properties": {
+          "printedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "printedBatch": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateEpaRequest": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "epaReference": {
+            "type": "string"
+          },
+          "learner": {
+            "$ref": "#/components/schemas/Learner"
+          },
+          "learningDetails": {
+            "$ref": "#/components/schemas/LearningDetails"
+          },
+          "standard": {
+            "$ref": "#/components/schemas/Standard"
+          },
+          "epaDetails": {
+            "$ref": "#/components/schemas/EpaDetails"
+          }
+        }
+      },
+      "UpdateEpaResponse": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "epaReference": {
+            "type": "string"
+          },
+          "validationErrors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DeleteBatchEpaRequest": {
+        "type": "object",
+        "properties": {
+          "uln": {
+            "type": "integer"
+          },
+          "familyName": {
+            "type": "string"
+          },
+          "standard": {
+            "type": "string"
+          },
+          "epaReference": {
+            "type": "string"
+          },
+          "ukPrn": {
+            "type": "integer"
           }
         }
       }

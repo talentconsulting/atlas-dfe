@@ -1,28 +1,30 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Vacancy View API",
-    "version": "1.0.0",
-    "description": "API for displaying employer vacancies."
+    "title": "Vacancy View Controller API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}": {
+    "/accounts/{Ukprn}/vacancies/{VacancyId}/view": {
       "get": {
-        "operationId": "DisplayVacancy",
-        "summary": "Displays a specific vacancy.",
+        "operationId": "DisplayFullVacancy",
+        "summary": "Display the full details of a vacancy.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
+            "description": "UK Provider Reference Number",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
             "name": "VacancyId",
             "in": "path",
             "required": true,
+            "description": "The unique identifier of the vacancy",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -31,40 +33,51 @@
         ],
         "responses": {
           "200": {
-            "description": "Vacancy displayed successfully.",
+            "description": "Successfully retrieved the full vacancy details.",
             "content": {
               "text/html": {
-                "examples": {
-                  "example1": {
-                    "summary": "Example HTML Response"
-                  }
+                "schema": {
+                  "type": "string",
+                  "description": "HTML content of the full vacancy view."
                 }
               }
             }
           },
           "302": {
-            "description": "Vacancy is editable, redirected."
+            "description": "Redirects to the appropriate URL if the vacancy is editable. This could redirect to the task list or the check your answers page.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the redirection target",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/view": {
+    "/accounts/{Ukprn}/vacancies/{VacancyId}/check-your-answers": {
       "get": {
-        "operationId": "DisplayFullVacancy",
-        "summary": "Displays the full details of a specific vacancy.",
+        "operationId": "ProviderCheckYourAnswersGet",
+        "summary": "Check your answers for an editable vacancy.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
+            "description": "UK Provider Reference Number",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
             "name": "VacancyId",
             "in": "path",
             "required": true,
+            "description": "The unique identifier of the vacancy",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -72,20 +85,59 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Full vacancy details displayed successfully.",
-            "content": {
-              "text/html": {
-                "examples": {
-                  "example1": {
-                    "summary": "Example HTML Response"
-                  }
+          "302": {
+            "description": "Redirects to the 'Check Your Answers' page associated with the editable vacancy.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the Check Your Answers redirection target",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/accounts/{Ukprn}/vacancies/{VacancyId}/task-list": {
+      "get": {
+        "operationId": "ProviderTaskListGet",
+        "summary": "View the task list of an editable vacancy.",
+        "parameters": [
+          {
+            "name": "Ukprn",
+            "in": "path",
+            "required": true,
+            "description": "UK Provider Reference Number",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
           },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "description": "The unique identifier of the vacancy",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
           "302": {
-            "description": "Vacancy is editable, redirected."
+            "description": "Redirects to the Task List view associated with the editable vacancy.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the Task List redirection target.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
           }
         }
       }
@@ -96,18 +148,19 @@
       "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "The employer's account identifier."
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "UK Provider Reference Number"
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid",
-            "description": "The unique identifier for the vacancy."
+            "description": "The unique identifier of the vacancy"
           }
         },
         "required": [
-          "EmployerAccountId",
+          "Ukprn",
           "VacancyId"
         ]
       }

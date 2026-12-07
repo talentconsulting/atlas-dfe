@@ -1,64 +1,59 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Certificate Grade API",
-    "version": "1.0.0",
-    "description": "API for managing certificate grades in the assessor service."
+    "title": "SFA DAS Assessor Service API",
+    "description": "API for managing certificates and grades in the apprentice assessment system.",
+    "version": "1.0.0"
   },
   "paths": {
     "/certificate/grade": {
       "get": {
-        "summary": "Get Certificate Grade",
-        "description": "Retrieve the current certificate grade view model.",
-        "security": [
-          {}
-        ],
+        "summary": "Get Grade Selection View",
+        "description": "Displays the grade selection view for a certificate.",
+        "operationId": "getCertificateGrade",
         "parameters": [
           {
             "name": "redirectToCheck",
             "in": "query",
-            "description": "Indicates if the user should be redirected to the check page.",
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "Optional flag to redirect to the check page."
           }
         ],
         "responses": {
           "200": {
-            "description": "The certificate grade view model successfully loaded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CertificateGradeViewModel"
-                }
-              }
-            }
+            "description": "View loaded successfully."
+          },
+          "500": {
+            "description": "Unexpected error while loading the view."
           }
         }
       },
       "post": {
-        "summary": "Update Certificate Grade",
-        "description": "Save the updated certificate grade.",
-        "security": [
-          {}
-        ],
+        "summary": "Submit Grade Selection",
+        "description": "Saves the grade information and redirects to the next step in the certificate process.",
+        "operationId": "postCertificateGrade",
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CertificateGradeViewModel"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
-            "description": "The certificate grade has been successfully updated."
+            "description": "Grade information saved successfully."
           },
           "400": {
-            "description": "The provided certificate grade view model is invalid."
+            "description": "Validation failed for the submitted grade data."
+          },
+          "500": {
+            "description": "Unexpected error while saving the grade."
           }
         }
       }
@@ -71,31 +66,44 @@
         "properties": {
           "selectedGrade": {
             "type": "string",
-            "description": "The selected grade for the certificate."
+            "enum": [
+              "Pass",
+              "Credit",
+              "Merit",
+              "Distinction",
+              "Pass with excellence",
+              "Outstanding",
+              "No grade awarded",
+              "Fail"
+            ]
           },
           "grades": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SelectListItem"
-            },
-            "description": "List of available grades for selection."
+            }
           }
         },
-        "additionalProperties": false
+        "required": [
+          "selectedGrade"
+        ]
       },
       "SelectListItem": {
         "type": "object",
         "properties": {
           "text": {
             "type": "string",
-            "description": "The display text of the grade."
+            "description": "The display text for the option."
           },
           "value": {
             "type": "string",
-            "description": "The stored value of the grade."
+            "description": "The value associated with the option."
           }
         },
-        "additionalProperties": false
+        "required": [
+          "text",
+          "value"
+        ]
       }
     }
   }

@@ -2,20 +2,21 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Add Location API",
+    "description": "API to manage location additions for vacancies.",
     "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/add-location": {
+    "/{Ukprn}/{VacancyId}/add-location": {
       "get": {
-        "operationId": "GetAddLocation",
-        "summary": "Get Add Location View",
+        "operationId": "getAddLocation",
+        "summary": "Retrieve the Add Location page.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             }
           },
           {
@@ -32,7 +33,11 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
+              "type": "string",
+              "enum": [
+                "One",
+                "Many"
+              ]
             }
           },
           {
@@ -47,20 +52,23 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Add Location page loaded successfully."
+          },
+          "400": {
+            "description": "Bad request. Validation errors or binding issues occurred."
           }
         }
       },
       "post": {
-        "operationId": "PostAddLocation",
-        "summary": "Submit Add Location Form",
+        "operationId": "postAddLocation",
+        "summary": "Submit data for adding a location.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             }
           },
           {
@@ -84,8 +92,11 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Success"
+          "302": {
+            "description": "Redirected to the Select Address route if successful."
+          },
+          "400": {
+            "description": "Bad request. Validation errors occurred."
           }
         }
       }
@@ -93,141 +104,42 @@
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
+      "AddLocationEditModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string"
+          "Postcode": {
+            "type": "string",
+            "example": "SW1A 1AA",
+            "description": "Postcode of the location."
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "AddLocationJourneyModel": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
+            "format": "uuid",
+            "example": "a7db1d69-bdab-4ff9-a24e-a2bf2bd02cd6",
+            "description": "ID of the vacancy associated with the location."
           },
-          {
-            "type": "object",
-            "properties": {
-              "Origin": {
-                "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
-              },
-              "Wizard": {
-                "type": "boolean",
-                "default": true
-              }
-            }
+          "Ukprn": {
+            "type": "integer",
+            "example": 12345678,
+            "description": "UK Provider Reference Number."
+          },
+          "Wizard": {
+            "type": "boolean",
+            "default": true,
+            "description": "Indicates if the wizard is used."
+          },
+          "Origin": {
+            "type": "string",
+            "enum": [
+              "One",
+              "Many"
+            ],
+            "description": "Origin of the multiple locations journey."
           }
+        },
+        "required": [
+          "Postcode"
         ]
-      },
-      "AddLocationEditModel": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/AddLocationJourneyModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "Postcode": {
-                "type": "string"
-              }
-            }
-          }
-        ]
-      },
-      "MultipleLocationsJourneyOrigin": {
-        "type": "string",
-        "enum": [
-          "One",
-          "Many"
-        ]
-      },
-      "PostcodeData": {
-        "type": "object",
-        "properties": {
-          "Postcode": {
-            "type": "string"
-          },
-          "Country": {
-            "type": "string"
-          },
-          "Latitude": {
-            "type": "number",
-            "format": "float"
-          },
-          "Longitude": {
-            "type": "number",
-            "format": "float"
-          }
-        }
-      },
-      "GetAddressesListResponse": {
-        "type": "object",
-        "properties": {
-          "Addresses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GetAddressesListItem"
-            }
-          }
-        }
-      },
-      "GetAddressesListItem": {
-        "type": "object",
-        "properties": {
-          "Uprn": {
-            "type": "string"
-          },
-          "House": {
-            "type": "string"
-          },
-          "Street": {
-            "type": "string"
-          },
-          "Locality": {
-            "type": "string"
-          },
-          "PostTown": {
-            "type": "string"
-          },
-          "County": {
-            "type": "string"
-          },
-          "Postcode": {
-            "type": "string"
-          },
-          "Country": {
-            "type": "string"
-          },
-          "Longitude": {
-            "type": "number",
-            "format": "float"
-          },
-          "Latitude": {
-            "type": "number",
-            "format": "float"
-          },
-          "Match": {
-            "type": "number",
-            "format": "float"
-          },
-          "Thoroughfare": {
-            "type": "string"
-          },
-          "AddressLine1": {
-            "type": "string"
-          },
-          "AddressLine2": {
-            "type": "string"
-          },
-          "AddressLine3": {
-            "type": "string"
-          }
-        }
       }
     }
   }

@@ -1,15 +1,15 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Certificate Version Service",
-    "description": "API for managing certificate versions and related operations.",
-    "version": "1.0.0"
+    "title": "Certificate Version API",
+    "version": "1.0.0",
+    "description": "Endpoints to manage certificate versions."
   },
   "paths": {
     "/certificate/version": {
       "get": {
-        "summary": "Get Certificate Version",
-        "description": "Retrieve the certificate version view or redirect to other views based on session information.",
+        "operationId": "GetVersion",
+        "summary": "Load Certificate Version View.",
         "parameters": [
           {
             "name": "redirectToCheck",
@@ -22,21 +22,24 @@
         ],
         "responses": {
           "200": {
-            "description": "View rendered successfully"
+            "description": "Success - Returns the certificate version view.",
+            "content": {
+              "text/html": {}
+            }
           },
           "302": {
-            "description": "Redirected to another page"
+            "description": "Redirect - Redirects to the search index page."
           }
         },
         "security": [
           {
-            "OAuth2": []
+            "BearerAuth": []
           }
         ]
       },
       "post": {
-        "summary": "Select Certificate Version",
-        "description": "Submit the selected certificate version details.",
+        "operationId": "PostVersion",
+        "summary": "Save Certificate Version.",
         "requestBody": {
           "required": true,
           "content": {
@@ -49,22 +52,24 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully processed the certificate version"
-          },
-          "400": {
-            "description": "Validation error",
+            "description": "Success - Redirects to the next action or view.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
+              "application/json": {}
             }
+          },
+          "302": {
+            "description": "Redirect - Redirects to the specified action due to invalid model or other business logic.",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "500": {
+            "description": "Internal Server Error - Unable to update certificate due to an error."
           }
         },
         "security": [
           {
-            "OAuth2": []
+            "BearerAuth": []
           }
         ]
       }
@@ -75,36 +80,67 @@
       "CertificateVersionViewModel": {
         "type": "object",
         "properties": {
-          "versions": {
+          "Versions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StandardVersionViewModel"
             }
           },
-          "selectedStandardVersion": {
+          "SelectedStandardVersion": {
             "$ref": "#/components/schemas/StandardVersion"
           },
-          "selectedStandardOptions": {
+          "SelectedStandardOptions": {
             "$ref": "#/components/schemas/StandardOptions"
           },
-          "previousFailData": {
+          "PreviousFailData": {
             "$ref": "#/components/schemas/CertificateData"
+          },
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "FamilyName": {
+            "type": "string"
+          },
+          "GivenNames": {
+            "type": "string"
+          },
+          "FullName": {
+            "type": "string"
+          },
+          "StandardReference": {
+            "type": "string"
+          },
+          "Standard": {
+            "type": "string"
+          },
+          "StandardUId": {
+            "type": "string"
+          },
+          "Uln": {
+            "type": "string"
+          },
+          "Level": {
+            "type": "integer"
+          },
+          "BackToCheckPage": {
+            "type": "boolean"
           }
         }
       },
       "StandardVersionViewModel": {
         "type": "object",
         "properties": {
-          "title": {
+          "Title": {
             "type": "string"
           },
-          "standardUId": {
+          "StandardUId": {
             "type": "string"
           },
-          "version": {
+          "Version": {
             "type": "string"
           },
-          "options": {
+          "Options": {
             "type": "array",
             "items": {
               "type": "string"
@@ -115,36 +151,53 @@
       "StandardVersion": {
         "type": "object",
         "properties": {
-          "standardUId": {
+          "StandardUId": {
             "type": "string"
           },
-          "title": {
+          "Title": {
             "type": "string"
           },
-          "version": {
+          "Version": {
             "type": "string"
           },
-          "iFateReferenceNumber": {
+          "IFateReferenceNumber": {
             "type": "string"
           },
-          "larsCode": {
+          "LarsCode": {
             "type": "integer"
           },
-          "level": {
+          "Level": {
             "type": "integer"
           },
-          "coronationEmblem": {
+          "CoronationEmblem": {
             "type": "boolean"
           },
-          "effectiveFrom": {
+          "EffectiveFrom": {
             "type": "string",
             "format": "date-time"
           },
-          "effectiveTo": {
+          "EffectiveTo": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "StandardOptions": {
+        "type": "object",
+        "properties": {
+          "StandardUId": {
+            "type": "string"
           },
-          "options": {
+          "StandardCode": {
+            "type": "integer"
+          },
+          "StandardReference": {
+            "type": "string"
+          },
+          "Version": {
+            "type": "string"
+          },
+          "CourseOption": {
             "type": "array",
             "items": {
               "type": "string"
@@ -155,132 +208,54 @@
       "CertificateData": {
         "type": "object",
         "properties": {
-          "learnerGivenNames": {
+          "LearnerGivenNames": {
             "type": "string"
           },
-          "learnerFamilyName": {
+          "LearnerFamilyName": {
             "type": "string"
           },
-          "employerAccountId": {
+          "EmployerAccountId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "EmployerName": {
+            "type": "string"
+          },
+          "StandardReference": {
+            "type": "string"
+          },
+          "Version": {
+            "type": "string"
+          },
+          "StandardName": {
+            "type": "string"
+          },
+          "StandardLevel": {
             "type": "integer"
           },
-          "employerName": {
-            "type": "string"
-          },
-          "standardReference": {
-            "type": "string"
-          },
-          "version": {
-            "type": "string"
-          },
-          "standardName": {
-            "type": "string"
-          },
-          "standardLevel": {
-            "type": "integer"
-          },
-          "coronationEmblem": {
+          "CoronationEmblem": {
             "type": "boolean"
           },
-          "standardPublicationDate": {
+          "StandardPublicationDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
-          "contactName": {
-            "type": "string"
-          },
-          "contactOrganisation": {
-            "type": "string"
-          },
-          "contactAddLine1": {
-            "type": "string"
-          },
-          "contactAddLine2": {
-            "type": "string"
-          },
-          "contactAddLine3": {
-            "type": "string"
-          },
-          "contactAddLine4": {
-            "type": "string"
-          },
-          "contactPostCode": {
-            "type": "string"
-          },
-          "providerName": {
-            "type": "string"
-          },
-          "registration": {
-            "type": "string"
-          },
-          "learningStartDate": {
+          "LearningStartDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
-          "achievementDate": {
+          "AchievementDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
-          "courseOption": {
+          "CourseOption": {
             "type": "string"
           },
-          "overallGrade": {
+          "OverallGrade": {
             "type": "string"
-          },
-          "department": {
-            "type": "string"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "incidentNumber": {
-            "type": "string"
-          }
-        }
-      },
-      "StandardOptions": {
-        "type": "object",
-        "properties": {
-          "standardUId": {
-            "type": "string"
-          },
-          "standardCode": {
-            "type": "integer"
-          },
-          "standardReference": {
-            "type": "string"
-          },
-          "version": {
-            "type": "string"
-          },
-          "courseOption": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "integer"
-          },
-          "message": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "securitySchemes": {
-      "OAuth2": {
-        "type": "oauth2",
-        "flows": {
-          "authorizationCode": {
-            "authorizationUrl": "https://example.com/auth",
-            "tokenUrl": "https://example.com/token",
-            "scopes": {}
           }
         }
       }

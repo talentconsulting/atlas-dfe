@@ -1,34 +1,33 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Web Vacancy Management API",
-    "version": "1.0.0",
-    "description": "API for managing vacancies in the Employer Web application."
+    "title": "Provider Vacancy Management API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{employerAccountId}/vacancies/{vacancyId}/manage": {
+    "/provider/{Ukprn}/vacancies/{VacancyId}/manage": {
       "get": {
-        "operationId": "VacancyManage_Get",
         "summary": "Manage a vacancy",
+        "operationId": "manageVacancy",
         "parameters": [
           {
-            "name": "employerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             },
-            "description": "The Employer Account ID."
+            "description": "Unique identifier for the training provider"
           },
           {
-            "name": "vacancyId",
+            "name": "VacancyId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
             },
-            "description": "The Vacancy ID."
+            "description": "Unique identifier for the vacancy"
           },
           {
             "name": "sortColumn",
@@ -36,7 +35,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Column to sort vacancies by"
           },
           {
             "name": "sortOrder",
@@ -44,7 +44,8 @@
             "required": false,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Order of sorting (e.g., ascending, descending)"
           },
           {
             "name": "locationFilter",
@@ -53,15 +54,18 @@
             "schema": {
               "type": "string",
               "default": "All"
-            }
+            },
+            "description": "Location filter for vacancies"
           },
           {
             "name": "applicantFilter",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "default": ""
+            },
+            "description": "Filter for applicants"
           },
           {
             "name": "page",
@@ -70,7 +74,8 @@
             "schema": {
               "type": "integer",
               "default": 1
-            }
+            },
+            "description": "Page number for paginated vacancies"
           },
           {
             "name": "filteringOptions",
@@ -79,129 +84,66 @@
             "schema": {
               "$ref": "#/components/schemas/FilteringOptions"
             },
-            "default": "All"
+            "description": "Filtering options for vacancies"
           }
         ],
         "responses": {
           "200": {
-            "description": "Returns the manage vacancy view.",
+            "description": "OK",
             "content": {
-              "application/json": {
-                "schema": {}
+              "text/html": {
+                "example": "HTML content for the vacancy management view"
               }
             }
+          },
+          "404": {
+            "description": "Vacancy not found"
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          },
+          "403": {
+            "description": "Permission denied"
           }
-        },
-        "security": [
-          {
-            "HasEmployerOwnerOrTransactorAccount": []
-          }
-        ]
+        }
       }
     },
-    "/accounts/{employerAccountId}/vacancies/{vacancyId}/edit": {
+    "/provider/task-list/{Ukprn}/{VacancyId}": {
       "get": {
-        "operationId": "VacancyEdit_Get",
-        "summary": "Edit a vacancy",
+        "summary": "Redirect to the Provider Task List or Check Your Answers page based on task list status",
+        "operationId": "redirectEditableVacancy",
         "parameters": [
           {
-            "name": "employerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             },
-            "description": "The Employer Account ID."
+            "description": "Unique identifier for the training provider"
           },
           {
-            "name": "vacancyId",
+            "name": "VacancyId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
             },
-            "description": "The Vacancy ID."
+            "description": "Unique identifier for the vacancy"
           }
         ],
         "responses": {
-          "200": {
-            "description": "Returns the edit vacancy view.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HasEmployerOwnerOrTransactorAccount": []
-          }
-        ]
-      }
-    },
-    "/accounts/{employerAccountId}/vacancies/{vacancyId}/submit-vacancy-changes": {
-      "post": {
-        "operationId": "SubmitVacancyChanges_Post",
-        "summary": "Update published vacancy changes",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProposedChangesEditModel"
-              }
-            }
-          }
-        },
-        "responses": {
           "302": {
-            "description": "Redirection response."
-          }
-        },
-        "security": [
-          {
-            "HasEmployerOwnerOrTransactorAccount": []
-          }
-        ]
-      }
-    },
-    "/accounts/{employerAccountId}/vacancies/{vacancyId}/cancel-vacancy-changes": {
-      "get": {
-        "operationId": "CancelVacancyChanges_Get",
-        "summary": "Cancel changes on a vacancy",
-        "parameters": [
-          {
-            "name": "employerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "The Employer Account ID."
+            "description": "Redirect"
           },
-          {
-            "name": "vacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The Vacancy ID."
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Vacancy not found"
           }
-        ],
-        "responses": {
-          "302": {
-            "description": "Redirection response."
-          }
-        },
-        "security": [
-          {
-            "HasEmployerOwnerOrTransactorAccount": []
-          }
-        ]
+        }
       }
     }
   },
@@ -229,37 +171,6 @@
           "Dashboard",
           "Archived"
         ]
-      },
-      "ProposedChangesEditModel": {
-        "type": "object",
-        "properties": {
-          "ProposedClosingDate": {
-            "type": "string"
-          },
-          "ProposedStartDate": {
-            "type": "string"
-          },
-          "EmployerAccountId": {
-            "type": "string"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "ProposedClosingDate",
-          "ProposedStartDate",
-          "EmployerAccountId",
-          "VacancyId"
-        ]
-      }
-    },
-    "securitySchemes": {
-      "HasEmployerOwnerOrTransactorAccount": {
-        "type": "apiKey",
-        "name": "Authorization",
-        "in": "header"
       }
     }
   }

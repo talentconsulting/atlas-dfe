@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Withdrawal Date Validation API",
+    "title": "SFA DAS Assessor Service API",
     "version": "1.0.0"
   },
   "paths": {
@@ -14,25 +14,35 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "The ID of the application",
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The ID of the withdrawal application"
           },
           {
             "name": "q",
             "in": "query",
-            "required": false,
-            "description": "The date to validate, in the format 'dd,MM,yyyy'",
+            "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Date string in format 'dd,MM,yyyy'"
           }
         ],
         "responses": {
           "200": {
-            "description": "Validation result",
+            "description": "Successful validation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiValidationResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unexpected error",
             "content": {
               "application/json": {
                 "schema": {
@@ -44,7 +54,7 @@
         },
         "security": [
           {
-            "AssessorServiceInternalAPI": []
+            "AssessorServiceInternalAPIAuth": []
           }
         ]
       }
@@ -57,24 +67,28 @@
         "properties": {
           "IsValid": {
             "type": "boolean",
-            "description": "Indicates whether the validation was successful"
+            "description": "Indicates whether the validation passed"
           },
           "ErrorMessages": {
             "type": "array",
-            "description": "List of error messages if validation failed",
             "items": {
               "type": "object",
               "properties": {
                 "key": {
                   "type": "string",
-                  "description": "The key identifying the error"
+                  "description": "The key associated with the error"
                 },
                 "value": {
                   "type": "string",
-                  "description": "The error message"
+                  "description": "The detailed error message"
                 }
-              }
-            }
+              },
+              "required": [
+                "key",
+                "value"
+              ]
+            },
+            "description": "List of validation error messages"
           }
         },
         "required": [
@@ -84,10 +98,10 @@
       }
     },
     "securitySchemes": {
-      "AssessorServiceInternalAPI": {
+      "AssessorServiceInternalAPIAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Authentication scheme for Assessor Service internal API"
+        "description": "Authorization scheme for internal API access"
       }
     }
   }

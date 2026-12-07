@@ -1,22 +1,22 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Recruitment API",
-    "version": "1.0.0",
-    "description": "API for managing employer recruitment tasks."
+    "title": "About Employer API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/about-employer": {
+    "/provider/{Ukprn}/vacancies/{VacancyId}/about-employer": {
       "get": {
-        "operationId": "GetAboutEmployer",
-        "summary": "Retrieve the 'About Employer' details for a vacancy.",
+        "summary": "Get About Employer",
+        "operationId": "getAboutEmployer",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -39,20 +39,33 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful retrieval of About Employer details."
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskListViewModel"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       },
       "post": {
-        "operationId": "PostAboutEmployer",
-        "summary": "Submit the 'About Employer' details for a vacancy.",
+        "summary": "Post About Employer",
+        "operationId": "postAboutEmployer",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -77,41 +90,116 @@
         },
         "responses": {
           "200": {
-            "description": "Submission was successful for About Employer details."
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirectUrl": {
+                      "type": "string",
+                      "description": "The URL to redirect the user to upon successful submission"
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Validation errors occurred."
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       }
     }
   },
   "components": {
     "schemas": {
-      "AboutEmployerEditModel": {
+      "TaskListViewModel": {
         "type": "object",
         "properties": {
-          "EmployerDescription": {
-            "type": "string"
-          },
-          "EmployerWebsiteUrl": {
-            "type": "string",
-            "format": "uri"
-          },
-          "IsDisabilityConfident": {
-            "type": "boolean"
-          },
-          "EmployerAccountId": {
-            "type": "string"
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The UKPRN of the provider"
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "The ID of the vacancy"
           },
           "IsTaskList": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Indicates if the task is part of a wizard sequence"
           }
-        }
+        },
+        "required": [
+          "Ukprn",
+          "VacancyId"
+        ]
+      },
+      "AboutEmployerEditModel": {
+        "type": "object",
+        "properties": {
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The UKPRN of the provider"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ID of the vacancy"
+          },
+          "IsTaskList": {
+            "type": "boolean",
+            "description": "Indicates if the task is part of a wizard sequence"
+          },
+          "EmployerDescription": {
+            "type": "string",
+            "description": "A description of the employer"
+          },
+          "EmployerWebsiteUrl": {
+            "type": "string",
+            "description": "The employer's website URL",
+            "format": "uri"
+          },
+          "IsDisabilityConfident": {
+            "type": "boolean",
+            "description": "Indicates if the employer is disability confident"
+          }
+        },
+        "required": [
+          "Ukprn",
+          "VacancyId",
+          "EmployerDescription"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "HasContributorOrAbovePermission": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

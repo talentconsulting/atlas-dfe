@@ -1,25 +1,29 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Assessor Service API",
+    "title": "Withdrawal Management API",
     "version": "1.0.0",
-    "description": "API documentation for the DAS Assessor Service."
+    "description": "API for managing withdrawal applications, their types, standards, and related workflows."
   },
   "paths": {
     "/withdrawal/requests": {
       "get": {
-        "summary": "Get withdrawal applications",
+        "summary": "Get Withdrawal Applications",
+        "description": "Retrieves a list of withdrawal applications based on the authenticated user.",
         "operationId": "WithdrawalApplicationsRouteGet",
         "tags": [
           "Withdrawal"
         ],
         "responses": {
           "200": {
-            "description": "List of user's withdrawal applications",
+            "description": "List of withdrawal applications.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Application"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Application"
+                  }
                 }
               }
             }
@@ -29,24 +33,21 @@
     },
     "/withdrawal/type": {
       "get": {
-        "summary": "Get type of withdrawal",
+        "summary": "Get Type of Withdrawal Form",
+        "description": "Returns a form for selecting the type of withdrawal.",
         "operationId": "TypeofWithdrawalRouteGet",
         "tags": [
           "Withdrawal"
         ],
         "responses": {
           "200": {
-            "description": "Displays type of withdrawal view",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
+            "description": "Type of withdrawal form."
           }
         }
       },
       "post": {
-        "summary": "Submit type of withdrawal",
+        "summary": "Submit Type of Withdrawal",
+        "description": "Submits the selected type of withdrawal and navigates to the next step.",
         "operationId": "TypeofWithdrawalRoutePost",
         "tags": [
           "Withdrawal"
@@ -54,7 +55,7 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/TypeOfWithdrawalViewModel"
               }
@@ -63,19 +64,15 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects based on withdrawal type",
-            "headers": {
-              "Location": {
-                "description": "Redirection URL"
-              }
-            }
+            "description": "Redirect to the next step based on the withdrawal type."
           }
         }
       }
     },
     "/withdrawal/choose-standard": {
       "get": {
-        "summary": "Get standards for withdrawal",
+        "summary": "Choose Standard for Withdrawal",
+        "description": "Allows the user to choose a standard for submitting a withdrawal application.",
         "operationId": "ChooseStandardForWithdrawalRouteGet",
         "tags": [
           "Withdrawal"
@@ -85,15 +82,16 @@
             "name": "pageIndex",
             "in": "query",
             "required": false,
+            "description": "The page index for paginated standards.",
             "schema": {
-              "type": "integer"
-            },
-            "description": "Pagination index"
+              "type": "integer",
+              "example": 1
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "List of registered standards for withdrawal",
+            "description": "Form to choose a standard for withdrawal.",
             "content": {
               "application/json": {
                 "schema": {
@@ -107,7 +105,8 @@
     },
     "/withdrawal/check/{ifateReferenceNumber}": {
       "get": {
-        "summary": "Check withdrawal request",
+        "summary": "Check Withdrawal Request",
+        "description": "Displays the data for verification before submitting the withdrawal application.",
         "operationId": "CheckWithdrawalRequestRouteGet",
         "tags": [
           "Withdrawal"
@@ -116,16 +115,16 @@
           {
             "name": "ifateReferenceNumber",
             "in": "path",
-            "required": true,
+            "required": false,
+            "description": "Reference number for the standard under withdrawal.",
             "schema": {
               "type": "string"
-            },
-            "description": "Reference number of standard (optional)"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Displays check withdrawal request view",
+            "description": "Withdrawal request information for review.",
             "content": {
               "application/json": {
                 "schema": {
@@ -137,7 +136,8 @@
         }
       },
       "post": {
-        "summary": "Submit withdrawal request",
+        "summary": "Submit Withdrawal Request",
+        "description": "Submits a withdrawal request based on the provided details.",
         "operationId": "CheckWithdrawalRequestRoutePost",
         "tags": [
           "Withdrawal"
@@ -147,16 +147,16 @@
             "name": "ifateReferenceNumber",
             "in": "path",
             "required": false,
+            "description": "Reference number for the standard under withdrawal.",
             "schema": {
               "type": "string"
-            },
-            "description": "Reference number of standard (optional)"
+            }
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/CheckWithdrawalRequestViewModel"
               }
@@ -165,12 +165,7 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to the withdrawal sequence",
-            "headers": {
-              "Location": {
-                "description": "Redirection URL"
-              }
-            }
+            "description": "Redirect to the next step after successful submission."
           }
         }
       }
@@ -181,32 +176,58 @@
       "Application": {
         "type": "object",
         "properties": {
-          "applicationId": {
+          "applyingOrganisation": {
+            "$ref": "#/components/schemas/Organisation"
+          },
+          "applyingOrganisationId": {
             "type": "string",
             "format": "uuid"
+          },
+          "withdrawnAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "withdrawnBy": {
+            "type": "string"
           },
           "applicationStatus": {
             "type": "string"
           },
-          "earliestDateOfWithdrawal": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "applyingOrganisation": {
-            "$ref": "#/components/schemas/Organisation"
+          "applicationData": {
+            "$ref": "#/components/schemas/ApplicationData"
           }
         }
       },
       "Organisation": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "typeDescription": {
+            "type": "string"
+          },
+          "financialExempt": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApplicationData": {
+        "type": "object",
+        "properties": {
+          "referenceNumber": {
+            "type": "string"
+          },
           "organisationName": {
             "type": "string"
           },
-          "organisationType": {
-            "type": "string"
-          },
-          "referenceNumber": {
+          "applicationType": {
             "type": "string"
           }
         }
@@ -215,11 +236,7 @@
         "type": "object",
         "properties": {
           "typeOfWithdrawal": {
-            "type": "string",
-            "enum": [
-              "OrganisationWithdrawal",
-              "StandardWithdrawal"
-            ]
+            "type": "string"
           }
         },
         "required": [
@@ -232,19 +249,19 @@
           "standards": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RegisteredStandard"
+              "$ref": "#/components/schemas/RegisteredStandardsViewModel"
             }
           }
         }
       },
-      "RegisteredStandard": {
+      "RegisteredStandardsViewModel": {
         "type": "object",
         "properties": {
           "standardName": {
             "type": "string"
           },
           "level": {
-            "type": "integer"
+            "type": "string"
           },
           "referenceNumber": {
             "type": "string"
@@ -258,29 +275,19 @@
       "CheckWithdrawalRequestViewModel": {
         "type": "object",
         "properties": {
+          "organisationName": {
+            "type": "string"
+          },
           "ifateReferenceNumber": {
             "type": "string"
           },
           "level": {
-            "type": "integer"
+            "type": "string"
           },
           "standardName": {
             "type": "string"
-          },
-          "organisationName": {
-            "type": "string"
-          },
-          "continue": {
-            "type": "string",
-            "enum": [
-              "yes",
-              "no"
-            ]
           }
-        },
-        "required": [
-          "continue"
-        ]
+        }
       }
     }
   }

@@ -1,18 +1,19 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Vacancy Title API",
+    "title": "Provider Vacancy API",
     "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{employerAccountId}/create-vacancy": {
+    "/create-vacancy": {
       "get": {
-        "operationId": "getCreateVacancyTitle",
+        "operationId": "CreateVacancy_Get",
+        "summary": "Get the title for a new vacancy",
         "parameters": [
           {
             "name": "employerAccountId",
-            "in": "path",
-            "required": true,
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -22,10 +23,16 @@
           "200": {
             "description": "Success"
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       },
       "post": {
-        "operationId": "postCreateVacancyTitle",
+        "operationId": "CreateVacancy_Post",
+        "summary": "Submit the title for a new vacancy",
         "parameters": [
           {
             "name": "wizard",
@@ -37,6 +44,7 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -47,26 +55,24 @@
         },
         "responses": {
           "200": {
-            "description": "Vacancy created successfully"
+            "description": "Success"
           },
           "400": {
-            "description": "Validation error"
+            "description": "Validation errors"
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       }
     },
-    "/accounts/{employerAccountId}/vacancies/{vacancyId}/title": {
+    "/vacancies/{vacancyId}/title": {
       "get": {
-        "operationId": "getVacancyTitle",
+        "operationId": "Title_Get",
+        "summary": "Get the title for an existing vacancy",
         "parameters": [
-          {
-            "name": "employerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "vacancyId",
             "in": "path",
@@ -81,7 +87,11 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           }
         ],
@@ -89,11 +99,26 @@
           "200": {
             "description": "Success"
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       },
       "post": {
-        "operationId": "postVacancyTitle",
+        "operationId": "Title_Post",
+        "summary": "Submit the title for an existing vacancy",
         "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           {
             "name": "wizard",
             "in": "query",
@@ -104,6 +129,7 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -114,12 +140,17 @@
         },
         "responses": {
           "200": {
-            "description": "Vacancy updated successfully"
+            "description": "Success"
           },
           "400": {
-            "description": "Validation error"
+            "description": "Validation errors"
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       }
     }
   },
@@ -128,9 +159,6 @@
       "TitleEditModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string"
-          },
           "VacancyId": {
             "type": "string",
             "format": "uuid",
@@ -139,24 +167,17 @@
           "Title": {
             "type": "string"
           },
-          "ReferredUkprn": {
+          "EmployerAccountId": {
             "type": "string"
-          },
-          "ReferredFromMa": {
-            "type": "boolean"
-          },
-          "ReferredProgrammeId": {
-            "type": "string"
-          },
-          "ReferredFromSavedFavourites": {
-            "type": "boolean",
-            "readOnly": true
           }
         },
-        "required": [
-          "EmployerAccountId",
-          "Title"
-        ]
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "HasContributorOrAbovePermission": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

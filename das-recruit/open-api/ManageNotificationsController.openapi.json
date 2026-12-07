@@ -5,21 +5,19 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/{employerAccountId}/notifications-manage": {
+    "/account/{ukprn}/notifications-manage": {
       "get": {
-        "tags": [
-          "Manage Notifications"
-        ],
-        "summary": "Retrieve Manage Notifications ViewModel",
+        "summary": "Retrieve notification management view",
+        "operationId": "ManageNotifications_Get",
         "parameters": [
           {
-            "name": "employerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            },
-            "description": "Employer account identifier."
+              "type": "integer",
+              "format": "int64"
+            }
           },
           {
             "name": "updated",
@@ -27,28 +25,29 @@
             "required": false,
             "schema": {
               "type": "string"
-            },
-            "description": "Flag indicating if the notifications were recently updated."
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Render Manage Notifications page",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
+            "description": "Notification management view retrieved"
           }
         }
       },
       "post": {
-        "tags": [
-          "Manage Notifications"
+        "summary": "Update user notification preferences",
+        "operationId": "ManageNotifications_Post",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
         ],
-        "summary": "Update Manage Notifications Preferences",
         "requestBody": {
           "required": true,
           "content": {
@@ -60,27 +59,11 @@
           }
         },
         "responses": {
-          "302": {
-            "description": "Redirection to the GET endpoint indicating that preferences were successfully updated.",
-            "headers": {
-              "Location": {
-                "description": "The URL to redirect to.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
+          "200": {
+            "description": "Notification preferences updated successfully"
           },
           "400": {
-            "description": "Invalid data provided.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
+            "description": "Invalid input, errors occurred"
           }
         }
       }
@@ -88,45 +71,17 @@
   },
   "components": {
     "schemas": {
-      "ManageNotificationsRouteModel": {
-        "type": "object",
-        "properties": {
-          "EmployerAccountId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "EmployerAccountId"
-        ]
-      },
       "ManageNotificationsEditModelEx": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/ManageNotificationsEditModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "VacancyApprovedOrRejectedValue": {
-                "type": "string"
-              },
-              "ApplicationSubmittedValue": {
-                "type": "string"
-              },
-              "ApplicationSubmittedFrequencyValue": {
-                "type": "string"
-              }
-            }
-          }
-        ]
-      },
-      "ManageNotificationsEditModel": {
         "type": "object",
         "properties": {
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
+          },
           "IsVacancyRejectedSelected": {
             "type": "boolean"
           },
-          "IsVacancySentForEmployerReviewSelected": {
+          "IsVacancyRejectedByEmployerSelected": {
             "type": "boolean"
           },
           "IsVacancyClosingSoonSelected": {
@@ -141,10 +96,25 @@
           "NotificationScope": {
             "$ref": "#/components/schemas/NotificationScope"
           },
-          "HasAnySubscription": {
-            "type": "boolean"
+          "VacancyApprovedOrRejectedValue": {
+            "type": "string"
+          },
+          "ApplicationSubmittedValue": {
+            "type": "string"
+          },
+          "ApplicationSubmittedFrequencyValue": {
+            "type": "string"
+          },
+          "SharedApplicationReviewedValue": {
+            "type": "string"
+          },
+          "ProviderAttachedToVacancyValue": {
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "Ukprn"
+        ]
       },
       "NotificationFrequency": {
         "type": "string",

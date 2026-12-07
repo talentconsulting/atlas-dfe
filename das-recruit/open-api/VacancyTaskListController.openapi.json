@@ -2,68 +2,95 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Vacancy Task List API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for handling vacancy task lists in the Provider web."
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/create/start": {
+    "/vacancies/create/start": {
       "get": {
         "operationId": "StartVacancyCreate",
-        "summary": "Start creating a new vacancy",
+        "summary": "Start vacancy creation process",
         "parameters": [
           {
-            "name": "EmployerAccountId",
-            "in": "path",
+            "name": "Ukprn",
+            "in": "query",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "example": 12345678
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "e3f04cef-d56b-4d1b-8f5e-fc247f9df5ad"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
-            "content": {
-              "text/html": {}
-            }
+            "description": "HTML view rendering the vacancy creation start page"
           }
         }
       }
     },
-    "/{EmployerAccountId}/vacancies/create/task-list": {
+    "/vacancies/create/task-list": {
       "get": {
-        "operationId": "CreateEmployerTaskList",
-        "summary": "Get task list for creating a new vacancy",
+        "operationId": "CreateProviderTaskList",
+        "summary": "Display the task list for provider to create a vacancy",
         "parameters": [
           {
-            "name": "EmployerAccountId",
-            "in": "path",
+            "name": "Ukprn",
+            "in": "query",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "example": 12345678
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "e3f04cef-d56b-4d1b-8f5e-fc247f9df5ad"
+            }
+          },
+          {
+            "name": "employerAccountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "EMP123"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
-            "content": {
-              "text/html": {}
-            }
+            "description": "HTML view rendering the provider task list for vacancy creation"
           }
         }
       }
     },
-    "/{EmployerAccountId}/vacancies/{vacancyId}/task-list": {
+    "/vacancies/{vacancyId}/task-list": {
       "get": {
-        "operationId": "EmployerTaskList",
-        "summary": "Get the task list for a specific vacancy",
+        "operationId": "ProviderTaskList",
+        "summary": "Display the task list for the provider for a specific vacancy",
         "parameters": [
           {
-            "name": "EmployerAccountId",
-            "in": "path",
+            "name": "ukprn",
+            "in": "query",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "example": 12345678
             }
           },
           {
@@ -72,19 +99,25 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "example": "e3f04cef-d56b-4d1b-8f5e-fc247f9df5ad"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
-            "content": {
-              "text/html": {}
-            }
+            "description": "HTML view rendering the provider task list for a specific vacancy"
           },
           "302": {
-            "description": "Redirect to check your answers page"
+            "description": "Redirect to check your answers page for rejected or referred vacancy",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
           }
         }
       }
@@ -95,14 +128,38 @@
       "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string"
+          "Ukprn": {
+            "type": "integer"
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid"
           }
-        }
+        },
+        "required": [
+          "Ukprn"
+        ]
+      }
+    },
+    "parameters": {
+      "UkprnParam": {
+        "name": "ukprn",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        },
+        "description": "UKPRN of the provider"
+      },
+      "VacancyIdParam": {
+        "name": "vacancyId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "Unique identifier for a specific vacancy"
       }
     }
   }

@@ -1,56 +1,31 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Vacancy Management API",
-    "version": "1.0.0",
-    "description": "API related to managing vacancies for employers, including employer details."
+    "title": "Provider Employer API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/employer": {
+    "/{Ukprn}/employer": {
       "get": {
+        "summary": "Retrieve employer details",
         "operationId": "getEmployer",
-        "summary": "Get employer details for a vacancy",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
             "name": "VacancyId",
-            "in": "path",
-            "required": true,
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
-          },
-          {
-            "name": "searchTerm",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "wizard",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "true"
             }
           }
         ],
@@ -60,7 +35,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EmployerViewModel"
+                  "type": "object"
                 }
               }
             }
@@ -68,15 +43,25 @@
         }
       },
       "post": {
+        "summary": "Update employer details",
         "operationId": "postEmployer",
-        "summary": "Update employer details for a vacancy",
         "parameters": [
           {
-            "name": "wizard",
+            "name": "Ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "VacancyId",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "boolean"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -85,52 +70,23 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EmployerEditModel"
+                "$ref": "#/components/schemas/EmployersEditModel"
               }
             }
           }
         },
         "responses": {
           "302": {
-            "description": "Redirect to next step based on wizard state"
-          }
-        }
-      }
-    },
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/employer-cancel": {
-      "get": {
-        "operationId": "cancelEmployer",
-        "summary": "Cancel employer action and redirect",
-        "parameters": [
-          {
-            "name": "EmployerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
+            "description": "Redirect to provider task list create route",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "description": "Redirect URL"
+              }
             }
-          },
-          {
-            "name": "VacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "wizard",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "302": {
-            "description": "Redirect after cancellation"
           }
         }
       }
@@ -138,78 +94,36 @@
   },
   "components": {
     "schemas": {
-      "EmployerEditModel": {
-        "type": "object",
-        "properties": {
-          "SelectedOrganisationId": {
-            "type": "string",
-            "description": "Selected organisation identifier",
-            "example": "ORG123"
-          },
-          "SearchTerm": {
-            "type": "string",
-            "description": "Term to filter organisations",
-            "example": "Acme Ltd"
-          },
-          "Page": {
-            "type": "integer",
-            "description": "The current page of results",
-            "example": 1
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Unique identifier for the vacancy",
-            "example": "1b4e28ba-2fa1-11d2-883f-0016"
-          },
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "Identifier for the employer's account",
-            "example": "EMP123"
-          }
-        },
-        "required": [
-          "SelectedOrganisationId",
-          "VacancyId",
-          "EmployerAccountId"
-        ]
-      },
       "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "Identifier for the employer's account",
-            "example": "EMP123"
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid",
-            "description": "Unique identifier for the vacancy",
-            "example": "1b4e28ba-2fa1-11d2-883f-0016"
+            "format": "uuid"
           }
         },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId"
-        ]
+        "additionalProperties": false
       },
-      "EmployerViewModel": {
+      "EmployersEditModel": {
         "type": "object",
         "properties": {
-          "SelectedOrganisationId": {
-            "type": "string",
-            "description": "Selected organisation identifier",
-            "example": "ORG123"
-          },
-          "HasLegalEntityChanged": {
-            "type": "boolean",
-            "example": false
-          },
-          "AccountLegalEntityPublicHashedId": {
+          "SelectedEmployerId": {
             "type": "string"
+          },
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
           }
-        }
+        },
+        "additionalProperties": false
       }
     }
   }
