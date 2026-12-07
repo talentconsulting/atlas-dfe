@@ -25,8 +25,7 @@ export default defineConfig({
     env: {
       PORT: String(port),
       CATALOGUE_DATA_DIR: new URL('./test/fixtures/catalogue/', import.meta.url).pathname,
-      CATALOGUE_REPOSITORY_URL: 'https://github.com/example/atlas-fixtures',
-      AUTH_PASSWORD: ''
+      CATALOGUE_REPOSITORY_URL: 'https://github.com/example/atlas-fixtures'
     }
   }
 });

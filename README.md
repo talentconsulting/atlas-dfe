@@ -33,7 +33,7 @@ scan each repository and open pull requests here.
 | `system-summaries.json` | A short summary of what each system does | System-summary flow |
 | `dfe-overlay/` | DfE-specific APIM routing (see below) | Weekly **Resolve APIM routing (DfE overlay)** workflow in this repository |
 | `visualizer/` | The catalogue viewer | — |
-| `Dockerfile`, `infra/`, `.github/workflows/deploy-viewer.yml` | Hosting the viewer on Azure Container Apps behind its password login; see [HOSTING.md](HOSTING.md) | — |
+| `Dockerfile`, `infra/`, `.github/workflows/deploy-viewer.yml` | Hosting the viewer on Azure Container Apps behind Keycloak sign-in; see [HOSTING.md](HOSTING.md) | — |
 
 The flows and jobs are run from `talentsuite-atlas-backend`, and are not
 triggered by changes here. To rescan a repository, clear its
@@ -59,7 +59,7 @@ includes:
 It reads the data at runtime, so regenerated files appear after a page refresh
 without rebuilding the image.
 
-To host it on Azure, behind its password login and redeployed on every
+To host it on Azure, behind Keycloak sign-in and redeployed on every
 merge to `main`, see [Hosting on Azure](#hosting-on-azure).
 
 Start it with Docker Compose:
@@ -121,9 +121,11 @@ A new view goes in its own file under `views/`, importing what it needs from the
 | --- | --- | --- |
 | `CATALOGUE_DATA_DIR` | The parent directory | Where the catalogue data lives |
 | `PORT` | `8080` | Port to listen on |
-| `AUTH_PASSWORD` | Unset (no login) | Require a login; see below |
-| `AUTH_USERNAME` | `admin` | Login username |
-| `AUTH_REQUIRED` | Unset | `true` refuses to start without `AUTH_PASSWORD`; set in the hosted image |
+| `OIDC_ISSUER` | Unset (no sign-in) | Keycloak realm to sign in with, e.g. `https://id.example.com/realms/TalentSuite-Atlas`; see below |
+| `OIDC_CLIENT_ID` | `atlas-viewer` | Keycloak client |
+| `MANAGEMENT_API_URL` | Unset | Atlas management API, which says who may view the catalogue |
+| `PUBLIC_URL` | `http://localhost:<PORT>` | The viewer's own address, for Keycloak to send people back to |
+| `AUTH_REQUIRED` | Unset | `true` refuses to start without `OIDC_ISSUER` and `MANAGEMENT_API_URL`; set in the hosted image |
 | `CATALOGUE_REPOSITORY_URL` | Read from the data folder's git remote | GitHub URL of this repository, used to link findings to the generated files on GitHub |
 
 When deployed without a `.git` folder, set `CATALOGUE_REPOSITORY_URL` (for
@@ -131,36 +133,37 @@ example `https://github.com/talentconsulting/atlas-dfe`), or the GitHub
 links show as plain text. On Render, the server falls back to Render's
 `RENDER_GIT_REPO_SLUG`.
 
-### Password protection
+### Signing in
 
-The viewer is open by default. To require a login, copy `visualizer/.env.example`
-to `visualizer/.env` (already gitignored — never commit real credentials) and
-set `AUTH_PASSWORD`:
+The viewer is open by default, for local use. With `OIDC_ISSUER` and
+`MANAGEMENT_API_URL` set, people sign in with Keycloak (the realm's
+`atlas-viewer` client in talentsuite-id) and the management API decides who
+may look:
 
-```bash
-cd visualizer
-cp .env.example .env
-# edit .env and set AUTH_PASSWORD (AUTH_USERNAME defaults to "admin")
-docker compose up --build
-```
+- **Who gets in:** anyone on a product area whose manifest lives in this
+  catalogue's repository: its admins, users and security viewers, admins of
+  its organisation, and platform admins. Everyone else is told to ask an
+  admin of the product area to add them.
+- **Security findings** (Dependabot alerts and the API security audit) are only
+  for the area's security viewers. For everyone else the viewer leaves them
+  out of its answers and hides the dashboard's security tabs.
 
-Docker Compose reads `.env` automatically. If you run `npm start` instead, export
-the same variables in your shell first. Leaving `AUTH_PASSWORD` unset (or
-deleting `.env`) runs the viewer without authentication.
+To try it locally, copy `visualizer/.env.example` to `visualizer/.env`, fill
+it in and run `docker compose up --build`.
 
 ### Hosting on Azure
 
-The viewer can run on Azure Container Apps, behind its password login, and
+The viewer can run on Azure Container Apps, behind Keycloak sign-in, and
 redeploy on every push to `main`, so merged catalogue pull requests appear in
 it a few minutes later. [HOSTING.md](HOSTING.md) has the full guide: what gets
-created, the security controls, changing the password or infrastructure, and
+created, the security controls, giving people access, changing the infrastructure, and
 cost.
 
 Everything lives in one resource group. People reach the viewer over HTTPS and
-sign in with its username and password; the app pulls its image from a private
+sign in with Keycloak; the app pulls its image from a private
 registry with a managed identity, so no registry password is stored anywhere:
 
-![Hosting: people reach the Container App over HTTPS only and sign in with its username and password. Inside one resource group the app runs in a Container Apps environment, reads its password from a Container App secret, pulls its image from a private registry with a managed identity that has AcrPull, and sends logs to Log Analytics. The deploy workflow pushes new images to the registry.](docs/diagrams/viewer-hosting.svg)
+![Hosting: people reach the Container App over HTTPS only and sign in with Keycloak. Inside one resource group the app runs in a Container Apps environment, reads its sign-in settings from environment variables, pulls its image from a private registry with a managed identity that has AcrPull, and sends logs to Log Analytics. The deploy workflow pushes new images to the registry.](docs/diagrams/viewer-hosting.svg)
 
 Every push to `main`, including each merged catalogue pull request, rebuilds
 the image and rolls it out. GitHub Actions signs in to Azure with OIDC, so no
@@ -182,13 +185,12 @@ the commands in one terminal, from the root of this repository, replacing the
    `registryName` (`az acr check-name -n <name>`), `catalogueRepositoryUrl`
    and `tags`.
 
-2. **Create the resource group and deploy the infrastructure.** Keep the
-   generated password in your password manager; the username is `admin`.
+2. **Create the resource group and deploy the infrastructure.** Set
+   `oidcIssuer` and `managementApiUrl` in the parameters file first.
 
    ```bash
    rg=<resource-group>
    az group create --name "$rg" --location uksouth
-   export VIEWER_AUTH_PASSWORD=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)
    az deployment group create --resource-group "$rg" \
      --template-file infra/viewer.bicep --parameters infra/viewer.bicepparam --query properties.outputs
    ```
@@ -214,12 +216,12 @@ the commands in one terminal, from the root of this repository, replacing the
    ```
 
 4. **Create the GitHub `viewer` environment**, restricted to deployments from
-   `main`, and its settings. The viewer's password isn't needed here.
+   `main`, and its settings.
 
    ```bash
    R=<owner>/<repository>
    gh api -X PUT repos/$R/environments/viewer
-   # Only main may deploy: the deploy identity can read the password and change the app
+   # Only main may deploy: the deploy identity can change the app
    gh api -X PUT repos/$R/environments/viewer --input - <<<'{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
    gh api -X POST repos/$R/environments/viewer/deployment-branch-policies -f name=main -f type=branch
    gh secret set AZURE_CLIENT_ID       --env viewer -R $R --body "$deploy_app"
