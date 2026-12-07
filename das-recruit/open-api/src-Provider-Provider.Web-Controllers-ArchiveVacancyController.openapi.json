@@ -1,0 +1,180 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Archive Vacancy API",
+    "description": "API for archiving vacancies.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/provider/{ukprn}/vacancy/{vacancyId}/archive": {
+      "get": {
+        "summary": "Get archive vacancy confirmation view",
+        "operationId": "ArchiveVacancy_Get",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacancyRouteModel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Archive vacancy",
+        "operationId": "ArchiveVacancy_Post",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveEditModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "UK Provider Reference Number"
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Vacancy identifier"
+          }
+        },
+        "required": [
+          "ukprn",
+          "vacancyId"
+        ]
+      },
+      "ArchiveEditModel": {
+        "type": "object",
+        "properties": {
+          "confirmArchive": {
+            "type": "boolean",
+            "description": "Confirmation of archiving the vacancy",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Status of the vacancy",
+            "enum": [
+              "Draft",
+              "Review",
+              "Rejected",
+              "Submitted",
+              "Referred",
+              "Live",
+              "Closed",
+              "Approved",
+              "Archived"
+            ]
+          }
+        },
+        "required": [
+          "confirmArchive"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "HasContributorOrAbovePermission": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "JWT authentication for contributor or above permission."
+      }
+    }
+  }
+}

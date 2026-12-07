@@ -1,0 +1,190 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Custom Wage API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/{ukprn}/{vacancyId}/custom-wage": {
+      "get": {
+        "operationId": "getCustomWage",
+        "summary": "Retrieve the custom wage view model.",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "description": "The unique identifier for the provider (UKPRN).",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "description": "The unique identifier for the vacancy.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": false,
+            "description": "Indicator to enable or disable wizard functionality.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Custom Wage view model retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomWageViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postCustomWage",
+        "summary": "Submit the custom wage edit model.",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "description": "The unique identifier for the provider (UKPRN).",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "description": "The unique identifier for the vacancy.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": false,
+            "description": "Indicator to enable or disable wizard functionality.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The custom wage edit model to be submitted.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomWageEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirected to the Add Extra Information page.",
+            "headers": {
+              "Location": {
+                "description": "The URL of the next page.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation errors occurred when submitting the custom wage edit model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CustomWageEditModel": {
+        "type": "object",
+        "properties": {
+          "fixedWageYearlyAmount": {
+            "type": "string",
+            "description": "Custom yearly wage amount.",
+            "example": "20000",
+            "pattern": "^[0-9]+$"
+          },
+          "ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The unique identifier for the provider (UKPRN)."
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier for the vacancy."
+          }
+        },
+        "required": [
+          "ukprn",
+          "vacancyId",
+          "fixedWageYearlyAmount"
+        ]
+      },
+      "CustomWageViewModel": {
+        "type": "object",
+        "description": "View model for displaying custom wage details.",
+        "properties": {
+          "pageInfo": {
+            "type": "object",
+            "description": "Page information including wizard state.",
+            "properties": {
+              "isWizardEnabled": {
+                "type": "boolean",
+                "description": "Indicates if wizard functionality is enabled."
+              }
+            }
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "description": "Details of validation errors.",
+        "properties": {
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Key-value pairs of validation errors."
+          }
+        }
+      }
+    }
+  }
+}

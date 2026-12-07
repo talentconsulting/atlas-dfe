@@ -2,21 +2,23 @@
   "openapi": "3.1.0",
   "info": {
     "title": "About Employer API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API to manage 'About Employer' information and tasks for vacancies."
   },
   "paths": {
-    "/provider/{Ukprn}/vacancies/{VacancyId}/about-employer": {
+    "/{EmployerAccountId}/{VacancyId}/about-employer": {
       "get": {
-        "summary": "Get About Employer",
         "operationId": "getAboutEmployer",
+        "summary": "Get About Employer Page",
+        "description": "Fetch the 'About Employer' view model data.",
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string",
+              "description": "The unique identifier for the employer account."
             }
           },
           {
@@ -25,7 +27,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "description": "The unique identifier for the vacancy."
             }
           },
           {
@@ -33,13 +36,14 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Indicates if the task list wizard is enabled."
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful response with the About Employer view model.",
             "content": {
               "application/json": {
                 "schema": {
@@ -48,24 +52,20 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "HasContributorOrAbovePermission": []
-          }
-        ]
+        }
       },
       "post": {
-        "summary": "Post About Employer",
         "operationId": "postAboutEmployer",
+        "summary": "Submit About Employer Page",
+        "description": "Submit the 'About Employer' form and process the data.",
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string",
+              "description": "The unique identifier for the employer account."
             }
           },
           {
@@ -74,7 +74,17 @@
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "format": "uuid",
+              "description": "The unique identifier for the vacancy."
+            }
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Indicates if the task list wizard is enabled."
             }
           }
         ],
@@ -90,23 +100,17 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful response after processing the 'About Employer' form.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "redirectUrl": {
-                      "type": "string",
-                      "description": "The URL to redirect the user to upon successful submission"
-                    }
-                  }
+                  "$ref": "#/components/schemas/TaskListViewModel"
                 }
               }
             }
           },
           "400": {
-            "description": "Validation error",
+            "description": "Validation errors for the submitted data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -123,12 +127,80 @@
               }
             }
           }
-        },
-        "security": [
+        }
+      }
+    },
+    "/{EmployerAccountId}/{VacancyId}/check-your-answers": {
+      "get": {
+        "operationId": "employerCheckYourAnswers",
+        "summary": "Redirect to Employer Check Your Answers Page",
+        "parameters": [
           {
-            "HasContributorOrAbovePermission": []
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The unique identifier for the employer account."
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The unique identifier for the vacancy."
+            }
           }
-        ]
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to the Employer Check Your Answers page."
+          }
+        }
+      }
+    },
+    "/{EmployerAccountId}/{VacancyId}/contact-details": {
+      "get": {
+        "operationId": "employerContactDetailsWizard",
+        "summary": "Redirect to Employer Contact Details Page",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The unique identifier for the employer account."
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The unique identifier for the vacancy."
+            }
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Indicates if the task list wizard is enabled."
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to the Employer Contact Details page."
+          }
+        }
       }
     }
   },
@@ -137,69 +209,62 @@
       "TaskListViewModel": {
         "type": "object",
         "properties": {
-          "Ukprn": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The UKPRN of the provider"
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "The unique identifier for the employer account."
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid",
-            "description": "The ID of the vacancy"
+            "description": "The unique identifier for the vacancy."
           },
           "IsTaskList": {
             "type": "boolean",
-            "description": "Indicates if the task is part of a wizard sequence"
+            "description": "Indicates if the task list wizard is enabled."
           }
         },
         "required": [
-          "Ukprn",
+          "EmployerAccountId",
           "VacancyId"
         ]
       },
       "AboutEmployerEditModel": {
         "type": "object",
         "properties": {
-          "Ukprn": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The UKPRN of the provider"
+          "EmployerDescription": {
+            "type": "string",
+            "description": "Description of the employer."
+          },
+          "EmployerWebsiteUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL of the employer's website."
+          },
+          "IsDisabilityConfident": {
+            "type": "boolean",
+            "description": "Indicates if the employer is Disability Confident."
+          },
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "The unique identifier for the employer account."
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid",
-            "description": "The ID of the vacancy"
+            "description": "The unique identifier for the vacancy."
           },
           "IsTaskList": {
             "type": "boolean",
-            "description": "Indicates if the task is part of a wizard sequence"
-          },
-          "EmployerDescription": {
-            "type": "string",
-            "description": "A description of the employer"
-          },
-          "EmployerWebsiteUrl": {
-            "type": "string",
-            "description": "The employer's website URL",
-            "format": "uri"
-          },
-          "IsDisabilityConfident": {
-            "type": "boolean",
-            "description": "Indicates if the employer is disability confident"
+            "description": "Indicates if the task list wizard is enabled."
           }
         },
         "required": [
-          "Ukprn",
-          "VacancyId",
-          "EmployerDescription"
+          "EmployerDescription",
+          "EmployerWebsiteUrl",
+          "IsDisabilityConfident",
+          "EmployerAccountId",
+          "VacancyId"
         ]
-      }
-    },
-    "securitySchemes": {
-      "HasContributorOrAbovePermission": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
       }
     }
   }

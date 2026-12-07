@@ -1,15 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Training Provider API",
-    "version": "1.0.0",
-    "description": "API for interacting with training provider-related endpoints."
+    "title": "Employer Training Provider API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/{VacancyId}/select-training-provider": {
+    "/{EmployerAccountId}/vacancies/{VacancyId}/select-training-provider": {
       "get": {
-        "operationId": "selectTrainingProviderGet",
-        "summary": "Select Training Provider",
+        "operationId": "TrainingProvider_Select_Get",
+        "description": "Get training provider selection view.",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -32,8 +31,7 @@
             "name": "wizard",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": "true"
+              "type": "string"
             }
           },
           {
@@ -54,13 +52,16 @@
         ],
         "responses": {
           "200": {
-            "description": "View of training providers is returned."
+            "description": "Returns the training provider selection view.",
+            "content": {
+              "text/html": {}
+            }
           }
         }
       },
       "post": {
-        "operationId": "selectTrainingProviderPost",
-        "summary": "Submit Selected Training Provider",
+        "operationId": "TrainingProvider_Select_Post",
+        "description": "Submit selected training provider.",
         "parameters": [
           {
             "name": "wizard",
@@ -81,16 +82,26 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Training provider selection is processed."
+          "302": {
+            "description": "Redirects to the next route if successful."
+          },
+          "400": {
+            "description": "Returns validation errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityValidationResult"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/{EmployerAccountId}/{VacancyId}/confirm-training-provider": {
+    "/{EmployerAccountId}/vacancies/{VacancyId}/confirm-training-provider": {
       "get": {
-        "operationId": "confirmTrainingProviderGet",
-        "summary": "Confirm Training Provider",
+        "operationId": "TrainingProvider_Confirm_Get",
+        "description": "Get confirmation view for training provider.",
         "parameters": [
           {
             "name": "EmployerAccountId",
@@ -112,7 +123,6 @@
           {
             "name": "ukprn",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "string"
             }
@@ -127,13 +137,19 @@
         ],
         "responses": {
           "200": {
-            "description": "View for confirming training provider is returned."
+            "description": "Returns confirmation view for training provider.",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "302": {
+            "description": "Redirects back to the training provider selection route if provider not found."
           }
         }
       },
       "post": {
-        "operationId": "confirmTrainingProviderPost",
-        "summary": "Submit Training Provider Confirmation",
+        "operationId": "TrainingProvider_Confirm_Post",
+        "description": "Submit confirmation of training provider.",
         "parameters": [
           {
             "name": "wizard",
@@ -154,8 +170,18 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Training provider confirmation is processed."
+          "302": {
+            "description": "Redirects to the next route if successful."
+          },
+          "400": {
+            "description": "Returns validation errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityValidationResult"
+                }
+              }
+            }
           }
         }
       }
@@ -163,7 +189,7 @@
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
+      "SelectTrainingProviderEditModel": {
         "type": "object",
         "properties": {
           "EmployerAccountId": {
@@ -172,6 +198,19 @@
           "VacancyId": {
             "type": "string",
             "format": "uuid"
+          },
+          "Ukprn": {
+            "type": "string"
+          },
+          "TrainingProviderSearch": {
+            "type": "string"
+          },
+          "SelectionType": {
+            "type": "string",
+            "enum": [
+              "Ukprn",
+              "TrainingProviderSearch"
+            ]
           }
         },
         "required": [
@@ -179,100 +218,52 @@
           "VacancyId"
         ]
       },
-      "SelectTrainingProviderEditModel": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "Ukprn": {
-                "type": "string"
-              },
-              "TrainingProviderSearch": {
-                "type": "string"
-              },
-              "SelectionType": {
-                "type": "string",
-                "enum": [
-                  "Ukprn",
-                  "TrainingProviderSearch"
-                ]
-              }
-            }
-          }
-        ]
-      },
       "ConfirmTrainingProviderEditModel": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "Ukprn": {
-                "type": "string"
-              }
-            }
-          }
-        ]
-      },
-      "TrainingProvider": {
         "type": "object",
         "properties": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "Ukprn": {
             "type": "string"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      },
+      "EntityValidationResult": {
+        "type": "object",
+        "properties": {
+          "HasErrors": {
+            "type": "boolean"
           },
-          "Name": {
-            "type": "string"
-          },
-          "Address": {
-            "type": "object",
-            "properties": {
-              "AddressLine1": {
-                "type": "string"
-              },
-              "AddressLine2": {
-                "type": "string"
-              },
-              "AddressLine3": {
-                "type": "string"
-              },
-              "AddressLine4": {
-                "type": "string"
-              },
-              "Postcode": {
-                "type": "string"
-              }
+          "Errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityValidationError"
             }
           }
         }
       },
-      "NoAvailableProvidersViewModel": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
+      "EntityValidationError": {
+        "type": "object",
+        "properties": {
+          "ErrorCode": {
+            "type": "string"
           },
-          {
-            "type": "object",
-            "properties": {
-              "CourseTitle": {
-                "type": "string"
-              },
-              "IsWizard": {
-                "type": "boolean"
-              },
-              "ProgrammeId": {
-                "type": "string"
-              },
-              "VacancyTitle": {
-                "type": "string"
-              }
-            }
+          "PropertyName": {
+            "type": "string"
+          },
+          "ErrorMessage": {
+            "type": "string"
           }
-        ]
+        }
       }
     }
   }

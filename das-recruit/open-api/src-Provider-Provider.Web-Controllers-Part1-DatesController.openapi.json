@@ -1,0 +1,249 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Provider Vacancy Dates API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/{Ukprn}/vacancies/{VacancyId}/dates": {
+      "get": {
+        "operationId": "getDates",
+        "summary": "Retrieve vacancy dates view model",
+        "parameters": [
+          {
+            "name": "Ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "true"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatesViewModel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ContributorOrAbovePermission": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postDates",
+        "summary": "Submit vacancy dates",
+        "parameters": [
+          {
+            "name": "Ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatesEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful submission"
+          },
+          "400": {
+            "description": "Validation errors occurred",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrors"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ContributorOrAbovePermission": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "Ukprn",
+          "VacancyId"
+        ]
+      },
+      "DatesEditModel": {
+        "type": "object",
+        "properties": {
+          "ClosingDay": {
+            "type": "string"
+          },
+          "ClosingMonth": {
+            "type": "string"
+          },
+          "ClosingYear": {
+            "type": "string"
+          },
+          "ClosingDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Calculated as dd/MM/yyyy from ClosingDay, ClosingMonth, and ClosingYear"
+          },
+          "StartDay": {
+            "type": "string"
+          },
+          "StartMonth": {
+            "type": "string"
+          },
+          "StartYear": {
+            "type": "string"
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Calculated as dd/MM/yyyy from StartDay, StartMonth, and StartYear"
+          },
+          "IsDisabilityConfident": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ValidationErrors": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "PropertyName": {
+                  "type": "string"
+                },
+                "ErrorMessage": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "PropertyName",
+                "ErrorMessage"
+              ]
+            }
+          }
+        }
+      },
+      "DatesViewModel": {
+        "type": "object",
+        "properties": {
+          "SoftValidationErrors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ErrorCode": {
+                  "type": "string"
+                },
+                "ErrorMessage": {
+                  "type": "string"
+                },
+                "PropertyName": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "PageInfo": {
+            "type": "object",
+            "properties": {
+              "IsWizard": {
+                "type": "boolean"
+              }
+            }
+          },
+          "CanShowTrainingErrorHint": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ContributorOrAbovePermission": {
+        "type": "oauth2",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://example.com/auth",
+            "scopes": {
+              "ContributorOrAbovePermission": "Allows Contributor or above permissions"
+            }
+          }
+        }
+      }
+    }
+  }
+}

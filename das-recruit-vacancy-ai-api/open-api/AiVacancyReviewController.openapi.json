@@ -1,0 +1,258 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Vacancy AI API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/ai-vacancy-review/{vacancyReviewId}": {
+      "get": {
+        "operationId": "GetOneAiVacancyReview",
+        "summary": "Get a single AI Vacancy Review by its ID",
+        "parameters": [
+          {
+            "name": "vacancyReviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "ID of the AI vacancy review."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponseAiVacancyReviewDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "operationId": "PutOneAiVacancyReview",
+        "summary": "Create or update an AI Vacancy Review",
+        "parameters": [
+          {
+            "name": "vacancyReviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "ID of the AI vacancy review."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutAiVacancyReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "201": {
+            "description": "Created"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "PatchOneAiVacancyReview",
+        "summary": "Partially update an AI Vacancy Review",
+        "parameters": [
+          {
+            "name": "vacancyReviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "ID of the AI vacancy review."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatchDocumentPatchableAiVacancyReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/ai-vacancy-review/by/vacancy-id/{vacancyId}": {
+      "get": {
+        "operationId": "GetManyAiVacancyReviewByVacancyId",
+        "summary": "Retrieve all AI vacancy reviews for a specific vacancy ID",
+        "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "ID of the vacancy."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponseAiVacancyReviewDtoArray"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AiVacancyReviewDto": {
+        "type": "object",
+        "properties": {
+          "vacancyReviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "output": {
+            "type": "string",
+            "nullable": true
+          },
+          "manualReviewRequired": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AiReviewStatus"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "PatchableAiVacancyReviewDto": {
+        "type": "object",
+        "properties": {
+          "manualReviewRequired": {
+            "type": "boolean"
+          },
+          "output": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/AiReviewStatus"
+          }
+        }
+      },
+      "PutAiVacancyReviewDto": {
+        "type": "object",
+        "required": [
+          "vacancyId",
+          "status"
+        ],
+        "properties": {
+          "manualReviewRequired": {
+            "type": "boolean"
+          },
+          "output": {
+            "type": "string",
+            "nullable": true
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/AiReviewStatus"
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "JsonPatchDocumentPatchableAiVacancyReviewDto": {
+        "type": "object",
+        "description": "A JSON patch document to modify the PatchableAiVacancyReviewDto.",
+        "additionalProperties": true
+      },
+      "AiReviewStatus": {
+        "type": "string",
+        "enum": [
+          "Pending",
+          "Passed",
+          "Failed",
+          "Skipped"
+        ]
+      },
+      "DataResponseAiVacancyReviewDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AiVacancyReviewDto"
+          }
+        }
+      },
+      "DataResponseAiVacancyReviewDtoArray": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiVacancyReviewDto"
+            }
+          }
+        }
+      }
+    }
+  }
+}

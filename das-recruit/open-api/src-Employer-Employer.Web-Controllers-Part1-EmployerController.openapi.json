@@ -1,0 +1,208 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Employer API",
+    "version": "1.0.0",
+    "description": "API for managing employer-related operations in the Employer Recruitment System."
+  },
+  "paths": {
+    "/{EmployerAccountId}/{VacancyId}/employer": {
+      "get": {
+        "operationId": "GetEmployer",
+        "summary": "Get Employer Information",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "searchTerm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search term to filter employers."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page number for pagination."
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "true"
+            },
+            "description": "Indicates if the user is in a wizard flow."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with employer data.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostEmployer",
+        "summary": "Submit Employer Selection",
+        "parameters": [
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Indicates if the user is in a wizard flow."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployerEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirection to the next step based on wizard state.",
+            "headers": {
+              "Location": {
+                "description": "URL to redirect.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{EmployerAccountId}/{VacancyId}/employer-cancel": {
+      "get": {
+        "operationId": "CancelEmployer",
+        "summary": "Cancel Employer Selection",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Indicates if the user is in a wizard flow."
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirection to the previous step.",
+            "headers": {
+              "Location": {
+                "description": "URL to redirect.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      },
+      "EmployerEditModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          }
+        ],
+        "properties": {
+          "SelectedOrganisationId": {
+            "type": "string",
+            "description": "ID of the selected organisation.",
+            "minLength": 1
+          },
+          "SearchTerm": {
+            "type": "string",
+            "description": "Search term to filter organisations."
+          },
+          "Page": {
+            "type": "integer",
+            "description": "Page number for pagination."
+          }
+        },
+        "required": [
+          "SelectedOrganisationId"
+        ]
+      }
+    }
+  }
+}

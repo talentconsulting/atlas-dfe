@@ -1,0 +1,345 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Application Reviews API",
+    "version": "1.0.0",
+    "description": "API for managing application reviews for employer accounts."
+  },
+  "paths": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/application-reviews/unsuccessful": {
+      "get": {
+        "operationId": "GetApplicationReviewsToUnsuccessful",
+        "summary": "Retrieve application reviews to mark as unsuccessful.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sortColumn",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Default",
+                "Name",
+                "ApplicationID",
+                "Status",
+                "DateApplied",
+                "Applicant",
+                "Response",
+                "DateReviewed",
+                "DateShared"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Default",
+                "Ascending",
+                "Descending"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Application reviews to mark as unsuccessful retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationReviewsToUnsuccessfulViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostApplicationReviewsToUnsuccessful",
+        "summary": "Mark application reviews as unsuccessful.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationReviewsToUnsuccessfulRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirect to the feedback page after marking reviews unsuccessful."
+          }
+        }
+      }
+    },
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/application-reviews/unsuccessful-feedback": {
+      "get": {
+        "operationId": "GetApplicationReviewsFeedback",
+        "summary": "Provide feedback for unsuccessful application reviews.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Feedback form for unsuccessful application reviews.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationReviewsFeedbackViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "PostApplicationReviewsFeedback",
+        "summary": "Submit feedback for unsuccessful application reviews.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationReviewsFeedbackViewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirect based on whether all application reviews have an outcome."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApplicationReviewsToUnsuccessfulRequest": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ApplicationsToUnsuccessful": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "SortColumn": {
+            "type": "string",
+            "enum": [
+              "Default",
+              "Name",
+              "ApplicationID",
+              "Status",
+              "DateApplied",
+              "Applicant",
+              "Response",
+              "DateReviewed",
+              "DateShared"
+            ]
+          },
+          "SortOrder": {
+            "type": "string",
+            "enum": [
+              "Default",
+              "Ascending",
+              "Descending"
+            ]
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId",
+          "ApplicationsToUnsuccessful"
+        ]
+      },
+      "ApplicationReviewsToUnsuccessfulViewModel": {
+        "type": "object",
+        "properties": {
+          "PositionsFilledBannerHeader": {
+            "type": "string"
+          },
+          "PositionsFilledBannerBody": {
+            "type": "string"
+          }
+        }
+      },
+      "ApplicationReviewsFeedbackViewModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApplicationReviewsToUnsuccessfulRouteModel"
+          }
+        ],
+        "properties": {
+          "CandidateFeedback": {
+            "type": "string"
+          },
+          "ApplicationsToUnsuccessful": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyApplication"
+            }
+          }
+        },
+        "required": [
+          "CandidateFeedback",
+          "ApplicationsToUnsuccessful"
+        ]
+      },
+      "ApplicationReviewsToUnsuccessfulRouteModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Outcome": {
+            "$ref": "#/components/schemas/ApplicationReviewStatus"
+          },
+          "IsMultipleApplications": {
+            "type": "boolean"
+          },
+          "SortColumn": {
+            "$ref": "#/components/schemas/SortColumn"
+          },
+          "SortOrder": {
+            "$ref": "#/components/schemas/SortOrder"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      },
+      "VacancyApplication": {
+        "type": "object",
+        "properties": {
+          "SubmittedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Status": {
+            "$ref": "#/components/schemas/ApplicationReviewStatus"
+          },
+          "CandidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ApplicationReviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "DisabilityStatus": {
+            "$ref": "#/components/schemas/ApplicationReviewDisabilityStatus"
+          },
+          "CandidateFeedback": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "SubmittedDate",
+          "Status",
+          "CandidateId",
+          "ApplicationReviewId"
+        ]
+      },
+      "ApplicationReviewStatus": {
+        "type": "string",
+        "enum": [
+          "New",
+          "Successful",
+          "Unsuccessful",
+          "Shared",
+          "InReview",
+          "Interviewing",
+          "EmployerInterviewing",
+          "EmployerUnsuccessful",
+          "PendingShared",
+          "PendingToMakeUnsuccessful",
+          "AllShared"
+        ]
+      },
+      "ApplicationReviewDisabilityStatus": {
+        "type": "string",
+        "enum": [
+          "Unknown",
+          "No",
+          "PreferNotToSay",
+          "Yes"
+        ]
+      },
+      "SortColumn": {
+        "type": "string",
+        "enum": [
+          "Default",
+          "Name",
+          "ApplicationID",
+          "Status",
+          "DateApplied",
+          "Applicant",
+          "Response",
+          "DateReviewed",
+          "DateShared"
+        ]
+      },
+      "SortOrder": {
+        "type": "string",
+        "enum": [
+          "Default",
+          "Ascending",
+          "Descending"
+        ]
+      }
+    }
+  }
+}

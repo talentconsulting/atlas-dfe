@@ -1,0 +1,272 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Candidate Account API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/vacancies/{vacancyRef}/candidates": {
+      "get": {
+        "summary": "Get candidates for a vacancy",
+        "parameters": [
+          {
+            "name": "vacancyRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "allowEmailContact",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "preferenceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "applicationStatus",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ApplicationStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCandidatesApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/vacancies/{vacancyRef}/applications": {
+      "get": {
+        "summary": "Get applications for a vacancy",
+        "parameters": [
+          {
+            "name": "vacancyRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApplicationsApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApplicationStatus": {
+        "type": "string",
+        "enum": [
+          "Draft",
+          "Submitted",
+          "Withdrawn",
+          "Successful",
+          "UnSuccessful",
+          "Expired"
+        ]
+      },
+      "GetCandidatesApiResponse": {
+        "type": "object",
+        "properties": {
+          "Candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidateApplication"
+            }
+          }
+        }
+      },
+      "CandidateApplication": {
+        "type": "object",
+        "properties": {
+          "ApplicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ApplicationCreatedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Candidate": {
+            "$ref": "#/components/schemas/Candidate"
+          }
+        }
+      },
+      "Candidate": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Email": {
+            "type": "string"
+          },
+          "LastName": {
+            "type": "string"
+          },
+          "FirstName": {
+            "type": "string"
+          },
+          "MiddleNames": {
+            "type": "string"
+          },
+          "DateOfBirth": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "PhoneNumber": {
+            "type": "string"
+          }
+        }
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "AddressLine1": {
+            "type": "string"
+          },
+          "AddressLine2": {
+            "type": "string"
+          },
+          "Town": {
+            "type": "string"
+          },
+          "County": {
+            "type": "string"
+          },
+          "Postcode": {
+            "type": "string"
+          },
+          "Latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "Longitude": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "GetApplicationsApiResponse": {
+        "type": "object",
+        "properties": {
+          "Applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Application"
+            }
+          }
+        }
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "CandidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "VacancyReference": {
+            "type": "string"
+          },
+          "SubmittedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "CreatedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "WithdrawnDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "EmploymentLocation": {
+            "$ref": "#/components/schemas/EmploymentLocation"
+          },
+          "Candidate": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "Status": {
+            "$ref": "#/components/schemas/ApplicationStatus"
+          },
+          "Support": {
+            "type": "string"
+          }
+        }
+      },
+      "EmploymentLocation": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "EmployerLocationOption": {
+            "type": "integer"
+          },
+          "EmploymentLocationInformation": {
+            "type": "string"
+          },
+          "ApplicationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  }
+}

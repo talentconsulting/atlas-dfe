@@ -5,72 +5,57 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/vacancies/{vacancyId}/check-your-answers": {
+    "/account/{EmployerAccountId}/vacancy/{VacancyId}/check-answers": {
       "get": {
-        "operationId": "getVacancyCheckYourAnswers",
-        "summary": "Retrieve vacancy task list model for checking answers",
+        "operationId": "getCheckYourAnswers",
+        "summary": "Retrieve the check-your-answers page for a vacancy.",
         "parameters": [
           {
-            "name": "vacancyId",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
-            "description": "The unique identifier for the vacancy",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
-            "name": "Ukprn",
+            "name": "VacancyId",
             "in": "path",
             "required": true,
-            "description": "The unique provider reference number",
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Vacancy task list model retrieved successfully",
+            "description": "Check Your Answers page retrieved successfully.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VacancyRouteModel"
-                }
-              }
+              "text/html": {}
             }
           }
-        },
-        "security": [
-          {
-            "ContributorOrAbovePermission": []
-          }
-        ]
+        }
       },
       "post": {
-        "operationId": "postVacancyCheckYourAnswers",
-        "summary": "Submit updates to vacancy's answers",
+        "operationId": "submitCheckYourAnswersEdit",
+        "summary": "Submit vacancy changes from the check-your-answers page.",
         "parameters": [
           {
-            "name": "vacancyId",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
-            "description": "The unique identifier for the vacancy",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
-            "name": "Ukprn",
+            "name": "VacancyId",
             "in": "path",
             "required": true,
-            "description": "The unique provider reference number",
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -85,113 +70,119 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Vacancy updates submitted successfully",
+          "302": {
+            "description": "Redirect to appropriate page based on submission state.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SubmitResponse"
-                }
-              }
+              "text/html": {}
             }
           },
           "400": {
-            "description": "Request failed validation",
+            "description": "Validation errors occurred.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationSummaryViewModel"
-                }
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/account/{EmployerAccountId}/vacancy/{VacancyId}/check-answers-review": {
+      "post": {
+        "operationId": "postCheckYourAnswersReview",
+        "summary": "Submit a review for a vacancy from the check-your-answers page.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitReviewModel"
               }
             }
           }
         },
-        "security": [
-          {
-            "ContributorOrAbovePermission": []
+        "responses": {
+          "302": {
+            "description": "Redirect to approve or reject page based on submission decision.",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "400": {
+            "description": "Validation errors occurred.",
+            "content": {
+              "application/json": {}
+            }
           }
-        ]
+        }
       }
     }
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
-        "type": "object",
-        "properties": {
-          "Ukprn": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The unique provider reference number"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The unique identifier for the vacancy"
-          },
-          "RouteDictionary": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Dictionary of route parameters"
-          }
-        }
-      },
       "SubmitEditModel": {
         "type": "object",
         "properties": {
           "HasUserConfirmation": {
             "type": "boolean",
-            "description": "User confirmation for vacancy submission",
-            "required": true
-          }
-        }
-      },
-      "ValidationSummaryViewModel": {
-        "type": "object",
-        "properties": {
-          "ModelState": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Model state validation errors"
+            "description": "Indicates if the user has confirmed the information before submitting."
           },
-          "OrderedFieldNames": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The order of validated field names"
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The UUID of the vacancy."
+          },
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "The account ID of the employer."
           }
-        }
+        },
+        "required": [
+          "HasUserConfirmation"
+        ]
       },
-      "SubmitResponse": {
+      "SubmitReviewModel": {
         "type": "object",
         "properties": {
-          "Success": {
+          "SubmitToEsfa": {
             "type": "boolean",
-            "description": "Indicates whether the submission succeeded"
+            "description": "Indicates if the reviewed vacancy should be submitted to ESFA."
           },
-          "Data": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Additional data about the submission result"
+          "RejectedReason": {
+            "type": "string",
+            "description": "Reason for rejecting the vacancy, if applicable.",
+            "maxLength": 200
           },
-          "Errors": {
-            "$ref": "#/components/schemas/ValidationSummaryViewModel"
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The UUID of the vacancy."
+          },
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "The account ID of the employer."
           }
-        }
-      }
-    },
-    "securitySchemes": {
-      "ContributorOrAbovePermission": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "Requires Contributor or above permission"
+        },
+        "required": [
+          "SubmitToEsfa"
+        ]
       }
     }
   }

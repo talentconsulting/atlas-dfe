@@ -1,0 +1,156 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Employer Controller API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/account/employer": {
+      "get": {
+        "operationId": "getEmployer",
+        "summary": "Fetch employers for a specific vacancy route.",
+        "parameters": [
+          {
+            "name": "Ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "PolicyNames.HasContributorOrAbovePermission": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postEmployer",
+        "summary": "Submit selected employer for a specific vacancy route.",
+        "parameters": [
+          {
+            "name": "Ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployersEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirect on successful form submission."
+          },
+          "400": {
+            "description": "Invalid input - employer must be selected.",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "PolicyNames.HasContributorOrAbovePermission": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the provider."
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the vacancy."
+          }
+        },
+        "required": [
+          "Ukprn"
+        ]
+      },
+      "EmployersEditModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          }
+        ],
+        "properties": {
+          "SelectedEmployerId": {
+            "type": "string",
+            "description": "The ID of the selected employer."
+          }
+        },
+        "required": [
+          "SelectedEmployerId"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "PolicyNames.HasContributorOrAbovePermission": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  }
+}

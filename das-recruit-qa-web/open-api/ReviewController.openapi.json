@@ -1,0 +1,222 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ReviewController API",
+    "version": "1.0.0",
+    "description": "API for handling vacancy reviews and unassignment."
+  },
+  "paths": {
+    "/vacancy-review/{reviewId}": {
+      "get": {
+        "operationId": "getVacancyReview",
+        "summary": "Retrieve a vacancy review",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the review view model",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "submitVacancyReview",
+        "summary": "Submit a vacancy review",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirects to the dashboard or the next vacancy review"
+          }
+        }
+      }
+    },
+    "/vacancy-review/{reviewId}/unassign": {
+      "get": {
+        "operationId": "getUnassignReview",
+        "summary": "Retrieve a view model for unassigning a review",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the unassign review view model",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "302": {
+            "description": "Redirects to the dashboard if the view model is null"
+          }
+        },
+        "security": [
+          {
+            "TeamLeadUserPolicy": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postUnassignReview",
+        "summary": "Unassign a vacancy review",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnassignReviewEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirects to the dashboard"
+          }
+        },
+        "security": [
+          {
+            "TeamLeadUserPolicy": []
+          }
+        ]
+      }
+    },
+    "/vacancy-review/{reviewId}/readonly": {
+      "get": {
+        "operationId": "getReadonlyReview",
+        "summary": "Retrieve a readonly view of a vacancy review",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the readonly review view model",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ReviewEditModel": {
+        "type": "object",
+        "properties": {
+          "ReviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "SelectedFieldIdentifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "SelectedAutomatedQaResults": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ReviewerComment": {
+            "type": "string"
+          },
+          "ShortDescription": {
+            "type": "string"
+          },
+          "WorkingWeekDescription": {
+            "type": "string"
+          },
+          "CompanyBenefitsInformation": {
+            "type": "string"
+          },
+          "VacancyDescription": {
+            "type": "string"
+          },
+          "TrainingDescription": {
+            "type": "string"
+          },
+          "AdditionalTrainingDescription": {
+            "type": "string"
+          },
+          "OutcomeDescription": {
+            "type": "string"
+          },
+          "EmployerLocationInformation": {
+            "type": "string"
+          },
+          "ThingsToConsider": {
+            "type": "string"
+          },
+          "ApplicationInstructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ReviewId",
+          "ReviewerComment"
+        ]
+      },
+      "UnassignReviewEditModel": {
+        "type": "object",
+        "properties": {
+          "ReviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ConfirmUnassign": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "required": [
+          "ReviewId",
+          "ConfirmUnassign"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "TeamLeadUserPolicy": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "TeamLeadUserPolicy access rights are required to use this endpoint."
+      }
+    }
+  }
+}

@@ -2,30 +2,20 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Legal Entity and Employer API",
-    "version": "1.0.0",
-    "description": "API for managing legal entities and employers for providers."
+    "version": "1.0.0"
   },
   "paths": {
-    "/account/employer-legal-entity": {
+    "/{Ukprn}/employer-legal-entity": {
       "get": {
         "operationId": "GetLegalEntityAndEmployer",
-        "summary": "Retrieve list of employers and their legal entities.",
         "parameters": [
           {
             "name": "Ukprn",
-            "in": "query",
+            "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "VacancyId",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -41,30 +31,37 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           },
           {
-            "name": "sortOrder",
+            "name": "SortOrder",
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/ColumnSortOrder"
+              "type": "string",
+              "enum": [
+                "Asc",
+                "Desc"
+              ]
             }
           },
           {
-            "name": "sortColumn",
+            "name": "SortColumn",
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/SortByType"
+              "type": "string",
+              "enum": [
+                "EmployerName",
+                "LegalEntityName"
+              ]
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved employers and legal entities.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -77,7 +74,6 @@
       },
       "post": {
         "operationId": "PostLegalEntityAndEmployer",
-        "summary": "Update legal entity and employer information.",
         "requestBody": {
           "required": true,
           "content": {
@@ -89,24 +85,25 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Successful update of legal entity and employer information.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+          "302": {
+            "description": "Redirect response to confirm selection."
           }
         }
       }
     },
-    "/account/{VacancyId}/change-employer-legal-entity": {
+    "/{Ukprn}/{VacancyId}/change-employer-legal-entity": {
       "get": {
-        "operationId": "GetLegalEntityEmployerChange",
-        "summary": "Retrieve employer-entity association for changing legal entities.",
+        "operationId": "GetChangeEmployerLegalEntity",
         "parameters": [
+          {
+            "name": "Ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
           {
             "name": "VacancyId",
             "in": "path",
@@ -129,14 +126,37 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
+            }
+          },
+          {
+            "name": "SortOrder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Asc",
+                "Desc"
+              ]
+            }
+          },
+          {
+            "name": "SortColumn",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EmployerName",
+                "LegalEntityName"
+              ]
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved employer and legal entity for update.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -148,32 +168,23 @@
         }
       }
     },
-    "/account/confirm-employer-legal-entity": {
+    "/{Ukprn}/confirm-employer-legal-entity": {
       "get": {
-        "operationId": "GetConfirmEmployerLegalEntitySelection",
-        "summary": "Retrieve confirmation details for employer legal entity selection.",
+        "operationId": "GetConfirmEmployerLegalEntity",
         "parameters": [
           {
             "name": "Ukprn",
-            "in": "query",
+            "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "VacancyId",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
             "name": "selectedId",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -181,7 +192,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved confirmation view of legal entity and employer.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -193,8 +204,7 @@
         }
       },
       "post": {
-        "operationId": "PostConfirmEmployerLegalEntitySelection",
-        "summary": "Confirm employer legal entity selection.",
+        "operationId": "PostConfirmEmployerLegalEntity",
         "requestBody": {
           "required": true,
           "content": {
@@ -206,24 +216,25 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Successful confirmation of employer legal entity selection.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
+          "302": {
+            "description": "Redirect to appropriate route based on selection."
           }
         }
       }
     },
-    "/account/{VacancyId}/confirm-selected-legal-entity": {
+    "/{Ukprn}/{VacancyId}/confirm-selected-legal-entity": {
       "get": {
-        "operationId": "GetConfirmSelectedLegalEntityEmployer",
-        "summary": "Retrieve confirmation details for a selected legal entity.",
+        "operationId": "GetConfirmSelectedLegalEntity",
         "parameters": [
+          {
+            "name": "Ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
           {
             "name": "VacancyId",
             "in": "path",
@@ -234,17 +245,9 @@
             }
           },
           {
-            "name": "Ukprn",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
             "name": "selectedId",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -252,7 +255,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved confirmation view for entity.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -267,6 +270,69 @@
   },
   "components": {
     "schemas": {
+      "LegalEntityAndEmployerViewModel": {
+        "type": "object",
+        "properties": {
+          "Employers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployerViewModel"
+            }
+          },
+          "Organisations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganisationsViewModel"
+            }
+          },
+          "Title": {
+            "type": "string"
+          },
+          "HasOnlyOneOrganisation": {
+            "type": "boolean"
+          },
+          "SelectedOrganisationId": {
+            "type": "string"
+          },
+          "SearchTerm": {
+            "type": "string"
+          },
+          "Page": {
+            "type": "integer"
+          },
+          "TotalNumberOfLegalEntities": {
+            "type": "integer"
+          }
+        }
+      },
+      "EmployerViewModel": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string"
+          },
+          "Name": {
+            "type": "string"
+          }
+        }
+      },
+      "OrganisationsViewModel": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string"
+          },
+          "AccountLegalEntityName": {
+            "type": "string"
+          },
+          "EmployerName": {
+            "type": "string"
+          },
+          "EmployerAccountId": {
+            "type": "string"
+          }
+        }
+      },
       "LegalEntityAndEmployerEditModel": {
         "type": "object",
         "properties": {
@@ -277,16 +343,11 @@
             "type": "string"
           },
           "Page": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "EmployerAccountId": {
-            "type": "string"
+            "type": "integer"
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid",
-            "nullable": true
+            "format": "uuid"
           },
           "Ukprn": {
             "type": "integer",
@@ -294,16 +355,40 @@
           }
         },
         "required": [
-          "SelectedOrganisationId",
-          "Ukprn"
+          "SelectedOrganisationId"
         ]
+      },
+      "ConfirmLegalEntityAndEmployerViewModel": {
+        "type": "object",
+        "properties": {
+          "HasConfirmedEmployer": {
+            "type": "boolean"
+          },
+          "AccountLegalEntityPublicHashedId": {
+            "type": "string"
+          },
+          "AccountLegalEntityName": {
+            "type": "string"
+          },
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "EmployerName": {
+            "type": "string"
+          },
+          "CancelLinkRoute": {
+            "type": "string"
+          },
+          "BackLinkRoute": {
+            "type": "string"
+          }
+        }
       },
       "ConfirmLegalEntityAndEmployerEditModel": {
         "type": "object",
         "properties": {
           "HasConfirmedEmployer": {
-            "type": "boolean",
-            "nullable": true
+            "type": "boolean"
           },
           "EmployerAccountId": {
             "type": "string"
@@ -323,8 +408,7 @@
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid",
-            "nullable": true
+            "format": "uuid"
           },
           "CancelLinkRoute": {
             "type": "string"
@@ -334,129 +418,8 @@
           }
         },
         "required": [
-          "HasConfirmedEmployer",
-          "Ukprn"
+          "HasConfirmedEmployer"
         ]
-      },
-      "ColumnSortOrder": {
-        "type": "string",
-        "enum": [
-          "Asc",
-          "Desc"
-        ]
-      },
-      "SortByType": {
-        "type": "string",
-        "enum": [
-          "EmployerName",
-          "LegalEntityName"
-        ]
-      },
-      "LegalEntityAndEmployerViewModel": {
-        "type": "object",
-        "properties": {
-          "Ukprn": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "Organisations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrganisationsViewModel"
-            }
-          },
-          "Pager": {
-            "$ref": "#/components/schemas/PagerViewModel"
-          },
-          "SearchTerm": {
-            "type": "string"
-          },
-          "PageInfo": {
-            "type": "object",
-            "properties": {
-              "HasCompletedPartOne": {
-                "type": "boolean"
-              },
-              "SubmitButtonText": {
-                "type": "string"
-              },
-              "IsWizard": {
-                "type": "boolean"
-              }
-            }
-          },
-          "Review": {
-            "type": "object",
-            "properties": {
-              "HasBeenReviewed": {
-                "type": "boolean"
-              },
-              "ReviewerComments": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "required": [
-          "Ukprn"
-        ]
-      },
-      "ConfirmLegalEntityAndEmployerViewModel": {
-        "type": "object",
-        "properties": {
-          "EmployerName": {
-            "type": "string"
-          },
-          "AccountLegalEntityName": {
-            "type": "string"
-          },
-          "ReviewerComments": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "EmployerName",
-          "AccountLegalEntityName"
-        ]
-      },
-      "OrganisationsViewModel": {
-        "type": "object",
-        "properties": {
-          "Id": {
-            "type": "string"
-          },
-          "AccountLegalEntityName": {
-            "type": "string"
-          },
-          "EmployerName": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "Id",
-          "AccountLegalEntityName"
-        ]
-      },
-      "PagerViewModel": {
-        "type": "object",
-        "properties": {
-          "Caption": {
-            "type": "string"
-          },
-          "CurrentPage": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "TotalPages": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
       }
     }
   }
