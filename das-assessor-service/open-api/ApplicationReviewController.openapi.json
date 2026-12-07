@@ -1,23 +1,25 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Assessor Service API",
+    "title": "Application Review API",
+    "description": "API for managing application reviews, including status retrieval and updates",
     "version": "1.0.0"
   },
   "paths": {
     "/Review/ApplicationReviewStatusCounts": {
       "get": {
-        "summary": "Get application review status counts",
-        "security": [
-          {
-            "Authorization": []
-          }
-        ],
+        "summary": "Get Application Review Status Counts",
+        "operationId": "getApplicationReviewStatusCounts",
         "responses": {
           "200": {
             "description": "Successful response",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
             }
           }
         }
@@ -25,12 +27,8 @@
     },
     "/Review/OrganisationApplications": {
       "post": {
-        "summary": "Fetch applications for organizations",
-        "security": [
-          {
-            "Authorization": []
-          }
-        ],
+        "summary": "Get Organisation Applications",
+        "operationId": "postOrganisationApplications",
         "requestBody": {
           "required": true,
           "content": {
@@ -47,7 +45,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedList_ApplicationSummaryItem"
+                  "$ref": "#/components/schemas/PaginatedList"
                 }
               }
             }
@@ -57,12 +55,8 @@
     },
     "/Review/WithdrawalApplications": {
       "post": {
-        "summary": "Fetch withdrawal applications",
-        "security": [
-          {
-            "Authorization": []
-          }
-        ],
+        "summary": "Get Withdrawal Applications",
+        "operationId": "postWithdrawalApplications",
         "requestBody": {
           "required": true,
           "content": {
@@ -79,7 +73,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedList_ApplicationSummaryItem"
+                  "$ref": "#/components/schemas/PaginatedList"
                 }
               }
             }
@@ -89,12 +83,8 @@
     },
     "/Review/StandardApplications": {
       "post": {
-        "summary": "Fetch applications for specific standards",
-        "security": [
-          {
-            "Authorization": []
-          }
-        ],
+        "summary": "Get Standard Applications",
+        "operationId": "postStandardApplications",
         "requestBody": {
           "required": true,
           "content": {
@@ -111,7 +101,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedList_ApplicationSummaryItem"
+                  "$ref": "#/components/schemas/PaginatedList"
                 }
               }
             }
@@ -121,12 +111,8 @@
     },
     "/Review/Applications/{Id}/Sequences/{sequenceId}/Return": {
       "post": {
-        "summary": "Return an application sequence",
-        "security": [
-          {
-            "Authorization": []
-          }
-        ],
+        "summary": "Return Application Sequence",
+        "operationId": "postReturnApplicationSequence",
         "parameters": [
           {
             "name": "Id",
@@ -142,8 +128,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           }
         ],
@@ -176,12 +161,8 @@
     },
     "/Review/Applications/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}/StartReview": {
       "post": {
-        "summary": "Start review of a section in an application",
-        "security": [
-          {
-            "Authorization": []
-          }
-        ],
+        "summary": "Start Section Review",
+        "operationId": "postStartSectionReview",
         "parameters": [
           {
             "name": "Id",
@@ -197,8 +178,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           },
           {
@@ -206,8 +186,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           }
         ],
@@ -230,12 +209,8 @@
     },
     "/Review/Applications/{Id}/Sequences/{sequenceNo}/Sections/{sectionNo}/Evaluate": {
       "post": {
-        "summary": "Evaluate a review section",
-        "security": [
-          {
-            "Authorization": []
-          }
-        ],
+        "summary": "Evaluate Section",
+        "operationId": "postEvaluateSection",
         "parameters": [
           {
             "name": "Id",
@@ -251,8 +226,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           },
           {
@@ -260,8 +234,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "integer"
             }
           }
         ],
@@ -360,32 +333,6 @@
           }
         }
       },
-      "PaginatedList_ApplicationSummaryItem": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "applicationId": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              }
-            }
-          },
-          "pageIndex": {
-            "type": "integer"
-          },
-          "pageSize": {
-            "type": "integer"
-          },
-          "totalRecordCount": {
-            "type": "integer"
-          }
-        }
-      },
       "ReturnApplicationSequenceRequest": {
         "type": "object",
         "properties": {
@@ -395,7 +342,11 @@
           "returnedBy": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "returnType",
+          "returnedBy"
+        ]
       },
       "StartApplicationSectionReviewRequest": {
         "type": "object",
@@ -403,7 +354,10 @@
           "reviewer": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "reviewer"
+        ]
       },
       "EvaluateApplicationSectionRequest": {
         "type": "object",
@@ -414,7 +368,11 @@
           "evaluatedBy": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "isSectionComplete",
+          "evaluatedBy"
+        ]
       },
       "ApiResponse": {
         "type": "object",
@@ -424,6 +382,30 @@
           },
           "message": {
             "type": "string"
+          }
+        }
+      },
+      "PaginatedList": {
+        "type": "object",
+        "properties": {
+          "pageIndex": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "pageSetSize": {
+            "type": "integer"
+          },
+          "totalRecordCount": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {}
           }
         }
       }

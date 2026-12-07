@@ -7,14 +7,16 @@
   "paths": {
     "/providers/{ukprn}/route": {
       "get": {
-        "summary": "Get provider type update view.",
-        "description": "Returns the provider type update view for a given UKPRN.",
-        "operationId": "GetProviderTypeUpdate",
+        "tags": [
+          "ProviderTypeUpdate"
+        ],
+        "summary": "Get provider type update view",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
+            "description": "UKPRN of the provider",
             "schema": {
               "type": "integer"
             }
@@ -22,32 +24,31 @@
         ],
         "responses": {
           "200": {
-            "description": "Provider type update view retrieved successfully.",
+            "description": "Successful response",
             "content": {
-              "text/html": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderTypeUpdateViewModel"
+                }
+              }
             }
           },
           "302": {
-            "description": "Redirect to home due to invalid UKPRN or error."
+            "description": "Redirect to Home route if the organisation is not found"
           }
-        },
-        "security": [
-          {
-            "roles": [
-              "RoatpAdminTeam"
-            ]
-          }
-        ]
+        }
       },
       "post": {
-        "summary": "Update provider type.",
-        "description": "Updates the provider type for the given UKPRN.",
-        "operationId": "UpdateProviderType",
+        "tags": [
+          "ProviderTypeUpdate"
+        ],
+        "summary": "Update provider type",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
+            "description": "UKPRN of the provider",
             "schema": {
               "type": "integer"
             }
@@ -65,16 +66,18 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect after processing. Possible destinations include the home view, apprenticeships update view, or provider summary view depending on logic and input."
+            "description": "Redirects based on provider type update",
+            "headers": {
+              "Location": {
+                "description": "URI to redirect the user to",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "roles": [
-              "RoatpAdminTeam"
-            ]
-          }
-        ]
+        }
       }
     }
   },
@@ -87,10 +90,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProviderTypeSelectionModel"
-            }
+            },
+            "description": "List of provider type options"
           },
           "ProviderTypeId": {
-            "type": "integer"
+            "type": "integer",
+            "description": "ID of the selected provider type"
           }
         },
         "required": [
@@ -103,15 +108,15 @@
         "properties": {
           "Id": {
             "type": "integer",
-            "description": "Unique identifier for the provider type."
+            "description": "ID of the provider type"
           },
           "Description": {
             "type": "string",
-            "description": "Description of the provider type."
+            "description": "Description of the provider type"
           },
           "IsSelected": {
             "type": "boolean",
-            "description": "Indicates whether this provider type is selected."
+            "description": "Indicates if this provider type is currently selected"
           }
         },
         "required": [
@@ -119,14 +124,6 @@
           "Description",
           "IsSelected"
         ]
-      }
-    },
-    "securitySchemes": {
-      "roles": {
-        "type": "apiKey",
-        "name": "Roles",
-        "in": "header",
-        "description": "Used for role-based security in authorization."
       }
     }
   }

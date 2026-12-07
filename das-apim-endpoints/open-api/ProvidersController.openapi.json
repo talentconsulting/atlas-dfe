@@ -8,12 +8,23 @@
   "paths": {
     "/providers": {
       "get": {
-        "summary": "Retrieve registered providers",
-        "operationId": "getProviders",
-        "description": "Retrieves the list of registered providers.",
+        "summary": "Retrieves the list of registered providers.",
+        "operationId": "GetProviders",
+        "parameters": [
+          {
+            "name": "cancellationToken",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            },
+            "description": "A token to monitor for cancellation requests."
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -22,55 +33,63 @@
               }
             }
           }
-        },
-        "tags": [
-          "Providers"
-        ]
+        }
       }
     },
     "/providers/status-events": {
       "get": {
-        "summary": "Retrieve provider status events",
-        "operationId": "getProviderStatusEvents",
-        "description": "Retrieves a paginated list of provider status events that have occurred since the specified event ID.",
+        "summary": "Retrieves a paginated list of provider status events that have occurred since the specified event ID.",
+        "description": "Use this endpoint to poll for new provider status events in a paginated manner. If the provided parameters are outside their valid ranges, default values are applied.",
+        "operationId": "GetProviderStatusEvents",
         "parameters": [
           {
             "name": "sinceEventId",
             "in": "query",
             "required": false,
-            "description": "The ID of the last received event. Only events with an ID greater than this value are returned.",
             "schema": {
               "type": "integer",
-              "minimum": 0
-            }
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "The ID of the last received event. Only events with an ID greater than this value are returned. Must be zero or greater."
           },
           {
             "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "The maximum number of events to return in the response. Defaults to 1000.",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "maximum": 1000,
               "default": 1000
-            }
+            },
+            "description": "The maximum number of events to return in the response. Must be between 1 and 1000. Defaults to 1000."
           },
           {
             "name": "pageNumber",
             "in": "query",
             "required": false,
-            "description": "The page number of results to retrieve. Defaults to 1.",
             "schema": {
               "type": "integer",
               "minimum": 1,
               "default": 1
-            }
+            },
+            "description": "The page number of results to retrieve. Must be 1 or greater. Defaults to 1."
+          },
+          {
+            "name": "cancellationToken",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            },
+            "description": "A token to monitor for cancellation requests."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -82,10 +101,7 @@
               }
             }
           }
-        },
-        "tags": [
-          "Provider Status Events"
-        ]
+        }
       }
     }
   },
@@ -107,39 +123,27 @@
         "properties": {
           "ukprn": {
             "type": "integer",
-            "description": "UKPRN of the provider."
+            "description": "UKPRN of provider"
           },
           "name": {
             "type": "string",
-            "description": "Registered name of the provider."
+            "description": "Registered name of provider"
           },
           "tradingName": {
             "type": "string",
-            "description": "Registered trading name of the provider."
+            "description": "Registered Trading name of provider"
           },
           "providerTypeId": {
             "type": "integer",
-            "description": "Provider type ID.",
-            "enum": [
-              0,
-              1,
-              2
-            ],
-            "example": 0
+            "description": "Provider Type `0 -> Main`, `1 -> Employer`, `2 -> Supporting`"
           },
           "statusId": {
             "type": "integer",
-            "description": "Status ID of the provider.",
-            "enum": [
-              0,
-              1,
-              2
-            ],
-            "example": 0
+            "description": "Provider Status `0 -> Active`, `1 -> ActiveButNotTakingOnApprentices`, `2 -> OnBoarding`"
           },
           "canAccessApprenticeshipService": {
             "type": "boolean",
-            "description": "Indicates if provider can access apprenticeship services."
+            "description": "Set to true if Status is Active or Onboarding *AND* ProviderTypeId is Main or Employer"
           }
         }
       },
@@ -147,21 +151,17 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "integer",
-            "description": "Unique identifier for the event."
+            "type": "integer"
           },
           "providerId": {
-            "type": "integer",
-            "description": "Identifier for the provider associated with the event."
+            "type": "integer"
           },
           "event": {
-            "type": "string",
-            "description": "Description of the event."
+            "type": "string"
           },
           "createdOn": {
             "type": "string",
-            "format": "date-time",
-            "description": "Timestamp when the event occurred."
+            "format": "date-time"
           }
         }
       }

@@ -5,21 +5,22 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/archive": {
+    "/{ukprn}/{vacancyId}/archive": {
       "get": {
         "operationId": "GetArchiveVacancy",
-        "summary": "Retrieve confirmation view for archiving a vacancy.",
+        "summary": "Retrieve confirmation view for archiving a vacancy",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -30,15 +31,34 @@
         ],
         "responses": {
           "200": {
-            "description": "Success. Returns an archive confirmation view."
+            "description": "Successfully retrieved archive confirmation view"
           }
         }
       },
       "post": {
         "operationId": "PostArchiveVacancy",
-        "summary": "Archive a vacancy based on the confirmation input.",
+        "summary": "Archive a vacancy",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
-          "description": "Archive confirmation input.",
           "required": true,
           "content": {
             "application/json": {
@@ -49,11 +69,11 @@
           }
         },
         "responses": {
-          "302": {
-            "description": "Redirect after successful archiving or cancellation."
+          "200": {
+            "description": "Successfully archived a vacancy"
           },
           "400": {
-            "description": "Bad request. Validation errors in the input."
+            "description": "Validation error or invalid request"
           }
         }
       }
@@ -61,27 +81,43 @@
   },
   "components": {
     "schemas": {
-      "ArchiveEditModel": {
+      "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string"
+          "ukprn": {
+            "type": "integer",
+            "format": "int64"
           },
-          "VacancyId": {
+          "vacancyId": {
             "type": "string",
             "format": "uuid"
-          },
-          "ConfirmArchive": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "Status": {
-            "$ref": "#/components/schemas/VacancyStatus"
           }
         },
         "required": [
-          "EmployerAccountId",
-          "VacancyId"
+          "ukprn"
+        ]
+      },
+      "ArchiveEditModel": {
+        "type": "object",
+        "properties": {
+          "confirmArchive": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/VacancyStatus"
+          },
+          "ukprn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "confirmArchive"
         ]
       },
       "VacancyStatus": {

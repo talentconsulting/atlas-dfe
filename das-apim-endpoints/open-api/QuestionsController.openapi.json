@@ -2,12 +2,14 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Questions API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing questions in forms, pages, and sections."
   },
   "paths": {
     "/api/forms/{formVersionId}/sections/{sectionId}/pages/{pageId}/questions": {
       "post": {
-        "summary": "Create a question",
+        "operationId": "createQuestion",
+        "summary": "Create a new question",
         "parameters": [
           {
             "name": "formVersionId",
@@ -49,7 +51,7 @@
         },
         "responses": {
           "200": {
-            "description": "Question created successfully",
+            "description": "Successful creation of question",
             "content": {
               "application/json": {
                 "schema": {
@@ -66,7 +68,8 @@
     },
     "/api/forms/{formVersionId}/sections/{sectionId}/pages/{pageId}/questions/{questionId}": {
       "put": {
-        "summary": "Update a question",
+        "operationId": "updateQuestion",
+        "summary": "Update an existing question",
         "parameters": [
           {
             "name": "formVersionId",
@@ -117,7 +120,7 @@
         },
         "responses": {
           "200": {
-            "description": "Question updated successfully",
+            "description": "Successful update of question",
             "content": {
               "application/json": {
                 "schema": {
@@ -132,7 +135,8 @@
         }
       },
       "delete": {
-        "summary": "Delete a question",
+        "operationId": "deleteQuestion",
+        "summary": "Delete a question by ID",
         "parameters": [
           {
             "name": "formVersionId",
@@ -173,7 +177,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Question deleted successfully",
+            "description": "Successful deletion of question",
             "content": {
               "application/json": {
                 "schema": {
@@ -188,6 +192,7 @@
         }
       },
       "get": {
+        "operationId": "getQuestionById",
         "summary": "Get a question by ID",
         "parameters": [
           {
@@ -229,7 +234,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Question retrieved successfully",
+            "description": "Successful retrieval of question",
             "content": {
               "application/json": {
                 "schema": {
@@ -246,6 +251,7 @@
     },
     "/api/forms/{formVersionId}/sections/{sectionId}/pages/{pageId}/questions/{questionId}/MoveDown": {
       "put": {
+        "operationId": "moveQuestionDown",
         "summary": "Move a question down",
         "parameters": [
           {
@@ -287,7 +293,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Question moved down successfully",
+            "description": "Successful move of question",
             "content": {
               "application/json": {
                 "schema": {
@@ -304,6 +310,7 @@
     },
     "/api/forms/{formVersionId}/sections/{sectionId}/pages/{pageId}/questions/{questionId}/MoveUp": {
       "put": {
+        "operationId": "moveQuestionUp",
         "summary": "Move a question up",
         "parameters": [
           {
@@ -345,7 +352,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Question moved up successfully",
+            "description": "Successful move of question",
             "content": {
               "application/json": {
                 "schema": {
@@ -387,12 +394,7 @@
           "Type": {
             "type": "string"
           }
-        },
-        "required": [
-          "Title",
-          "Required",
-          "Type"
-        ]
+        }
       },
       "CreateQuestionCommandResponse": {
         "type": "object",
@@ -402,6 +404,9 @@
             "format": "uuid"
           }
         }
+      },
+      "EmptyResponse": {
+        "type": "object"
       },
       "UpdateQuestionCommand": {
         "type": "object",
@@ -426,41 +431,110 @@
             "type": "string"
           },
           "Hint": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "Helper": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "Required": {
             "type": "boolean"
           },
           "TextInput": {
-            "$ref": "#/components/schemas/TextInputOptions"
+            "type": "object",
+            "properties": {
+              "MinLength": {
+                "type": "integer",
+                "nullable": true
+              },
+              "MaxLength": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
           },
           "NumberInput": {
-            "$ref": "#/components/schemas/NumberInputOptions"
+            "type": "object",
+            "properties": {
+              "GreaterThanOrEqualTo": {
+                "type": "integer",
+                "nullable": true
+              },
+              "LessThanOrEqualTo": {
+                "type": "integer",
+                "nullable": true
+              },
+              "NotEqualTo": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
           },
           "Checkbox": {
-            "$ref": "#/components/schemas/CheckboxOptions"
+            "type": "object",
+            "properties": {
+              "MinNumberOfOptions": {
+                "type": "integer",
+                "nullable": true
+              },
+              "MaxNumberOfOptions": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
           },
           "DateInput": {
-            "$ref": "#/components/schemas/DateInputOptions"
+            "type": "object",
+            "properties": {
+              "MustBeInFuture": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "MustBeInPast": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "GreaterThanOrEqualTo": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "LessThanOrEqualTo": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              }
+            }
           },
           "FileUpload": {
-            "$ref": "#/components/schemas/FileUploadOptions"
+            "type": "object",
+            "properties": {
+              "FileNamePrefix": {
+                "type": "string",
+                "nullable": true
+              },
+              "NumberOfFiles": {
+                "type": "integer"
+              }
+            }
           },
           "Options": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/OptionItem"
+              "type": "object",
+              "properties": {
+                "Id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "Value": {
+                  "type": "string"
+                }
+              }
             }
           }
-        },
-        "required": [
-          "Id",
-          "Title",
-          "Required"
-        ]
+        }
       },
       "GetQuestionByIdQueryResponse": {
         "type": "object",
@@ -481,13 +555,16 @@
             "format": "uuid"
           },
           "Hint": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "Helper": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "HelperHTML": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "Order": {
             "type": "integer"
@@ -499,162 +576,141 @@
             "type": "string"
           },
           "TextInput": {
-            "$ref": "#/components/schemas/TextInputOptions"
-          },
-          "NumberInput": {
-            "$ref": "#/components/schemas/NumberInputOptions"
+            "type": "object",
+            "properties": {
+              "MinLength": {
+                "type": "integer",
+                "nullable": true
+              },
+              "MaxLength": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
           },
           "Checkbox": {
-            "$ref": "#/components/schemas/CheckboxOptions"
+            "type": "object",
+            "properties": {
+              "MinNumberOfOptions": {
+                "type": "integer",
+                "nullable": true
+              },
+              "MaxNumberOfOptions": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "NumberInput": {
+            "type": "object",
+            "properties": {
+              "GreaterThanOrEqualTo": {
+                "type": "integer",
+                "nullable": true
+              },
+              "LessThanOrEqualTo": {
+                "type": "integer",
+                "nullable": true
+              },
+              "NotEqualTo": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
           },
           "DateInput": {
-            "$ref": "#/components/schemas/DateInputOptions"
+            "type": "object",
+            "properties": {
+              "GreaterThanOrEqualTo": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "LessThanOrEqualTo": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "MustBeInFuture": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "MustBeInPast": {
+                "type": "boolean",
+                "nullable": true
+              }
+            }
           },
           "FileUpload": {
-            "$ref": "#/components/schemas/FileUploadOptions"
+            "type": "object",
+            "properties": {
+              "FileTypes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "FileNamePrefix": {
+                "type": "string",
+                "nullable": true
+              },
+              "NumberOfFiles": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
           },
           "Options": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Option"
+              "type": "object",
+              "properties": {
+                "Id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "Value": {
+                  "type": "string"
+                },
+                "Order": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "Routes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RouteInformation"
+              "type": "object",
+              "properties": {
+                "NextPage": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "Title": {
+                      "type": "string"
+                    },
+                    "Order": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "EndSection": {
+                  "type": "boolean"
+                },
+                "Option": {
+                  "$ref": "#/components/schemas/GetQuestionByIdQueryResponse/Options/items"
+                }
+              }
             }
           },
           "Editable": {
             "type": "boolean"
           }
         }
-      },
-      "OptionItem": {
-        "type": "object",
-        "properties": {
-          "Id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "Value": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "Id",
-          "Value"
-        ]
-      },
-      "Option": {
-        "type": "object",
-        "properties": {
-          "Id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "Value": {
-            "type": "string"
-          },
-          "Order": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "Id",
-          "Value",
-          "Order"
-        ]
-      },
-      "RouteInformation": {
-        "type": "object",
-        "properties": {
-          "Option": {
-            "$ref": "#/components/schemas/Option"
-          },
-          "EndForm": {
-            "type": "boolean"
-          },
-          "EndSection": {
-            "type": "boolean"
-          }
-        }
-      },
-      "TextInputOptions": {
-        "type": "object",
-        "properties": {
-          "MinLength": {
-            "type": "integer"
-          },
-          "MaxLength": {
-            "type": "integer"
-          }
-        }
-      },
-      "NumberInputOptions": {
-        "type": "object",
-        "properties": {
-          "GreaterThanOrEqualTo": {
-            "type": "integer"
-          },
-          "LessThanOrEqualTo": {
-            "type": "integer"
-          },
-          "NotEqualTo": {
-            "type": "integer"
-          }
-        }
-      },
-      "CheckboxOptions": {
-        "type": "object",
-        "properties": {
-          "MinNumberOfOptions": {
-            "type": "integer"
-          },
-          "MaxNumberOfOptions": {
-            "type": "integer"
-          }
-        }
-      },
-      "DateInputOptions": {
-        "type": "object",
-        "properties": {
-          "GreaterThanOrEqualTo": {
-            "type": "string",
-            "format": "date"
-          },
-          "LessThanOrEqualTo": {
-            "type": "string",
-            "format": "date"
-          },
-          "MustBeInFuture": {
-            "type": "boolean"
-          },
-          "MustBeInPast": {
-            "type": "boolean"
-          }
-        }
-      },
-      "FileUploadOptions": {
-        "type": "object",
-        "properties": {
-          "FileTypes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "FileNamePrefix": {
-            "type": "string"
-          },
-          "NumberOfFiles": {
-            "type": "integer"
-          }
-        }
-      },
-      "EmptyResponse": {
-        "type": "object",
-        "properties": {}
       }
     }
   }

@@ -1,0 +1,266 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Employer Web Vacancy Management API",
+    "version": "1.0.0",
+    "description": "API for managing vacancies in the Employer Web application."
+  },
+  "paths": {
+    "/accounts/{employerAccountId}/vacancies/{vacancyId}/manage": {
+      "get": {
+        "operationId": "VacancyManage_Get",
+        "summary": "Manage a vacancy",
+        "parameters": [
+          {
+            "name": "employerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The Employer Account ID."
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Vacancy ID."
+          },
+          {
+            "name": "sortColumn",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locationFilter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "All"
+            }
+          },
+          {
+            "name": "applicantFilter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "filteringOptions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FilteringOptions"
+            },
+            "default": "All"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the manage vacancy view.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HasEmployerOwnerOrTransactorAccount": []
+          }
+        ]
+      }
+    },
+    "/accounts/{employerAccountId}/vacancies/{vacancyId}/edit": {
+      "get": {
+        "operationId": "VacancyEdit_Get",
+        "summary": "Edit a vacancy",
+        "parameters": [
+          {
+            "name": "employerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The Employer Account ID."
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Vacancy ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the edit vacancy view.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HasEmployerOwnerOrTransactorAccount": []
+          }
+        ]
+      }
+    },
+    "/accounts/{employerAccountId}/vacancies/{vacancyId}/submit-vacancy-changes": {
+      "post": {
+        "operationId": "SubmitVacancyChanges_Post",
+        "summary": "Update published vacancy changes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposedChangesEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirection response."
+          }
+        },
+        "security": [
+          {
+            "HasEmployerOwnerOrTransactorAccount": []
+          }
+        ]
+      }
+    },
+    "/accounts/{employerAccountId}/vacancies/{vacancyId}/cancel-vacancy-changes": {
+      "get": {
+        "operationId": "CancelVacancyChanges_Get",
+        "summary": "Cancel changes on a vacancy",
+        "parameters": [
+          {
+            "name": "employerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The Employer Account ID."
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Vacancy ID."
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirection response."
+          }
+        },
+        "security": [
+          {
+            "HasEmployerOwnerOrTransactorAccount": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FilteringOptions": {
+        "type": "string",
+        "enum": [
+          "All",
+          "Draft",
+          "Review",
+          "Submitted",
+          "Referred",
+          "Live",
+          "Closed",
+          "Approved",
+          "NewApplications",
+          "AllApplications",
+          "ClosingSoon",
+          "ClosingSoonWithNoApplications",
+          "Transferred",
+          "EmployerReviewedApplications",
+          "NewSharedApplications",
+          "AllSharedApplications",
+          "Dashboard",
+          "Archived"
+        ]
+      },
+      "ProposedChangesEditModel": {
+        "type": "object",
+        "properties": {
+          "ProposedClosingDate": {
+            "type": "string"
+          },
+          "ProposedStartDate": {
+            "type": "string"
+          },
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ProposedClosingDate",
+          "ProposedStartDate",
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "HasEmployerOwnerOrTransactorAccount": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  }
+}

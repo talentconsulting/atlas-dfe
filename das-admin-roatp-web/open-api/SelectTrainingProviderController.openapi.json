@@ -7,58 +7,54 @@
   "paths": {
     "/providers": {
       "get": {
-        "tags": [
-          "SelectTrainingProvider"
-        ],
-        "summary": "Renders the view for selecting a training provider",
         "operationId": "getSelectTrainingProvider",
+        "summary": "Display select training provider form",
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "The training provider selection page",
             "content": {
-              "text/html": {
-                "example": "<html>...</html>"
-              }
+              "text/html": {}
             }
           }
         },
         "security": [
           {
-            "RoatpAdminTeam": []
+            "OAuth2Auth": []
           }
         ]
       },
       "post": {
-        "tags": [
-          "SelectTrainingProvider"
-        ],
-        "summary": "Validates input and redirects to provider summary",
         "operationId": "postSelectTrainingProvider",
+        "summary": "Submit training provider selection",
         "requestBody": {
-          "required": true,
+          "description": "SelectTrainingProviderViewModel containing the submitted data",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SelectTrainingProviderViewModel"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "302": {
-            "description": "Redirects to provider summary based on the provided UKPRN"
+            "description": "Redirects to the provider summary page"
           },
           "400": {
-            "description": "Validation errors encountered",
+            "description": "Validation errors",
             "content": {
               "application/json": {
-                "example": {
-                  "errors": [
-                    {
-                      "field": "Ukprn",
-                      "message": "UKPRN is invalid"
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
-                  ]
+                  }
                 }
               }
             }
@@ -66,37 +62,40 @@
         },
         "security": [
           {
-            "RoatpAdminTeam": []
+            "OAuth2Auth": []
           }
         ]
       }
     }
   },
   "components": {
-    "securitySchemes": {
-      "RoatpAdminTeam": {
-        "type": "http",
-        "scheme": "bearer"
-      }
-    },
     "schemas": {
       "SelectTrainingProviderViewModel": {
         "type": "object",
         "properties": {
           "SearchTerm": {
             "type": "string",
-            "nullable": true,
-            "description": "Search term combining LegalName and UKPRN."
+            "nullable": true
           },
           "LegalName": {
             "type": "string",
-            "nullable": true,
-            "description": "Legal Name of the training provider."
+            "nullable": true
           },
           "Ukprn": {
             "type": "string",
-            "nullable": true,
-            "description": "Unique Identifier for the training provider."
+            "nullable": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OAuth2Auth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://auth.example.com/oauth/authorize",
+            "tokenUrl": "https://auth.example.com/oauth/token",
+            "scopes": {}
           }
         }
       }

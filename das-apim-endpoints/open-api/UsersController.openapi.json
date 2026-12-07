@@ -1,25 +1,23 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "SFA.DAS.Admin Users API",
+    "title": "ApimDeveloper Users API",
     "version": "1.0.0"
   },
   "paths": {
-    "/users/{userId}/unlock": {
+    "/Users/{id}": {
       "post": {
-        "operationId": "UnlockUser",
-        "summary": "Unlock a user",
-        "description": "Unlocks a user account based on the provided userId and request payload.",
+        "summary": "Create a new user",
+        "operationId": "CreateUser",
         "parameters": [
           {
-            "name": "userId",
+            "name": "id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "The ID of the user to unlock."
+            }
           }
         ],
         "requestBody": {
@@ -27,20 +25,196 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UnlockUserRequest"
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created successfully",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/Users/{id}/activate": {
+      "put": {
+        "summary": "Activate a user account",
+        "operationId": "ActivateUserAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "User account activated successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/Users/authenticate": {
+      "post": {
+        "summary": "Authenticate a user",
+        "operationId": "AuthenticateUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthenticateUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User authenticated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAuthenticationApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/Users": {
+      "get": {
+        "summary": "Get user details by email",
+        "operationId": "GetUser",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/Users/{id}/send-change-password-email": {
+      "post": {
+        "summary": "Send change password email to a user",
+        "operationId": "SendChangePasswordEmail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChangePasswordEmailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Email sent successfully",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/Users/{id}/change-password": {
+      "put": {
+        "summary": "Change the password of a user",
+        "operationId": "ChangePassword",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
               }
             }
           }
         },
         "responses": {
           "204": {
-            "description": "User unlocked successfully."
+            "description": "Password changed successfully"
           },
           "400": {
-            "description": "Bad request, typically due to invalid input or argument."
+            "description": "Bad request"
           },
           "500": {
-            "description": "Internal server error occurred while attempting to unlock the user."
+            "description": "Internal server error"
           }
         }
       }
@@ -48,23 +222,119 @@
   },
   "components": {
     "schemas": {
-      "UnlockUserRequest": {
+      "AuthenticateUserRequest": {
         "type": "object",
         "properties": {
-          "Username": {
+          "email": {
             "type": "string",
-            "description": "The username of the user to unlock."
+            "format": "email"
           },
-          "UserActionId": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The ID of the user action associated with unlocking the user."
+          "password": {
+            "type": "string",
+            "format": "password"
           }
         },
         "required": [
-          "Username",
-          "UserActionId"
+          "email",
+          "password"
         ]
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          },
+          "confirmationEmailLink": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "password",
+          "confirmationEmailLink"
+        ]
+      },
+      "SendChangePasswordEmailRequest": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "changePasswordUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "changePasswordUrl"
+        ]
+      },
+      "UserAuthenticationApiResponse": {
+        "type": "object",
+        "properties": {
+          "authToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UserApiResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          }
+        }
       }
     }
   }

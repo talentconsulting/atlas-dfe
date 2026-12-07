@@ -1,17 +1,25 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "EPA Batch API",
-    "version": "1.0.0",
-    "description": "API for managing EPA Batch operations including creation, update, and deletion of records."
+    "title": "SFA DAS Assessor Service External API",
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/epas/batch/": {
       "post": {
-        "operationId": "CreateBatchEpa",
+        "tags": [
+          "EpaBatch"
+        ],
         "summary": "Create EPA Batch Records",
-        "description": "Creates multiple EPA records based on the provided batch request.",
+        "description": "Creates a list of EPA records",
+        "operationId": "CreateBatchEpaRecords",
+        "security": [
+          {
+            "AssessorServiceInternalAPI": []
+          }
+        ],
         "requestBody": {
+          "description": "The list of CreateBatchEpaRequest objects.",
           "required": true,
           "content": {
             "application/json": {
@@ -26,7 +34,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response with a list of EPA Batch responses.",
+            "description": "Successfully created EPA records.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39,7 +47,7 @@
             }
           },
           "400": {
-            "description": "Bad Request with error details.",
+            "description": "Request validation failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -52,7 +60,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error.",
+            "description": "Internal server error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -64,10 +72,19 @@
         }
       },
       "put": {
-        "operationId": "UpdateBatchEpa",
+        "tags": [
+          "EpaBatch"
+        ],
         "summary": "Update EPA Batch Records",
-        "description": "Updates multiple EPA records based on the provided batch request.",
+        "description": "Updates a list of existing EPA records",
+        "operationId": "UpdateBatchEpaRecords",
+        "security": [
+          {
+            "AssessorServiceInternalAPI": []
+          }
+        ],
         "requestBody": {
+          "description": "The list of UpdateBatchEpaRequest objects.",
           "required": true,
           "content": {
             "application/json": {
@@ -82,7 +99,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response with a list of EPA Batch responses.",
+            "description": "Successfully updated EPA records.",
             "content": {
               "application/json": {
                 "schema": {
@@ -95,7 +112,7 @@
             }
           },
           "400": {
-            "description": "Bad Request with error details.",
+            "description": "Request validation failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -108,7 +125,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error.",
+            "description": "Internal server error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -122,16 +139,25 @@
     },
     "/api/v1/epas/batch/{uln}/{lastname}/{standard}/{epaReference}/{ukPrn}": {
       "delete": {
-        "operationId": "DeleteBatchEpa",
-        "summary": "Delete EPA Record",
-        "description": "Deletes a specific EPA record based on the provided parameters.",
+        "tags": [
+          "EpaBatch"
+        ],
+        "summary": "Delete EPA Batch Record",
+        "description": "Delete a specific EPA record by ULN, last name, standard, EPA reference, and UK PRN.",
+        "operationId": "DeleteBatchEpaRecord",
+        "security": [
+          {
+            "AssessorServiceInternalAPI": []
+          }
+        ],
         "parameters": [
           {
             "name": "uln",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -163,26 +189,17 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
         "responses": {
           "204": {
-            "description": "No Content."
+            "description": "Successfully deleted EPA record."
           },
-          "400": {
-            "description": "Bad Request with error details.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
+          "404": {
+            "description": "EPA record not found."
           },
           "403": {
             "description": "Forbidden due to validation errors.",
@@ -194,11 +211,21 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found. The resource could not be located."
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           },
           "500": {
-            "description": "Internal Server Error.",
+            "description": "Internal server error.",
             "content": {
               "application/json": {
                 "schema": {
@@ -220,7 +247,8 @@
             "type": "string"
           },
           "Uln": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "FamilyName": {
             "type": "string"
@@ -251,11 +279,9 @@
           "RequestId": {
             "type": "string"
           },
-          "EpaReference": {
-            "type": "string"
-          },
           "Uln": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "FamilyName": {
             "type": "string"
@@ -275,6 +301,9 @@
           "UkPrn": {
             "type": "integer"
           },
+          "EpaReference": {
+            "type": "string"
+          },
           "EpaDetails": {
             "$ref": "#/components/schemas/EpaDetails"
           }
@@ -287,7 +316,8 @@
             "type": "string"
           },
           "Uln": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "FamilyName": {
             "type": "string"
@@ -306,6 +336,17 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer"
+          },
+          "Message": {
+            "type": "string"
           }
         }
       },
@@ -345,17 +386,6 @@
           },
           "Retake": {
             "type": "boolean"
-          }
-        }
-      },
-      "ApiResponse": {
-        "type": "object",
-        "properties": {
-          "StatusCode": {
-            "type": "integer"
-          },
-          "Message": {
-            "type": "string"
           }
         }
       }

@@ -1,0 +1,279 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Training Provider API",
+    "version": "1.0.0",
+    "description": "API for interacting with training provider-related endpoints."
+  },
+  "paths": {
+    "/{EmployerAccountId}/{VacancyId}/select-training-provider": {
+      "get": {
+        "operationId": "selectTrainingProviderGet",
+        "summary": "Select Training Provider",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "true"
+            }
+          },
+          {
+            "name": "clear",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ukprn",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "View of training providers is returned."
+          }
+        }
+      },
+      "post": {
+        "operationId": "selectTrainingProviderPost",
+        "summary": "Submit Selected Training Provider",
+        "parameters": [
+          {
+            "name": "wizard",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectTrainingProviderEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Training provider selection is processed."
+          }
+        }
+      }
+    },
+    "/{EmployerAccountId}/{VacancyId}/confirm-training-provider": {
+      "get": {
+        "operationId": "confirmTrainingProviderGet",
+        "summary": "Confirm Training Provider",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ukprn",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "View for confirming training provider is returned."
+          }
+        }
+      },
+      "post": {
+        "operationId": "confirmTrainingProviderPost",
+        "summary": "Submit Training Provider Confirmation",
+        "parameters": [
+          {
+            "name": "wizard",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmTrainingProviderEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Training provider confirmation is processed."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      },
+      "SelectTrainingProviderEditModel": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Ukprn": {
+                "type": "string"
+              },
+              "TrainingProviderSearch": {
+                "type": "string"
+              },
+              "SelectionType": {
+                "type": "string",
+                "enum": [
+                  "Ukprn",
+                  "TrainingProviderSearch"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ConfirmTrainingProviderEditModel": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Ukprn": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "TrainingProvider": {
+        "type": "object",
+        "properties": {
+          "Ukprn": {
+            "type": "string"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Address": {
+            "type": "object",
+            "properties": {
+              "AddressLine1": {
+                "type": "string"
+              },
+              "AddressLine2": {
+                "type": "string"
+              },
+              "AddressLine3": {
+                "type": "string"
+              },
+              "AddressLine4": {
+                "type": "string"
+              },
+              "Postcode": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "NoAvailableProvidersViewModel": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "CourseTitle": {
+                "type": "string"
+              },
+              "IsWizard": {
+                "type": "boolean"
+              },
+              "ProgrammeId": {
+                "type": "string"
+              },
+              "VacancyTitle": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

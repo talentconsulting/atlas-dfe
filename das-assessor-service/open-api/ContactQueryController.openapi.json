@@ -3,15 +3,18 @@
   "info": {
     "title": "Assessor Service API",
     "version": "1.0.0",
-    "description": "API for managing assessor-related operations."
+    "description": "API for managing contacts and EPA records in the Assessor Service."
   },
   "paths": {
     "/api/v1/contacts/privileges": {
       "get": {
-        "operationId": "GetAllPrivileges",
+        "summary": "Get all privileges",
+        "tags": [
+          "Contacts"
+        ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved privileges.",
+            "description": "List of all privileges",
             "content": {
               "application/json": {
                 "schema": {
@@ -23,15 +26,15 @@
               }
             }
           }
-        },
-        "tags": [
-          "Contacts"
-        ]
+        }
       }
     },
     "/api/v1/contacts/user/{userId}/privileges": {
       "get": {
-        "operationId": "GetPrivilegesForContact",
+        "summary": "Get privileges for a contact",
+        "tags": [
+          "Contacts"
+        ],
         "parameters": [
           {
             "name": "userId",
@@ -45,7 +48,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved privileges for a specific user.",
+            "description": "Privileges for the specified contact",
             "content": {
               "application/json": {
                 "schema": {
@@ -57,15 +60,15 @@
               }
             }
           }
-        },
-        "tags": [
-          "Contacts"
-        ]
+        }
       }
     },
     "/api/v1/contacts/{endPointAssessorOrganisationId}": {
       "get": {
-        "operationId": "SearchContactsForAnOrganisation",
+        "summary": "Search contacts for an organisation",
+        "tags": [
+          "Contacts"
+        ],
         "parameters": [
           {
             "name": "endPointAssessorOrganisationId",
@@ -78,7 +81,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved contacts for an organisation.",
+            "description": "Contacts for the specified organisation",
             "content": {
               "application/json": {
                 "schema": {
@@ -89,16 +92,132 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Organisation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
           }
-        },
+        }
+      }
+    },
+    "/api/v1/contacts/getAll": {
+      "post": {
+        "summary": "Get all contacts for an organisation",
         "tags": [
           "Contacts"
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAllContactsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contacts for the specified organisation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContactResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organisation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contacts/getAll/includePrivileges": {
+      "post": {
+        "summary": "Get all contacts for an organisation including their privileges",
+        "tags": [
+          "Contacts"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAllContactsIncludePrivilegesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contacts with privileges for the specified organisation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContactIncludePrivilegesResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Organisation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/contacts/getAllWhoCanBePrimary/{endPointAssessorOrganisationId}": {
       "get": {
-        "operationId": "GetAllContactsWhoCanBePrimaryForOrganisation",
+        "summary": "Get all contacts who can be primary for an organisation",
+        "tags": [
+          "Contacts"
+        ],
         "parameters": [
           {
             "name": "endPointAssessorOrganisationId",
@@ -111,7 +230,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved all contacts who can be primary for the organisation.",
+            "description": "Contacts who can be primary for the specified organisation",
             "content": {
               "application/json": {
                 "schema": {
@@ -122,16 +241,86 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Organisation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
           }
-        },
+        }
+      }
+    },
+    "/api/v1/contacts/username/{userName}": {
+      "get": {
+        "summary": "Search contact by username",
         "tags": [
           "Contacts"
-        ]
+        ],
+        "parameters": [
+          {
+            "name": "userName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contact details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Contact not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/contacts/email/{email}": {
       "get": {
-        "operationId": "SearchContactByEmail",
+        "summary": "Search contact by email",
+        "tags": [
+          "Contacts"
+        ],
         "parameters": [
           {
             "name": "email",
@@ -145,7 +334,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved contact by email.",
+            "description": "Contact details",
             "content": {
               "application/json": {
                 "schema": {
@@ -153,16 +342,36 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Contact not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
           }
-        },
-        "tags": [
-          "Contacts"
-        ]
+        }
       }
     },
     "/api/v1/contacts/govidentifier/{govIdentifier}": {
       "get": {
-        "operationId": "SearchContactByGovIdentifier",
+        "summary": "Search contact by government identifier",
+        "tags": [
+          "Contacts"
+        ],
         "parameters": [
           {
             "name": "govIdentifier",
@@ -175,7 +384,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved contact by government identifier.",
+            "description": "Contact details",
             "content": {
               "application/json": {
                 "schema": {
@@ -183,16 +392,36 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Contact not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
           }
-        },
-        "tags": [
-          "Contacts"
-        ]
+        }
       }
     },
-    "/api/v1/contacts/user/{id}/haveprivileges": {
+    "/api/v1/contacts/user/{id}": {
       "get": {
-        "operationId": "DoesContactHavePrivileges",
+        "summary": "Get contact by ID",
+        "tags": [
+          "Contacts"
+        ],
         "parameters": [
           {
             "name": "id",
@@ -206,7 +435,48 @@
         ],
         "responses": {
           "200": {
-            "description": "Determination of whether the contact has privileges.",
+            "description": "Contact details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Contact not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contacts/user/{id}/haveprivileges": {
+      "get": {
+        "summary": "Check if contact has privileges",
+        "tags": [
+          "Contacts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "True or false based on privileges of the specific contact",
             "content": {
               "application/json": {
                 "schema": {
@@ -214,70 +484,99 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Contact not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
           }
-        },
-        "tags": [
-          "Contacts"
-        ]
+        }
       }
     }
   },
   "components": {
     "schemas": {
-      "ContactResponse": {
+      "PrivilegeResponse": {
         "type": "object",
         "properties": {
-          "endPointAssessorOrganisationId": {
+          "UserPrivilege": {
             "type": "string"
           },
-          "organisationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "username": {
-            "type": "string"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "title": {
-            "type": "string"
-          },
-          "signInType": {
-            "type": "string"
-          },
-          "familyName": {
-            "type": "string"
-          },
-          "givenNames": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "phoneNumber": {
-            "type": "string"
-          },
-          "govUkIdentifier": {
+          "Key": {
             "type": "string"
           }
         }
       },
-      "PrivilegeResponse": {
+      "ApiResponse": {
         "type": "object",
         "properties": {
-          "userPrivilege": {
+          "StatusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Message": {
+            "type": "string"
+          }
+        }
+      },
+      "ContactResponse": {
+        "type": "object",
+        "properties": {
+          "EndPointAssessorOrganisationId": {
             "type": "string"
           },
-          "key": {
+          "OrganisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Username": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "Email": {
+            "type": "string",
+            "format": "email"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "SignInType": {
+            "type": "string"
+          },
+          "FamilyName": {
+            "type": "string"
+          },
+          "GivenNames": {
+            "type": "string"
+          },
+          "Status": {
+            "type": "string"
+          },
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "PhoneNumber": {
+            "type": "string"
+          },
+          "GovUkIdentifier": {
             "type": "string"
           }
         }
@@ -285,8 +584,46 @@
       "ContactBoolResponse": {
         "type": "object",
         "properties": {
-          "result": {
+          "Result": {
             "type": "boolean"
+          }
+        }
+      },
+      "GetAllContactsRequest": {
+        "type": "object",
+        "properties": {
+          "EndPointAssessorOrganisationId": {
+            "type": "string"
+          },
+          "WithUser": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
+      },
+      "GetAllContactsIncludePrivilegesRequest": {
+        "type": "object",
+        "properties": {
+          "EndPointAssessorOrganisationId": {
+            "type": "string"
+          },
+          "WithUser": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
+      },
+      "ContactIncludePrivilegesResponse": {
+        "type": "object",
+        "properties": {
+          "Contact": {
+            "$ref": "#/components/schemas/ContactResponse"
+          },
+          "Privileges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivilegeResponse"
+            }
           }
         }
       }

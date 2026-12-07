@@ -2,80 +2,77 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Restricted Course Change Restriction API",
-    "version": "1.0.0",
-    "description": "API for managing restricted course change restrictions for providers."
+    "version": "1.0.0"
   },
   "paths": {
     "/providers/{ukprn}/restricted-courses/{larsCode}/change-restriction": {
       "get": {
-        "summary": "Retrieve restricted course details for a provider",
-        "operationId": "getRestrictedCourseDetails",
+        "operationId": "getRestrictedCourseChangeRestriction",
+        "summary": "View the restriction details for a specific course offered by a provider.",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
-            "description": "The unique provider registration number",
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Unique UK provider reference number."
           },
           {
             "name": "larsCode",
             "in": "path",
             "required": true,
-            "description": "The Learning Aim Reference Service code for the course",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "LARS code for the course."
           }
         ],
         "responses": {
           "302": {
-            "description": "Redirects to ProviderRestrictedApprenticeships route if the course is not found."
+            "description": "Redirects to the provider's restricted apprenticeships route if no restriction data is found."
           },
           "404": {
-            "description": "Returns 404 if the provider name is not found."
+            "description": "Not found if the provider name is unavailable."
           },
           "200": {
-            "description": "Returns the view for managing restriction changes for the course.",
-            "content": {
-              "text/html": {}
-            }
+            "description": "View containing the restriction details of the course."
           }
         },
         "security": [
           {
-            "rolesAuth": []
+            "roles": [
+              "RoatpAdminTeam"
+            ]
           }
         ]
       },
       "post": {
-        "summary": "Submit changes to restricted course settings",
-        "operationId": "postRestrictedCourseChangeSettings",
+        "operationId": "postRestrictedCourseChangeRestriction",
+        "summary": "Submit a change or removal request for a course restriction.",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
-            "description": "The unique provider registration number",
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Unique UK provider reference number."
           },
           {
             "name": "larsCode",
             "in": "path",
             "required": true,
-            "description": "The Learning Aim Reference Service code for the course",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "LARS code for the course."
           }
         ],
         "requestBody": {
           "required": true,
-          "description": "Submit model containing user selection for restriction change",
           "content": {
             "application/json": {
               "schema": {
@@ -86,18 +83,17 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to appropriate route based on selected option or if session data is invalid."
+            "description": "Redirects to either the route for changing the course's last start date or removing the restriction, based on the submitted option."
           },
           "400": {
-            "description": "Returns validation errors and re-displays the view with error messages.",
-            "content": {
-              "text/html": {}
-            }
+            "description": "Validation errors for the submitted data."
           }
         },
         "security": [
           {
-            "rolesAuth": []
+            "roles": [
+              "RoatpAdminTeam"
+            ]
           }
         ]
       }
@@ -110,17 +106,9 @@
         "properties": {
           "SelectedOption": {
             "type": "string",
-            "description": "Option selected for changing the course restriction. Expected values: AddOrChange, RemoveRestriction."
+            "nullable": true
           }
-        },
-        "additionalProperties": false
-      }
-    },
-    "securitySchemes": {
-      "rolesAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "Access restricted to users with the `RoatpAdminTeam` role."
+        }
       }
     }
   }

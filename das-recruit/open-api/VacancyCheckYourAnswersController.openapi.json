@@ -1,0 +1,219 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Vacancy Check Your Answers API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/check-answers": {
+      "get": {
+        "operationId": "EmployerCheckYourAnswersGet",
+        "summary": "Retrieve the vacancy task list model for review.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Account ID of the employer"
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "ID of the vacancy"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML view of the vacancy task list model",
+            "content": {
+              "text/html": {}
+            }
+          }
+        },
+        "tags": [
+          "EmployerCheckYourAnswers"
+        ]
+      },
+      "post": {
+        "operationId": "EmployerCheckYourAnswersSubmitPost",
+        "summary": "Submit the edits made to the vacancy.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Account ID of the employer"
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "ID of the vacancy"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirects based on submit state"
+          },
+          "400": {
+            "description": "Validation errors returned in HTML view",
+            "content": {
+              "text/html": {}
+            }
+          }
+        },
+        "tags": [
+          "EmployerCheckYourAnswers"
+        ]
+      }
+    },
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/check-answers-review": {
+      "post": {
+        "operationId": "EmployerCheckYourAnswersPost",
+        "summary": "Submit or reject the vacancy advert.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Account ID of the employer"
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "ID of the vacancy"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitReviewModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirects to approve or reject route based on submission type"
+          },
+          "400": {
+            "description": "Validation errors returned in HTML view",
+            "content": {
+              "text/html": {}
+            }
+          }
+        },
+        "tags": [
+          "EmployerCheckYourAnswers"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "Employer account ID associated with the route"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the vacancy"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      },
+      "SubmitEditModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "Employer account ID associated with the route"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the vacancy"
+          },
+          "HasUserConfirmation": {
+            "type": "boolean",
+            "description": "Indicates if the user confirms the information is correct before submitting"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId",
+          "HasUserConfirmation"
+        ]
+      },
+      "SubmitReviewModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "Employer account ID associated with the route"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the vacancy"
+          },
+          "SubmitToEsfa": {
+            "type": "boolean",
+            "description": "Indicates if the advert is to be submitted to ESFA or rejected"
+          },
+          "RejectedReason": {
+            "type": "string",
+            "description": "Reason for rejecting the advert"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId",
+          "SubmitToEsfa"
+        ]
+      }
+    }
+  }
+}

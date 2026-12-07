@@ -3,17 +3,24 @@
   "info": {
     "title": "Assessor Service API",
     "version": "1.0.0",
-    "description": "API for managing assessor service functions."
+    "description": "API for login and EPA-related operations."
   },
   "paths": {
     "/api/v1/login": {
       "post": {
         "summary": "Login",
+        "description": "Authenticate the user and provide a response based on their request.",
         "operationId": "login",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "tags": [
           "Authentication"
         ],
         "requestBody": {
+          "description": "Login request details",
           "required": true,
           "content": {
             "application/json": {
@@ -25,7 +32,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful login",
+            "description": "Successfully authenticated",
             "content": {
               "application/json": {
                 "schema": {
@@ -35,17 +42,20 @@
             }
           },
           "400": {
-            "description": "Bad Request",
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BadRequestResponse"
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
                 }
               }
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal server error",
             "content": {
               "application/json": {
                 "schema": {
@@ -54,22 +64,19 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/epa": {
       "post": {
         "summary": "Create EPA Records",
+        "description": "Creates initial EPA records for each valid item in the request.",
         "operationId": "createEpaRecords",
         "tags": [
           "EPA"
         ],
         "requestBody": {
+          "description": "List of EPA Record creation requests",
           "required": true,
           "content": {
             "application/json": {
@@ -84,7 +91,7 @@
         },
         "responses": {
           "200": {
-            "description": "EPA records created",
+            "description": "EPA records created successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -97,7 +104,7 @@
             }
           },
           "403": {
-            "description": "Batch limited to allowed requests",
+            "description": "Too many records specified in the batch request",
             "content": {
               "application/json": {
                 "schema": {
@@ -110,11 +117,13 @@
       },
       "put": {
         "summary": "Update EPA Records",
+        "description": "Updates existing EPA records based on the provided request details.",
         "operationId": "updateEpaRecords",
         "tags": [
           "EPA"
         ],
         "requestBody": {
+          "description": "List of EPA Record update requests",
           "required": true,
           "content": {
             "application/json": {
@@ -129,7 +138,7 @@
         },
         "responses": {
           "200": {
-            "description": "EPA records updated",
+            "description": "EPA records updated successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -142,7 +151,7 @@
             }
           },
           "403": {
-            "description": "Batch limited to allowed requests",
+            "description": "Too many records specified in the batch request",
             "content": {
               "application/json": {
                 "schema": {
@@ -157,6 +166,7 @@
     "/api/v1/epa/{uln}/{familyName}/{standard}/{epaReference}": {
       "delete": {
         "summary": "Delete EPA Record",
+        "description": "Deletes a specific EPA record using unique identifiers.",
         "operationId": "deleteEpaRecord",
         "tags": [
           "EPA"
@@ -167,9 +177,9 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+              "type": "integer"
+            },
+            "description": "ULN of the learner"
           },
           {
             "name": "familyName",
@@ -177,7 +187,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Family name of the learner"
           },
           {
             "name": "standard",
@@ -185,7 +196,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Standard Code or Reference Number"
           },
           {
             "name": "epaReference",
@@ -193,15 +205,16 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Reference for the specific EPA record"
           }
         ],
         "responses": {
           "204": {
-            "description": "EPA record deleted."
+            "description": "Successfully deleted the EPA record"
           },
           "403": {
-            "description": "Validation errors occurred.",
+            "description": "Validation errors prevented deletion",
             "content": {
               "application/json": {
                 "schema": {
@@ -219,27 +232,26 @@
       "LoginRequest": {
         "type": "object",
         "properties": {
-          "Email": {
+          "email": {
             "type": "string",
             "format": "email"
           },
-          "DisplayName": {
+          "displayName": {
             "type": "string"
           },
-          "GovUkIdentifier": {
+          "govUkIdentifier": {
             "type": "string"
           },
-          "Roles": {
+          "roles": {
             "type": "array",
             "items": {
               "type": "string"
             }
           },
-          "UkPrn": {
-            "type": "integer",
-            "format": "int32"
+          "ukPrn": {
+            "type": "integer"
           },
-          "Username": {
+          "username": {
             "type": "string"
           }
         }
@@ -247,41 +259,31 @@
       "LoginResponse": {
         "type": "object",
         "properties": {
-          "EndPointAssessorOrganisationId": {
+          "endPointAssessorOrganisationId": {
             "type": "string"
           },
-          "Result": {
-            "$ref": "#/components/schemas/LoginResult"
+          "result": {
+            "type": "string",
+            "enum": [
+              "Valid",
+              "NotRegistered",
+              "NotActivated",
+              "InvalidRole",
+              "Rejected",
+              "InvitePending",
+              "Applying",
+              "ContactDoesNotExist"
+            ]
           }
-        }
-      },
-      "LoginResult": {
-        "type": "string",
-        "enum": [
-          "Valid",
-          "NotRegistered",
-          "NotActivated",
-          "InvalidRole",
-          "Rejected",
-          "InvitePending",
-          "Applying",
-          "ContactDoesNotExist"
-        ]
-      },
-      "BadRequestResponse": {
-        "type": "object",
-        "additionalProperties": {
-          "type": "string"
         }
       },
       "ApiResponse": {
         "type": "object",
         "properties": {
-          "StatusCode": {
-            "type": "integer",
-            "format": "int32"
+          "statusCode": {
+            "type": "integer"
           },
-          "Message": {
+          "message": {
             "type": "string"
           }
         }
@@ -289,19 +291,19 @@
       "CreateEpaRequest": {
         "type": "object",
         "properties": {
-          "RequestId": {
+          "requestId": {
             "type": "string"
           },
-          "Learner": {
+          "standard": {
             "type": "object"
           },
-          "LearningDetails": {
+          "learner": {
             "type": "object"
           },
-          "Standard": {
+          "learningDetails": {
             "type": "object"
           },
-          "EpaDetails": {
+          "epaDetails": {
             "type": "object"
           }
         }
@@ -309,13 +311,13 @@
       "CreateCertificateResponse": {
         "type": "object",
         "properties": {
-          "RequestId": {
+          "requestId": {
             "type": "string"
           },
-          "Certificate": {
+          "certificate": {
             "type": "object"
           },
-          "ValidationErrors": {
+          "validationErrors": {
             "type": "array",
             "items": {
               "type": "string"
@@ -326,22 +328,22 @@
       "UpdateEpaRequest": {
         "type": "object",
         "properties": {
-          "RequestId": {
+          "requestId": {
             "type": "string"
           },
-          "EpaReference": {
+          "epaReference": {
             "type": "string"
           },
-          "Learner": {
+          "learner": {
             "type": "object"
           },
-          "LearningDetails": {
+          "learningDetails": {
             "type": "object"
           },
-          "Standard": {
+          "standard": {
             "type": "object"
           },
-          "EpaDetails": {
+          "epaDetails": {
             "type": "object"
           }
         }
@@ -349,25 +351,19 @@
       "UpdateEpaResponse": {
         "type": "object",
         "properties": {
-          "RequestId": {
+          "requestId": {
             "type": "string"
           },
-          "UpdatedFields": {
-            "type": "object"
+          "updated": {
+            "type": "boolean"
           },
-          "ValidationErrors": {
+          "validationErrors": {
             "type": "array",
             "items": {
               "type": "string"
             }
           }
         }
-      }
-    },
-    "securitySchemes": {
-      "BearerAuth": {
-        "type": "http",
-        "scheme": "bearer"
       }
     }
   }
