@@ -1,26 +1,84 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "SFA DAS EmployerPR Relationships API",
-    "version": "1.0.0"
+    "title": "Provider Relationships API",
+    "version": "1.0.0",
+    "description": "API for managing provider relationships and related data."
   },
   "paths": {
-    "/Relationships": {
+    "/Relationships/{ukprn}": {
       "get": {
-        "summary": "Get Relationships",
+        "summary": "Get provider relationships",
         "operationId": "GetRelationships",
         "parameters": [
           {
-            "name": "Ukprn",
-            "in": "query",
-            "required": false,
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "integer",
               "format": "int64"
             }
           },
           {
-            "name": "AccountLegalEntityId",
+            "name": "SearchTerm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "HasCreateCohortPermission",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "HasRecruitmentPermission",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "HasRecruitmentWithReviewPermission",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "HasNoRecruitmentPermission",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "HasPendingRequest",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageNumber",
             "in": "query",
             "required": false,
             "schema": {
@@ -31,17 +89,90 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Provider relationships fetched successfully.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetRelationshipsResponse"
+                  "$ref": "#/components/schemas/GetProviderRelationshipsResponse"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/Relationships/employeraccount": {
+      "get": {
+        "summary": "Get relationship by email",
+        "operationId": "GetRelationshipByEmail",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
           },
-          "400": {
-            "description": "Bad Request"
+          {
+            "name": "ukprn",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Relationship details fetched successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRelationshipByEmailQueryResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Relationships": {
+      "get": {
+        "summary": "Get relationship details",
+        "operationId": "GetRelationship",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "accountLegalEntityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Relationship details fetched successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRelationshipResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -49,22 +180,117 @@
   },
   "components": {
     "schemas": {
-      "GetRelationshipsQuery": {
+      "GetProviderRelationshipsResponse": {
         "type": "object",
         "properties": {
-          "Ukprn": {
+          "PageSize": {
             "type": "integer",
-            "format": "int64",
-            "nullable": true
+            "format": "int32"
           },
-          "AccountLegalEntityId": {
+          "PageNumber": {
             "type": "integer",
-            "format": "int32",
-            "nullable": true
+            "format": "int32"
+          },
+          "TotalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "HasAnyRelationships": {
+            "type": "boolean"
+          },
+          "Employers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderRelationshipModel"
+            }
           }
         }
       },
-      "GetRelationshipsResponse": {
+      "ProviderRelationshipModel": {
+        "type": "object",
+        "properties": {
+          "AccountLegalEntityId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "AgreementId": {
+            "type": "string"
+          },
+          "RequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "EmployerName": {
+            "type": "string"
+          },
+          "HasCreateCohortPermission": {
+            "type": "boolean"
+          },
+          "HasRecruitmentPermission": {
+            "type": "boolean"
+          },
+          "HasRecruitmentWithReviewPermission": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GetRelationshipByEmailQueryResult": {
+        "type": "object",
+        "properties": {
+          "HasActiveRequest": {
+            "type": "boolean"
+          },
+          "RequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "HasUserAccount": {
+            "type": "boolean"
+          },
+          "HasOneEmployerAccount": {
+            "type": "boolean"
+          },
+          "AccountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "HasOneLegalEntity": {
+            "type": "boolean"
+          },
+          "AccountLegalEntityPublicHashedId": {
+            "type": "string"
+          },
+          "AccountLegalEntityId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "AccountLegalEntityName": {
+            "type": "string"
+          },
+          "Paye": {
+            "type": "string"
+          },
+          "HasRelationship": {
+            "type": "boolean"
+          },
+          "Operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Operation"
+            }
+          }
+        }
+      },
+      "Operation": {
+        "type": "integer",
+        "description": "Enumeration for defining operations",
+        "enum": [
+          0,
+          1,
+          2
+        ]
+      },
+      "GetRelationshipResponse": {
         "type": "object",
         "properties": {
           "AccountLegalEntityId": {
@@ -95,72 +321,45 @@
             }
           },
           "LastAction": {
-            "$ref": "#/components/schemas/PermissionAction",
-            "nullable": true
+            "type": "integer",
+            "description": "Enumeration for the latest action",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ]
           },
           "LastActionTime": {
             "type": "string",
-            "format": "date-time",
-            "nullable": true
+            "format": "date-time"
           },
           "LastRequestType": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "LastRequestTime": {
             "type": "string",
-            "format": "date-time",
-            "nullable": true
+            "format": "date-time"
           },
           "LastRequestStatus": {
-            "$ref": "#/components/schemas/RequestStatus",
-            "nullable": true
+            "type": "integer",
+            "description": "Enumeration for the latest request status",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
           },
           "LastRequestOperations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Operation"
-            },
-            "nullable": true
+            }
           }
         }
-      },
-      "Operation": {
-        "type": "integer",
-        "format": "int16",
-        "enum": [
-          0,
-          1,
-          2
-        ],
-        "description": "Provider relationship operations. Includes CreateCohort, Recruitment, and RecruitmentRequiresReview."
-      },
-      "PermissionAction": {
-        "type": "integer",
-        "format": "int16",
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "description": "Actions like ApprovalsRelationship, RecruitRelationship, or Permission lifecycle actions."
-      },
-      "RequestStatus": {
-        "type": "integer",
-        "format": "int16",
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5
-        ],
-        "description": "Status of requests including New, Sent, Accepted, Declined, Expired, and Deleted."
       }
     }
   }

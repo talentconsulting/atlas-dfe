@@ -1,0 +1,544 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Levy Transfer Matching API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/opportunities": {
+      "get": {
+        "summary": "Get a list of opportunities",
+        "parameters": [
+          {
+            "name": "sectors",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetIndexResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/accounts/{accountId}/opportunities/{opportunityId}/apply": {
+      "get": {
+        "summary": "Get information necessary to apply",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "opportunityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApplyResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Opportunity not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Submit application",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "opportunityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Application created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts/{accountId}/opportunities/{opportunityId}/apply/confirmation": {
+      "get": {
+        "summary": "Get application confirmation",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "opportunityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetConfirmationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Opportunity not found"
+          }
+        }
+      }
+    },
+    "/accounts/{accountId}/opportunities/{opportunityId}/apply/application-details": {
+      "get": {
+        "summary": "Get application details",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "opportunityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "standardId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDetailsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "Opportunity not found"
+          }
+        }
+      }
+    },
+    "/opportunities/{opportunityId}": {
+      "get": {
+        "summary": "Get opportunity details",
+        "parameters": [
+          {
+            "name": "opportunityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Opportunity not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetIndexResponse": {
+        "type": "object",
+        "properties": {
+          "opportunities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetIndexOpportunity"
+            }
+          },
+          "totalOpportunities": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "sectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataItem"
+            }
+          },
+          "jobRoles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataItem"
+            }
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataItem"
+            }
+          }
+        }
+      },
+      "GetIndexOpportunity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "isNamePublic": {
+            "type": "boolean"
+          },
+          "dasAccountName": {
+            "type": "string"
+          },
+          "sectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "jobRoles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReferenceDataItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "shortDescription": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        }
+      },
+      "GetApplyResponse": {
+        "type": "object",
+        "properties": {
+          "opportunity": {
+            "$ref": "#/components/schemas/GetIndexOpportunity"
+          },
+          "sectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataItem"
+            }
+          },
+          "jobRoles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataItem"
+            }
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataItem"
+            }
+          },
+          "pledgeLocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PledgeLocation"
+            }
+          }
+        }
+      },
+      "ApplyRequest": {
+        "type": "object",
+        "properties": {
+          "encodedAccountId": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "standardId": {
+            "type": "string"
+          },
+          "numberOfApprentices": {
+            "type": "integer"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hasTrainingProvider": {
+            "type": "boolean"
+          },
+          "sectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "additionalLocation": {
+            "type": "string"
+          },
+          "specificLocation": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "emailAddresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "businessWebsite": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "userDisplayName": {
+            "type": "string"
+          }
+        }
+      },
+      "ApplyResponse": {
+        "type": "object"
+      },
+      "GetConfirmationResponse": {
+        "type": "object"
+      },
+      "ApplicationDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "standards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetStandardsListItem"
+            }
+          },
+          "opportunity": {
+            "$ref": "#/components/schemas/GetIndexOpportunity"
+          },
+          "sectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataItem"
+            }
+          },
+          "jobRoles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataItem"
+            }
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferenceDataItem"
+            }
+          }
+        }
+      },
+      "GetDetailResponse": {
+        "type": "object",
+        "properties": {
+          "opportunity": {
+            "$ref": "#/components/schemas/GetIndexOpportunity"
+          }
+        }
+      },
+      "PledgeLocation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "GetStandardsListItem": {
+        "type": "object",
+        "properties": {
+          "standardUId": {
+            "type": "string"
+          },
+          "larsCode": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

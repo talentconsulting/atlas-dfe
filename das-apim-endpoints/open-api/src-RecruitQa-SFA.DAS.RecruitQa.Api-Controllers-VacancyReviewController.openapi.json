@@ -1,0 +1,658 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Vacancy Review API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/vacancyReviews": {
+      "get": {
+        "operationId": "GetVacancyReviews",
+        "parameters": [
+          {
+            "name": "reviewStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "New",
+                  "PendingReview",
+                  "UnderReview",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          {
+            "name": "expiredAssignationDateTime",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewsApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/vacancyReviews/{id}": {
+      "get": {
+        "operationId": "GetVacancyReviewById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "UpsertVacancyReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VacancyReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/accounts/{accountLegalEntityId}/vacancyReviews": {
+      "get": {
+        "operationId": "GetVacancyReviewsByAccountLegalEntity",
+        "parameters": [
+          {
+            "name": "accountLegalEntityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewsApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/vacancies/{vacancyReference}/vacancyReviews": {
+      "get": {
+        "operationId": "GetVacancyReviewsByVacancyReference",
+        "parameters": [
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "New",
+                  "PendingReview",
+                  "UnderReview",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          {
+            "name": "manualOutcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Approved",
+                  "Referred",
+                  "Transferred",
+                  "Blocked",
+                  "Bypassed"
+                ]
+              }
+            }
+          },
+          {
+            "name": "includeNoStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewsApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/users/VacancyReviews/count": {
+      "get": {
+        "operationId": "GetVacancyReviewsCountByUser",
+        "parameters": [
+          {
+            "name": "userEmail",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "approvedFirstTime",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "assignationExpiry",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewsCountApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/vacancyReviews/summary": {
+      "get": {
+        "operationId": "GetVacancyReviewSummary",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewSummaryApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/users/VacancyReviews": {
+      "get": {
+        "operationId": "GetVacancyReviewsByUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignationExpiry",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "New",
+                "PendingReview",
+                "UnderReview",
+                "Closed"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewsApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/accounts/{accountLegalEntityId}/vacancyReviews/count": {
+      "get": {
+        "operationId": "GetVacancyReviewsCountByAccountLegalEntity",
+        "parameters": [
+          {
+            "name": "accountLegalEntityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "New",
+                  "PendingReview",
+                  "UnderReview",
+                  "Closed"
+                ]
+              }
+            }
+          },
+          {
+            "name": "manualOutcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Approved",
+                  "Referred",
+                  "Transferred",
+                  "Blocked",
+                  "Bypassed"
+                ]
+              }
+            }
+          },
+          {
+            "name": "employerNameOption",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RegisteredName",
+                "TradingName",
+                "Anonymous"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewsCountApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetVacancyReviewsApiResponse": {
+        "type": "object",
+        "properties": {
+          "vacancyReviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyReviewDto"
+            }
+          }
+        },
+        "required": [
+          "vacancyReviews"
+        ]
+      },
+      "GetVacancyReviewApiResponse": {
+        "type": "object",
+        "properties": {
+          "vacancyReview": {
+            "$ref": "#/components/schemas/VacancyReviewDto"
+          }
+        },
+        "required": [
+          "vacancyReview"
+        ]
+      },
+      "GetVacancyReviewsCountApiResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "GetVacancyReviewSummaryApiResponse": {
+        "type": "object",
+        "properties": {
+          "totalVacanciesForReview": {
+            "type": "integer"
+          },
+          "totalVacanciesResubmitted": {
+            "type": "integer"
+          },
+          "totalVacanciesBrokenSla": {
+            "type": "integer"
+          },
+          "totalVacanciesSubmittedTwelveTwentyFourHours": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "totalVacanciesForReview",
+          "totalVacanciesResubmitted",
+          "totalVacanciesBrokenSla",
+          "totalVacanciesSubmittedTwelveTwentyFourHours"
+        ]
+      },
+      "VacancyReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vacancyReference": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vacancyTitle": {
+            "type": "string"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slaDeadLine": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "New",
+              "PendingReview",
+              "UnderReview",
+              "Closed"
+            ]
+          },
+          "submissionCount": {
+            "type": "integer"
+          },
+          "reviewedByUserEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "submittedByUserEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "submittedByUserId": {
+            "type": "string"
+          },
+          "closedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "manualOutcome": {
+            "type": "string",
+            "enum": [
+              "Approved",
+              "Referred",
+              "Transferred",
+              "Blocked",
+              "Bypassed"
+            ]
+          },
+          "manualQaComment": {
+            "type": "string"
+          },
+          "manualQaFieldIndicators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "automatedQaOutcome": {
+            "type": "string"
+          },
+          "automatedQaOutcomeIndicators": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "dismissedAutomatedQaOutcomeIndicators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedFieldIdentifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vacancySnapshot": {
+            "type": "string"
+          },
+          "accountLegalEntityId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ownerType": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "integer"
+          },
+          "ukprn": {
+            "type": "integer"
+          },
+          "hashedAccountId": {
+            "type": "string"
+          },
+          "employerName": {
+            "type": "string"
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employerLocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "employerLocationOption": {
+            "type": "string",
+            "enum": [
+              "OneLocation",
+              "MultipleLocations",
+              "AcrossEngland"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "vacancyReference",
+          "vacancyTitle",
+          "createdDate",
+          "slaDeadLine",
+          "status",
+          "manualQaFieldIndicators",
+          "dismissedAutomatedQaOutcomeIndicators",
+          "updatedFieldIdentifiers",
+          "vacancySnapshot"
+        ]
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "addressLine1": {
+            "type": "string"
+          },
+          "addressLine2": {
+            "type": "string"
+          },
+          "addressLine3": {
+            "type": "string"
+          },
+          "addressLine4": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

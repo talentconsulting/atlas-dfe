@@ -1,61 +1,384 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Learners API",
-    "description": "API to manage learners.",
+    "title": "Learner Data API",
     "version": "1.0.0"
   },
   "paths": {
-    "/Learners": {
+    "/providers/{ukprn}/academicyears/{academicyear}/learners": {
       "get": {
-        "summary": "Get all learners",
-        "description": "Retrieves all learners with optional filtering.",
-        "operationId": "getAllLearners",
+        "summary": "Get learners (legacy)",
         "parameters": [
           {
-            "name": "sinceTime",
-            "in": "query",
-            "required": false,
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
             "schema": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "description": "Optional filter to retrieve learners created or updated since the given time."
+              "type": "string"
+            }
           },
           {
-            "name": "batch_number",
+            "name": "academicyear",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "integer",
               "default": 1
-            },
-            "description": "Batch number for pagination."
+            }
           },
           {
-            "name": "batch_size",
+            "name": "pagesize",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "integer",
-              "default": 1000
-            },
-            "description": "Number of learners per batch."
+              "default": 20
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Batch of learners retrieved successfully.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetAllLearnersResponse"
+                  "$ref": "#/components/schemas/GetLearnersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/apprenticeships/learners": {
+      "get": {
+        "summary": "Get learners",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicyear",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetLearnersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/learners": {
+      "post": {
+        "summary": "Create learning record",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "academicYear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 2526
+            }
+          },
+          {
+            "name": "collectionPeriod",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLearnerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Record created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/learning/{learnerKey}": {
+      "put": {
+        "summary": "Update learner",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "learnerKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "academicyear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 2526
+            }
+          },
+          {
+            "name": "collectionPeriod",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLearnerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Resource updated successfully"
+          },
+          "422": {
+            "description": "Validation error"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove learner",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "learnerKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "academicyear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 2526
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Resource removed successfully"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/collectionPeriod/{collectionYear}/{collectionPeriod}/fm36data": {
+      "get": {
+        "summary": "Get earnings data (FM36 format)",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "collectionYear",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "collectionPeriod",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetFm36DataResponse"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request. Error in retrieving learners."
+            "description": "Bad request"
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/fm36data": {
+      "get": {
+        "summary": "Get earnings data",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "academicYear",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "collectionPeriod",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetFm36DataResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
           }
         }
       }
@@ -63,104 +386,30 @@
   },
   "components": {
     "schemas": {
-      "GetAllLearnersResponse": {
+      "GetLearnersResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLearnerRequest": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateLearnerRequest": {
+        "type": "object",
+        "properties": {}
+      },
+      "CorrelationResponse": {
         "type": "object",
         "properties": {
-          "Learners": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Learner"
-            }
-          },
-          "BatchNumber": {
-            "type": "integer"
-          },
-          "BatchSize": {
-            "type": "integer"
-          },
-          "TotalNumberOfBatches": {
-            "type": "integer"
+          "CorrelationId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
-      "Learner": {
+      "GetFm36DataResponse": {
         "type": "object",
-        "properties": {
-          "ApprenticeshipId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "FirstName": {
-            "type": "string"
-          },
-          "LastName": {
-            "type": "string"
-          },
-          "ULN": {
-            "type": "string"
-          },
-          "TrainingCode": {
-            "type": "string"
-          },
-          "TrainingCourseVersion": {
-            "type": "string"
-          },
-          "TrainingCourseVersionConfirmed": {
-            "type": "boolean"
-          },
-          "TrainingCourseOption": {
-            "type": "string"
-          },
-          "StandardUId": {
-            "type": "string"
-          },
-          "StartDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "EndDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "CreatedOn": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "UpdatedOn": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "StopDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "PauseDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "CompletionDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "UKPRN": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "LearnRefNumber": {
-            "type": "string"
-          },
-          "PaymentStatus": {
-            "type": "integer",
-            "format": "int16"
-          },
-          "EmployerAccountId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "EmployerName": {
-            "type": "string"
-          }
-        }
+        "properties": {}
       }
     }
   }

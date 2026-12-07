@@ -1,47 +1,172 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Find An Apprenticeship API",
-    "version": "1.0.0",
-    "description": "Provides a set of endpoints to manage apprenticeship applications and their counts."
+    "title": "Levy Transfer Matching API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/applications": {
+    "/accounts/{accountId}/applications": {
       "get": {
-        "summary": "Get all applications",
-        "description": "Retrieve a list of applications by candidate ID and application status.",
+        "summary": "Get list of applications for an account.",
         "operationId": "getApplications",
         "parameters": [
           {
-            "name": "candidateId",
-            "in": "query",
+            "name": "accountId",
+            "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "Unique identifier of the candidate."
+              "type": "integer"
+            }
           },
           {
-            "name": "status",
+            "name": "page",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "$ref": "#/components/schemas/ApplicationStatus"
-            },
-            "description": "The status of the applications to filter by."
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful operation.",
+            "description": "List of applications for the specified account",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetApplicationsApiResponse"
+                  "$ref": "#/components/schemas/GetApplicationsResponse"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/accounts/{accountId}/applications/{applicationId}": {
+      "get": {
+        "summary": "Get details of a specific application.",
+        "operationId": "getApplicationDetails",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Details of the requested application.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApplicationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "summary": "Set acceptance for a specific application.",
+        "operationId": "setApplicationAcceptance",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetApplicationAcceptanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Acceptance successfully set."
+          },
+          "400": {
+            "description": "Invalid request payload."
+          }
+        }
+      }
+    },
+    "/accounts/{accountId}/applications/{applicationId}/accepted": {
+      "get": {
+        "summary": "Get details of an accepted application.",
+        "operationId": "getAcceptedApplication",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Details of the accepted application.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAcceptedResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Accepted application not found."
           },
           "500": {
             "description": "Internal server error."
@@ -49,42 +174,165 @@
         }
       }
     },
-    "/applications/count": {
+    "/accounts/{accountId}/applications/{applicationId}/declined": {
       "get": {
-        "summary": "Get count of applications",
-        "description": "Retrieve the count of applications filtered by candidate ID and application status.",
-        "operationId": "getApplicationsCount",
+        "summary": "Get details of a declined application.",
+        "operationId": "getDeclinedApplication",
         "parameters": [
           {
-            "name": "candidateId",
-            "in": "query",
+            "name": "accountId",
+            "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "Unique identifier of the candidate."
+              "type": "integer"
+            }
           },
           {
-            "name": "status",
-            "in": "query",
+            "name": "applicationId",
+            "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/ApplicationStatus"
-            },
-            "description": "The status of the applications to filter by."
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful operation.",
+            "description": "Details of the declined application.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetApplicationsCountQueryResult"
+                  "$ref": "#/components/schemas/GetDeclinedResponse"
                 }
               }
             }
+          },
+          "404": {
+            "description": "Declined application not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/accounts/{accountId}/applications/{applicationId}/withdrawn": {
+      "get": {
+        "summary": "Get details of a withdrawn application.",
+        "operationId": "getWithdrawnApplication",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Details of the withdrawn application.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetWithdrawnResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Withdrawn application not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/accounts/{accountId}/applications/{applicationId}/withdrawal-confirmation": {
+      "get": {
+        "summary": "Get withdrawal confirmation for an application.",
+        "operationId": "getWithdrawalConfirmation",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Details of the withdrawal confirmation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetWithdrawalConfirmationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Withdrawal confirmation not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "summary": "Withdraw an application after acceptance.",
+        "operationId": "withdrawApplicationAfterAcceptance",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawApplicationAfterAcceptanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Application successfully withdrawn after acceptance."
           },
           "500": {
             "description": "Internal server error."
@@ -95,25 +343,26 @@
   },
   "components": {
     "schemas": {
-      "ApplicationStatus": {
-        "type": "string",
-        "enum": [
-          "Draft",
-          "Submitted",
-          "Withdrawn",
-          "Successful",
-          "UnSuccessful",
-          "Expired"
-        ]
-      },
-      "GetApplicationsApiResponse": {
+      "GetApplicationsResponse": {
         "type": "object",
         "properties": {
-          "applications": {
+          "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Application"
             }
+          },
+          "totalItems": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
           }
         }
       },
@@ -121,125 +370,98 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer"
           },
-          "title": {
+          "dasAccountName": {
             "type": "string"
           },
-          "vacancyReference": {
+          "pledgeId": {
+            "type": "integer"
+          },
+          "details": {
             "type": "string"
           },
-          "employerName": {
-            "type": "string"
+          "numberOfApprentices": {
+            "type": "integer"
           },
-          "createdDate": {
+          "amount": {
+            "type": "integer"
+          },
+          "totalAmount": {
+            "type": "integer"
+          },
+          "createdOn": {
             "type": "string",
             "format": "date-time"
           },
-          "submittedDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "closingDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "closedDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "responseDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "responseNotes": {
-            "type": "string",
-            "nullable": true
+          "isNamePublic": {
+            "type": "boolean"
           },
           "status": {
-            "$ref": "#/components/schemas/ApplicationStatus"
-          },
-          "withdrawnDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "address": {
-            "$ref": "#/components/schemas/Address"
-          },
-          "otherAddresses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Address"
-            }
-          },
-          "employmentLocationInformation": {
-            "type": "string",
-            "nullable": true
-          },
-          "employerLocationOption": {
-            "$ref": "#/components/schemas/AvailableWhere"
-          },
-          "apprenticeshipType": {
-            "$ref": "#/components/schemas/ApprenticeshipTypes"
+            "type": "string"
           }
         }
       },
-      "Address": {
+      "GetApplicationResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "SetApplicationAcceptanceRequest": {
         "type": "object",
         "properties": {
-          "addressLine1": {
+          "userId": {
             "type": "string"
           },
-          "addressLine2": {
-            "type": "string",
-            "nullable": true
-          },
-          "addressLine3": {
-            "type": "string",
-            "nullable": true
-          },
-          "addressLine4": {
-            "type": "string",
-            "nullable": true
-          },
-          "postcode": {
+          "userDisplayName": {
             "type": "string"
+          },
+          "acceptance": {
+            "$ref": "#/components/schemas/ApplicationAcceptance"
           }
-        }
-      },
-      "AvailableWhere": {
-        "type": "string",
-        "enum": [
-          "OneLocation",
-          "MultipleLocations",
-          "AcrossEngland"
+        },
+        "required": [
+          "userId",
+          "userDisplayName",
+          "acceptance"
         ]
       },
-      "GetApplicationsCountQueryResult": {
+      "GetAcceptedResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "GetDeclinedResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "GetWithdrawnResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "GetWithdrawalConfirmationResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "WithdrawApplicationAfterAcceptanceRequest": {
         "type": "object",
         "properties": {
-          "applicationIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "status": {
+          "userId": {
             "type": "string"
           },
-          "count": {
-            "type": "integer"
+          "userDisplayName": {
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "userId",
+          "userDisplayName"
+        ]
       },
-      "ApprenticeshipTypes": {
+      "ApplicationAcceptance": {
         "type": "string",
         "enum": [
-          "Standard",
-          "Foundation"
+          "Accept",
+          "Decline",
+          "Withdraw"
         ]
       }
     }
