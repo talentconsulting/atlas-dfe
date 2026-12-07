@@ -1,0 +1,186 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Find An Apprenticeship API",
+    "version": "1.0.0",
+    "description": "API to manage employment locations for apprenticeship applications"
+  },
+  "paths": {
+    "/applications/{applicationId}/employmentlocations": {
+      "get": {
+        "summary": "Retrieve employment locations for an application",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "candidateId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Employment location details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Update employment locations for an application",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostEmploymentLocationsApiRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Employment locations updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatedEmploymentLocationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PostEmploymentLocationsApiRequest": {
+        "type": "object",
+        "properties": {
+          "CandidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "EmploymentLocationSectionStatus": {
+            "$ref": "#/components/schemas/SectionStatus"
+          },
+          "EmployerLocation": {
+            "$ref": "#/components/schemas/LocationDto"
+          }
+        }
+      },
+      "LocationDto": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddressDto"
+            }
+          },
+          "EmployerLocationOption": {
+            "$ref": "#/components/schemas/AvailableWhere"
+          },
+          "EmploymentLocationInformation": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AddressDto": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "FullAddress": {
+            "type": "string"
+          },
+          "IsSelected": {
+            "type": "boolean"
+          },
+          "AddressOrder": {
+            "type": "integer",
+            "format": "int16"
+          }
+        }
+      },
+      "SectionStatus": {
+        "type": "string",
+        "enum": [
+          "NotStarted",
+          "InProgress",
+          "Incomplete",
+          "Completed",
+          "NotRequired",
+          "PreviousAnswer"
+        ]
+      },
+      "AvailableWhere": {
+        "type": "string",
+        "enum": [
+          "OneLocation",
+          "MultipleLocations",
+          "AcrossEngland"
+        ]
+      },
+      "UpdatedEmploymentLocationResponse": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Application": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

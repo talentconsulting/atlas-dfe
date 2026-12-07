@@ -1,0 +1,176 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FindAnApprenticeship API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/applications/{applicationId}/skillsandstrengths/expected": {
+      "get": {
+        "summary": "Get expected skills and strengths for an application",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The ID of the application"
+          },
+          {
+            "name": "candidateId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The ID of the candidate"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with expected skills and strengths",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetExpectedSkillsAndStrengthsApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/applications/{applicationId}/skillsandstrengths": {
+      "post": {
+        "summary": "Post skills and strengths for an application",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The ID of the application"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostSkillsAndStrengthsApiRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpsertSkillsAndStrengthsCommandResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PostSkillsAndStrengthsApiRequest": {
+        "type": "object",
+        "properties": {
+          "CandidateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The UUID of the candidate"
+          },
+          "SkillsAndStrengths": {
+            "type": "string",
+            "description": "A description of the candidate's skills and strengths"
+          },
+          "SkillsAndStrengthsSectionStatus": {
+            "type": "string",
+            "enum": [
+              "NotStarted",
+              "InProgress",
+              "Incomplete",
+              "Completed",
+              "NotRequired",
+              "PreviousAnswer"
+            ],
+            "description": "Status of the skills and strengths section"
+          }
+        },
+        "required": [
+          "CandidateId",
+          "SkillsAndStrengths",
+          "SkillsAndStrengthsSectionStatus"
+        ]
+      },
+      "GetExpectedSkillsAndStrengthsApiResponse": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the application"
+          },
+          "candidateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the candidate"
+          },
+          "expectedSkillsAndStrengths": {
+            "type": "string",
+            "description": "Expected skills and strengths for the application and candidate"
+          }
+        },
+        "required": [
+          "applicationId",
+          "candidateId",
+          "expectedSkillsAndStrengths"
+        ]
+      },
+      "UpsertSkillsAndStrengthsCommandResult": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "description": "The identifier of the created or updated resource"
+          },
+          "Application": {
+            "type": "object",
+            "description": "Details about the updated application",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "Id",
+          "Application"
+        ]
+      }
+    }
+  }
+}

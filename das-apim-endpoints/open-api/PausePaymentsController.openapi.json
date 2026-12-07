@@ -1,0 +1,144 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Employer Incentives API",
+    "version": "1.0.0",
+    "description": "API for handling operations related to employer incentives"
+  },
+  "paths": {
+    "/pause-payments": {
+      "post": {
+        "summary": "Pause payments for specified applications",
+        "operationId": "PausePayments",
+        "requestBody": {
+          "description": "Payload containing the pause payments request data",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PausePaymentsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payments successfully paused"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleMessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleMessageResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unexpected error occurred"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PausePaymentsRequest": {
+        "type": "object",
+        "properties": {
+          "Action": {
+            "type": "string",
+            "description": "Action to perform (Pause or Resume)",
+            "enum": [
+              "Pause",
+              "Resume"
+            ]
+          },
+          "Applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Application"
+            },
+            "description": "List of applications where payments are to be paused"
+          },
+          "ServiceRequest": {
+            "$ref": "#/components/schemas/ServiceRequest",
+            "description": "Details of the service request associated with the operation"
+          }
+        },
+        "required": [
+          "Action",
+          "Applications",
+          "ServiceRequest"
+        ]
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "AccountLegalEntityId": {
+            "type": "integer",
+            "description": "Account legal entity identifier"
+          },
+          "ULN": {
+            "type": "integer",
+            "description": "Unique Learner Number"
+          },
+          "ServiceRequest": {
+            "$ref": "#/components/schemas/ServiceRequest",
+            "description": "Service request details associated with the application"
+          }
+        },
+        "required": [
+          "AccountLegalEntityId",
+          "ULN",
+          "ServiceRequest"
+        ]
+      },
+      "ServiceRequest": {
+        "type": "object",
+        "properties": {
+          "TaskId": {
+            "type": "string",
+            "description": "Task identifier"
+          },
+          "DecisionReference": {
+            "type": "string",
+            "description": "Reference for the decision"
+          },
+          "TaskCreatedDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date the task was created"
+          }
+        },
+        "required": [
+          "TaskId",
+          "DecisionReference"
+        ]
+      },
+      "SingleMessageResponse": {
+        "type": "object",
+        "properties": {
+          "Message": {
+            "type": "string",
+            "description": "Error message describing the issue"
+          }
+        },
+        "required": [
+          "Message"
+        ]
+      }
+    }
+  }
+}
