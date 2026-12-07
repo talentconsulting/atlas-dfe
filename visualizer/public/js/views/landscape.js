@@ -7,6 +7,7 @@ import { alphabetical, escapeHtml, getJson, orgFromRepoUrl, splitPascalCase, tit
 import { dependencyDetail, dependencyDetailSuffix, messageNamesFor } from './dependencies.js';
 import { jumpToSource } from './source.js';
 import { createPicker } from '../picker.js';
+import { eventFilterItems, messageOwners } from '../catalogue.js';
 
 export function setLandscapeHero() {
   $('#mode-eyebrow').textContent = 'Architecture inventory';
@@ -20,6 +21,8 @@ export async function fetchLandscapeGraph() {
   const { sources } = await getJson('/api/landscape');
   const byId = new Map(sources.map((entry) => [entry.id, entry]));
   state.landscapeTopicsBySource = new Map(sources.filter((entry) => entry.topics).map((entry) => [entry.id, entry.topics]));
+  // Every catalogued event and command, by the repositories listing it, so the filter can offer those that link no systems.
+  state.landscapeMessageOwners = messageOwners(sources);
   // A gateway an overlay routes through (e.g. DfE's APIM) is drawn as proxy areas or edge labels, not as a system.
   const landscapeCatalog = state.catalog.filter((source) => !byId.get(source.id)?.dependencies?.hideInLandscape);
   state.landscapeSources = landscapeCatalog.map((source) => {
@@ -75,12 +78,37 @@ export function eventFilterControlHtml() {
   return '<div class="source-picker"><span aria-hidden="true">Event/command</span><div id="landscape-event-filter"></div></div>';
 }
 
-/** Turns the toolbar's event/command filter into a type-ahead picker; `onChange` gets the name, or '' for all. */
-export function wireEventFilter(eventNames, selected, onChange) {
+/**
+ * Turns the toolbar's event/command filter into a type-ahead picker over every message the diagram's systems
+ * catalogue: those linking systems first, then those within one. `onChange` gets the name, or '' for all.
+ */
+export function wireEventFilter(items, selected, onChange) {
   const root = $('#landscape-event-filter');
   if (!root) return;
   const picker = createPicker(root, { label: 'Event or command', noun: ['event or command', 'events and commands'], counted: (item) => item.value !== '', onChange });
-  picker.setItems([{ value: '', label: 'All' }, ...eventNames.map((name) => ({ value: name, label: name }))], selected);
+  picker.setItems(items, selected);
+}
+
+/** The filter's items for `graph`: see eventFilterItems. */
+export function landscapeEventItems(graph) {
+  const names = new Map(graph.systems.map((system) => [system.sourceId, titleCase(system.name)]));
+  return eventFilterItems(allLandscapeMessageNames(graph), state.landscapeMessageOwners || new Map(), [...names.keys()], (id) => names.get(id) || id);
+}
+
+/** The systems a message stays within, when no relationship in `graph` carries it; empty when one does. */
+export function systemsWithin(graph, eventFilter) {
+  if (!eventFilter || graph.edges.some((edge) => edgeMatchesEventFilter(edge, eventFilter))) return [];
+  const owners = new Set(state.landscapeMessageOwners?.get(eventFilter)?.sourceIds || []);
+  return graph.systems.filter((system) => owners.has(system.sourceId));
+}
+
+/** What the toolbar says about the filter: who sends and handles the message, or that it stays within a system. */
+export function eventFilterNote(graph, eventFilter, linkedText) {
+  if (!eventFilter) return '';
+  const within = systemsWithin(graph, eventFilter);
+  return within.length
+    ? ` · “${escapeHtml(eventFilter)}” stays within ${escapeHtml(within.map((system) => titleCase(system.name)).join(', '))}: no relationship between systems carries it`
+    : ` · ${linkedText} “${escapeHtml(eventFilter)}”`;
 }
 
 export function edgeMatchesEventFilter(edge, eventFilter) {
@@ -92,8 +120,10 @@ export function edgeMatchesEventFilter(edge, eventFilter) {
 }
 
 // Nodes at either end of a relationship that carries the event/command, i.e. its publishers and handlers.
+// A message no relationship carries is shown with the systems it stays within.
 export function eventParticipantIds(graph, eventFilter) {
-  return new Set(graph.edges.filter((edge) => edgeMatchesEventFilter(edge, eventFilter)).flatMap((edge) => [edge.from, edge.to]));
+  const linked = graph.edges.filter((edge) => edgeMatchesEventFilter(edge, eventFilter)).flatMap((edge) => [edge.from, edge.to]);
+  return new Set(linked.length ? linked : systemsWithin(graph, eventFilter).map((system) => system.id));
 }
 
 export function filterMembersByEvent(members, eventFilter) {
@@ -135,8 +165,8 @@ export function renderLandscape() {
   const redisSystemCount = graph.systems.filter((node) => node.isRedis).length;
   const sqlServerSystemCount = graph.systems.filter((node) => node.isSqlServer).length;
   const serviceBusSystemCount = graph.systems.filter((node) => node.isServiceBus).length;
-  const eventNames = allLandscapeMessageNames(graph);
-  if (state.landscapeEventFilter && !eventNames.includes(state.landscapeEventFilter)) state.landscapeEventFilter = '';
+  const eventItems = landscapeEventItems(graph);
+  if (state.landscapeEventFilter && !eventItems.some((item) => item.value === state.landscapeEventFilter)) state.landscapeEventFilter = '';
   const eventFilter = state.landscapeEventFilter || '';
   const edgeMatchesFilter = (edge) => edgeMatchesEventFilter(edge, eventFilter);
 
@@ -145,10 +175,10 @@ export function renderLandscape() {
     ${gatewayNodes.length ? `<div class="stat"><dt>${escapeHtml(graph.gatewayLabel)} areas</dt><dd>${gatewayNodes.length}</dd></div>` : ''}
     <div class="stat"><dt>External</dt><dd>${graph.externals.length}</dd></div>
     <div class="stat"><dt>Relationships</dt><dd>${graph.edges.length}</dd></div>`;
-  toolbar.innerHTML = `${diagramControlsHtml()}${eventNames.length ? eventFilterControlHtml() : ''}<span class="spacer"></span><span class="toolbar-meta">Inferred by matching each repository's outbound service dependencies and handled events/commands against the catalogue, clustering the rest as external systems${redisSystemCount ? ` · ${redisSystemCount} using Redis` : ''}${sqlServerSystemCount ? ` · ${sqlServerSystemCount} using SQL Server` : ''}${serviceBusSystemCount ? ` · ${serviceBusSystemCount} using Service Bus` : ''}${eventFilter ? ` · Showing only containers that publish or consume “${escapeHtml(eventFilter)}”` : ''}</span>`;
+  toolbar.innerHTML = `${diagramControlsHtml()}${eventItems.length > 1 ? eventFilterControlHtml() : ''}<span class="spacer"></span><span class="toolbar-meta">Inferred by matching each repository's outbound service dependencies and handled events/commands against the catalogue, clustering the rest as external systems${redisSystemCount ? ` · ${redisSystemCount} using Redis` : ''}${sqlServerSystemCount ? ` · ${sqlServerSystemCount} using SQL Server` : ''}${serviceBusSystemCount ? ` · ${serviceBusSystemCount} using Service Bus` : ''}${eventFilterNote(graph, eventFilter, 'Showing only containers that publish or consume')}</span>`;
   // Picking an event resets the checklist to just its publishers and handlers (still editable
   // afterwards); going back to "All" restores everything.
-  wireEventFilter(eventNames, eventFilter, (name) => {
+  wireEventFilter(eventItems, eventFilter, (name) => {
     state.landscapeEventFilter = name;
     state.landscapeChecked = state.landscapeEventFilter
       ? eventParticipantIds(graph, state.landscapeEventFilter)

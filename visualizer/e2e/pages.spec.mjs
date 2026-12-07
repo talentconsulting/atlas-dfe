@@ -45,10 +45,11 @@ for (const [path, meta] of [['/landscape', 'Showing only containers that publish
     await page.goto(path);
     const filter = page.locator('#landscape-event-filter');
     await expect(filter.locator('.picker-button')).toContainText('All');
-    await expect(filter.locator('.picker-button')).toContainText('2 events and commands');
+    await expect(filter.locator('.picker-button')).toContainText('30 events and commands');
     await filter.locator('.picker-button').click();
-    await page.getByRole('combobox', { name: 'Search event or command' }).fill('learning');
-    await expect(filter.locator('.picker-summary')).toHaveText('1 event or command of 2 match');
+    await expect(filter.locator('.picker-group')).toHaveText(['Between systems (2)', 'Within a system (28)']);
+    await page.getByRole('combobox', { name: 'Search event or command' }).fill('sync learning');
+    await expect(filter.locator('.picker-summary')).toHaveText('1 event or command of 30 match');
     await page.keyboard.press('Enter');
     await expect(page.locator('#toolbar .toolbar-meta')).toContainText(`${meta} “SyncLearningCommand”`);
     await expect(filter.locator('.picker-button')).toContainText('SyncLearningCommand');
@@ -57,6 +58,20 @@ for (const [path, meta] of [['/landscape', 'Showing only containers that publish
     await page.getByRole('combobox', { name: 'Search event or command' }).fill('all');
     await page.keyboard.press('Enter');
     await expect(page.locator('#toolbar .toolbar-meta')).not.toContainText(meta);
+  });
+
+  test(`${path} shows the system a message stays within`, async ({ page }) => {
+    await page.goto(path);
+    const filter = page.locator('#landscape-event-filter');
+    await filter.locator('.picker-button').click();
+    await page.getByRole('combobox', { name: 'Search event or command' }).fill('RemoveLearnerCommand');
+    await expect(filter.getByRole('option')).toHaveText(['RemoveLearnerCommand Command · only in Das Learning']);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#toolbar .toolbar-meta')).toContainText('“RemoveLearnerCommand” stays within Das Learning: no relationship between systems carries it');
+    if (path === '/landscape') {
+      await expect(page.locator('[data-landscape-toggle="sys:das-learning"]')).toBeChecked();
+      await expect(page.locator('[data-landscape-toggle="sys:das-commitments"]')).not.toBeChecked();
+    }
   });
 }
 

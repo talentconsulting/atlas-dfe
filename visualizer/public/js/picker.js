@@ -10,7 +10,7 @@ const normalise = (text) => String(text ?? '').toLowerCase().replace(/[-_./]+/g,
 /**
  * The items matching `query`, best first: every word typed must appear in an item's label, value, detail or keywords.
  * Items whose label or value starts with the query come first, then those with a word starting with it, then the rest;
- * each group keeps the list's own order.
+ * each group keeps the list's own order. Items with a `group` stay in their groups, in the order the groups first appear.
  */
 export function matchItems(items, query) {
   const wanted = normalise(query).trim();
@@ -26,7 +26,9 @@ export function matchItems(items, query) {
       : ` ${label} ${value}`.includes(` ${words[0]}`) ? 1 : 2;
     ranked.push({ item, rank, index });
   });
-  return ranked.sort((a, b) => a.rank - b.rank || a.index - b.index).map((entry) => entry.item);
+  const groups = [...new Set(items.map((item) => item.group))];
+  const groupOf = (item) => groups.indexOf(item.group);
+  return ranked.sort((a, b) => groupOf(a.item) - groupOf(b.item) || a.rank - b.rank || a.index - b.index).map((entry) => entry.item);
 }
 
 function readRecent(key) {
@@ -76,6 +78,7 @@ export function createPicker(root, { label, noun = ['item', 'items'], recentKey 
   function renderButton() {
     const current = items.find((item) => item.value === value);
     root.querySelector('.picker-value').textContent = current?.label ?? '';
+    root.querySelector('.picker-value').title = current?.label ?? '';
     root.querySelector('.picker-count').textContent = total() > 1 ? count(total()) : '';
     button.setAttribute('aria-label', `${label}: ${current?.label ?? 'none'}, from ${count(total())}. Change`);
     button.disabled = items.length === 0;
@@ -97,10 +100,18 @@ export function createPicker(root, { label, noun = ['item', 'items'], recentKey 
     shown = [...recent, ...matches.filter((item) => !recent.includes(item))];
     active = Math.min(active, Math.max(shown.length - 1, 0));
     const heading = (text) => `<li class="picker-group" role="presentation">${escapeHtml(text)}</li>`;
+    // Group headings, with how many of each match, where items have groups.
+    const groupCounts = new Map();
+    shown.slice(recent.length).forEach((item) => { if (item.group) groupCounts.set(item.group, (groupCounts.get(item.group) || 0) + 1); });
+    let group;
+    const rest = shown.slice(recent.length).map((item, index) => {
+      const head = item.group && item.group !== group ? heading(`${item.group} (${groupCounts.get(item.group)})`) : '';
+      group = item.group;
+      return head + option(item, index + recent.length);
+    }).join('');
     list.innerHTML = shown.length === 0
       ? `<li class="picker-empty" role="presentation">No ${escapeHtml(noun[1])} match “${escapeHtml(query.trim())}”.</li>`
-      : (recent.length ? heading('Recent') + recent.map(option).join('') + heading(`All ${count(total())}`) : '')
-        + shown.slice(recent.length).map((item, index) => option(item, index + recent.length)).join('');
+      : (recent.length ? heading('Recent') + recent.map(option).join('') + (groupCounts.size ? '' : heading(`All ${count(total())}`)) : '') + rest;
     summary.textContent = query.trim() ? `${count(matches.filter(counted).length)} of ${total()} match` : count(total());
     search.setAttribute('aria-activedescendant', shown.length ? `${id}-${active}` : '');
     list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
