@@ -2,14 +2,16 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Remove Restricted Course Restriction API",
-    "description": "API for managing the removal of restricted courses restrictions for providers.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API endpoints for managing restricted course restrictions for providers."
   },
   "paths": {
     "/providers/{ukprn}/restricted-courses/{larsCode}/change-restriction/remove-restriction": {
       "get": {
-        "summary": "Retrieve the removal restriction view for a course",
-        "operationId": "getRemoveRestrictedCourseRestriction",
+        "tags": [
+          "RestrictedCourseRestriction"
+        ],
+        "summary": "Get the page for removing a restricted course restriction.",
         "parameters": [
           {
             "name": "ukprn",
@@ -18,7 +20,7 @@
             "schema": {
               "type": "integer"
             },
-            "description": "The unique identifier for the provider."
+            "description": "The UKPRN of the provider."
           },
           {
             "name": "larsCode",
@@ -32,26 +34,35 @@
         ],
         "responses": {
           "200": {
-            "description": "Success view for course removal restriction.",
+            "description": "Successful response with view model data.",
             "content": {
-              "text/html": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/RemoveRestrictedCourseRestrictionViewModel"
                 }
               }
             }
           },
-          "302": {
-            "description": "Redirected to the provider's restricted apprenticeships view if session does not exist."
-          },
           "404": {
-            "description": "Not found if invalid for restriction removal."
+            "description": "Not found if the session is invalid or the restriction cannot be removed."
+          },
+          "302": {
+            "description": "Redirect to the Provider Restricted Apprenticeships list if the session is not found."
           }
-        }
+        },
+        "security": [
+          {
+            "roles": [
+              "RoatpAdminTeam"
+            ]
+          }
+        ]
       },
       "post": {
-        "summary": "Remove restriction on a restricted course for a provider",
-        "operationId": "postRemoveRestrictedCourseRestriction",
+        "tags": [
+          "RestrictedCourseRestriction"
+        ],
+        "summary": "Submit the request to remove a restricted course restriction.",
         "parameters": [
           {
             "name": "ukprn",
@@ -60,7 +71,7 @@
             "schema": {
               "type": "integer"
             },
-            "description": "The unique identifier for the provider."
+            "description": "The UKPRN of the provider."
           },
           {
             "name": "larsCode",
@@ -73,7 +84,6 @@
           }
         ],
         "requestBody": {
-          "description": "Details for removing restricted apprenticeship.",
           "required": true,
           "content": {
             "application/json": {
@@ -85,33 +95,75 @@
         },
         "responses": {
           "302": {
-            "description": "Redirected to the provider's restricted apprenticeships view on success."
+            "description": "Redirect to the Provider Restricted Apprenticeships list after successful removal."
           },
           "404": {
-            "description": "Not found if session does not exist."
+            "description": "Not found if the session is invalid or the restriction cannot be removed."
           }
-        }
+        },
+        "security": [
+          {
+            "roles": [
+              "RoatpAdminTeam"
+            ]
+          }
+        ]
       }
     }
   },
   "components": {
     "schemas": {
+      "RemoveRestrictedCourseRestrictionViewModel": {
+        "type": "object",
+        "properties": {
+          "Ukprn": {
+            "type": "integer",
+            "description": "The UKPRN of the provider."
+          },
+          "LarsCode": {
+            "type": "string",
+            "description": "The LARS code of the restricted course."
+          },
+          "CourseDisplayTitle": {
+            "type": "string",
+            "description": "The display title of the course."
+          },
+          "CancelUrl": {
+            "type": "string",
+            "description": "URL to cancel and return to the restricted apprenticeships list."
+          }
+        },
+        "required": [
+          "Ukprn",
+          "LarsCode",
+          "CourseDisplayTitle",
+          "CancelUrl"
+        ]
+      },
       "RemoveRestrictedApprenticeshipRequest": {
         "type": "object",
         "properties": {
           "UserId": {
             "type": "string",
-            "description": "The unique identifier of the user making the request."
+            "description": "The user ID performing the removal."
           },
           "UserDisplayName": {
             "type": "string",
-            "description": "The display name of the user making the request."
+            "description": "The display name of the user performing the removal."
           }
         },
         "required": [
           "UserId",
           "UserDisplayName"
         ]
+      }
+    },
+    "securitySchemes": {
+      "roles": {
+        "type": "apiKey",
+        "name": "Roles",
+        "in": "header",
+        "description": "Authorization role required to access the resource."
       }
     }
   }

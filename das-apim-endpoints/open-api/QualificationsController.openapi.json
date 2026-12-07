@@ -2,91 +2,91 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Qualifications API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing qualifications and related entities."
   },
   "paths": {
     "/api/qualifications": {
       "get": {
-        "summary": "Retrieve qualifications",
+        "operationId": "GetQualifications",
+        "summary": "Retrieve qualifications based on filters",
         "parameters": [
           {
             "name": "status",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "nullable": true
+            },
+            "description": "The status of qualifications (new/changed)"
           },
           {
             "name": "skip",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0
-            }
+              "nullable": true
+            },
+            "description": "Number of items to skip"
           },
           {
             "name": "take",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0
-            }
+              "nullable": true
+            },
+            "description": "Number of items to take"
           },
           {
             "name": "name",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Filter by qualification name"
           },
           {
             "name": "organisation",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Filter by organisation"
           },
           {
             "name": "qan",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Filter by qualification QAN"
           },
           {
             "name": "processStatusFilter",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "array",
               "items": {
                 "type": "string",
                 "format": "uuid"
               }
-            }
+            },
+            "description": "Filter by specific process statuses"
           },
           {
             "name": "ageGroups",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "array",
               "items": {
-                "type": "string",
-                "enum": [
-                  "Pre16",
-                  "SixteenToEighteen",
-                  "EighteenPlus",
-                  "NineteenPlus"
-                ]
+                "$ref": "#/components/schemas/AgeGroup"
               }
-            }
+            },
+            "description": "Filter by specific age groups"
           }
         ],
         "responses": {
@@ -95,14 +95,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/BaseMediatrResponse_GetNewQualificationsQueryResponse"
-                    },
-                    {
-                      "$ref": "#/components/schemas/BaseMediatrResponse_GetChangedQualificationsQueryResponse"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/BaseMediatrResponse"
                 }
               }
             }
@@ -118,7 +111,8 @@
     },
     "/api/qualifications/{qualificationReference}/detail": {
       "get": {
-        "summary": "Retrieve qualification details",
+        "operationId": "GetQualificationDetails",
+        "summary": "Retrieve detailed information about a qualification",
         "parameters": [
           {
             "name": "qualificationReference",
@@ -126,7 +120,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Reference identifier for the qualification"
           }
         ],
         "responses": {
@@ -135,7 +130,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseMediatrResponse_GetQualificationDetailsQueryResponse"
+                  "$ref": "#/components/schemas/GetQualificationDetailsQueryResponse"
                 }
               }
             }
@@ -154,6 +149,7 @@
     },
     "/api/qualifications/{qualificationReference}/detailwithversions": {
       "get": {
+        "operationId": "GetQualificationDetailWithVersions",
         "summary": "Retrieve qualification details with versions",
         "parameters": [
           {
@@ -162,10 +158,21 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Reference identifier for the qualification"
           }
         ],
         "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseMediatrResponse"
+                }
+              }
+            }
+          },
           "400": {
             "description": "Bad Request"
           },
@@ -177,7 +184,8 @@
     },
     "/api/qualifications/{qualificationReference}/qualificationversions/{version}": {
       "get": {
-        "summary": "Retrieve qualification version details",
+        "operationId": "GetQualificationVersion",
+        "summary": "Retrieve specific version details of a qualification",
         "parameters": [
           {
             "name": "qualificationReference",
@@ -185,7 +193,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Reference identifier for the qualification"
           },
           {
             "name": "version",
@@ -193,7 +202,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "Version number of the qualification"
           }
         ],
         "responses": {
@@ -202,7 +212,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseMediatrResponse_GetQualificationDetailsQueryResponse"
+                  "$ref": "#/components/schemas/BaseMediatrResponse"
                 }
               }
             }
@@ -219,75 +229,26 @@
         }
       }
     },
-    "/api/qualifications/qualificationdiscussionhistory": {
+    "/api/qualifications/qualificationstatus": {
       "post": {
-        "summary": "Add qualification discussion history",
+        "operationId": "UpdateQualificationStatus",
+        "summary": "Update the qualification status",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddQualificationDiscussionHistoryCommand"
+                "$ref": "#/components/schemas/UpdateQualificationStatusCommand"
               }
             }
           }
         },
         "responses": {
-          "404": {
-            "description": "Not Found"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        }
-      }
-    },
-    "/api/qualifications/processstatuses": {
-      "get": {
-        "summary": "Retrieve processing statuses",
-        "responses": {
           "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetProcessStatusesQueryResponse"
-                }
-              }
-            }
+            "description": "Successful response"
           },
           "404": {
             "description": "Not Found"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        }
-      }
-    },
-    "/api/qualifications/{qualificationReference}/qualificationdiscussionhistories": {
-      "get": {
-        "summary": "Retrieve discussion histories for a qualification",
-        "parameters": [
-          {
-            "name": "qualificationReference",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseMediatrResponse_GetDiscussionHistoriesForQualificationQueryResponse"
-                }
-              }
-            }
           },
           "500": {
             "description": "Internal Server Error"
@@ -298,233 +259,33 @@
   },
   "components": {
     "schemas": {
-      "BaseMediatrResponse_GetNewQualificationsQueryResponse": {
+      "BaseMediatrResponse": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean"
           },
           "errorMessage": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "errorCode": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "value": {
-            "$ref": "#/components/schemas/GetNewQualificationsQueryResponse"
+            "type": "object"
           }
         }
       },
-      "BaseMediatrResponse_GetChangedQualificationsQueryResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "errorMessage": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "value": {
-            "$ref": "#/components/schemas/GetChangedQualificationsQueryResponse"
-          }
-        }
-      },
-      "BaseMediatrResponse_GetQualificationDetailsQueryResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "errorMessage": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "value": {
-            "$ref": "#/components/schemas/GetQualificationDetailsQueryResponse"
-          }
-        }
-      },
-      "BaseMediatrResponse_GetDiscussionHistoriesForQualificationQueryResponse": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "errorMessage": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          },
-          "value": {
-            "$ref": "#/components/schemas/GetDiscussionHistoriesForQualificationQueryResponse"
-          }
-        }
-      },
-      "AddQualificationDiscussionHistoryCommand": {
-        "type": "object",
-        "properties": {
-          "qualificationReference": {
-            "type": "string"
-          },
-          "userDisplayName": {
-            "type": "string"
-          },
-          "notes": {
-            "type": "string"
-          }
-        }
-      },
-      "GetProcessStatusesQueryResponse": {
-        "type": "object",
-        "properties": {
-          "processStatuses": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "isOutcomeDecision": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        }
-      },
-      "GetChangedQualificationsQueryResponse": {
-        "type": "object",
-        "properties": {
-          "totalRecords": {
-            "type": "integer"
-          },
-          "skip": {
-            "type": "integer"
-          },
-          "take": {
-            "type": "integer"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "qualificationId": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "qualificationReference": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "job": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "status": {
-                "type": "string"
-              },
-              "lastRunTime": {
-                "type": "string",
-                "format": "date-time"
-              }
-            }
-          }
-        }
-      },
-      "GetNewQualificationsQueryResponse": {
-        "type": "object",
-        "properties": {
-          "totalRecords": {
-            "type": "integer"
-          },
-          "skip": {
-            "type": "integer"
-          },
-          "take": {
-            "type": "integer"
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "qualificationId": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "qualificationReference": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "job": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "status": {
-                "type": "string"
-              },
-              "lastRunTime": {
-                "type": "string",
-                "format": "date-time"
-              }
-            }
-          }
-        }
-      },
-      "GetDiscussionHistoriesForQualificationQueryResponse": {
-        "type": "object",
-        "properties": {
-          "qualificationDiscussionHistories": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "qualificationId": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "actionTypeId": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "userDisplayName": {
-                  "type": "string"
-                },
-                "notes": {
-                  "type": "string"
-                },
-                "timestamp": {
-                  "type": "string",
-                  "format": "date-time"
-                }
-              }
-            }
-          }
-        }
+      "AgeGroup": {
+        "type": "string",
+        "enum": [
+          "Pre16",
+          "SixteenToEighteen",
+          "EighteenPlus",
+          "NineteenPlus"
+        ]
       },
       "GetQualificationDetailsQueryResponse": {
         "type": "object",
@@ -533,11 +294,41 @@
             "type": "string",
             "format": "uuid"
           },
+          "qualificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "ageGroup": {
+            "$ref": "#/components/schemas/AgeGroup"
+          }
+        }
+      },
+      "UpdateQualificationStatusCommand": {
+        "type": "object",
+        "properties": {
           "qualificationReference": {
             "type": "string"
           },
-          "qualificationName": {
-            "type": "string"
+          "processStatusId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userDisplayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
           }
         }
       }

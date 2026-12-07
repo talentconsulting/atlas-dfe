@@ -1,16 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Manage Unrestricted Provider API",
+    "title": "Provider Restricted Course Search API",
     "version": "1.0.0"
   },
   "paths": {
     "/providers/{ukprn}/restricted-courses/add": {
       "get": {
-        "tags": [
-          "Provider Restricted Course"
-        ],
-        "summary": "Retrieves list of not restricted apprenticeship courses for a provider.",
+        "summary": "Retrieve list of not restricted apprenticeship courses for a provider.",
+        "operationId": "GetProviderRestrictedCourses",
         "parameters": [
           {
             "name": "ukprn",
@@ -18,37 +16,36 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "The UKPRN of the provider."
           }
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Success - Returns a list of not restricted apprenticeship courses.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProviderRestrictedCourseSearchViewModel"
+                  "$ref": "#/components/schemas/GetNotRestrictedApprenticeshipsResponse"
                 }
               }
             }
           },
           "404": {
-            "description": "Not Found - No courses or provider."
+            "description": "Not Found - Provider or courses not found."
           }
         },
         "security": [
           {
-            "roles": [
+            "role": [
               "RoatpAdminTeam"
             ]
           }
         ]
       },
       "post": {
-        "tags": [
-          "Provider Restricted Course"
-        ],
-        "summary": "Submits a selected apprenticeship course to restrict for a provider.",
+        "summary": "Submit a selected apprenticeship course to be restricted for the provider.",
+        "operationId": "PostProviderRestrictedCourse",
         "parameters": [
           {
             "name": "ukprn",
@@ -56,7 +53,8 @@
             "required": true,
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "The UKPRN of the provider."
           }
         ],
         "requestBody": {
@@ -71,15 +69,15 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects based on the provider course existence."
+            "description": "Redirects to the appropriate route depending on course status."
           },
           "404": {
-            "description": "Not Found - Either selected course or provider not found."
+            "description": "Not Found - Course or provider details not found."
           }
         },
         "security": [
           {
-            "roles": [
+            "role": [
               "RoatpAdminTeam"
             ]
           }
@@ -94,49 +92,37 @@
         "properties": {
           "SelectedLarsCode": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "The selected LARS code for the course."
           }
         }
       },
-      "ProviderRestrictedCourseSearchViewModel": {
+      "GetNotRestrictedApprenticeshipsResponse": {
         "type": "object",
         "properties": {
-          "Ukprn": {
-            "type": "integer"
-          },
-          "SelectedLarsCode": {
-            "type": "string",
-            "nullable": true
-          },
           "Courses": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "Text": {
-                  "type": "string"
-                },
-                "Value": {
-                  "type": "string"
-                },
-                "Selected": {
-                  "type": "boolean"
-                }
-              }
-            }
+              "$ref": "#/components/schemas/NotRestrictedApprenticeshipModel"
+            },
+            "description": "List of not restricted apprenticeship courses."
           }
         }
-      }
-    },
-    "securitySchemes": {
-      "roles": {
-        "type": "oauth2",
-        "flows": {
-          "implicit": {
-            "authorizationUrl": "https://example.com/oauth/authorize",
-            "scopes": {
-              "RoatpAdminTeam": "Access for ROATP admin team"
-            }
+      },
+      "NotRestrictedApprenticeshipModel": {
+        "type": "object",
+        "properties": {
+          "Title": {
+            "type": "string",
+            "description": "The title of the course."
+          },
+          "Level": {
+            "type": "string",
+            "description": "The level of the course."
+          },
+          "LarsCode": {
+            "type": "string",
+            "description": "The LARS code of the course."
           }
         }
       }

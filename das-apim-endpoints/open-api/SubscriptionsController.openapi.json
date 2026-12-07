@@ -1,13 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Apim Developer API",
+    "title": "Subscriptions API",
     "version": "1.0.0"
   },
   "paths": {
     "/subscriptions/{accountIdentifier}/products": {
       "get": {
-        "summary": "Get available API products",
+        "summary": "Get available products for an account",
         "parameters": [
           {
             "name": "accountIdentifier",
@@ -28,7 +28,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "List of available products",
             "content": {
               "application/json": {
                 "schema": {
@@ -38,14 +38,14 @@
             }
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Server error"
           }
         }
       }
     },
     "/subscriptions/{id}/products/{productId}": {
       "get": {
-        "summary": "Retrieve subscription details for a specific product",
+        "summary": "Get a specific product subscription",
         "parameters": [
           {
             "name": "id",
@@ -74,7 +74,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Product subscription details",
             "content": {
               "application/json": {
                 "schema": {
@@ -84,15 +84,15 @@
             }
           },
           "404": {
-            "description": "Not Found"
+            "description": "Product subscription not found"
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Server error"
           }
         }
       },
       "post": {
-        "summary": "Create a subscription for a specific product",
+        "summary": "Create a product subscription",
         "parameters": [
           {
             "name": "id",
@@ -121,20 +121,27 @@
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Product subscription created"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpRequestContentException"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Server error"
           }
         }
       }
     },
     "/subscriptions/{id}/renew/{productId}": {
       "post": {
-        "summary": "Renew subscription key for a product",
+        "summary": "Renew a subscription key",
         "parameters": [
           {
             "name": "id",
@@ -155,20 +162,27 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Subscription key renewed"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpRequestContentException"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Server error"
           }
         }
       }
     },
     "/subscriptions/{id}/delete/{productId}": {
       "delete": {
-        "summary": "Delete a subscription for a product",
+        "summary": "Delete a product subscription",
         "parameters": [
           {
             "name": "id",
@@ -189,13 +203,20 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Subscription deleted"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationException"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Server error"
           }
         }
       }
@@ -205,32 +226,32 @@
     "schemas": {
       "ProductSubscriptionsApiResponse": {
         "type": "object",
-        "properties": {
-          "products": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductSubscriptionApiResponseItem"
-            }
-          }
-        }
+        "additionalProperties": true
       },
       "ProductSubscriptionApiResponseItem": {
         "type": "object",
+        "additionalProperties": true
+      },
+      "HttpRequestContentException": {
+        "type": "object",
         "properties": {
-          "productName": {
-            "type": "string"
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
           },
-          "subscriptions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "status": {
-                  "type": "string"
-                }
+          "errorContent": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationException": {
+        "type": "object",
+        "properties": {
+          "validationResult": {
+            "type": "object",
+            "properties": {
+              "errorMessage": {
+                "type": "string"
               }
             }
           }

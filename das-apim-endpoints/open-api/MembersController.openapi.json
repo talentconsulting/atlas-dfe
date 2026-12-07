@@ -1,33 +1,81 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AdminAan Members API",
+    "title": "Members API",
     "version": "1.0.0"
   },
   "paths": {
     "/Members": {
       "get": {
-        "summary": "Get a list of members",
+        "summary": "Get members",
         "operationId": "GetMembers",
         "parameters": [
           {
-            "name": "X-RequestedByMemberId",
-            "in": "header",
+            "name": "Keyword",
+            "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The ID of the member making the request."
+              "type": "string"
+            }
+          },
+          {
+            "name": "RegionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          {
+            "name": "UserType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Apprentice",
+                  "Employer"
+                ]
+              }
+            }
+          },
+          {
+            "name": "IsRegionalChair",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful retrieval of members",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetMembersResponse"
+                  "$ref": "#/components/schemas/GetMembersQueryResult"
                 }
               }
             }
@@ -35,10 +83,10 @@
         }
       }
     },
-    "/Members/{memberId}/profile": {
-      "get": {
-        "summary": "Get the profile of a specific member",
-        "operationId": "GetMemberProfile",
+    "/Members/{memberId}": {
+      "put": {
+        "summary": "Update member profile and preferences",
+        "operationId": "UpdateMemberProfileAndPreferences",
         "parameters": [
           {
             "name": "memberId",
@@ -47,58 +95,7 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "ID of the member for which the profile is being requested."
-          },
-          {
-            "name": "X-RequestedByMemberId",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The ID of the member making the request."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful retrieval of the member profile",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetMemberProfileQueryResult"
-                }
-              }
             }
-          }
-        }
-      }
-    },
-    "/Members/{memberId}/leaving": {
-      "post": {
-        "summary": "Mark a member as leaving",
-        "operationId": "PostMemberLeaving",
-        "parameters": [
-          {
-            "name": "memberId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "ID of the member who is leaving."
-          },
-          {
-            "name": "X-RequestedByMemberId",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The ID of the member making the request."
           }
         ],
         "requestBody": {
@@ -106,21 +103,80 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PostMemberStatusModel"
+                "$ref": "#/components/schemas/UpdateMemberProfileModel"
               }
             }
           }
         },
         "responses": {
-          "200": {
-            "description": "Successfully marked member as leaving",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string"
-                }
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/Members/{memberId}/Leaving": {
+      "post": {
+        "summary": "Post leaving reasons for a member",
+        "operationId": "PostMemberLeavingReasons",
+        "parameters": [
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostMemberLeavingModel"
               }
             }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        }
+      }
+    },
+    "/Members/{memberId}/reinstate": {
+      "post": {
+        "summary": "Reinstate a member",
+        "operationId": "PostMemberReinstate",
+        "parameters": [
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "400": {
+            "description": "Bad request"
           }
         }
       }
@@ -128,7 +184,7 @@
   },
   "components": {
     "schemas": {
-      "GetMembersResponse": {
+      "GetMembersQueryResult": {
         "type": "object",
         "properties": {
           "Page": {
@@ -146,39 +202,29 @@
           "Members": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MemberSummary"
+              "$ref": "#/components/schemas/MembersSummary"
             }
           }
         }
       },
-      "GetMemberProfileQueryResult": {
+      "MembersSummary": {
         "type": "object",
         "properties": {
+          "MemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "FullName": {
             "type": "string"
           },
-          "Email": {
-            "type": "string"
-          },
-          "FirstName": {
-            "type": "string"
-          },
-          "LastName": {
-            "type": "string"
-          },
-          "OrganisationName": {
-            "type": "string",
-            "nullable": true
-          },
           "RegionId": {
-            "type": "integer",
-            "nullable": true
+            "type": "integer"
           },
           "RegionName": {
             "type": "string"
           },
           "UserType": {
-            "$ref": "#/components/schemas/MemberUserType"
+            "type": "string"
           },
           "IsRegionalChair": {
             "type": "boolean"
@@ -186,176 +232,61 @@
           "JoinedDate": {
             "type": "string",
             "format": "date-time"
-          },
-          "Apprenticeship": {
-            "$ref": "#/components/schemas/Apprenticeship"
-          },
-          "Activities": {
-            "$ref": "#/components/schemas/GetMemberActivitiesResponse"
-          },
-          "Profiles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MemberProfile"
-            }
-          },
-          "Preferences": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MemberPreference"
-            }
           }
         }
       },
-      "PostMemberStatusModel": {
+      "UpdateMemberProfileModel": {
         "type": "object",
         "properties": {
-          "Reason": {
+          "patchMemberRequest": {
+            "$ref": "#/components/schemas/PatchMemberRequest"
+          },
+          "updateMemberProfileRequest": {
+            "$ref": "#/components/schemas/UpdateMemberProfileRequest"
+          }
+        }
+      },
+      "PatchMemberRequest": {
+        "type": "object",
+        "properties": {
+          "RegionId": {
+            "type": "integer"
+          },
+          "OrganisationName": {
             "type": "string"
           },
-          "EffectiveDate": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "Reason",
-          "EffectiveDate"
-        ]
-      },
-      "GetMemberActivitiesResponse": {
-        "type": "object",
-        "properties": {
-          "LastSignedUpDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
+          "FirstName": {
+            "type": "string"
           },
-          "EventsAttended": {
-            "$ref": "#/components/schemas/EventsModel"
-          },
-          "EventsPlanned": {
-            "$ref": "#/components/schemas/EventsModel"
+          "LastName": {
+            "type": "string"
           }
         }
       },
-      "EventsModel": {
+      "UpdateMemberProfileRequest": {
         "type": "object",
         "properties": {
-          "EventsDateRange": {
-            "$ref": "#/components/schemas/DateRangeModel"
-          },
-          "Events": {
+          "MemberProfiles": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EventAttendanceModel"
+              "type": "object"
+            }
+          },
+          "MemberPreferences": {
+            "type": "array",
+            "items": {
+              "type": "object"
             }
           }
         }
       },
-      "DateRangeModel": {
+      "PostMemberLeavingModel": {
         "type": "object",
         "properties": {
-          "FromDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "ToDate": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "EventAttendanceModel": {
-        "type": "object",
-        "properties": {
-          "CalendarEventId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "EventDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "EventTitle": {
-            "type": "string"
-          },
-          "Urn": {
-            "type": "integer",
-            "nullable": true
-          }
-        }
-      },
-      "MemberSummary": {
-        "type": "object",
-        "properties": {
-          "Id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "Name": {
-            "type": "string"
-          },
-          "RegionName": {
-            "type": "string"
-          }
-        }
-      },
-      "MemberProfile": {
-        "type": "object",
-        "properties": {
-          "ProfileId": {
-            "type": "integer"
-          },
-          "Value": {
-            "type": "string"
-          },
-          "PreferenceId": {
-            "type": "integer",
-            "nullable": true
-          }
-        }
-      },
-      "MemberPreference": {
-        "type": "object",
-        "properties": {
-          "PreferenceId": {
-            "type": "integer"
-          },
-          "Value": {
-            "type": "boolean"
-          }
-        }
-      },
-      "MemberUserType": {
-        "type": "string",
-        "enum": [
-          "Apprentice",
-          "Employer"
-        ]
-      },
-      "Apprenticeship": {
-        "type": "object",
-        "properties": {
-          "Sector": {
-            "type": "string",
-            "nullable": true
-          },
-          "Programme": {
-            "type": "string",
-            "nullable": true
-          },
-          "Level": {
-            "type": "string",
-            "nullable": true
-          },
-          "ActiveApprenticesCount": {
-            "type": "integer"
-          },
-          "Sectors": {
+          "LeavingReasons": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "integer"
             }
           }
         }

@@ -1,23 +1,26 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Assessment Organisation Management API",
+    "title": "Assessor Service API",
     "version": "1.0.0",
-    "description": "API for managing assessment organisations, including merging organisations, EPA records, and retrieving logs."
+    "description": "API for managing organisations, EPA records, and merge operations in the Assessor Service."
   },
   "paths": {
     "/api/v1/mergeorganisations": {
       "post": {
+        "summary": "Merge Organisations",
         "operationId": "MergeOrganisations",
-        "summary": "Merge organisations.",
         "tags": [
           "MergeOrganisations"
         ],
         "security": [
           {
-            "Authorization": []
+            "Authorize": [
+              "AssessorServiceInternalAPI"
+            ]
           }
         ],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -30,8 +33,7 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
-            "content": {}
+            "description": "Created"
           },
           "400": {
             "description": "Bad Request",
@@ -61,14 +63,16 @@
     },
     "/api/v1/mergeorganisations/{id}": {
       "get": {
+        "summary": "Get Merge Organisation by ID",
         "operationId": "GetMergeOrganisation",
-        "summary": "Retrieve details of a merged organisation log by ID.",
         "tags": [
           "MergeOrganisations"
         ],
         "security": [
           {
-            "Authorization": []
+            "Authorize": [
+              "AssessorServiceInternalAPI"
+            ]
           }
         ],
         "parameters": [
@@ -76,6 +80,7 @@
             "name": "id",
             "in": "path",
             "required": true,
+            "description": "The ID of the merge organisation",
             "schema": {
               "type": "integer"
             }
@@ -93,8 +98,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
-            "content": {}
+            "description": "Not Found"
           },
           "500": {
             "description": "Internal Server Error",
@@ -111,37 +115,38 @@
     },
     "/api/v1/mergeorganisations/log": {
       "get": {
+        "summary": "Get Merge Logs",
         "operationId": "GetMergeLog",
-        "summary": "Retrieve a paginated merge log based on query parameters.",
         "tags": [
           "MergeOrganisations"
         ],
         "security": [
           {
-            "Authorization": []
+            "Authorize": [
+              "AssessorServiceInternalAPI"
+            ]
           }
         ],
         "parameters": [
           {
             "name": "pageSize",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
             "name": "pageIndex",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
             "name": "orderBy",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "string"
             }
@@ -149,7 +154,6 @@
           {
             "name": "orderDirection",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "string"
             }
@@ -157,7 +161,6 @@
           {
             "name": "primaryEPAOId",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "string"
             }
@@ -165,7 +168,6 @@
           {
             "name": "secondaryEPAOId",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "string"
             }
@@ -177,14 +179,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MergeLogEntry"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MergeLogEntry"
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Not Found",
-            "content": {}
+            "description": "Not Found"
           },
           "500": {
             "description": "Internal Server Error",
@@ -205,57 +209,53 @@
       "MergeOrganisationsRequest": {
         "type": "object",
         "properties": {
-          "primaryEndPointAssessorOrganisationId": {
+          "PrimaryEndPointAssessorOrganisationId": {
             "type": "string"
           },
-          "secondaryEndPointAssessorOrganisationId": {
+          "SecondaryEndPointAssessorOrganisationId": {
             "type": "string"
           },
-          "secondaryStandardsEffectiveTo": {
+          "SecondaryStandardsEffectiveTo": {
             "type": "string",
             "format": "date-time"
           },
-          "actionedByUser": {
+          "ActionedByUser": {
             "type": "string"
-          }
-        },
-        "required": [
-          "primaryEndPointAssessorOrganisationId",
-          "secondaryEndPointAssessorOrganisationId",
-          "secondaryStandardsEffectiveTo",
-          "actionedByUser"
-        ]
-      },
-      "MergeLogEntry": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "primaryEndPointAssessorOrganisationName": {
-            "type": "string"
-          },
-          "secondaryEndPointAssessorOrganisationName": {
-            "type": "string"
-          },
-          "completedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "secondaryEpaoEffectiveTo": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
       "ApiResponse": {
         "type": "object",
         "properties": {
-          "statusCode": {
-            "type": "integer"
+          "StatusCode": {
+            "type": "integer",
+            "format": "int32"
           },
-          "message": {
+          "Message": {
             "type": "string"
+          }
+        }
+      },
+      "MergeLogEntry": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PrimaryEndPointAssessorOrganisationName": {
+            "type": "string"
+          },
+          "SecondaryEndPointAssessorOrganisationName": {
+            "type": "string"
+          },
+          "CompletedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "SecondaryEpaoEffectiveTo": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }

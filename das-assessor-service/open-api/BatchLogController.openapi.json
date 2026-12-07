@@ -1,17 +1,18 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Batch Log API",
+    "title": "DAS Assessor Service",
     "version": "1.0.0",
-    "description": "API for managing batch logs"
+    "description": "API for managing batch and EPA logs for the DAS Assessor Service."
   },
   "paths": {
     "/api/v1/batches/create": {
       "post": {
         "operationId": "CreateBatchLog",
         "summary": "Create a new batch log",
+        "description": "Creates a new batch log using the provided request body.",
         "tags": [
-          "BatchLogs"
+          "Batch Logs"
         ],
         "requestBody": {
           "required": true,
@@ -25,7 +26,7 @@
         },
         "responses": {
           "200": {
-            "description": "Batch log created successfully",
+            "description": "Successful operation",
             "content": {
               "application/json": {
                 "schema": {
@@ -35,7 +36,7 @@
             }
           },
           "400": {
-            "description": "Invalid request data",
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -45,7 +46,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -60,9 +61,10 @@
     "/api/v1/batches/{batchNumber}/update-ready-to-print-add-certificates": {
       "put": {
         "operationId": "UpdateBatchLogReadyToPrintAddCertificates",
-        "summary": "Update batch log ready-to-print certificates",
+        "summary": "Update batch log to add certificates",
+        "description": "Updates the batch log ready-to-print state by adding certificates.",
         "tags": [
-          "BatchLogs"
+          "Batch Logs"
         ],
         "parameters": [
           {
@@ -86,7 +88,7 @@
         },
         "responses": {
           "200": {
-            "description": "Batch log updated successfully",
+            "description": "Successful operation",
             "content": {
               "application/json": {
                 "schema": {
@@ -96,7 +98,7 @@
             }
           },
           "400": {
-            "description": "Invalid request data",
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -106,7 +108,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -121,9 +123,10 @@
     "/api/v1/batches/{batchNumber}/update-sent-to-printer": {
       "put": {
         "operationId": "UpdateBatchLogSentToPrinter",
-        "summary": "Update batch log sent to printer",
+        "summary": "Update batch log sent-to-printer state",
+        "description": "Updates the batch log state to mark that it was sent to the printer.",
         "tags": [
-          "BatchLogs"
+          "Batch Logs"
         ],
         "parameters": [
           {
@@ -147,7 +150,7 @@
         },
         "responses": {
           "200": {
-            "description": "Batch log updated successfully",
+            "description": "Successful operation",
             "content": {
               "application/json": {
                 "schema": {
@@ -157,7 +160,7 @@
             }
           },
           "400": {
-            "description": "Invalid request data",
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -167,7 +170,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -182,9 +185,10 @@
     "/api/v1/batches/{batchNumber}/update-printed": {
       "put": {
         "operationId": "UpdateBatchLogPrinted",
-        "summary": "Update batch log printed",
+        "summary": "Update batch log printed state",
+        "description": "Updates the batch log state to mark that printing is completed.",
         "tags": [
-          "BatchLogs"
+          "Batch Logs"
         ],
         "parameters": [
           {
@@ -208,7 +212,7 @@
         },
         "responses": {
           "200": {
-            "description": "Batch log updated successfully",
+            "description": "Successful operation",
             "content": {
               "application/json": {
                 "schema": {
@@ -218,7 +222,7 @@
             }
           },
           "400": {
-            "description": "Invalid request data",
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -228,7 +232,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -243,48 +247,17 @@
   },
   "components": {
     "schemas": {
-      "ApiResponse": {
+      "CreateBatchLogRequest": {
         "type": "object",
         "properties": {
-          "StatusCode": {
-            "type": "integer"
-          },
-          "Message": {
+          "ScheduledDate": {
             "type": "string",
-            "nullable": true
+            "format": "date-time"
           }
-        }
-      },
-      "ValidationResponse": {
-        "type": "object",
-        "properties": {
-          "Errors": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ValidationErrorDetail"
-            }
-          },
-          "IsValid": {
-            "type": "boolean"
-          }
-        }
-      },
-      "ValidationErrorDetail": {
-        "type": "object",
-        "properties": {
-          "Field": {
-            "type": "string"
-          },
-          "ErrorMessage": {
-            "type": "string"
-          },
-          "ValidationStatusCode": {
-            "type": "integer"
-          },
-          "StatusCode": {
-            "type": "string"
-          }
-        }
+        },
+        "required": [
+          "ScheduledDate"
+        ]
       },
       "BatchLogResponse": {
         "type": "object",
@@ -326,49 +299,40 @@
             "format": "date-time"
           },
           "BatchData": {
-            "$ref": "#/components/schemas/BatchDataResponse"
-          }
-        }
-      },
-      "BatchDataResponse": {
-        "type": "object",
-        "properties": {
-          "BatchNumber": {
-            "type": "string"
-          },
-          "BatchDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "PostalContactCount": {
-            "type": "integer"
-          },
-          "TotalCertificateCount": {
-            "type": "integer"
-          },
-          "PrintedDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "PostedDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "DateOfResponse": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        }
-      },
-      "CreateBatchLogRequest": {
-        "type": "object",
-        "properties": {
-          "ScheduledDate": {
-            "type": "string",
-            "format": "date-time"
+            "type": "object",
+            "properties": {
+              "BatchNumber": {
+                "type": "string"
+              },
+              "BatchDate": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "PostalContactCount": {
+                "type": "integer",
+                "nullable": true
+              },
+              "TotalCertificateCount": {
+                "type": "integer",
+                "nullable": true
+              },
+              "PrintedDate": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "PostedDate": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "DateOfResponse": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              }
+            }
           }
         }
       },
@@ -381,7 +345,49 @@
           "MaxCertificatesToBeAdded": {
             "type": "integer"
           }
-        }
+        },
+        "required": [
+          "BatchNumber",
+          "MaxCertificatesToBeAdded"
+        ]
+      },
+      "UpdateBatchLogSentToPrinterRequest": {
+        "type": "object",
+        "properties": {
+          "BatchNumber": {
+            "type": "integer"
+          },
+          "BatchCreated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "NumberOfCertificates": {
+            "type": "integer"
+          },
+          "NumberOfCoverLetters": {
+            "type": "integer"
+          },
+          "CertificatesFileName": {
+            "type": "string"
+          },
+          "FileUploadStartTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "FileUploadEndTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "BatchNumber",
+          "BatchCreated",
+          "NumberOfCertificates",
+          "NumberOfCoverLetters",
+          "CertificatesFileName",
+          "FileUploadStartTime",
+          "FileUploadEndTime"
+        ]
       },
       "UpdateBatchLogPrintedRequest": {
         "type": "object",
@@ -412,36 +418,59 @@
             "format": "date-time",
             "nullable": true
           }
-        }
+        },
+        "required": [
+          "BatchNumber"
+        ]
       },
-      "UpdateBatchLogSentToPrinterRequest": {
+      "ValidationResponse": {
         "type": "object",
         "properties": {
-          "BatchNumber": {
-            "type": "integer"
+          "Errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationErrorDetail"
+            }
           },
-          "BatchCreated": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "NumberOfCertificates": {
-            "type": "integer"
-          },
-          "NumberOfCoverLetters": {
-            "type": "integer"
-          },
-          "CertificatesFileName": {
+          "IsValid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "Errors",
+          "IsValid"
+        ]
+      },
+      "ValidationErrorDetail": {
+        "type": "object",
+        "properties": {
+          "Field": {
             "type": "string"
           },
-          "FileUploadStartTime": {
-            "type": "string",
-            "format": "date-time"
+          "ErrorMessage": {
+            "type": "string"
           },
-          "FileUploadEndTime": {
-            "type": "string",
-            "format": "date-time"
+          "ValidationStatusCode": {
+            "type": "string"
+          },
+          "StatusCode": {
+            "type": "string"
           }
         }
+      },
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer"
+          },
+          "Message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "StatusCode"
+        ]
       }
     }
   }

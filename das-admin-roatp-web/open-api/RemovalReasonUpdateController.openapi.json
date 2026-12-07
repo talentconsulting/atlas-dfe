@@ -7,8 +7,11 @@
   "paths": {
     "/providers/{ukprn}/removal-reason": {
       "get": {
-        "summary": "Get removal reason details for a provider.",
-        "operationId": "GetRemovalReasonDetails",
+        "operationId": "GetRemovalReasonUpdate",
+        "summary": "Fetch the removal reason update view for a provider.",
+        "tags": [
+          "Removal Reason"
+        ],
         "parameters": [
           {
             "name": "ukprn",
@@ -17,12 +20,12 @@
             "schema": {
               "type": "integer"
             },
-            "description": "The UKPRN of the provider."
+            "description": "The Unique Provider Reference Number (UKPRN) of the provider."
           }
         ],
         "responses": {
           "200": {
-            "description": "Removal reason details retrieved successfully.",
+            "description": "Successful retrieval of removal reason update view.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32,20 +35,21 @@
             }
           },
           "302": {
-            "description": "Redirect to home if unable to retrieve organisation details."
+            "description": "Redirects to the home route if the provider is not found or unavailable."
           }
         },
         "security": [
           {
-            "roles": [
-              "RoatpAdminTeam"
-            ]
+            "RoatpAdminTeamAuth": []
           }
         ]
       },
       "post": {
-        "summary": "Update removal reason for a provider.",
-        "operationId": "UpdateRemovalReason",
+        "operationId": "PostRemovalReasonUpdate",
+        "summary": "Update the removal reason for a provider.",
+        "tags": [
+          "Removal Reason"
+        ],
         "parameters": [
           {
             "name": "ukprn",
@@ -54,29 +58,28 @@
             "schema": {
               "type": "integer"
             },
-            "description": "The UKPRN of the provider."
+            "description": "The Unique Provider Reference Number (UKPRN) of the provider."
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/x-www-form-urlencoded": {
+            "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RemovalReasonUpdateViewModel"
               }
             }
-          }
+          },
+          "description": "Contains the removal reason update details."
         },
         "responses": {
           "302": {
-            "description": "Redirect based on patching status."
+            "description": "Redirects depending on the success of the update to relevant routes."
           }
         },
         "security": [
           {
-            "roles": [
-              "RoatpAdminTeam"
-            ]
+            "RoatpAdminTeamAuth": []
           }
         ]
       }
@@ -91,33 +94,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RemovalReasonModel"
-            },
-            "description": "List of removal reasons available for the provider."
+            }
           },
           "RemovalReasonId": {
             "type": "integer",
-            "nullable": true,
-            "description": "The ID of the selected removal reason."
+            "nullable": true
           }
-        },
-        "required": [
-          "RemovedReasons"
-        ]
+        }
       },
       "RemovalReasonModel": {
         "type": "object",
         "properties": {
           "Id": {
-            "type": "integer",
-            "description": "The unique identifier of the removal reason."
+            "type": "integer"
           },
           "Description": {
-            "type": "string",
-            "description": "The description of the removal reason."
+            "type": "string"
           },
           "IsSelected": {
-            "type": "boolean",
-            "description": "Indicates whether this removal reason is selected."
+            "type": "boolean"
           }
         },
         "required": [
@@ -127,9 +122,10 @@
       }
     },
     "securitySchemes": {
-      "roles": {
-        "type": "openIdConnect",
-        "description": "Role-based authentication for RoATP Admin Team."
+      "RoatpAdminTeamAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization scheme for RoATP Admin Team role."
       }
     }
   }

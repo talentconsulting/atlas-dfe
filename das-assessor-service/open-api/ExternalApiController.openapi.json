@@ -1,16 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Assessor Service External API",
-    "version": "1.0.0",
-    "description": "API dealing with external interactions for assessor services."
+    "title": "External API and EPA API",
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/externalapi/learnerdetails": {
       "get": {
-        "summary": "Get learner details",
-        "description": "Retrieves learner details for a specific standard and unique learner number (ULN).",
-        "operationId": "GetLearnerDetails",
+        "summary": "Retrieve learner details",
+        "operationId": "getLearnerDetails",
         "parameters": [
           {
             "name": "standard",
@@ -32,7 +30,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved learner details",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -42,7 +40,7 @@
             }
           },
           "400": {
-            "description": "Bad request",
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -55,7 +53,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -64,19 +62,13 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/epa": {
       "post": {
-        "summary": "Create EPA Records",
-        "description": "Creates initial EPA records for valid items within the request batch.",
-        "operationId": "CreateEpaRecords",
+        "summary": "Create EPA records",
+        "operationId": "createEpaRecords",
         "requestBody": {
           "required": true,
           "content": {
@@ -92,7 +84,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully created EPA records",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -105,7 +97,7 @@
             }
           },
           "403": {
-            "description": "Too many EPA records in the request",
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -117,9 +109,8 @@
         }
       },
       "put": {
-        "summary": "Update EPA Records",
-        "description": "Updates existing EPA records with provided details in the request batch.",
-        "operationId": "UpdateEpaRecords",
+        "summary": "Update EPA records",
+        "operationId": "updateEpaRecords",
         "requestBody": {
           "required": true,
           "content": {
@@ -135,7 +126,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successfully updated EPA records",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -148,7 +139,7 @@
             }
           },
           "403": {
-            "description": "Too many EPA records in the request",
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -158,11 +149,12 @@
             }
           }
         }
-      },
+      }
+    },
+    "/api/v1/epa/{uln}/{familyName}/{standard}/{epaReference}": {
       "delete": {
-        "summary": "Delete EPA Record",
-        "description": "Deletes a specific EPA record by unique parameters.",
-        "operationId": "DeleteEpaRecord",
+        "summary": "Delete EPA record",
+        "operationId": "deleteEpaRecord",
         "parameters": [
           {
             "name": "uln",
@@ -200,10 +192,10 @@
         ],
         "responses": {
           "204": {
-            "description": "Successfully deleted EPA record"
+            "description": "No Content"
           },
           "403": {
-            "description": "Validation error preventing record deletion",
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -238,6 +230,17 @@
           }
         }
       },
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer"
+          },
+          "Message": {
+            "type": "string"
+          }
+        }
+      },
       "LearnerDetailForExternalApi": {
         "type": "object",
         "properties": {
@@ -263,7 +266,8 @@
             "type": "string"
           },
           "CompletionStatus": {
-            "type": "integer"
+            "type": "integer",
+            "nullable": true
           },
           "Standard": {
             "$ref": "#/components/schemas/StandardVersion"
@@ -281,17 +285,6 @@
             "type": "string"
           },
           "CourseOption": {
-            "type": "string"
-          }
-        }
-      },
-      "ApiResponse": {
-        "type": "object",
-        "properties": {
-          "StatusCode": {
-            "type": "integer"
-          },
-          "Message": {
             "type": "string"
           }
         }
@@ -340,24 +333,6 @@
           }
         }
       },
-      "CertificateData": {
-        "type": "object",
-        "properties": {
-          "LearnerGivenNames": {
-            "type": "string"
-          },
-          "LearnerFamilyName": {
-            "type": "string"
-          },
-          "EmployerAccountId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "EmployerName": {
-            "type": "string"
-          }
-        }
-      },
       "EpaRecord": {
         "type": "object",
         "properties": {
@@ -369,48 +344,100 @@
             "type": "string"
           },
           "Resit": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "Retake": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           }
         }
       },
-      "StandardVersion": {
+      "CertificateData": {
         "type": "object",
         "properties": {
-          "StandardUId": {
+          "LearnerGivenNames": {
             "type": "string"
           },
-          "Title": {
+          "LearnerFamilyName": {
             "type": "string"
           },
-          "Version": {
-            "type": "string"
+          "LearningStartDate": {
+            "type": "string",
+            "format": "date"
           },
-          "IFateReferenceNumber": {
-            "type": "string"
-          },
-          "LarsCode": {
-            "type": "integer"
-          },
-          "Level": {
-            "type": "integer"
-          },
-          "CoronationEmblem": {
-            "type": "boolean"
-          },
-          "EffectiveFrom": {
+          "AchievementDate": {
             "type": "string",
             "format": "date-time"
           },
-          "EffectiveTo": {
+          "OverallGrade": {
+            "type": "string"
+          },
+          "CourseOption": {
+            "type": "string"
+          },
+          "EpaDetails": {
+            "$ref": "#/components/schemas/EpaDetails"
+          }
+        }
+      },
+      "Created": {
+        "type": "object",
+        "properties": {
+          "CreatedAt": {
             "type": "string",
             "format": "date-time"
           },
-          "LastDateStarts": {
+          "CreatedBy": {
+            "type": "string"
+          }
+        }
+      },
+      "Submitted": {
+        "type": "object",
+        "properties": {
+          "SubmittedAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
+          },
+          "SubmittedBy": {
+            "type": "string"
+          }
+        }
+      },
+      "Printed": {
+        "type": "object",
+        "properties": {
+          "PrintedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "PrintedBatch": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "Delivered": {
+        "type": "object",
+        "properties": {
+          "Status": {
+            "type": "string"
+          },
+          "DeliveryDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "CurrentStatus": {
+            "type": "string"
           }
         }
       },
@@ -434,116 +461,17 @@
           }
         }
       },
-      "Learner": {
-        "type": "object",
-        "properties": {
-          "Uln": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "FamilyName": {
-            "type": "string"
-          }
-        }
-      },
-      "LearningDetails": {
-        "type": "object",
-        "properties": {
-          "StartDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "EndDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "CompletionStatus": {
-            "type": "integer"
-          }
-        }
-      },
-      "Standard": {
-        "type": "object",
-        "properties": {
-          "StandardCode": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "StandardReference": {
-            "type": "string"
-          }
-        }
-      },
       "CreateCertificateResponse": {
         "type": "object",
         "properties": {
-          "CertificateReference": {
-            "type": "string"
+          "IsSuccess": {
+            "type": "boolean"
           },
-          "Status": {
-            "$ref": "#/components/schemas/Status"
-          },
-          "Errors": {
+          "ValidationErrors": {
             "type": "array",
             "items": {
               "type": "string"
             }
-          }
-        }
-      },
-      "Status": {
-        "type": "object",
-        "properties": {
-          "CurrentStatus": {
-            "type": "string"
-          }
-        }
-      },
-      "Created": {
-        "type": "object",
-        "properties": {
-          "CreatedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "CreatedBy": {
-            "type": "string"
-          }
-        }
-      },
-      "Submitted": {
-        "type": "object",
-        "properties": {
-          "SubmittedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "SubmittedBy": {
-            "type": "string"
-          }
-        }
-      },
-      "Printed": {
-        "type": "object",
-        "properties": {
-          "PrintedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "PrintedBatch": {
-            "type": "integer"
-          }
-        }
-      },
-      "Delivered": {
-        "type": "object",
-        "properties": {
-          "Status": {
-            "type": "string"
-          },
-          "DeliveryDate": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
@@ -573,14 +501,68 @@
       "UpdateEpaResponse": {
         "type": "object",
         "properties": {
-          "RequestId": {
-            "type": "string"
+          "IsSuccess": {
+            "type": "boolean"
           },
-          "Errors": {
+          "ValidationErrors": {
             "type": "array",
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "Learner": {
+        "type": "object",
+        "properties": {
+          "Uln": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "FamilyName": {
+            "type": "string"
+          }
+        }
+      },
+      "LearningDetails": {
+        "type": "object",
+        "properties": {
+          "LearningStartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "AchievementDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "OverallGrade": {
+            "type": "string"
+          }
+        }
+      },
+      "Standard": {
+        "type": "object",
+        "properties": {
+          "StandardCode": {
+            "type": "integer",
+            "nullable": true
+          },
+          "StandardReference": {
+            "type": "string"
+          }
+        }
+      },
+      "StandardVersion": {
+        "type": "object",
+        "properties": {
+          "StandardUId": {
+            "type": "string"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "Version": {
+            "type": "string"
           }
         }
       }

@@ -5,20 +5,21 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/{VacancyId}/clone": {
+    "/provider/{ukprn}/vacancy/{vacancyId}/clone": {
       "get": {
         "operationId": "CloneVacancy_Get",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -29,25 +30,31 @@
         ],
         "responses": {
           "302": {
-            "description": "Redirects based on whether new dates are required."
+            "description": "Redirect to either the clone vacancy dates question or clone vacancy with new dates endpoint."
           }
-        }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
       }
     },
-    "/{EmployerAccountId}/{VacancyId}/clone-dates-question": {
+    "/provider/{ukprn}/vacancy/{vacancyId}/clone-dates-question": {
       "get": {
         "operationId": "CloneVacancyDatesQuestion_Get",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -58,31 +65,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Returns the view for the clone dates question."
+            "description": "Returns a view with the clone vacancy dates question form."
           }
-        }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
       },
       "post": {
         "operationId": "CloneVacancyDatesQuestion_Post",
-        "parameters": [
-          {
-            "name": "EmployerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "VacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -95,28 +88,34 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to employer check your answers or clone with new dates depending on input."
+            "description": "Redirects to either the clone vacancy with new dates endpoint or the check your answers preview endpoint."
           },
           "400": {
-            "description": "Invalid input, returns to the form with errors."
+            "description": "Invalid request payload or validation errors."
           }
-        }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
       }
     },
-    "/{EmployerAccountId}/{VacancyId}/clone-with-dates": {
+    "/provider/{ukprn}/vacancy/{vacancyId}/clone-with-dates": {
       "get": {
         "operationId": "CloneVacancyWithNewDates_Get",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -127,31 +126,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Returns the view to input new dates."
+            "description": "Returns a view with the clone vacancy with new dates form."
           }
-        }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
       },
       "post": {
         "operationId": "CloneVacancyWithNewDates_Post",
-        "parameters": [
-          {
-            "name": "EmployerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "VacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -164,12 +149,17 @@
         },
         "responses": {
           "302": {
-            "description": "Redirects to employer check your answers upon success."
+            "description": "Redirects to the check your answers preview endpoint upon successful cloning."
           },
           "400": {
-            "description": "Invalid input, returns to the form with errors."
+            "description": "Invalid request payload or validation errors."
           }
-        }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
       }
     }
   },
@@ -178,81 +168,75 @@
       "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string"
+          "ukprn": {
+            "type": "integer",
+            "format": "int64"
           },
-          "VacancyId": {
+          "vacancyId": {
             "type": "string",
             "format": "uuid"
           }
         },
         "required": [
-          "EmployerAccountId",
-          "VacancyId"
+          "ukprn",
+          "vacancyId"
         ]
       },
       "CloneVacancyDatesQuestionEditModel": {
+        "type": "object",
         "allOf": [
           {
             "$ref": "#/components/schemas/VacancyRouteModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "HasConfirmedClone": {
-                "type": "boolean",
-                "nullable": true
-              }
-            },
-            "required": [
-              "HasConfirmedClone"
-            ]
           }
+        ],
+        "properties": {
+          "hasConfirmedClone": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "required": [
+          "hasConfirmedClone"
         ]
       },
       "CloneVacancyWithNewDatesEditModel": {
+        "type": "object",
         "allOf": [
           {
             "$ref": "#/components/schemas/VacancyRouteModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "ClosingDay": {
-                "type": "string",
-                "nullable": true
-              },
-              "ClosingMonth": {
-                "type": "string",
-                "nullable": true
-              },
-              "ClosingYear": {
-                "type": "string",
-                "nullable": true
-              },
-              "ClosingDate": {
-                "type": "string",
-                "nullable": true
-              },
-              "StartDay": {
-                "type": "string",
-                "nullable": true
-              },
-              "StartMonth": {
-                "type": "string",
-                "nullable": true
-              },
-              "StartYear": {
-                "type": "string",
-                "nullable": true
-              },
-              "StartDate": {
-                "type": "string",
-                "nullable": true
-              }
-            }
           }
-        ]
+        ],
+        "properties": {
+          "closingDay": {
+            "type": "string"
+          },
+          "closingMonth": {
+            "type": "string"
+          },
+          "closingYear": {
+            "type": "string"
+          },
+          "closingDate": {
+            "type": "string",
+            "pattern": "^(0[1-9]|[12][0-9]|3[01])\\/(0[1-9]|1[0-2])\\/\\d{4}$",
+            "description": "Application closing date format should be dd/mm/yyyy"
+          },
+          "startDay": {
+            "type": "string"
+          },
+          "startMonth": {
+            "type": "string"
+          },
+          "startYear": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^(0[1-9]|[12][0-9]|3[01])\\/(0[1-9]|1[0-2])\\/\\d{4}$",
+            "description": "Possible start date format should be dd/mm/yyyy"
+          }
+        },
+        "required": []
       }
     }
   }

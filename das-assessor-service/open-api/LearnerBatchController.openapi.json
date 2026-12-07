@@ -2,19 +2,23 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Assessor Service API",
-    "version": "1.0.0",
-    "description": "API for Assessor Service, providing endpoints to manage learners and EPA records."
+    "description": "API for managing learners and their batch data",
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/learners/batch/{uln}/{lastname}/{standard}/{ukPrn}": {
       "get": {
-        "summary": "Retrieve batch learner details",
-        "operationId": "getBatchLearner",
+        "summary": "Get Batch Learner Information",
+        "description": "Retrieve information for a batch learner based on ULN, last name, standard, and provider UKPRN.",
+        "tags": [
+          "LearnerBatch"
+        ],
         "parameters": [
           {
             "name": "uln",
             "in": "path",
             "required": true,
+            "description": "Unique Learner Number",
             "schema": {
               "type": "integer",
               "format": "int64"
@@ -24,6 +28,7 @@
             "name": "lastname",
             "in": "path",
             "required": true,
+            "description": "Last name of the learner",
             "schema": {
               "type": "string"
             }
@@ -32,6 +37,7 @@
             "name": "standard",
             "in": "path",
             "required": true,
+            "description": "Code or reference for the training standard",
             "schema": {
               "type": "string"
             }
@@ -40,6 +46,7 @@
             "name": "ukPrn",
             "in": "path",
             "required": true,
+            "description": "UK Provider Reference Number",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -48,7 +55,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Batch learner details successfully retrieved.",
+            "description": "Batch learner details retrieved successfully.",
             "content": {
               "application/json": {
                 "schema": {
@@ -58,7 +65,7 @@
             }
           },
           "400": {
-            "description": "Validation error occurred.",
+            "description": "Bad Request with validation errors.",
             "content": {
               "application/json": {
                 "schema": {
@@ -71,158 +78,21 @@
             }
           },
           "500": {
-            "description": "Internal server error.",
+            "description": "Internal Server Error.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/epa": {
-      "post": {
-        "summary": "Create EPA records",
-        "operationId": "createEpaRecords",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/CreateEpaRequest"
                 }
               }
             }
           }
         },
-        "responses": {
-          "200": {
-            "description": "EPA records successfully created.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CreateCertificateResponse"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Too many EPA records specified within the batch.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "summary": "Update EPA records",
-        "operationId": "updateEpaRecords",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/UpdateEpaRequest"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "EPA records successfully updated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UpdateEpaResponse"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Too many EPA records specified within the batch.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/epa/{uln}/{familyName}/{standard}/{epaReference}": {
-      "delete": {
-        "summary": "Delete EPA record",
-        "operationId": "deleteEpaRecord",
-        "parameters": [
+        "security": [
           {
-            "name": "uln",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "familyName",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "standard",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "epaReference",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
+            "AssessorServiceInternalAPIRole": []
           }
-        ],
-        "responses": {
-          "204": {
-            "description": "EPA record successfully deleted."
-          },
-          "403": {
-            "description": "Validation errors encountered while attempting to delete the record.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          }
-        }
+        ]
       }
     }
   },
@@ -248,17 +118,6 @@
           }
         }
       },
-      "ApiResponse": {
-        "type": "object",
-        "properties": {
-          "StatusCode": {
-            "type": "integer"
-          },
-          "Message": {
-            "type": "string"
-          }
-        }
-      },
       "LearnerDetailForExternalApi": {
         "type": "object",
         "properties": {
@@ -274,17 +133,19 @@
           },
           "LearnerStartDate": {
             "type": "string",
-            "format": "date"
+            "format": "date-time"
           },
           "PlannedEndDate": {
             "type": "string",
-            "format": "date"
+            "format": "date-time",
+            "nullable": true
           },
           "LearnerReferenceNumber": {
             "type": "string"
           },
           "CompletionStatus": {
-            "type": "integer"
+            "type": "integer",
+            "nullable": true
           },
           "Standard": {
             "$ref": "#/components/schemas/StandardVersion"
@@ -303,70 +164,8 @@
             "type": "string"
           },
           "CourseOption": {
-            "type": "string"
-          }
-        }
-      },
-      "Certificate": {
-        "type": "object",
-        "properties": {
-          "LearnerFamilyName": {
-            "type": "string"
-          },
-          "LearnerGivenNames": {
-            "type": "string"
-          },
-          "CertificateReference": {
-            "type": "string"
-          },
-          "StandardCode": {
-            "type": "integer"
-          },
-          "OverallGrade": {
-            "type": "string"
-          },
-          "LearningStartDate": {
             "type": "string",
-            "format": "date"
-          }
-        }
-      },
-      "EpaDetails": {
-        "type": "object",
-        "properties": {
-          "EpaReference": {
-            "type": "string"
-          },
-          "LatestEpaDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "LatestEpaOutcome": {
-            "type": "string"
-          },
-          "Epas": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EpaRecord"
-            }
-          }
-        }
-      },
-      "EpaRecord": {
-        "type": "object",
-        "properties": {
-          "EpaDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "EpaOutcome": {
-            "type": "string"
-          },
-          "Resit": {
-            "type": "boolean"
-          },
-          "Retake": {
-            "type": "boolean"
+            "nullable": true
           }
         }
       },
@@ -382,64 +181,170 @@
           "Version": {
             "type": "string"
           },
+          "IFateReferenceNumber": {
+            "type": "string"
+          },
+          "LarsCode": {
+            "type": "integer"
+          },
           "Level": {
             "type": "integer"
+          },
+          "CoronationEmblem": {
+            "type": "boolean"
+          },
+          "EffectiveFrom": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "EffectiveTo": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "LastDateStarts": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "VersionEarliestStartDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "VersionLatestStartDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "VersionLatestEndDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "Options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "EPAChanged": {
+            "type": "boolean"
+          },
+          "StandardPageUrl": {
+            "type": "string"
+          },
+          "EpaoMustBeApprovedByRegulatorBody": {
+            "type": "boolean"
           }
         }
       },
-      "CreateEpaRequest": {
+      "Certificate": {
         "type": "object",
         "properties": {
-          "RequestId": {
+          "Uln": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "StandardCode": {
+            "type": "integer"
+          },
+          "StandardUId": {
             "type": "string"
           },
-          "Learner": {
-            "$ref": "#/components/schemas/LearnerDetailForExternalApi"
+          "OrganisationId": {
+            "type": "string",
+            "format": "uuid"
           },
-          "LearningDetails": {
-            "type": "object"
+          "LearnRefNumber": {
+            "type": "string"
           },
-          "Standard": {
-            "$ref": "#/components/schemas/StandardVersion"
+          "IsPrivatelyFunded": {
+            "type": "boolean"
           },
-          "EpaDetails": {
-            "$ref": "#/components/schemas/EpaDetails"
+          "PrivatelyFundedStatus": {
+            "type": "string",
+            "nullable": true
           }
-        }
+        },
+        "required": [
+          "Uln",
+          "StandardCode",
+          "OrganisationId"
+        ]
       },
-      "UpdateEpaRequest": {
+      "EpaDetails": {
         "type": "object",
         "properties": {
-          "RequestId": {
-            "type": "string"
-          },
-          "Learner": {
-            "$ref": "#/components/schemas/LearnerDetailForExternalApi"
-          },
-          "LearningDetails": {
-            "type": "object"
-          },
-          "Standard": {
-            "$ref": "#/components/schemas/StandardVersion"
-          },
           "EpaReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "LatestEpaDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "LatestEpaOutcome": {
             "type": "string"
           },
-          "EpaDetails": {
-            "$ref": "#/components/schemas/EpaDetails"
+          "Epas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EpaRecord"
+            },
+            "nullable": true
           }
         }
       },
-      "CreateCertificateResponse": {
+      "EpaRecord": {
         "type": "object",
         "properties": {
-          "CertificateReference": {
+          "EpaDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "EpaOutcome": {
             "type": "string"
+          },
+          "Resit": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "Retake": {
+            "type": "boolean",
+            "nullable": true
           }
-        }
+        },
+        "required": [
+          "EpaDate",
+          "EpaOutcome"
+        ]
       },
-      "UpdateEpaResponse": {
-        "type": "object"
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "StatusCode": {
+            "type": "integer"
+          },
+          "Message": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "StatusCode"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "AssessorServiceInternalAPIRole": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Requires 'AssessorServiceInternalAPI' role for authorization."
       }
     }
   }

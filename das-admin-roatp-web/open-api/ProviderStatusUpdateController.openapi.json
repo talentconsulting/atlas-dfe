@@ -2,13 +2,14 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Provider Status Update API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for updating the status of providers."
   },
   "paths": {
     "/providers/{ukprn}/status": {
       "get": {
-        "summary": "Get organisation statuses for updating",
-        "operationId": "getProviderStatusUpdate",
+        "summary": "Get provider status update form.",
+        "operationId": "getProviderStatusUpdateForm",
         "parameters": [
           {
             "name": "ukprn",
@@ -17,12 +18,15 @@
             "schema": {
               "type": "integer"
             },
-            "description": "Unique provider reference number"
+            "description": "The unique identifier for the provider."
           }
         ],
         "responses": {
+          "302": {
+            "description": "Redirect to the home route if provider data is unavailable."
+          },
           "200": {
-            "description": "Status update view",
+            "description": "Provider status update form displayed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41,8 +45,8 @@
         ]
       },
       "post": {
-        "summary": "Update organisation status",
-        "operationId": "postProviderStatusUpdate",
+        "summary": "Update provider status.",
+        "operationId": "updateProviderStatus",
         "parameters": [
           {
             "name": "ukprn",
@@ -51,7 +55,7 @@
             "schema": {
               "type": "integer"
             },
-            "description": "Unique provider reference number"
+            "description": "The unique identifier for the provider."
           }
         ],
         "requestBody": {
@@ -66,15 +70,15 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect to appropriate route based on status"
+            "description": "Redirect to appropriate route based on the status update."
           }
         }
       }
     },
     "/providers/{ukprn}/status/confirmed": {
       "get": {
-        "summary": "Provider status update confirmed",
-        "operationId": "getProviderStatusUpdateConfirmed",
+        "summary": "Confirm provider status update.",
+        "operationId": "confirmProviderStatusUpdate",
         "parameters": [
           {
             "name": "ukprn",
@@ -83,12 +87,15 @@
             "schema": {
               "type": "integer"
             },
-            "description": "Unique provider reference number"
+            "description": "The unique identifier for the provider."
           }
         ],
         "responses": {
+          "302": {
+            "description": "Redirect to the home route if provider data is unavailable."
+          },
           "200": {
-            "description": "View confirmation of provider status update",
+            "description": "Provider status confirmation page displayed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -110,6 +117,36 @@
   },
   "components": {
     "schemas": {
+      "OrganisationStatus": {
+        "type": "string",
+        "enum": [
+          "Removed",
+          "Active",
+          "ActiveNoStarts",
+          "OnBoarding"
+        ]
+      },
+      "OrganisationStatusSelectionModel": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "integer",
+            "example": 1
+          },
+          "Description": {
+            "type": "string",
+            "example": "Active"
+          },
+          "IsSelected": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "Id",
+          "Description"
+        ]
+      },
       "OrganisationStatusUpdateViewModel": {
         "type": "object",
         "properties": {
@@ -128,57 +165,35 @@
           "OrganisationStatus"
         ]
       },
-      "OrganisationStatusSelectionModel": {
-        "type": "object",
-        "properties": {
-          "Id": {
-            "type": "integer"
-          },
-          "Description": {
-            "type": "string"
-          },
-          "IsSelected": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "Id",
-          "Description"
-        ]
-      },
-      "OrganisationStatus": {
-        "type": "integer",
-        "enum": [
-          0,
-          1,
-          2,
-          3
-        ],
-        "description": "Organisation status values (Removed=0, Active=1, ActiveNoStarts=2, OnBoarding=3)"
-      },
       "ProviderStatusConfirmationViewModel": {
         "type": "object",
         "properties": {
           "LegalName": {
-            "type": "string"
+            "type": "string",
+            "example": "Provider Legal Name"
           },
           "OrganisationStatus": {
             "$ref": "#/components/schemas/OrganisationStatus"
           },
           "Ukprn": {
-            "type": "integer"
+            "type": "integer",
+            "example": 12345678
           },
           "StatusText": {
-            "type": "string"
+            "type": "string",
+            "example": "active"
           },
           "ProviderSummaryLink": {
-            "type": "string"
+            "type": "string",
+            "example": "/providers/{ukprn}/summary"
           },
           "SelectTrainingProviderLink": {
-            "type": "string"
+            "type": "string",
+            "example": "/providers/select"
           },
           "AddNewTrainingProviderLink": {
-            "type": "string"
+            "type": "string",
+            "example": "/providers/new"
           }
         },
         "required": [
@@ -190,6 +205,20 @@
           "SelectTrainingProviderLink",
           "AddNewTrainingProviderLink"
         ]
+      }
+    },
+    "securitySchemes": {
+      "roles": {
+        "type": "oauth2",
+        "description": "Required roles for accessing certain endpoints.",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://example.com/oauth/authorize",
+            "scopes": {
+              "RoatpAdminTeam": "Access to Roatp admin tools."
+            }
+          }
+        }
       }
     }
   }

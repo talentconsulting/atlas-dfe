@@ -1,25 +1,26 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Close Vacancy Management API",
+    "title": "Close Vacancy API",
     "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/close": {
+    "/accounts/{ukprn}/vacancies/{vacancyId}/close": {
       "get": {
-        "operationId": "getCloseVacancyConfirmationView",
-        "summary": "Get Close Vacancy Confirmation View",
+        "operationId": "CloseVacancy_Get",
+        "summary": "Get close vacancy confirmation view",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -30,13 +31,33 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Close vacancy confirmation view returned"
           }
         }
       },
       "post": {
-        "operationId": "closeVacancy",
-        "summary": "Close Vacancy",
+        "operationId": "CloseVacancy_Post",
+        "summary": "Post close vacancy action",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -49,10 +70,10 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect"
+            "description": "Redirect after successful vacancy closure"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Validation error or invalid input"
           }
         }
       }
@@ -60,38 +81,28 @@
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
-        "type": "object",
-        "properties": {
-          "EmployerAccountId": {
-            "type": "string"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId"
-        ]
-      },
       "CloseEditModel": {
         "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
-          }
-        ],
         "properties": {
-          "ConfirmClose": {
+          "ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "UKPRN of the provider"
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the vacancy"
+          },
+          "confirmClose": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Confirmation for closing vacancy"
           }
         },
         "required": [
-          "EmployerAccountId",
-          "VacancyId"
+          "ukprn",
+          "vacancyId"
         ]
       }
     }
