@@ -3,6 +3,7 @@ import { $, content, toolbar } from '../dom.js';
 import { state } from '../state.js';
 import { alphabetical, escapeHtml } from '../util.js';
 import { loadView, searchControl, wireSearch } from './source.js';
+import { createPicker } from '../picker.js';
 
 export function operations(spec) {
   const methods = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head'];
@@ -130,15 +131,22 @@ export function modelDetail(name, schema) {
     <details><summary>Raw schema JSON</summary><pre>${escapeHtml(JSON.stringify(schema, null, 2))}</pre></details>`;
 }
 
+/** A specification file as the picker names it: "CohortController.openapi.json" is "CohortController". */
+export const specLabel = (file) => file.replace(/\.openapi\.json$/, '').replace(/\.json$/, '');
+
 export function renderOpenApi(resetToolbar = true) {
   if (!state.apiView) state.apiView = 'operations';
   const ops = operations(state.data);
   const schemaCount = Object.keys(state.data.components?.schemas || {}).length;
   if (resetToolbar) {
     const postmanLinks = `<a class="plain-button" href="/api/sources/${encodeURIComponent(state.source.id)}/postman-collection" title="Downloads all ${state.source.apiFiles.length} specs for this repo as one collection">Postman collection ↓</a><a class="plain-button" href="/api/sources/${encodeURIComponent(state.source.id)}/postman-environment" title="Companion environment with empty baseUrl/auth variable placeholders">Postman environment ↓</a>`;
-    toolbar.innerHTML = `<label class="source-picker" for="api-file"><span>Specification</span><select id="api-file">${state.source.apiFiles.map((file) => `<option value="${escapeHtml(file)}" ${file === state.apiFile ? 'selected' : ''}>${escapeHtml(file.replace('.openapi.json', ''))}</option>`).join('')}</select></label>${state.apiView === 'operations' ? searchControl('Filter paths or operations') : ''}${schemaCount ? `<div class="segmented" role="group" aria-label="OpenAPI view"><button data-api-view="operations" aria-pressed="${state.apiView === 'operations'}">Operations</button><button data-api-view="schemas" aria-pressed="${state.apiView === 'schemas'}">Schemas</button></div>` : ''}${postmanLinks}<span class="spacer"></span><span class="toolbar-meta">${ops.length} operations · ${schemaCount} models</span>`;
-    const apiFile = $('#api-file');
-    if (apiFile) apiFile.onchange = async (event) => { state.apiFile = event.target.value; state.selected = null; state.selectedModel = null; await loadView(); };
+    toolbar.innerHTML = `<div class="source-picker"><span aria-hidden="true">Specification</span><div id="api-file"></div></div>${state.apiView === 'operations' ? searchControl('Filter paths or operations') : ''}${schemaCount ? `<div class="segmented" role="group" aria-label="OpenAPI view"><button data-api-view="operations" aria-pressed="${state.apiView === 'operations'}">Operations</button><button data-api-view="schemas" aria-pressed="${state.apiView === 'schemas'}">Schemas</button></div>` : ''}${postmanLinks}<span class="spacer"></span><span class="toolbar-meta">${ops.length} operations · ${schemaCount} models</span>`;
+    const picker = createPicker($('#api-file'), {
+      label: 'Specification',
+      noun: ['specification', 'specifications'],
+      onChange: async (file) => { state.apiFile = file; state.selected = null; state.selectedModel = null; await loadView(); }
+    });
+    picker.setItems(state.source.apiFiles.map((file) => ({ value: file, label: specLabel(file) })), state.apiFile);
     document.querySelectorAll('[data-api-view]').forEach((button) => { button.onclick = () => { state.apiView = button.dataset.apiView; state.filter = ''; renderOpenApi(true); }; });
   }
   if (state.apiView === 'schemas') { renderModels(); return; }
