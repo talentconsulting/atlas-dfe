@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { request } from 'node:http';
+import { createServer as createHttpServer, request } from 'node:http';
 import { createServer } from 'node:net';
 import { after, before, describe, test } from 'node:test';
 
@@ -226,40 +226,152 @@ async function startServer(env) {
   return { url: `http://127.0.0.1:${port}`, stop: () => child.kill() };
 }
 
-describe('login', () => {
-  const basic = (user, password) => ({ authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}` });
+// Stands in for Keycloak and the management API. The authorisation code is the user's name; each user may view the
+// product areas listed for them.
+async function fakeIdentity(areasFor) {
+  const server = createHttpServer(async (request, response) => {
+    const url = new URL(request.url, 'http://fake');
+    const json = (status, value) => { response.writeHead(status, { 'content-type': 'application/json' }); response.end(JSON.stringify(value)); };
+    if (url.pathname === '/realms/atlas/protocol/openid-connect/token') {
+      let body = '';
+      for await (const chunk of request) body += chunk;
+      const form = new URLSearchParams(body);
+      fake.tokenRequests.push(Object.fromEntries(form));
+      return json(200, { access_token: `token-${form.get('code')}`, id_token: 'id', refresh_token: 'refresh', expires_in: 300, refresh_expires_in: 1800 });
+    }
+    if (url.pathname === '/api/me/catalogues') {
+      const user = (request.headers.authorization || '').replace(/^Bearer token-/, '');
+      if (!(user in areasFor)) return json(401, {});
+      return json(200, { organizations: [{ id: 'dfe', name: 'DfE', productAreas: areasFor[user] }] });
+    }
+    return json(404, {});
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const fake = { url: `http://127.0.0.1:${server.address().port}`, tokenRequests: [], stop: () => server.close() };
+  return fake;
+}
 
-  test('with a password set, every request needs the username and password', async () => {
-    const app = await startServer({ AUTH_PASSWORD: 'fixture-password', AUTH_USERNAME: 'reviewer' });
-    try {
-      const anonymous = await fetch(`${app.url}/api/catalog`);
-      assert.equal(anonymous.status, 401);
-      assert.match(anonymous.headers.get('www-authenticate'), /^Basic realm="TalentSuite Atlas"/);
-      assert.equal((await fetch(`${app.url}/`)).status, 401, 'pages too, not just the API');
-      assert.equal((await fetch(`${app.url}/api/catalog`, { headers: basic('reviewer', 'wrong') })).status, 401);
-      assert.equal((await fetch(`${app.url}/api/catalog`, { headers: basic('admin', 'fixture-password') })).status, 401, 'username is checked');
-      assert.equal((await fetch(`${app.url}/api/catalog`, { headers: basic('reviewer', 'fixture-password') })).status, 200);
-    } finally {
-      app.stop();
+describe('signing in with Keycloak', () => {
+  const FIXTURES_REPO = 'https://github.com/example/atlas-fixtures';
+  const area = (manifestUrl, canSeeSecurity = false) => ({ id: 'a', name: 'Apprenticeships', manifestUrl, canSeeSecurity });
+  let identity;
+  let app;
+
+  before(async () => {
+    identity = await fakeIdentity({
+      reader: [area(`${FIXTURES_REPO}/blob/main/manifest.json`)],
+      security: [area('https://github.com/Example/Atlas-Fixtures/blob/main/manifest.json', true)],
+      elsewhere: [area('https://github.com/example/another-catalogue/blob/main/manifest.json', true)],
+      nobody: []
+    });
+    app = await startServer({
+      OIDC_ISSUER: `${identity.url}/realms/atlas`,
+      MANAGEMENT_API_URL: identity.url,
+      PUBLIC_URL: 'https://viewer.example.com',
+      CATALOGUE_REPOSITORY_URL: FIXTURES_REPO,
+      AUTH_REQUIRED: 'true',
+      // Left over from Basic Auth: no longer read.
+      AUTH_PASSWORD: 'old-password'
+    });
+  });
+
+  after(() => { app?.stop(); identity?.stop(); });
+
+  const get = (path, cookie, extra = {}) => fetch(`${app.url}${path}`, { redirect: 'manual', headers: { ...(cookie ? { cookie } : {}), ...extra } });
+
+  async function signIn(user, returnTo = '/') {
+    const login = await get(`/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
+    assert.equal(login.status, 302);
+    const keycloak = new URL(login.headers.get('location'));
+    assert.equal(keycloak.origin + keycloak.pathname, `${identity.url}/realms/atlas/protocol/openid-connect/auth`);
+    assert.equal(keycloak.searchParams.get('client_id'), 'atlas-viewer');
+    assert.equal(keycloak.searchParams.get('redirect_uri'), 'https://viewer.example.com/signin-oidc');
+    assert.equal(keycloak.searchParams.get('code_challenge_method'), 'S256');
+    const back = await get(`/signin-oidc?code=${user}&state=${keycloak.searchParams.get('state')}`);
+    assert.equal(back.status, 302);
+    assert.equal(back.headers.get('location'), returnTo);
+    return back.headers.get('set-cookie').split(';')[0];
+  }
+
+  test('someone not signed in is sent to Keycloak, and the API refuses them; a password no longer gets in', async () => {
+    const page = await get('/service/das-commitments');
+    assert.equal(page.status, 302);
+    assert.equal(page.headers.get('location'), '/auth/login?returnTo=%2Fservice%2Fdas-commitments');
+    assert.equal((await get('/api/catalog')).status, 401);
+    const basic = { authorization: `Basic ${Buffer.from('admin:old-password').toString('base64')}` };
+    assert.equal((await get('/api/catalog', null, basic)).status, 401);
+    assert.equal((await get('/app.js')).status, 302, 'the app itself too');
+  });
+
+  test("a user of an area using this catalogue sees it, but not its security findings", async () => {
+    const cookie = await signIn('reader', '/landscape');
+    assert.equal((await get('/landscape', cookie)).status, 200);
+    assert.deepEqual(await (await get('/api/me', cookie)).json(), { signedIn: true, canSeeSecurity: false, areas: ['DfE / Apprenticeships'] });
+    const { sources } = await (await get('/api/catalog', cookie)).json();
+    assert.ok(sources.length > 0);
+    assert.ok(sources.every((source) => !source.capabilities.security && !source.capabilities.apiSecurity));
+    assert.equal((await get('/api/sources/das-commitments/security', cookie)).status, 404);
+    assert.equal((await get('/api/sources/das-commitments/apisecurity', cookie)).status, 404);
+    assert.equal((await get('/api/sources/das-commitments/database', cookie)).status, 200);
+    const dashboard = await (await get('/api/dashboard', cookie)).json();
+    assert.ok(dashboard.sources.every((source) => source.security === null && source.apiSecurity === null));
+  });
+
+  test("the area's security viewers see the security findings too", async () => {
+    const cookie = await signIn('security');
+    assert.equal((await (await get('/api/me', cookie)).json()).canSeeSecurity, true);
+    const { sources } = await (await get('/api/catalog', cookie)).json();
+    assert.equal(sources.find((source) => source.id === 'das-commitments').capabilities.security, true);
+    assert.equal((await get('/api/sources/das-commitments/security', cookie)).status, 200);
+  });
+
+  test('someone whose areas use other catalogues, or none, is turned away', async () => {
+    for (const user of ['elsewhere', 'nobody']) {
+      const cookie = await signIn(user);
+      const page = await get('/', cookie);
+      assert.equal(page.status, 403);
+      assert.match(await page.text(), /can’t view this catalogue/);
+      assert.equal((await get('/api/catalog', cookie)).status, 403);
     }
   });
 
-  test('without a password, the viewer is open', async () => {
-    const app = await startServer({ AUTH_PASSWORD: '' });
+  test('signing out ends the session here and in Keycloak', async () => {
+    const cookie = await signIn('reader');
+    const out = await get('/auth/logout', cookie);
+    assert.equal(out.status, 302);
+    const keycloak = new URL(out.headers.get('location'));
+    assert.equal(keycloak.pathname, '/realms/atlas/protocol/openid-connect/logout');
+    assert.equal(keycloak.searchParams.get('post_logout_redirect_uri'), 'https://viewer.example.com/signout-callback-oidc');
+    assert.match(out.headers.get('set-cookie'), /Max-Age=0/);
+    assert.equal((await get('/api/catalog', cookie)).status, 401);
+    assert.equal((await get('/signout-callback-oidc')).status, 200);
+  });
+
+  test('a sign-in that Keycloak never started is refused', async () => {
+    assert.equal((await get('/signin-oidc?code=reader&state=made-up')).status, 400);
+  });
+});
+
+describe('without sign-in', () => {
+  test('the viewer is open, for local use and tests', async () => {
+    const app = await startServer({});
     try {
       assert.equal((await fetch(`${app.url}/api/catalog`)).status, 200);
+      assert.deepEqual(await (await fetch(`${app.url}/api/me`)).json(), { signedIn: false, canSeeSecurity: true, areas: [] });
     } finally {
       app.stop();
     }
   });
 
-  test('refuses to start when a login is required but no password is set', () => {
-    const result = spawnSync(process.execPath, [new URL('../server.mjs', import.meta.url).pathname], {
-      env: { ...process.env, NODE_ENV: 'production', AUTH_REQUIRED: 'true', AUTH_PASSWORD: '', PORT: '0' },
-      encoding: 'utf8',
-      timeout: 10000
-    });
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /AUTH_PASSWORD is empty/);
+  test('refuses to start when sign-in is required but Keycloak or the management API is not set', () => {
+    for (const env of [{}, { OIDC_ISSUER: 'https://id.example.com/realms/atlas' }]) {
+      const result = spawnSync(process.execPath, [new URL('../server.mjs', import.meta.url).pathname], {
+        env: { ...process.env, NODE_ENV: 'production', AUTH_REQUIRED: 'true', OIDC_ISSUER: '', MANAGEMENT_API_URL: '', PORT: '0', ...env },
+        encoding: 'utf8',
+        timeout: 10000
+      });
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /refusing to serve the catalogue without sign-in/);
+    }
   });
 });

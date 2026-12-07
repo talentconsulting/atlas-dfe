@@ -1,8 +1,9 @@
-// Hosts the catalogue viewer on Azure Container Apps, behind the viewer's username and password login.
+// Hosts the catalogue viewer on Azure Container Apps. People sign in with Keycloak (the realm's atlas-viewer client),
+// and the Atlas management API says whether they may view this catalogue.
 //
 // Deploys into an existing resource group: a private container registry, a managed identity the app pulls
-// its image with, a Log Analytics workspace, a Container Apps environment and the viewer app. The password is
-// a Container App secret, passed to the viewer as AUTH_PASSWORD. HOSTING.md describes the one-time setup.
+// its image with, a Log Analytics workspace, a Container Apps environment and the viewer app. HOSTING.md describes
+// the one-time setup.
 targetScope = 'resourceGroup'
 
 @description('Region for every resource.')
@@ -17,13 +18,14 @@ param registryName string
 @description('Image to run, as <registry>.azurecr.io/<repository>:<tag>. Leave empty on the first deployment, before an image has been pushed: a placeholder runs until the deploy workflow replaces it.')
 param image string = ''
 
-@description('Username for the viewer\'s login.')
-param authUsername string = 'admin'
+@description('Keycloak realm people sign in with, e.g. https://id.example.com/realms/TalentSuite-Atlas.')
+param oidcIssuer string
 
-@secure()
-@minLength(20)
-@description('Password for the viewer\'s login. The viewer doesn\'t lock out repeated failures, so use a long random one.')
-param authPassword string
+@description('Keycloak client the viewer signs people in through.')
+param oidcClientId string = 'atlas-viewer'
+
+@description('The Atlas management API, which says who may view this catalogue.')
+param managementApiUrl string
 
 @description('GitHub URL of the catalogue repository, so findings link to the generated files.')
 param catalogueRepositoryUrl string
@@ -109,9 +111,6 @@ resource viewer 'Microsoft.App/containerApps@2024-03-01' = {
         transport: 'auto'
         allowInsecure: false
       }
-      secrets: [
-        { name: 'auth-password', value: authPassword }
-      ]
       registries: empty(image) ? [] : [
         {
           server: registry.properties.loginServer
@@ -127,14 +126,18 @@ resource viewer 'Microsoft.App/containerApps@2024-03-01' = {
           resources: { cpu: json('0.25'), memory: '0.5Gi' }
           env: [
             { name: 'CATALOGUE_REPOSITORY_URL', value: catalogueRepositoryUrl }
-            { name: 'AUTH_USERNAME', value: authUsername }
-            { name: 'AUTH_PASSWORD', secretRef: 'auth-password' }
+            { name: 'OIDC_ISSUER', value: oidcIssuer }
+            { name: 'OIDC_CLIENT_ID', value: oidcClientId }
+            { name: 'MANAGEMENT_API_URL', value: managementApiUrl }
+            // Keycloak sends people back here after they sign in.
+            { name: 'PUBLIC_URL', value: 'https://${namePrefix}.${environment.properties.defaultDomain}' }
           ]
         }
       ]
       scale: {
         minReplicas: minReplicas
-        maxReplicas: 2
+        // Sign-in sessions are held in memory, so one replica serves everyone.
+        maxReplicas: 1
       }
     }
   }

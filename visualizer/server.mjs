@@ -1,10 +1,11 @@
 import { createReadStream } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { timingSafeEqual } from 'node:crypto';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { createAccess } from './access.mjs';
+import { createAuth } from './auth.mjs';
 import { buildPostmanCollection, buildPostmanEnvironment } from './postman.mjs';
 
 const appDir = fileURLToPath(new URL('.', import.meta.url));
@@ -16,42 +17,70 @@ const catalogCacheMs = Number(process.env.CATALOG_CACHE_MS ?? 15000);
 // GitHub URL of the catalogue repository itself, so generated files (e.g. OpenAPI specs) can link to GitHub.
 let catalogueRepositoryPromise = null;
 
-// Basic Auth is opt-in: set AUTH_PASSWORD (e.g. in a local, gitignored .env file — never commit
-// it) to require credentials for every request. With no password configured the server stays
-// open, matching today's default so existing setups aren't broken by this change.
-// AUTH_REQUIRED=true (set in the hosted image) refuses to start without a password instead, so a
-// lost secret can't quietly publish the catalogue.
-const authUser = process.env.AUTH_USERNAME || 'admin';
-const authPassword = process.env.AUTH_PASSWORD || '';
+// Signing in with Keycloak when OIDC_ISSUER is set (e.g. https://id.example.com/realms/TalentSuite-Atlas). People sign
+// in through the realm's atlas-viewer client, and the management API (MANAGEMENT_API_URL) says whether they may view
+// this catalogue: one of the product areas they may view must keep its manifest in this catalogue's repository. Without
+// OIDC_ISSUER there is no sign-in, for local use and tests. AUTH_REQUIRED=true (set in the hosted image) refuses to
+// start without Keycloak, so a missing setting can't quietly publish the catalogue.
 const authRequired = process.env.AUTH_REQUIRED === 'true';
+const publicUrl = process.env.PUBLIC_URL || `http://localhost:${port}`;
+const auth = process.env.OIDC_ISSUER
+  ? createAuth({
+    issuer: process.env.OIDC_ISSUER,
+    internalIssuer: process.env.OIDC_INTERNAL_ISSUER,
+    clientId: process.env.OIDC_CLIENT_ID || 'atlas-viewer',
+    clientSecret: process.env.OIDC_CLIENT_SECRET,
+    scope: process.env.OIDC_SCOPE || 'openid profile email organization',
+    publicUrl
+  })
+  : null;
+const access = auth && process.env.MANAGEMENT_API_URL
+  ? createAccess({ managementApiUrl: process.env.MANAGEMENT_API_URL, catalogueRepository: () => getCatalogueRepository() })
+  : null;
+// Without sign-in, everything is visible, security findings included.
+const OPEN = Object.freeze({ allowed: true, canSeeSecurity: true, areas: [], signedIn: false });
 
-function safeEqual(a, b) {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  // timingSafeEqual throws on mismatched lengths, so pad first — the length check itself
-  // being fast isn't a meaningful leak for a username/password pair.
-  if (bufA.length !== bufB.length) return false;
-  return timingSafeEqual(bufA, bufB);
+function send(response, { status, headers = {}, text }) {
+  response.writeHead(status, { 'cache-control': 'no-store', ...(text ? { 'content-type': 'text/plain; charset=utf-8' } : {}), ...headers });
+  response.end(text ?? '');
 }
 
-function isAuthorized(request) {
-  if (!authPassword) return true;
-  const header = request.headers.authorization || '';
-  if (!header.startsWith('Basic ')) return false;
-  const decoded = Buffer.from(header.slice(6), 'base64').toString('utf8');
-  const separatorIndex = decoded.indexOf(':');
-  if (separatorIndex === -1) return false;
-  const user = decoded.slice(0, separatorIndex);
-  const pass = decoded.slice(separatorIndex + 1);
-  return safeEqual(user, authUser) && safeEqual(pass, authPassword);
+const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} · TalentSuite Atlas</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000a2b;color:#f4f6ff;font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;padding:32px}h1{margin:0 0 12px;font-size:28px}p{color:#9ba7cc}a{color:#ff2f77}</style></head><body><main>${body}</main></body></html>`;
+
+function sendPage(response, status, title, body) {
+  response.writeHead(status, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+  response.end(page(title, body));
 }
 
-function requireAuth(response) {
-  response.writeHead(401, {
-    'content-type': 'text/plain; charset=utf-8',
-    'www-authenticate': 'Basic realm="TalentSuite Atlas", charset="UTF-8"'
-  });
-  response.end('Authentication required');
+/**
+ * Signs the visitor in, or says why they can't see the catalogue. Returns what they may see, or null once it has
+ * answered the request itself (a redirect to sign in, a sign-in step, or a refusal).
+ */
+async function authorize(request, response, url) {
+  if (!auth) return OPEN;
+  if (url.pathname === '/signin-oidc') { send(response, await auth.callback(url)); return null; }
+  if (url.pathname === '/auth/login') { send(response, auth.login(url)); return null; }
+  if (url.pathname === '/auth/logout') { send(response, auth.logout(request)); return null; }
+  if (url.pathname === '/signout-callback-oidc') {
+    sendPage(response, 200, 'Signed out', '<h1>Signed out</h1><p>You have signed out of the catalogue.</p><p><a href="/auth/login">Sign in again</a></p>');
+    return null;
+  }
+  const isApi = url.pathname.startsWith('/api/');
+  const token = await auth.accessToken(request);
+  if (!token) {
+    if (isApi) sendJson(response, 401, { error: 'Sign in to view the catalogue' });
+    else send(response, { status: 302, headers: { location: `/auth/login?returnTo=${encodeURIComponent(url.pathname + url.search)}` } });
+    return null;
+  }
+  const permit = await access.check(token);
+  if (!permit.allowed) {
+    if (isApi) sendJson(response, 403, { error: 'You may not view this catalogue' });
+    else sendPage(response, 403, 'No access', '<h1>You can’t view this catalogue yet</h1><p>Your account isn’t on any product area that uses this catalogue. Ask an admin of the product area to add you as one of its users, then sign in again.</p><p><a href="/auth/logout">Sign out</a> to use a different account.</p>');
+    return null;
+  }
+  return { ...permit, signedIn: true };
 }
 
 const mimeTypes = {
@@ -262,12 +291,20 @@ function getCatalogueRepository() {
   return catalogueRepositoryPromise;
 }
 
-async function handleApi(request, response, url) {
+async function handleApi(request, response, url, permit = OPEN) {
+  if (url.pathname === '/api/me') {
+    return sendJson(response, 200, { signedIn: permit.signedIn, canSeeSecurity: permit.canSeeSecurity, areas: permit.areas });
+  }
   if (url.pathname === '/api/catalog') {
-    return sendJson(response, 200, { sources: await getCatalog(), catalogueRepository: await getCatalogueRepository() });
+    const sources = await getCatalog();
+    return sendJson(response, 200, {
+      sources: permit.canSeeSecurity ? sources : sources.map(withoutSecurity),
+      catalogueRepository: await getCatalogueRepository()
+    });
   }
   if (url.pathname === '/api/dashboard') {
-    return sendJson(response, 200, { sources: await buildDashboard(await getCatalog()) });
+    const sources = await buildDashboard(await getCatalog());
+    return sendJson(response, 200, { sources: permit.canSeeSecurity ? sources : sources.map((source) => ({ ...source, security: null, apiSecurity: null })) });
   }
   if (url.pathname === '/api/landscape') {
     return sendJson(response, 200, { sources: await buildLandscapeData(await getCatalog()) });
@@ -300,6 +337,8 @@ async function handleApi(request, response, url) {
   if (!match) return sendJson(response, 404, { error: 'Not found' });
 
   const [, id, kind] = match;
+  // Security findings are only for the area's security viewers.
+  if (SECURITY_KINDS.has(kind) && !permit.canSeeSecurity) return sendJson(response, 404, { error: `${kind} data is unavailable` });
   const source = await sourceById(decodeURIComponent(id));
   const sourceDir = safeChild(dataDir, source.name);
   let file = DATA_FILES[kind] ? await dataFileFor(sourceDir, kind) : null;
@@ -314,6 +353,11 @@ async function handleApi(request, response, url) {
   if (!await exists(file)) return sendJson(response, 404, { error: `${kind} data is unavailable` });
   return sendJson(response, 200, await readJson(file));
 }
+
+const SECURITY_KINDS = new Set(['security', 'apisecurity']);
+
+/** A catalogue entry that doesn't say whether security findings exist. */
+const withoutSecurity = (source) => ({ ...source, capabilities: { ...source.capabilities, security: false, apiSecurity: false } });
 
 function isAppRoute(pathname) {
   return pathname === '/' || pathname === '/landscape' || pathname === '/repositories' || pathname === '/topics' || pathname === '/test-data' || pathname === '/service' || pathname.startsWith('/service/');
@@ -335,9 +379,10 @@ async function serveStatic(response, pathname) {
 
 export const server = createServer(async (request, response) => {
   try {
-    if (!isAuthorized(request)) return requireAuth(response);
     const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
-    if (url.pathname.startsWith('/api/')) await handleApi(request, response, url);
+    const permit = await authorize(request, response, url);
+    if (!permit) return;
+    if (url.pathname.startsWith('/api/')) await handleApi(request, response, url, permit);
     else await serveStatic(response, url.pathname);
   } catch (error) {
     console.error(error);
@@ -345,8 +390,8 @@ export const server = createServer(async (request, response) => {
   }
 });
 
-if (authRequired && !authPassword) {
-  console.error('AUTH_REQUIRED is set but AUTH_PASSWORD is empty — refusing to serve the catalogue without a login');
+if (authRequired && !(auth && access)) {
+  console.error('AUTH_REQUIRED is set but OIDC_ISSUER or MANAGEMENT_API_URL is missing — refusing to serve the catalogue without sign-in');
   process.exit(1);
 }
 
@@ -354,6 +399,8 @@ if (process.env.NODE_ENV !== 'test') {
   server.listen(port, '0.0.0.0', () => {
     console.log(`TalentSuite Atlas viewer listening on http://0.0.0.0:${port}`);
     console.log(`Reading catalogue data from ${dataDir}`);
-    console.log(authPassword ? `Basic Auth enabled (user: ${authUser})` : 'Basic Auth disabled — set AUTH_PASSWORD to require credentials');
+    console.log(auth
+      ? `Signing in with Keycloak (${process.env.OIDC_ISSUER}); access decided by ${process.env.MANAGEMENT_API_URL}`
+      : 'No sign-in — set OIDC_ISSUER and MANAGEMENT_API_URL to require Keycloak');
   });
 }

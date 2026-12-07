@@ -1,7 +1,7 @@
 # Hosting the catalogue viewer on Azure
 
-This repository can host its own catalogue viewer on Azure Container Apps, behind the viewer's username and
-password login, and redeploy it whenever the catalogue changes. Everything needed is here:
+This repository can host its own catalogue viewer on Azure Container Apps, behind Keycloak sign-in, and
+redeploy it whenever the catalogue changes. Everything needed is here:
 
 | File | What it does |
 | --- | --- |
@@ -32,23 +32,24 @@ The catalogue gathers open Dependabot alerts, OWASP API security findings, datab
 flagged as holding personal data) and APIM routing for every service in one place, so it's treated as
 sensitive:
 
-- **Login:** the viewer's HTTP Basic authentication. Every request needs the username and password; without
-  them the viewer returns 401 and the browser asks for them. The password is a Container App secret, passed
-  to the viewer as `AUTH_PASSWORD`, and never stored in the repository or the image. The hosted image sets
-  `AUTH_REQUIRED=true`, so if the password is ever missing the viewer refuses to start instead of serving
-  the catalogue without a login.
-- **No lockout:** the viewer doesn't slow down or block repeated wrong passwords, so the password must be
-  long and random. The template rejects one shorter than 20 characters; generate 32 or more (see below).
-  Share it through a password manager, and change it when someone leaves.
-- **One shared login:** everyone uses the same username and password, so the viewer can't tell users apart
-  or remove one person's access without changing the password for everyone. If that matters, put Microsoft
-  Entra sign-in in front instead (Container Apps built-in authentication), which needs no code changes.
-- **Transport:** HTTPS only; plain HTTP isn't accepted, so the password is never sent unencrypted.
+- **Sign-in:** people sign in with Keycloak, through the realm's `atlas-viewer` client (talentsuite-id).
+  The viewer's server holds their tokens; the browser only gets an HttpOnly session cookie.
+- **Who may look:** the Atlas management API decides. The viewer passes on the person's token
+  (`GET /api/me/catalogues`) and lets them in only if one of the product areas they may view keeps its
+  manifest in this catalogue's repository: its admins, users and security viewers, admins of its
+  organisation, and platform admins. Access is added and removed in the portal, and takes effect within a
+  minute.
+- **Security findings** (Dependabot alerts, the API security audit) are only for the area's security viewers;
+  the viewer leaves them out of everyone else's answers.
+- **Fails closed:** the hosted image sets `AUTH_REQUIRED=true`, so if `OIDC_ISSUER` or `MANAGEMENT_API_URL`
+  is ever missing the viewer refuses to start instead of serving the catalogue without sign-in.
+- **One replica:** sign-in sessions are held in memory, so the app runs at most one replica. A restart signs
+  everyone out; they sign in again with one click.
+- **Transport:** HTTPS only; plain HTTP isn't accepted, and the session cookie is `Secure`.
 - **Image:** the image contains the catalogue, so the registry is private and is pulled only by the app's
   managed identity.
 - **Deployment:** the deploy workflow signs in to Azure with OIDC, so no Azure credentials are stored in
-  GitHub. Its identity has Contributor on the resource group, which is enough to read the password or change
-  the app, so the `viewer` environment only accepts deployments from `main` (step 5). Anyone who can push to
+  GitHub. Its identity has Contributor on the resource group, which is enough to change the app, so the `viewer` environment only accepts deployments from `main` (step 5). Anyone who can push to
   `main` can still change what's deployed: protect `main` with required reviews if more people have write
   access than should control the viewer.
 
@@ -56,8 +57,8 @@ Not included, because a hosting organisation applies its own standards:
 
 | Control | When you'd add it |
 | --- | --- |
-| Ingress IP restrictions | Users always come from known networks. Container Apps ingress supports allow-lists directly, and it's the simplest way to stop password guessing from anywhere else. |
-| Microsoft Entra sign-in | Each person should sign in as themselves, with MFA and per-person access. |
+| Ingress IP restrictions | Users always come from known networks. Container Apps ingress supports allow-lists directly. |
+| MFA | Keycloak can require a second factor in the realm's authentication flows. |
 | Azure Front Door with WAF | It's reachable by people outside your organisation, or policy requires a WAF and rate limiting in front of web apps. |
 | VNet-integrated environment with internal ingress | Nothing may be reachable from the internet; users come in over VPN or ExpressRoute. Needs private DNS. |
 | Custom domain | Add it to the Container App with a free managed certificate. |
@@ -78,16 +79,15 @@ workflow's identity.
 az group create --name <resource-group> --location uksouth
 ```
 
-**3. Generate a password and deploy the infrastructure.** The first deployment runs a placeholder image
-until the workflow builds the real one. Store the password in your password manager straight away:
+**3. Deploy the infrastructure.** Set `oidcIssuer` (the Keycloak realm) and `managementApiUrl` in the
+parameters file. The first deployment runs a placeholder image until the workflow builds the real one. Then
+add the viewer's address to Keycloak: set `ATLAS_VIEWER_BASE_URL` in talentsuite-id's GitHub environment and
+run its Deploy Keycloak workflow, which registers the `atlas-viewer` client's sign-in addresses.
 
 ```bash
-export VIEWER_AUTH_PASSWORD=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)
 az deployment group create --resource-group <resource-group> \
   --template-file infra/viewer.bicep --parameters infra/viewer.bicepparam --query properties.outputs
 ```
-
-The username is `admin` unless you set `authUsername`.
 
 **4. Create the deploy identity** that GitHub Actions uses. It needs Contributor on this resource group only.
 Look up the repository's OIDC subject prefix first, because organisations can customise it:
@@ -130,7 +130,7 @@ deploy from, and set:
 ```bash
 R=<owner>/<repository>
 gh api -X PUT repos/$R/environments/viewer
-# Only main may deploy: the deploy identity can read the password and change the app
+# Only main may deploy: the deploy identity can change the app
 gh api -X PUT repos/$R/environments/viewer --input - <<<'{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
 gh api -X POST repos/$R/environments/viewer/deployment-branch-policies -f name=main -f type=branch
 
@@ -143,7 +143,7 @@ gh variable set VIEWER_CONTAINER_APP  --env viewer -R $R --body <namePrefix>
 gh variable set VIEWER_REGISTRY       --env viewer -R $R --body <registryName>
 ```
 
-The viewer's password isn't needed here: the workflow only replaces the image, and the password stays in
+The sign-in settings aren't needed here: the workflow only replaces the image, and the settings stay on
 the Container App.
 
 **6. Deploy:** run **Deploy catalogue viewer** from the Actions tab, or push to `main`. GitHub only offers a
@@ -154,7 +154,8 @@ revision; the run summary shows the address.
 If the run fails at **Sign in to Azure**, check the federated credential's `subject` matches the
 repository's OIDC subject exactly, or wait a minute for the role assignment to take effect and re-run it.
 
-**7. Check it:** open the address, sign in with the username and password, and confirm the catalogue loads.
+**7. Check it:** open the address, sign in with your Atlas account, and confirm the catalogue loads. If it
+says you can't view the catalogue, add yourself to the product area in the portal.
 Then merge a catalogue pull request and watch the viewer pick it up a few minutes later.
 
 ### The proof of concept's values
@@ -182,28 +183,19 @@ Every push to `main`, including each merged catalogue pull request, runs **Deplo
 builds a new image tagged with the commit and replaces the running revision, so the viewer shows the merged
 catalogue a few minutes later. A newer push cancels a deployment still in progress.
 
-## Changing the password
+## Giving people access
 
-Update the secret and restart the app so it picks the new value up:
-
-```bash
-new_password=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)
-az containerapp secret set --resource-group <resource-group> --name <namePrefix> \
-  --secrets "auth-password=$new_password"
-az containerapp revision restart --resource-group <resource-group> --name <namePrefix> \
-  --revision "$(az containerapp show --resource-group <resource-group> --name <namePrefix> \
-    --query properties.latestRevisionName -o tsv)"
-```
+Nothing changes on the viewer. In the portal, add the person to the product area whose manifest is in this
+repository (as a user, or as a security viewer to see security findings too). They can sign in within a
+minute; removing them takes effect on their next page within a minute.
 
 ## Changing the infrastructure
 
-Redeploy the template with the current image, so it isn't reset to the placeholder, and the current
-password (or a new one):
+Redeploy the template with the current image, so it isn't reset to the placeholder:
 
 ```bash
 export VIEWER_IMAGE=$(az containerapp show --resource-group <resource-group> --name <namePrefix> \
   --query "properties.template.containers[0].image" -o tsv)
-export VIEWER_AUTH_PASSWORD=<the current password>
 az deployment group create --resource-group <resource-group> \
   --template-file infra/viewer.bicep --parameters infra/viewer.bicepparam
 ```

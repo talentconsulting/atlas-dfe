@@ -3,7 +3,7 @@
 FROM node:22-alpine
 
 WORKDIR /app
-COPY visualizer/package.json visualizer/server.mjs visualizer/postman.mjs ./
+COPY visualizer/package.json visualizer/server.mjs visualizer/postman.mjs visualizer/auth.mjs visualizer/access.mjs ./
 COPY visualizer/public ./public
 COPY --chown=node:node . /data
 

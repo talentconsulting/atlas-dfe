@@ -151,6 +151,10 @@ window.addEventListener('popstate', async () => {
 
 async function init() {
   try {
+    // Who is looking: with sign-in, whether they may see security findings, and a way to sign out.
+    const me = await getJson('/api/me').catch(() => ({ signedIn: false, canSeeSecurity: true }));
+    state.canSeeSecurity = me.canSeeSecurity !== false;
+    document.querySelector('#sign-out').hidden = !me.signedIn;
     const catalog = await getJson('/api/catalog');
     state.catalog = alphabetical(catalog.sources, (source) => titleCase(source.name));
     state.catalogueRepository = catalog.catalogueRepository || null;

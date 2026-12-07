@@ -183,6 +183,11 @@ export const DASHBOARD_TABS = [
   { id: 'databases', label: 'Databases' }
 ];
 
+const SECURITY_TABS = new Set(['security', 'apiSecurity']);
+
+/** The dashboard's tabs: the security audits only for the area's security viewers. */
+export const dashboardTabs = () => DASHBOARD_TABS.filter((tab) => state.canSeeSecurity !== false || !SECURITY_TABS.has(tab.id));
+
 export function dependabotStats() {
   const results = state.securityAudit || [];
   const dependabotFilter = state.dashboardFilters.dependabot;
@@ -301,12 +306,12 @@ export function wireDashboardTabs() {
 }
 
 export function renderHomeDashboard() {
-  if (!state.dashboardTab) state.dashboardTab = DASHBOARD_TABS[0].id;
+  if (!dashboardTabs().some((tab) => tab.id === state.dashboardTab)) state.dashboardTab = dashboardTabs()[0].id;
   renderDashboardStats();
   toolbar.innerHTML = `<span class="toolbar-meta">${escapeHtml(DASHBOARD_TOOLBAR_META[state.dashboardTab])}</span>`;
 
   const tabsHtml = `<nav class="tabs dashboard-tabs" aria-label="Dashboard sections">
-    ${DASHBOARD_TABS.map((tab) => `<button class="tab" type="button" data-dashboard-tab="${tab.id}" aria-selected="${state.dashboardTab === tab.id}">${escapeHtml(tab.label)}</button>`).join('')}
+    ${dashboardTabs().map((tab) => `<button class="tab" type="button" data-dashboard-tab="${tab.id}" aria-selected="${state.dashboardTab === tab.id}">${escapeHtml(tab.label)}</button>`).join('')}
   </nav>`;
 
   const sectionHtml = state.dashboardTab === 'apiSecurity' ? renderApiSecuritySection()

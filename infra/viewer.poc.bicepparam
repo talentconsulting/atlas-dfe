@@ -4,7 +4,8 @@ using 'viewer.bicep'
 param namePrefix = 'atlas-dfe-viewer'
 param registryName = 'atlasdfeviewerpoc'
 param image = readEnvironmentVariable('VIEWER_IMAGE', '')
-param authPassword = readEnvironmentVariable('VIEWER_AUTH_PASSWORD')
+param oidcIssuer = 'https://atlas-test-keycloak.kindmeadow-b78371ed.uksouth.azurecontainerapps.io/realms/TalentSuite-Atlas'
+param managementApiUrl = 'https://atlas-test-management-api.kindmeadow-b78371ed.uksouth.azurecontainerapps.io'
 param catalogueRepositoryUrl = 'https://github.com/talentconsulting/atlas-dfe'
 param tags = {
   Owner: 'rgparkins'
