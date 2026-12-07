@@ -1,83 +1,169 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "EmployerAan Notifications API",
-    "version": "1.0.0"
+    "title": "Recruit Jobs API",
+    "version": "1.0.0",
+    "description": "API for notifications and vacancy-related operations in Recruit jobs."
   },
   "paths": {
-    "/Notifications/{id}": {
-      "get": {
-        "operationId": "GetNotification",
-        "summary": "Fetch a specific notification by ID",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "X-RequestedByMemberId",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Notification found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetNotificationResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/Notifications": {
+    "/notifications/send": {
       "post": {
-        "operationId": "CreateNotification",
-        "summary": "Create a new notification",
-        "parameters": [
-          {
-            "name": "X-RequestedByMemberId",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
+        "tags": [
+          "Notifications"
         ],
+        "summary": "Send one notification email.",
+        "operationId": "sendOneNotificationEmail",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PostNotificationRequest"
+                "$ref": "#/components/schemas/NotificationEmail"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/notifications/create/vacancies/{vacancyId}": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Create notifications for a vacancy.",
+        "operationId": "createVacancyNotifications",
+        "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The ID of the vacancy."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/notifications/{status}/create/vacancies/{vacancyId}": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Create notifications for a specific vacancy status.",
+        "operationId": "createVacancyNotificationsByStatus",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Draft",
+                "Review",
+                "Rejected",
+                "Submitted",
+                "Referred",
+                "Live",
+                "Closed",
+                "Approved",
+                "Archived"
+              ]
+            },
+            "description": "The status of the vacancy."
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The ID of the vacancy."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/notifications/create/vacancy-feedback-nudge": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Create feedback notifications for vacancies with applications requiring feedback.",
+        "operationId": "createVacancyFeedbackNudgeNotifications",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/VacancyApplicationsCountRequiringFeedback"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Notification created",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetNotificationResponse"
+                  "$ref": "#/components/schemas/DataResponse"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request"
           }
         }
       }
@@ -85,55 +171,54 @@
   },
   "components": {
     "schemas": {
-      "GetNotificationResponse": {
+      "NotificationEmail": {
         "type": "object",
-        "properties": {
-          "MemberId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "TemplateName": {
-            "type": "string"
-          },
-          "SentTime": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "ReferenceId": {
-            "type": "string",
-            "nullable": true
-          },
-          "EmployerAccountId": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          }
-        },
         "required": [
-          "MemberId",
-          "TemplateName",
-          "SentTime"
-        ]
+          "templateId",
+          "recipientAddress",
+          "tokens"
+        ],
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "The ID of the email template."
+          },
+          "recipientAddress": {
+            "type": "string",
+            "description": "The email address of the recipient."
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value pairs for template tokens."
+          }
+        }
       },
-      "PostNotificationRequest": {
+      "DataResponse": {
         "type": "object",
         "properties": {
-          "MemberId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "Message": {
-            "type": "string"
-          },
-          "TemplateId": {
-            "type": "string"
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationEmail"
+            }
           }
-        },
-        "required": [
-          "MemberId",
-          "Message",
-          "TemplateId"
-        ]
+        }
+      },
+      "VacancyApplicationsCountRequiringFeedback": {
+        "type": "object",
+        "properties": {
+          "vacancyReference": {
+            "type": "integer",
+            "description": "Reference number for the vacancy."
+          },
+          "applicationsRequiringFeedbackCount": {
+            "type": "integer",
+            "description": "Number of applications requiring feedback."
+          }
+        }
       }
     }
   }

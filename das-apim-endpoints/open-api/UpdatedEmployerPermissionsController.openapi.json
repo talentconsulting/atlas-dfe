@@ -1,0 +1,222 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Updated Employer Permissions API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/updated-employer-permissions/vacancies/transferable": {
+      "get": {
+        "summary": "Get vacancies available for transfer",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "accountLegalEntityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request."
+          }
+        }
+      }
+    },
+    "/updated-employer-permissions/vacancies/{vacancyId}/transfer": {
+      "post": {
+        "summary": "Transfer a specific vacancy",
+        "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferVacancyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful transfer."
+          },
+          "400": {
+            "description": "Bad Request."
+          }
+        }
+      }
+    },
+    "/updated-employer-permissions/vacancies/transferable/in-review": {
+      "get": {
+        "summary": "Get provider-owned vacancies in review",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "legalEntityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Vacancy"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/updated-employer-permissions/vacancies/{vacancyId}/transfer/in-review": {
+      "post": {
+        "summary": "Transfer a vacancy to QA review",
+        "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userEmailAddress",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content response indicating success."
+          },
+          "400": {
+            "description": "Bad Request."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TransferVacancyRequest": {
+        "type": "object",
+        "properties": {
+          "TransferReason": {
+            "type": "string",
+            "enum": [
+              "EmployerRevokedPermission",
+              "BlockedByQa"
+            ]
+          }
+        },
+        "required": [
+          "TransferReason"
+        ]
+      },
+      "Vacancy": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "VacancyReference": {
+            "type": "integer"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "Status": {
+            "type": "string",
+            "enum": [
+              "Draft",
+              "Review",
+              "Rejected",
+              "Submitted",
+              "Referred",
+              "Live",
+              "Closed",
+              "Approved",
+              "Archived"
+            ]
+          },
+          "ClosingDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "Id",
+          "Title",
+          "Status"
+        ]
+      }
+    }
+  }
+}

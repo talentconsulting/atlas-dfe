@@ -1,0 +1,335 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Learner Data Jobs API",
+    "version": "1.0.0",
+    "description": "API endpoints for managing learner data and related operations."
+  },
+  "paths": {
+    "/learners": {
+      "get": {
+        "summary": "Get all learners",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pagesize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "excludeApproved",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of learners",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid page size"
+          }
+        }
+      }
+    },
+    "/providers/{providerId}/learners": {
+      "put": {
+        "summary": "Add a learner",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearnerDataIncomingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Learner data created"
+          },
+          "424": {
+            "description": "Failed dependency"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/providers/{providerId}/learners/{learnerDataId}/apprenticeshipId": {
+      "patch": {
+        "summary": "Update apprenticeship ID for learner data",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "learnerDataId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearnerDataApprenticeshipIdRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Apprenticeship ID successfully updated"
+          },
+          "424": {
+            "description": "Failed dependency"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/providers/{providerId}/learner/{learnerDataId}/apprenticeship-stop": {
+      "post": {
+        "summary": "Stop apprenticeship for learner data",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "learnerDataId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprenticeshipStopRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Apprenticeship successfully stopped"
+          },
+          "404": {
+            "description": "Learner data not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/providers/{providerId}/learner/{learnerDataId}/apprenticeshipstopdatechanged": {
+      "post": {
+        "summary": "Change stop date for apprenticeship",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "learnerDataId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprenticeshipStopRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stop date successfully updated"
+          },
+          "404": {
+            "description": "Learner data not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LearnerDataIncomingRequest": {
+        "type": "object",
+        "properties": {
+          "ULN": {
+            "type": "integer"
+          },
+          "UKPRN": {
+            "type": "integer"
+          },
+          "Firstname": {
+            "type": "string"
+          },
+          "Lastname": {
+            "type": "string"
+          },
+          "Email": {
+            "type": "string",
+            "nullable": true
+          },
+          "DoB": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "PlannedEndDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "PercentageLearningToBeDelivered": {
+            "type": "integer",
+            "nullable": true
+          },
+          "EpaoPrice": {
+            "type": "integer"
+          },
+          "TrainingPrice": {
+            "type": "integer"
+          },
+          "AgreementId": {
+            "type": "string",
+            "nullable": true
+          },
+          "IsFlexiJob": {
+            "type": "boolean"
+          },
+          "PlannedOTJTrainingHours": {
+            "type": "integer"
+          },
+          "LarsCode": {
+            "type": "string"
+          },
+          "CorrelationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ReceivedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "AcademicYear": {
+            "type": "integer"
+          },
+          "ConsumerReference": {
+            "type": "string"
+          },
+          "OnServicePayments": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
+      },
+      "LearnerDataApprenticeshipIdRequest": {
+        "type": "object",
+        "properties": {
+          "ApprenticeshipId": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "ApprenticeshipStopRequest": {
+        "type": "object",
+        "properties": {
+          "ApprenticeshipId": {
+            "type": "integer"
+          },
+          "IsWithDrawnAtStartOfCourse": {
+            "type": "boolean"
+          },
+          "LearnerDataId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "StopDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}

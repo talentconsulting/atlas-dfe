@@ -1,0 +1,280 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Vacancy Review API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/vacancyReviews": {
+      "get": {
+        "summary": "Retrieve vacancy reviews by filter",
+        "parameters": [
+          {
+            "name": "reviewStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "List of review statuses."
+          },
+          {
+            "name": "expiredAssignationDateTime",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter reviews by expired assignation date-time."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewsApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/vacancyReviews/{id}": {
+      "post": {
+        "summary": "Upsert a vacancy review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The ID of the vacancy review."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VacancyReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Vacancy review created successfully."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/vacancies/{vacancyReference}/vacancyReviews": {
+      "get": {
+        "summary": "Retrieve vacancy reviews by vacancy reference",
+        "parameters": [
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The long reference number of the vacancy."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter reviews by status."
+          },
+          {
+            "name": "manualOutcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Filter reviews by manual outcome."
+          },
+          {
+            "name": "includeNoStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Include reviews with no status."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyReviewsApiResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyReviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique ID of the vacancy review."
+          },
+          "vacancyReference": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The reference number of the vacancy."
+          },
+          "vacancyTitle": {
+            "type": "string",
+            "description": "The title of the vacancy."
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the vacancy review was created."
+          },
+          "slaDeadLine": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The SLA deadline for the review."
+          },
+          "reviewedDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date when the review was completed (if applicable)."
+          },
+          "status": {
+            "type": "string",
+            "description": "The status of the vacancy review."
+          },
+          "submissionCount": {
+            "type": "integer",
+            "description": "The number of submissions made for this vacancy."
+          },
+          "manualOutcome": {
+            "type": "string",
+            "description": "The manual outcome of the review."
+          },
+          "manualQaComment": {
+            "type": "string",
+            "description": "Quality assurance comment for the review."
+          },
+          "manualQaFieldIndicators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Indicators for manual quality assurance fields."
+          },
+          "automatedQaOutcome": {
+            "type": "string",
+            "description": "Outcome for automated quality assurance."
+          },
+          "automatedQaOutcomeIndicators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Indicators for automated quality assurance."
+          },
+          "dismissedAutomatedQaOutcomeIndicators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Indicators dismissed from automated quality assurance."
+          },
+          "updatedFieldIdentifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Identifiers of updated fields in the review."
+          },
+          "vacancySnapshot": {
+            "type": "string",
+            "description": "A snapshot of the vacancy during the review."
+          },
+          "accountId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The ID of the account."
+          },
+          "accountLegalEntityId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The legal entity ID associated with the account."
+          },
+          "ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The UKPRN associated with the review."
+          },
+          "ownerType": {
+            "type": "string",
+            "description": "The type of the vacancy's owner."
+          }
+        }
+      },
+      "GetVacancyReviewApiResponse": {
+        "type": "object",
+        "properties": {
+          "vacancyReview": {
+            "$ref": "#/components/schemas/VacancyReviewDto",
+            "description": "Details of the retrieved vacancy review."
+          }
+        }
+      },
+      "GetVacancyReviewsApiResponse": {
+        "type": "object",
+        "properties": {
+          "vacancyReviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyReviewDto"
+            },
+            "description": "List of retrieved vacancy reviews."
+          }
+        }
+      }
+    }
+  }
+}

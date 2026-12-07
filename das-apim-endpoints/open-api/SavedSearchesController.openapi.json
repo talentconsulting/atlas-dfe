@@ -1,62 +1,143 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Find an Apprenticeship API",
-    "version": "1.0.0",
-    "description": "API for managing saved searches and associated operations"
+    "title": "Saved Searches API",
+    "description": "API for managing saved searches functionality",
+    "version": "1.0.0"
   },
   "paths": {
-    "/saved-searches/{id}/unsubscribe": {
+    "/SavedSearches": {
       "get": {
-        "operationId": "GetUnsubscribeSavedSearch",
-        "summary": "Retrieve unsubscribe information for a saved search.",
+        "summary": "Retrieve saved searches",
+        "operationId": "GetSavedSearches",
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
+            "name": "lastRunDateTime",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid"
-            },
-            "description": "ID of the saved search."
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved unsubscribe information.",
+            "description": "Successful retrieval",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
               }
             }
           },
           "500": {
-            "description": "Internal Server Error."
+            "description": "Internal server error"
           }
         }
       }
     },
-    "/saved-searches/unsubscribe": {
+    "/SavedSearches/GetSavedSearchResult": {
       "post": {
-        "operationId": "PostUnsubscribeSavedSearch",
-        "summary": "Unsubscribe from a saved search.",
+        "summary": "Retrieve saved search results",
+        "operationId": "GetSavedSearchResult",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PostUnsubscribeSavedSearchApiRequest"
+                "$ref": "#/components/schemas/GetCandidateSavedVacanciesRequest"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successfully unsubscribed from the saved search."
+            "description": "Successful retrieval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching saved search found"
           },
           "500": {
-            "description": "Internal Server Error."
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/SavedSearches/sendNotification": {
+      "post": {
+        "summary": "Send notification for saved search",
+        "operationId": "SendNotification",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedSearchApiRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Notification sent successfully"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/SavedSearches/delete-many": {
+      "post": {
+        "summary": "Delete multiple saved searches",
+        "operationId": "DeleteMany",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved searches deleted successfully"
           }
         }
       }
@@ -64,17 +145,236 @@
   },
   "components": {
     "schemas": {
-      "PostUnsubscribeSavedSearchApiRequest": {
+      "GetCandidateSavedVacanciesRequest": {
         "type": "object",
         "properties": {
-          "SavedSearchId": {
+          "ApprenticeshipSearchResultsSortOrder": {
+            "$ref": "#/components/schemas/VacancySort"
+          },
+          "Id": {
             "type": "string",
-            "format": "uuid",
-            "description": "The unique identifier of the saved search to unsubscribe from."
+            "format": "uuid"
+          },
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Distance": {
+            "type": "number"
+          },
+          "SearchTerm": {
+            "type": "string"
+          },
+          "Location": {
+            "type": "string"
+          },
+          "DisabilityConfident": {
+            "type": "boolean"
+          },
+          "ExcludeNational": {
+            "type": "boolean"
+          },
+          "Longitude": {
+            "type": "string"
+          },
+          "Latitude": {
+            "type": "string"
+          },
+          "SelectedLevelIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "SelectedRouteIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "UnSubscribeToken": {
+            "type": "string"
+          },
+          "LastRunDateFilter": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "PageNumber": {
+            "type": "integer"
+          },
+          "PageSize": {
+            "type": "integer"
+          },
+          "SelectedApprenticeshipTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprenticeshipTypes"
+            }
           }
-        },
-        "required": [
-          "SavedSearchId"
+        }
+      },
+      "SavedSearchApiRequest": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "User": {
+            "type": "object",
+            "properties": {
+              "Id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "FirstName": {
+                "type": "string"
+              },
+              "MiddleNames": {
+                "type": "string"
+              },
+              "LastName": {
+                "type": "string"
+              },
+              "Email": {
+                "type": "string",
+                "format": "email"
+              }
+            }
+          },
+          "Categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "Id": {
+                  "type": "integer"
+                },
+                "Name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "Levels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "Code": {
+                  "type": "integer"
+                },
+                "Name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "Location": {
+            "type": "string"
+          },
+          "Distance": {
+            "type": "number"
+          },
+          "SearchTerm": {
+            "type": "string"
+          },
+          "DisabilityConfident": {
+            "type": "boolean"
+          },
+          "ExcludeNational": {
+            "type": "boolean"
+          },
+          "UnSubscribeToken": {
+            "type": "string"
+          },
+          "Vacancies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "Id": {
+                  "type": "string"
+                },
+                "VacancyReference": {
+                  "type": "string"
+                },
+                "Title": {
+                  "type": "string"
+                },
+                "EmployerName": {
+                  "type": "string"
+                },
+                "Address": {
+                  "$ref": "#/components/schemas/Location"
+                },
+                "OtherAddresses": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Location"
+                  }
+                },
+                "EmploymentLocationOption": {
+                  "type": "string"
+                },
+                "Wage": {
+                  "type": "string"
+                },
+                "ClosingDate": {
+                  "type": "string"
+                },
+                "StartDate": {
+                  "type": "string"
+                },
+                "TrainingCourse": {
+                  "type": "string"
+                },
+                "Distance": {
+                  "type": "number"
+                },
+                "VacancySource": {
+                  "type": "string"
+                },
+                "WageType": {
+                  "type": "string"
+                },
+                "WageUnit": {
+                  "type": "string"
+                },
+                "ApprenticeshipType": {
+                  "$ref": "#/components/schemas/ApprenticeshipTypes"
+                }
+              }
+            }
+          },
+          "ApprenticeshipTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprenticeshipTypes"
+            }
+          }
+        }
+      },
+      "VacancySort": {
+        "type": "string",
+        "enum": [
+          "AgeDesc",
+          "AgeAsc",
+          "DistanceDesc",
+          "DistanceAsc",
+          "ExpectedStartDateDesc",
+          "ExpectedStartDateAsc",
+          "SalaryDesc",
+          "SalaryAsc",
+          "ClosingAsc",
+          "ClosingDesc"
+        ]
+      },
+      "ApprenticeshipTypes": {
+        "type": "string",
+        "enum": [
+          "Standard",
+          "Foundation"
         ]
       }
     }

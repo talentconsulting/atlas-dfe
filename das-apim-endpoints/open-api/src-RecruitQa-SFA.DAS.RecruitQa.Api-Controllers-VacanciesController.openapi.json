@@ -1,0 +1,313 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Recruit QA API",
+    "version": "1.0.0",
+    "description": "API endpoints for managing vacancies in the Recruit platform."
+  },
+  "paths": {
+    "/vacancies/{vacancyId}": {
+      "get": {
+        "summary": "Get vacancy details by id",
+        "operationId": "GetVacancyById",
+        "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vacancy found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponseVacancy"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vacancy not found"
+          }
+        }
+      }
+    },
+    "/vacancies/by/ref/{vacancyReference}": {
+      "get": {
+        "summary": "Get vacancy details by reference",
+        "operationId": "GetVacancyByReference",
+        "parameters": [
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vacancy found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponseVacancy"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vacancy not found"
+          }
+        }
+      }
+    },
+    "/vacancies/update-from-qa/{id}": {
+      "post": {
+        "summary": "Update vacancy from QA edit",
+        "operationId": "UpdateVacancyFromQa",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVacancyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vacancy updated successfully"
+          }
+        }
+      }
+    },
+    "/vacancies/close/{id}": {
+      "post": {
+        "summary": "Close a vacancy from QA",
+        "operationId": "CloseVacancyFromQa",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseVacancyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vacancy closed successfully"
+          }
+        }
+      }
+    },
+    "/vacancies/publish/{id}": {
+      "post": {
+        "summary": "Publish a vacancy from QA",
+        "operationId": "PublishVacancyFromQa",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vacancy published successfully"
+          }
+        }
+      }
+    },
+    "/vacancies/refer/{vacancyReference}": {
+      "post": {
+        "summary": "Refer a vacancy from QA",
+        "operationId": "ReferVacancyFromQa",
+        "parameters": [
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vacancy referred successfully"
+          },
+          "404": {
+            "description": "Vacancy not found"
+          },
+          "400": {
+            "description": "Invalid request"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DataResponseVacancy": {
+        "type": "object",
+        "properties": {
+          "Data": {
+            "$ref": "#/components/schemas/Vacancy"
+          }
+        }
+      },
+      "Vacancy": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "VacancyReference": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "Status": {
+            "type": "string",
+            "enum": [
+              "Submitted",
+              "Live",
+              "Closed",
+              "Referred"
+            ]
+          },
+          "Title": {
+            "type": "string",
+            "nullable": true
+          },
+          "LastUpdatedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ClosedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "EmployerLocationInformation": {
+            "type": "string",
+            "nullable": true
+          },
+          "OutcomeDescription": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateVacancyRequest": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Status": {
+            "type": "string"
+          },
+          "OutcomeDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "TrainingDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "AdditionalTrainingDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "ShortDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "Description": {
+            "type": "string",
+            "nullable": true
+          },
+          "WorkingWeekDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "CompanyBenefitsInformation": {
+            "type": "string",
+            "nullable": true
+          },
+          "EmployerLocationInformation": {
+            "type": "string",
+            "nullable": true
+          },
+          "ThingsToConsider": {
+            "type": "string",
+            "nullable": true
+          },
+          "ApplicationInstructions": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CloseVacancyRequest": {
+        "type": "object",
+        "properties": {
+          "ClosureReason": {
+            "type": "string",
+            "enum": [
+              "Auto",
+              "Manual",
+              "TransferredByQa",
+              "BlockedByQa",
+              "TransferredByEmployer",
+              "WithdrawnByQa"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
