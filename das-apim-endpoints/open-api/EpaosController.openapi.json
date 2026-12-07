@@ -1,30 +1,96 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "SFA.DAS.Approvals.Api",
+    "title": "Epao Register API",
+    "description": "API for accessing information about EPAOs (End Point Assessment Organizations) and related courses.",
     "version": "1.0.0"
   },
   "paths": {
     "/Epaos/": {
       "get": {
-        "summary": "Get all EPAOs",
-        "operationId": "GetAllEpaos",
-        "tags": [
-          "Epaos"
-        ],
+        "operationId": "GetEpaos",
+        "summary": "Get a list of all EPAOs",
         "responses": {
           "200": {
-            "description": "A list of EPAOs.",
+            "description": "A list of EPAOs",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetEpaosListResponse"
+                  "$ref": "#/components/schemas/GetEpaosApiModel"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad request."
+            "description": "Bad request"
+          }
+        }
+      }
+    },
+    "/Epaos/{epaoId}": {
+      "get": {
+        "operationId": "GetEpao",
+        "summary": "Get details for a specific EPAO",
+        "parameters": [
+          {
+            "name": "epaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Details of a specific EPAO",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEpaoApiModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or error"
+          },
+          "404": {
+            "description": "EPAO not found"
+          }
+        }
+      }
+    },
+    "/Epaos/{epaoId}/courses": {
+      "get": {
+        "operationId": "GetEpaoCourses",
+        "summary": "Get courses offered by a specific EPAO",
+        "parameters": [
+          {
+            "name": "epaoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Courses offered by the EPAO",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEpaoCoursesApiModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or error"
+          },
+          "404": {
+            "description": "No courses found for the EPAO"
           }
         }
       }
@@ -32,20 +98,92 @@
   },
   "components": {
     "schemas": {
-      "GetEpaosListResponse": {
+      "GetEpaosApiModel": {
         "type": "object",
         "properties": {
-          "Epaos": {
+          "epaos": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/GetEpaoResponse"
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
             }
           }
         }
       },
-      "GetEpaoResponse": {
+      "GetEpaoApiModel": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "contactDetails": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              }
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GetEpaoCoursesApiModel": {
+        "type": "object",
+        "properties": {
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "courseId": {
+                  "type": "string"
+                },
+                "courseName": {
+                  "type": "string"
+                },
+                "courseLevel": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
       }
     }
   }

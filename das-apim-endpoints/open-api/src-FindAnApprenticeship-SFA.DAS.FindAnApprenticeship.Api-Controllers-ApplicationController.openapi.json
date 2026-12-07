@@ -1,0 +1,301 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Find An Apprenticeship API",
+    "version": "1.0.0",
+    "description": "API for managing apprenticeship applications"
+  },
+  "paths": {
+    "/Applications/{applicationId}": {
+      "get": {
+        "summary": "Get an application's index by candidate ID",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "candidateId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApplicationsApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/Applications/{applicationId}/{candidateId}/summary": {
+      "get": {
+        "summary": "Retrieve application summary",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "candidateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApplicationApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Summary not found"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    },
+    "/Applications/{applicationId}/{candidateId}/status": {
+      "post": {
+        "summary": "Update application status",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "candidateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateApplicationStatusModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Update successful"
+          },
+          "404": {
+            "description": "Application not found"
+          },
+          "500": {
+            "description": "Server error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetApplicationsApiResponse": {
+        "type": "object",
+        "properties": {
+          "applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Application"
+            }
+          }
+        }
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "VacancyReference": {
+            "type": "string"
+          },
+          "EmployerName": {
+            "type": "string"
+          },
+          "CreatedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "SubmittedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ClosingDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ClosedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ResponseDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ResponseNotes": {
+            "type": "string",
+            "nullable": true
+          },
+          "Status": {
+            "$ref": "#/components/schemas/ApplicationStatus"
+          },
+          "WithdrawnDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "Address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "OtherAddresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "ApprenticeshipType": {
+            "$ref": "#/components/schemas/ApprenticeshipTypes"
+          }
+        }
+      },
+      "UpdateApplicationStatusModel": {
+        "type": "object",
+        "properties": {
+          "Status": {
+            "$ref": "#/components/schemas/ApplicationStatus"
+          }
+        }
+      },
+      "ApplicationStatus": {
+        "type": "string",
+        "enum": [
+          "Draft",
+          "Submitted",
+          "Withdrawn",
+          "Successful",
+          "UnSuccessful",
+          "Expired"
+        ]
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "AddressLine1": {
+            "type": "string"
+          },
+          "AddressLine2": {
+            "type": "string",
+            "nullable": true
+          },
+          "AddressLine3": {
+            "type": "string",
+            "nullable": true
+          },
+          "AddressLine4": {
+            "type": "string",
+            "nullable": true
+          },
+          "Postcode": {
+            "type": "string"
+          },
+          "Latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "Longitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "Country": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ApprenticeshipTypes": {
+        "type": "string",
+        "enum": [
+          "Standard",
+          "Foundation"
+        ]
+      },
+      "GetApplicationApiResponse": {
+        "type": "object",
+        "properties": {
+          "ApplicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "CandidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Summary": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

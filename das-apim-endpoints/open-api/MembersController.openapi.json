@@ -1,19 +1,18 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Members API",
+    "title": "EmployerAAN Members API",
     "version": "1.0.0"
   },
   "paths": {
     "/Members": {
       "get": {
-        "summary": "Get members",
-        "operationId": "GetMembers",
+        "summary": "Get Members",
+        "operationId": "getMembers",
         "parameters": [
           {
             "name": "Keyword",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "string"
             }
@@ -21,7 +20,6 @@
           {
             "name": "RegionId",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "array",
               "items": {
@@ -32,22 +30,16 @@
           {
             "name": "UserType",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "array",
               "items": {
-                "type": "string",
-                "enum": [
-                  "Apprentice",
-                  "Employer"
-                ]
+                "type": "string"
               }
             }
           },
           {
             "name": "IsRegionalChair",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "boolean"
             }
@@ -55,17 +47,17 @@
           {
             "name": "Page",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             }
           },
           {
             "name": "PageSize",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
@@ -84,9 +76,36 @@
       }
     },
     "/Members/{memberId}": {
+      "get": {
+        "summary": "Get Member by ID",
+        "operationId": "getMemberById",
+        "parameters": [
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMemberByIdQueryResult"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
-        "summary": "Update member profile and preferences",
-        "operationId": "UpdateMemberProfileAndPreferences",
+        "summary": "Update Member Profile and Preferences",
+        "operationId": "updateMemberProfileAndPreferences",
         "parameters": [
           {
             "name": "memberId",
@@ -110,15 +129,15 @@
         },
         "responses": {
           "204": {
-            "description": "No content"
+            "description": "Successful update"
           }
         }
       }
     },
     "/Members/{memberId}/Leaving": {
       "post": {
-        "summary": "Post leaving reasons for a member",
-        "operationId": "PostMemberLeavingReasons",
+        "summary": "Post Member Leaving Reasons",
+        "operationId": "postMemberLeavingReasons",
         "parameters": [
           {
             "name": "memberId",
@@ -142,10 +161,10 @@
         },
         "responses": {
           "204": {
-            "description": "No content"
+            "description": "Successful operation"
           },
           "404": {
-            "description": "Not found"
+            "description": "Member not found"
           },
           "400": {
             "description": "Bad request"
@@ -153,10 +172,10 @@
         }
       }
     },
-    "/Members/{memberId}/reinstate": {
+    "/Members/{memberId}/Reinstate": {
       "post": {
-        "summary": "Reinstate a member",
-        "operationId": "PostMemberReinstate",
+        "summary": "Reinstate Member",
+        "operationId": "postMemberReinstate",
         "parameters": [
           {
             "name": "memberId",
@@ -170,10 +189,10 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
+            "description": "Successful operation"
           },
           "404": {
-            "description": "Not found"
+            "description": "Member not found"
           },
           "400": {
             "description": "Bad request"
@@ -202,12 +221,12 @@
           "Members": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MembersSummary"
+              "$ref": "#/components/schemas/MemberSummary"
             }
           }
         }
       },
-      "MembersSummary": {
+      "MemberSummary": {
         "type": "object",
         "properties": {
           "MemberId": {
@@ -218,20 +237,67 @@
             "type": "string"
           },
           "RegionId": {
-            "type": "integer"
+            "type": "integer",
+            "nullable": true
           },
           "RegionName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "UserType": {
             "type": "string"
           },
           "IsRegionalChair": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "JoinedDate": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "GetMemberByIdQueryResult": {
+        "type": "object",
+        "properties": {
+          "MemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Email": {
+            "type": "string"
+          },
+          "FirstName": {
+            "type": "string"
+          },
+          "LastName": {
+            "type": "string"
+          },
+          "OrganisationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "RegionId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "UserType": {
+            "type": "string"
+          },
+          "IsRegionalChair": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "FullName": {
+            "type": "string"
+          },
+          "EmployerAccountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "UserRef": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -250,16 +316,12 @@
         "type": "object",
         "properties": {
           "RegionId": {
-            "type": "integer"
+            "type": "integer",
+            "nullable": true
           },
           "OrganisationName": {
-            "type": "string"
-          },
-          "FirstName": {
-            "type": "string"
-          },
-          "LastName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -268,15 +330,11 @@
         "properties": {
           "MemberProfiles": {
             "type": "array",
-            "items": {
-              "type": "object"
-            }
+            "items": {}
           },
           "MemberPreferences": {
             "type": "array",
-            "items": {
-              "type": "object"
-            }
+            "items": {}
           }
         }
       },
