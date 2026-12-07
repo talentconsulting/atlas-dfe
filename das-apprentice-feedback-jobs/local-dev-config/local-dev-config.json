@@ -4,32 +4,57 @@
   "path": "src",
   "localServices": [
     {
-      "name": "Azure Blob Storage",
-      "kind": "object-storage",
-      "technology": "azure",
+      "name": "Azure Service Bus",
+      "kind": "message-broker",
+      "technology": "azureservicebus",
       "configurationKeys": [
-        "FeedbackTargetVariantConfiguration:BlobStorageConnectionString"
-      ],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddServiceRegistrationsExtension.cs",
-          "reason": "The BlobServiceClient is created using a connection string from FeedbackTargetVariantConfiguration."
-        }
-      ]
-    },
-    {
-      "name": "Azure Storage Emulator",
-      "kind": "object-storage",
-      "technology": "azurite",
-      "configurationKeys": [
-        "AzureWebJobsDashboard",
-        "AzureWebJobsStorage",
-        "ConfigurationStorageConnectionString"
+        "AzureWebJobsServiceBus"
       ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-          "reason": "Key references to UseDevelopmentStorage suggest usage of a local Azure Storage emulator."
+          "reason": "AzureWebJobsServiceBus key indicates the use of Azure Service Bus for messaging."
+        }
+      ]
+    },
+    {
+      "name": "Azure Blob Storage",
+      "kind": "object-storage",
+      "technology": "azureblobstorage",
+      "configurationKeys": [
+        "AzureWebJobsDashboard",
+        "AzureWebJobsStorage",
+        "ConfigurationStorageConnectionString",
+        "FeedbackTargetVariantConfiguration:BlobStorageConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
+          "reason": "AzureWebJobsStorage, AzureWebJobsDashboard, and ConfigurationStorageConnectionString keys point to Azure Blob Storage development configuration."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Domain/Configuration/FeedbackTargetVariantConfiguration.cs",
+          "reason": "BlobStorageConnectionString property indicates the use of Azure Blob Storage."
+        }
+      ]
+    },
+    {
+      "name": "Azurite",
+      "kind": "object-storage",
+      "technology": "azurite",
+      "configurationKeys": [
+        "FeedbackTargetVariantConfiguration:ArchiveFolder",
+        "FeedbackTargetVariantConfiguration:BlobContainerName",
+        "FeedbackTargetVariantConfiguration:BlobStorageConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Helpers/FeedbackTargetVariants/FeedbackTargetVariantBlobProcessor.cs",
+          "reason": "BlobServiceClient interacts with BlobContainer using configuration properties BlobContainerName and ArchiveFolder."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddServiceRegistrationsExtension.cs",
+          "reason": "BlobServiceClient is created using FeedbackTargetVariantConfiguration:BlobStorageConnectionString."
         }
       ]
     }
@@ -38,107 +63,132 @@
     {
       "key": "APPINSIGHTS_INSTRUMENTATIONKEY",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/AppSettings.Development.json",
-      "reason": "Application Insights instrumentation key found in AppSettings.Development.json."
+      "reason": "Instrumentation key for Azure Application Insights monitoring."
+    },
+    {
+      "key": "ApprenticeFeedbackApiConfiguration:ApiBaseUrl",
+      "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Domain/Configuration/ApprenticeFeedbackApiConfiguration.cs",
+      "reason": "Base URL configuration for connecting to the Apprentice Feedback API."
+    },
+    {
+      "key": "ApprenticeFeedbackApiConfiguration:ApiVersion",
+      "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Domain/Configuration/ApprenticeFeedbackApiConfiguration.cs",
+      "reason": "Specifies the API version for the Apprentice Feedback API."
+    },
+    {
+      "key": "ApprenticeFeedbackApiConfiguration:SubscriptionKey",
+      "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Domain/Configuration/ApprenticeFeedbackApiConfiguration.cs",
+      "reason": "Subscription key required for authenticating with the Apprentice Feedback API."
     },
     {
       "key": "ApprenticeFeedbackSummarySchedule",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Schedule for Apprentice Feedback Summary job found in local.settings.json."
+      "reason": "Defines the schedule for the Apprentice Feedback Summary job."
     },
     {
       "key": "AzureWebJobsDashboard",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Azure Dashboard Storage configuration found in local.settings.json."
+      "reason": "Defines the connection string for Azure Blob Storage dashboard usage."
     },
     {
       "key": "AzureWebJobsServiceBus",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Service Bus setting found in local.settings.json."
+      "reason": "Defines the configuration for connecting to the Azure Service Bus."
     },
     {
       "key": "AzureWebJobsStorage",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Azure WebJobs Storage setting found in local.settings.json."
+      "reason": "Defines the connection string for Azure Blob Storage within local development."
     },
     {
       "key": "ConfigNames",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Configuration storage name found in local.settings.json."
+      "reason": "Specifies the configuration name for the application."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Connection string for configuration storage found in local.settings.json."
+      "reason": "Defines the connection string for configuration storage in Azure Blob Storage."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/AppSettings.Development.json",
-      "reason": "Configuration setting for the environment name found in AppSettings.Development.json."
+      "reason": "Defines the execution environment name."
     },
     {
-      "key": "EnvironmentName",
-      "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Configuration for the environment name found in local.settings.json."
+      "key": "FeedbackTargetVariantConfiguration:ArchiveFolder",
+      "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Domain/Configuration/FeedbackTargetVariantConfiguration.cs",
+      "reason": "Specifies the archive folder within Blob Storage."
     },
     {
       "key": "FeedbackTargetVariantConfiguration:ArchiveFolder",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Helpers/FeedbackTargetVariants/FeedbackTargetVariantBlobProcessor.cs",
-      "reason": "Used to specify the archive folder for processed blobs."
+      "reason": "Specifies the archive folder path for moving blobs."
+    },
+    {
+      "key": "FeedbackTargetVariantConfiguration:BlobContainerName",
+      "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Domain/Configuration/FeedbackTargetVariantConfiguration.cs",
+      "reason": "Specifies the Azure Blob Container name."
     },
     {
       "key": "FeedbackTargetVariantConfiguration:BlobContainerName",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Helpers/FeedbackTargetVariants/FeedbackTargetVariantBlobProcessor.cs",
-      "reason": "Used to determine the name of the blob container for blob operations."
+      "reason": "Specifies the blob container name for interacting with Azure Blob Storage."
+    },
+    {
+      "key": "FeedbackTargetVariantConfiguration:BlobStorageConnectionString",
+      "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Domain/Configuration/FeedbackTargetVariantConfiguration.cs",
+      "reason": "Configuration for connecting to Azure Blob Storage."
     },
     {
       "key": "FeedbackTargetVariantConfiguration:BlobStorageConnectionString",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Extensions/AddServiceRegistrationsExtension.cs",
-      "reason": "Used to configure the BlobServiceClient for Azure Blob Storage."
+      "reason": "Used for creating BlobServiceClient for Azure Blob Storage."
     },
     {
       "key": "FeedbackTargetVariantConfiguration:FeedbackTargetVariantBatchSize",
-      "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Helpers/FeedbackTargetVariants/FeedbackTargetVariantBlobProcessor.cs",
-      "reason": "Defines the batch size for processing feedback target variants."
+      "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/Domain/Configuration/FeedbackTargetVariantConfiguration.cs",
+      "reason": "Batch size configuration for processing feedback target variants."
     },
     {
       "key": "FUNCTIONS_WORKER_RUNTIME",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Runtime configuration for Azure Functions Worker found in local.settings.json."
+      "reason": "Specifies the runtime for Azure Functions."
     },
     {
       "key": "GenerateFeedbackTransactionsSchedule",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Schedule for generating feedback transactions found in local.settings.json."
+      "reason": "Defines the schedule for generating feedback transactions."
     },
     {
       "key": "Logging:LogLevel:Default",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/AppSettings.Development.json",
-      "reason": "Logging configuration key found in the AppSettings.Development.json file."
+      "reason": "LogLevel configuration for default logging."
     },
     {
       "key": "Logging:LogLevel:Microsoft",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/AppSettings.Development.json",
-      "reason": "Logging configuration key found in the AppSettings.Development.json file."
+      "reason": "LogLevel configuration for Microsoft-specific logging."
     },
     {
       "key": "Logging:LogLevel:Microsoft.Hosting.Lifetime",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/AppSettings.Development.json",
-      "reason": "Logging configuration key found in the AppSettings.Development.json file."
+      "reason": "LogLevel configuration for Microsoft.Hosting.Lifetime-specific logging."
     },
     {
       "key": "ProcessFeedbackTransactionsSchedule",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Schedule for processing feedback transactions found in local.settings.json."
+      "reason": "Defines the schedule for processing feedback transactions."
     },
     {
       "key": "UpdateApprenticeFeedbackTargetSchedule",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/local.settings.json",
-      "reason": "Schedule for updating apprentice feedback targets found in local.settings.json."
+      "reason": "Defines the schedule for updating feedback targets for apprentices."
     },
     {
       "key": "Version",
       "sourceFile": "src/SFA.DAS.ApprenticeFeedback.Jobs/AppSettings.Development.json",
-      "reason": "Application version configuration found in AppSettings.Development.json."
+      "reason": "Specifies the version of the application."
     }
   ]
 }

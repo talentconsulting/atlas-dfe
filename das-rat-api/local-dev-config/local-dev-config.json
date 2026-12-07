@@ -14,15 +14,33 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
-          "reason": "The 'DbConnectionString' property indicates a SQL Server database is required for application data storage."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Data/RequestApprenticeTrainingDataContext.cs",
-          "reason": "DbContext configured with UseSqlServer using credentials and configuration."
+          "reason": "Property 'DbConnectionString' in ApplicationSettings class indicates a database is required."
         },
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/AddDatabaseRegistrations.cs",
-          "reason": "DbContext registered with UseSqlServer; external connection string is sourced from configuration."
+          "reason": "Registration of DbContext with `UseSqlServer` using a connection string from configuration."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Data/RequestApprenticeTrainingDataContext.cs",
+          "reason": "SQL Server `DbContext` configuration with the connection string and token setup."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs",
+          "reason": "SQL Server persistence configuration for NServiceBus."
+        }
+      ]
+    },
+    {
+      "name": "Azure Service Bus",
+      "kind": "message-broker",
+      "technology": "azureservicebus",
+      "configurationKeys": [
+        "ApplicationSettings:NServiceBusConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs",
+          "reason": "Azure Service Bus transport configuration for NServiceBus when learning transport is not used."
         }
       ]
     },
@@ -37,21 +55,39 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
-          "reason": "The 'NServiceBusConnectionString' and 'NServiceBusLicense' properties suggest the application uses NServiceBus for messaging."
+          "reason": "Properties 'NServiceBusConnectionString' and 'NServiceBusLicense' in ApplicationSettings class indicate a message broker is required."
         }
       ]
     },
     {
       "name": "NServiceBus Learning Transport",
       "kind": "message-broker",
-      "technology": "nservicebus",
+      "technology": "learningtransport",
       "configurationKeys": [
         "ApplicationSettings:NServiceBusConnectionString"
       ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs",
-          "reason": "Evaluates LearningTransport or Azure Service Bus based on NServiceBusConnectionString in configuration."
+          "reason": "Switching to `LearningTransport` for message transport based on the connection string."
+        }
+      ]
+    },
+    {
+      "name": "Azurite",
+      "kind": "object-storage",
+      "technology": "azurite",
+      "configurationKeys": [
+        "ConfigurationStorageConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.Development.json",
+          "reason": "The ConfigurationStorageConnectionString key suggests the usage of an Azure Storage emulator for local development."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
+          "reason": "The ConfigurationStorageConnectionString key suggests the usage of an Azure Storage emulator for local development."
         }
       ]
     }
@@ -60,137 +96,107 @@
     {
       "key": "AllowedHosts",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.Development.json",
-      "reason": "Evidenced in appsettings.Development.json for specifying allowed hosts."
-    },
-    {
-      "key": "AllowedHosts",
-      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
-      "reason": "Evidenced in appsettings.json for defining allowed hosts."
+      "reason": "Allows configuration of the hosts that the application will serve requests for."
     },
     {
       "key": "APPLICATIONINSIGHTS_CONNECTION_STRING",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
-      "reason": "Evidenced in appsettings.json as a configuration key for Application Insights connection."
+      "reason": "Indicates a key for integration with Application Insights, which could be ignored or left empty for local development."
     },
     {
       "key": "ApplicationSettings:DbConnectionString",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/AddDatabaseRegistrations.cs",
-      "reason": "Database connection string for SQL Server sourced from ApplicationSettings."
+      "reason": "DbConnectionString key used for SQL Server connection in `AddDatabaseRegistration`."
     },
     {
       "key": "ApplicationSettings:DbConnectionString",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Data/RequestApprenticeTrainingDataContext.cs",
-      "reason": "Database connection string used for SQL Server in DataContext."
+      "reason": "DbConnectionString key used in `RequestApprenticeTrainingDataContext` for database configuration."
     },
     {
       "key": "ApplicationSettings:NServiceBusConnectionString",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs",
-      "reason": "NServiceBus connection string determines transport type for message broker."
+      "reason": "NServiceBusConnectionString key used to configure either Learning Transport or Azure Service Bus."
     },
     {
       "key": "ApplicationSettings:NServiceBusLicense",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs",
-      "reason": "Optional license key for NServiceBus sourced from ApplicationSettings."
+      "reason": "NServiceBusLicense key configured for supplying NServiceBus license."
+    },
+    {
+      "key": "AzureAd",
+      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
+      "reason": "Property 'AzureAd' in ApplicationSettings class indicates required Azure Active Directory settings."
     },
     {
       "key": "ConfigNames",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.Development.json",
-      "reason": "Evidenced in appsettings.Development.json as an application configuration name."
-    },
-    {
-      "key": "ConfigNames",
-      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
-      "reason": "Evidenced in appsettings.json as an application configuration name."
+      "reason": "Configuration for the naming of the application's configuration sections."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.Development.json",
-      "reason": "Evidenced in appsettings.Development.json as a setting for a configuration storage connection string."
-    },
-    {
-      "key": "ConfigurationStorageConnectionString",
-      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
-      "reason": "Evidenced in appsettings.json for specifying configuration storage connection."
+      "reason": "Required to point the application at the local Azurite emulator for storage configurations."
     },
     {
       "key": "DbConnectionString",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
-      "reason": "Required to configure the SQL Server database connection."
+      "reason": "Property 'DbConnectionString' in ApplicationSettings class indicates a required SQL Server connection string."
     },
     {
       "key": "EmployerRemovedAfterExpiryMonths",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
-      "reason": "Defines when employers will be removed after expiry."
+      "reason": "Property 'EmployerRemovedAfterExpiryMonths' in ApplicationSettings class indicates required application settings."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.Development.json",
-      "reason": "Evidenced in appsettings.Development.json for specifying the environment name."
-    },
-    {
-      "key": "EnvironmentName",
-      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
-      "reason": "Evidenced in appsettings.json for designating the application environment."
+      "reason": "Used to configure the application's runtime environment."
     },
     {
       "key": "ExpiryAfterMonths",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
-      "reason": "Defines the expiry period in months for a specific feature."
+      "reason": "Property 'ExpiryAfterMonths' in ApplicationSettings class indicates required application settings."
     },
     {
       "key": "Logging:LogLevel:Default",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.Development.json",
-      "reason": "Evidenced in appsettings.Development.json for configuration of log level."
-    },
-    {
-      "key": "Logging:LogLevel:Default",
-      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
-      "reason": "Evidenced in appsettings.json for configuration of default log level."
+      "reason": "Specifies the logging level for the default category."
     },
     {
       "key": "Logging:LogLevel:Microsoft",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.Development.json",
-      "reason": "Evidenced in appsettings.Development.json for configuration of log level specific to Microsoft namespace."
-    },
-    {
-      "key": "Logging:LogLevel:Microsoft",
-      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
-      "reason": "Evidenced in appsettings.json for configuration of Microsoft namespace log level."
+      "reason": "Specifies the logging level for the Microsoft namespace."
     },
     {
       "key": "Logging:LogLevel:Microsoft.Hosting.Lifetime",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.Development.json",
-      "reason": "Evidenced in appsettings.Development.json for configuration of log level specific to Microsoft.Hosting.Lifetime."
+      "reason": "Specifies the logging level for the Microsoft.Hosting.Lifetime namespace."
     },
     {
-      "key": "Logging:LogLevel:Microsoft.Hosting.Lifetime",
-      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
-      "reason": "Evidenced in appsettings.json for configuration of Microsoft.Hosting.Lifetime log level."
+      "key": "NotificationTemplates",
+      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
+      "reason": "Property 'NotificationTemplates' in ApplicationSettings class indicates required notification template settings."
     },
     {
       "key": "NServiceBusConnectionString",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
-      "reason": "Required for connecting to the NServiceBus transport."
+      "reason": "Property 'NServiceBusConnectionString' in ApplicationSettings class indicates a required connection string for NServiceBus."
     },
     {
       "key": "NServiceBusLicense",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
-      "reason": "Required for providing the NServiceBus license details."
+      "reason": "Property 'NServiceBusLicense' in ApplicationSettings class indicates a required license setting for NServiceBus."
     },
     {
       "key": "ProviderRemovedAfterRequestedMonths",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Domain/Configuration/ApplicationSettings.cs",
-      "reason": "Defines when providers will be removed after a request expiration period."
+      "reason": "Property 'ProviderRemovedAfterRequestedMonths' in ApplicationSettings class indicates required application settings."
     },
     {
       "key": "Version",
       "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.Development.json",
-      "reason": "Evidenced in appsettings.Development.json for specifying application version."
-    },
-    {
-      "key": "Version",
-      "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/appsettings.json",
-      "reason": "Evidenced in appsettings.json for setting application version."
+      "reason": "Specifies the application version for runtime or logging purposes."
     }
   ]
 }

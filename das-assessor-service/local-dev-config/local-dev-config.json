@@ -9,24 +9,37 @@
       "technology": "redis",
       "configurationKeys": [
         "ConnectionStrings:Redis",
-        "SessionRedisConnectionString"
+        "SessionRedisConnectionString",
+        "WebConfiguration:SessionRedisConnectionString"
       ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.Development.json",
-          "reason": "Redis connection string found in appsettings.Development.json under ConnectionStrings."
+          "reason": "Configuration key 'ConnectionStrings:Redis' defines connection details for Redis."
         },
         {
           "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.json",
-          "reason": "Redis connection string found in appsettings.json under ConnectionStrings."
+          "reason": "Configuration key 'ConnectionStrings:Redis' defines connection details for Redis."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/appsettings.json",
+          "reason": "Presence of a Redis connection string entry under the ConnectionStrings section."
         },
         {
           "sourceFile": "src/SFA.DAS.AssessorService.Settings/IWebConfiguration.cs",
-          "reason": "The 'SessionRedisConnectionString' property is required for session caching."
+          "reason": "Presence of a Redis connection string configuration key."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.AssessorService.Web/appsettings.json",
+          "reason": "A connection string for Redis cache is defined under the 'ConnectionStrings' section."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
+          "reason": "The property 'SessionRedisConnectionString' in the WebConfiguration class indicates the use of Redis for managing sessions."
         },
         {
           "sourceFile": "src/SFA.DAS.AssessorService.Web/StartupConfiguration/ServiceCollectionExtensions.cs",
-          "reason": "Redis connection string used in AddDataProtectionConfiguration method"
+          "reason": "Redis configuration found in AddDataProtectionConfiguration method."
         }
       ]
     },
@@ -37,34 +50,39 @@
       "configurationKeys": [
         "ApiConfiguration:SandboxSqlConnectionString",
         "ApiConfiguration:SqlConnectionString",
-        "ConnectionStrings:Redis",
         "SandboxSqlConnectionString",
         "SqlConnectionString"
       ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.AssessorService.Settings/ApiConfiguration.cs",
-          "reason": "Contains configuration keys for SQL Server connection strings."
+          "reason": "Class declares SqlConnectionString and SandboxSqlConnectionString properties for database connection."
         },
         {
           "sourceFile": "src/SFA.DAS.AssessorService.Settings/IApiConfiguration.cs",
-          "reason": "The 'SqlConnectionString' and 'SandboxSqlConnectionString' properties are required for database connectivity."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.AssessorService.Web/appsettings.json",
-          "reason": "The \"ConnectionStrings\" section contains a key for \"Redis\", which likely stores the SQL Server connection string when properly configured."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/Services/OrganisationMergingService.cs",
-          "reason": "_dbContext is an instance of AssessorDbContext, which is accessed via Entity Framework. By convention, this implies a SQL Server dependency."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.AssessorService.Data/SandboxDbRepository.cs",
-          "reason": "SandboxSqlConnection uses SandboxSqlConnectionString to establish a connection to SQL Server."
+          "reason": "Presence of configuration keys related to SQL Server connection strings."
         },
         {
           "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/StartupConfiguration/DatabaseExtensions.cs",
-          "reason": "The AddDatabaseRegistration method registers SQL Server connections using configuration settings for SqlConnectionString and SandboxSqlConnectionString."
+          "reason": "References SqlConnection and connection string for both sandbox and production environments."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.AssessorService.Data/SandboxDbRepository.cs",
+          "reason": "Uses SandboxSqlConnection for sandbox database operations using SqlConnection."
+        }
+      ]
+    },
+    {
+      "name": "NServiceBus",
+      "kind": "message-broker",
+      "technology": null,
+      "configurationKeys": [
+        "ApiConfiguration:NServiceBusConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.AssessorService.Settings/ApiConfiguration.cs",
+          "reason": "Class declares NServiceBusConnectionString property for NServiceBus message-broker connection."
         }
       ]
     },
@@ -78,441 +96,371 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.AssessorService.Web/appsettings.json",
-          "reason": "The \"ConfigurationStorageConnectionString\" key in appsettings.json is set to \"UseDevelopmentStorage=true\", which indicates a dependency on the Azure Storage Emulator (such as Azurite) for local development."
+          "reason": "The 'ConfigurationStorageConnectionString' key is configured with a value indicating usage of Azure Storage Emulator."
         }
       ]
     }
   ],
   "configurationKeys": [
     {
-      "key": "ApiBaseAddress",
-      "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/ICompaniesHouseApiClientConfiguration.cs",
-      "reason": "ApiBaseAddress is a property of the ICompaniesHouseApiClientConfiguration interface, which may suggest the need for configuration."
-    },
-    {
-      "key": "ApiConfiguration:Environment",
+      "key": "ApiConfiguration:NServiceBusConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/ApiConfiguration.cs",
-      "reason": "Specifies the environment for the API configuration."
+      "reason": "Property required for connecting to NServiceBus message broker."
     },
     {
-      "key": "ApiConfiguration:SandboxSqlConnectionString",
-      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/StartupConfiguration/DatabaseExtensions.cs",
-      "reason": "Used in the AddDatabaseRegistration method for sandbox environment database configuration."
-    },
-    {
-      "key": "ApiConfiguration:SandboxSqlConnectionString",
-      "sourceFile": "src/SFA.DAS.AssessorService.Data/SandboxDbRepository.cs",
-      "reason": "Used in SandboxSqlConnection method to connect to SQL Server."
+      "key": "ApiConfiguration:NServiceBusLicense",
+      "sourceFile": "src/SFA.DAS.AssessorService.Settings/ApiConfiguration.cs",
+      "reason": "Property for specifying an NServiceBus license."
     },
     {
       "key": "ApiConfiguration:SandboxSqlConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/ApiConfiguration.cs",
-      "reason": "Required SQL Server connection string for a sandbox environment database."
-    },
-    {
-      "key": "ApiConfiguration:SqlConnectionString",
-      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/StartupConfiguration/DatabaseExtensions.cs",
-      "reason": "Used in the AddDatabaseRegistration method to configure the data access layer."
+      "reason": "Property required for connecting to sandbox SQL database."
     },
     {
       "key": "ApiConfiguration:SqlConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/ApiConfiguration.cs",
-      "reason": "Required SQL Server connection string for the primary database."
-    },
-    {
-      "key": "ApiKey",
-      "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/ICompaniesHouseApiClientConfiguration.cs",
-      "reason": "ApiKey is a property of the ICompaniesHouseApiClientConfiguration interface, which may suggest the need for configuration."
+      "reason": "Property required for connecting to SQL database."
     },
     {
       "key": "APPLICATIONINSIGHTS_CONNECTION_STRING",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/appsettings.json",
-      "reason": "Key is evidenced but value is not provided; may be required for local telemetry setup."
+      "reason": "Connection string for integrating with Application Insights."
     },
     {
       "key": "APPLICATIONINSIGHTS_CONNECTION_STRING",
       "sourceFile": "src/SFA.DAS.AssessorService.Web/appsettings.json",
-      "reason": "Key present in appsettings.json for Application Insights telemetry, though currently empty."
-    },
-    {
-      "key": "AssessorApiAuthentication",
-      "sourceFile": "src/SFA.DAS.AssessorService.Web/StartupConfiguration/ServiceCollectionExtensions.cs",
-      "reason": "Bound to AssessorApiClientConfiguration via singleton registration"
+      "reason": "Application Insights connection string configuration evidenced in appsettings.json."
     },
     {
       "key": "AuthSettings:MetadataAddress",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/AuthSettings.cs",
-      "reason": "Determines the metadata address for authentication."
+      "reason": "Class declares MetadataAddress property for authentication settings."
     },
     {
       "key": "AuthSettings:Role",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/AuthSettings.cs",
-      "reason": "Defines the role for authentication settings."
+      "reason": "Class declares Role property for authentication settings."
     },
     {
       "key": "AuthSettings:WtRealm",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/AuthSettings.cs",
-      "reason": "Defines the WT Realm for authentication settings."
+      "reason": "Class declares WtRealm property for authentication settings."
     },
     {
-      "key": "AzureAdOptions:Audience",
-      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/Extensions/AzureAdOptions.cs",
-      "reason": "Defines the audience for Azure AD authentication."
-    },
-    {
-      "key": "AzureAdOptions:ClientId",
-      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/Extensions/AzureAdOptions.cs",
-      "reason": "Client ID for Azure AD authentication is required."
-    },
-    {
-      "key": "AzureAdOptions:ClientSecret",
-      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/Extensions/AzureAdOptions.cs",
-      "reason": "Client secret for Azure AD authentication is required."
-    },
-    {
-      "key": "AzureAdOptions:Domain",
-      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/Extensions/AzureAdOptions.cs",
-      "reason": "Specifies the domain for Azure AD integration."
-    },
-    {
-      "key": "AzureAdOptions:Instance",
-      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/Extensions/AzureAdOptions.cs",
-      "reason": "Defines the Azure AD instance URI."
-    },
-    {
-      "key": "AzureAdOptions:TenantId",
-      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/Extensions/AzureAdOptions.cs",
-      "reason": "Tenant ID for Azure AD authentication is required."
-    },
-    {
-      "key": "AzureApiAuthentication",
+      "key": "AzureApiAuthentication:ApiBaseAddress",
       "sourceFile": "src/SFA.DAS.AssessorService.Web/StartupConfiguration/ServiceCollectionExtensions.cs",
-      "reason": "Bound to AzureApiClientConfiguration via Configure method"
+      "reason": "Required for AzureApiClient creation in AddApiClients method."
     },
     {
-      "key": "AzureApiClientConfiguration:ApiBaseAddress",
+      "key": "AzureApiClient:ApiBaseAddress",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/AzureApiClientConfiguration.cs",
-      "reason": "The 'ApiBaseAddress' property is part of the AzureApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the AzureApiClientConfiguration class for API client configuration."
     },
     {
-      "key": "AzureApiClientConfiguration:GroupId",
+      "key": "AzureApiClient:GroupId",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/AzureApiClientConfiguration.cs",
-      "reason": "The 'GroupId' property is part of the AzureApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the AzureApiClientConfiguration class for API client configuration."
     },
     {
-      "key": "AzureApiClientConfiguration:Id",
+      "key": "AzureApiClient:Id",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/AzureApiClientConfiguration.cs",
-      "reason": "The 'Id' property is part of the AzureApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the AzureApiClientConfiguration class for API client configuration."
     },
     {
-      "key": "AzureApiClientConfiguration:Key",
+      "key": "AzureApiClient:Key",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/AzureApiClientConfiguration.cs",
-      "reason": "The 'Key' property is part of the AzureApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the AzureApiClientConfiguration class for API client configuration."
     },
     {
-      "key": "AzureApiClientConfiguration:ProductId",
+      "key": "AzureApiClient:ProductId",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/AzureApiClientConfiguration.cs",
-      "reason": "The 'ProductId' property is part of the AzureApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the AzureApiClientConfiguration class for API client configuration."
     },
     {
-      "key": "AzureApiClientConfiguration:RequestBaseAddress",
+      "key": "AzureApiClient:RequestBaseAddress",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/AzureApiClientConfiguration.cs",
-      "reason": "The 'RequestBaseAddress' property is part of the AzureApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the AzureApiClientConfiguration class for API client configuration."
     },
     {
-      "key": "BaseUrl",
-      "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/IOuterApiClientConfiguration.cs",
-      "reason": "BaseUrl is a property of the IOuterApiClientConfiguration interface, which may suggest the need for configuration."
-    },
-    {
-      "key": "CharityCommissionApiClientConfiguration:ApiBaseAddress",
+      "key": "CharityCommissionApiClient:ApiBaseAddress",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/CharityCommissionApiClientConfiguration.cs",
-      "reason": "The 'ApiBaseAddress' property is part of the CharityCommissionApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the CharityCommissionApiClientConfiguration class for interacting with the Charity Commission API."
     },
     {
-      "key": "CharityCommissionApiClientConfiguration:ApiKey",
+      "key": "CharityCommissionApiClient:ApiKey",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/CharityCommissionApiClientConfiguration.cs",
-      "reason": "The 'ApiKey' property is part of the CharityCommissionApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the CharityCommissionApiClientConfiguration class for interacting with the Charity Commission API."
     },
     {
-      "key": "CompaniesHouseApiClientConfiguration:ApiBaseAddress",
+      "key": "CompaniesHouseApiClient:ApiBaseAddress",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/CompaniesHouseApiClientConfiguration.cs",
-      "reason": "The 'ApiBaseAddress' property is part of the CompaniesHouseApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the CompaniesHouseApiClientConfiguration class for interacting with the Companies House API."
     },
     {
-      "key": "CompaniesHouseApiClientConfiguration:ApiKey",
+      "key": "CompaniesHouseApiClient:ApiKey",
       "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/CompaniesHouseApiClientConfiguration.cs",
-      "reason": "The 'ApiKey' property is part of the CompaniesHouseApiClientConfiguration class, which requires configuration."
+      "reason": "Required by the CompaniesHouseApiClientConfiguration class for interacting with the Companies House API."
     },
     {
       "key": "ConfigNames",
       "sourceFile": "src/SFA.DAS.AssessorService.Web/appsettings.json",
-      "reason": "Key present in appsettings.json for configuration settings related to the application."
+      "reason": "Defines configuration names to be loaded."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.Development.json",
-      "reason": "ConfigurationStorageConnectionString found in appsettings.Development.json."
+      "reason": "Found in appsettings.Development.json as a required configuration for local development."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.json",
-      "reason": "ConfigurationStorageConnectionString found in appsettings.json."
+      "reason": "Found in appsettings.json to define connection string storage details."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/appsettings.json",
-      "reason": "Key is required for connecting to local storage configuration."
+      "reason": "Config entry used for connecting to configuration storage."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Web/appsettings.json",
-      "reason": "Key present in appsettings.json for local development, set to \"UseDevelopmentStorage=true;\", indicating an Azure storage emulator dependency."
+      "reason": "Defines the connection string for Azure Storage Emulator."
     },
     {
       "key": "ConnectionStrings:Redis",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.Development.json",
-      "reason": "Redis connection string found in appsettings.Development.json under ConnectionStrings."
+      "reason": "Defines connection string for Redis for local development."
     },
     {
       "key": "ConnectionStrings:Redis",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.json",
-      "reason": "Redis connection string found in appsettings.json under ConnectionStrings."
+      "reason": "Defines connection string for Redis."
     },
     {
       "key": "ConnectionStrings:Redis",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/appsettings.json",
-      "reason": "Key is required for connecting to a Redis instance locally."
+      "reason": "Config entry used for connecting to a Redis service."
     },
     {
       "key": "ConnectionStrings:Redis",
       "sourceFile": "src/SFA.DAS.AssessorService.Web/appsettings.json",
-      "reason": "Key for \"Redis\" under the \"ConnectionStrings\" section in appsettings.json, likely used for a local SQL Server database connection string."
+      "reason": "Specifies the connection string for the Redis cache in appsettings.json."
     },
     {
       "key": "Environment",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IApiConfiguration.cs",
-      "reason": "The 'Environment' property is needed for application environment configuration."
+      "reason": "Found as a property in IApiConfiguration."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.Development.json",
-      "reason": "EnvironmentName found in appsettings.Development.json."
+      "reason": "Environment name key required for local configuration."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.json",
-      "reason": "EnvironmentName found in appsettings.json."
+      "reason": "Environment name key required for application configuration."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/appsettings.json",
-      "reason": "Specifies the local environment setting for the application."
+      "reason": "Config entry defining the current environment."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/SFA.DAS.AssessorService.Web/appsettings.json",
-      "reason": "Key present in appsettings.json to define the environment for the application, set to \"LOCAL\" for local development."
+      "reason": "Specifies the working environment for the application."
+    },
+    {
+      "key": "ExternalApiConfiguration:AssessorApiAuthentication",
+      "sourceFile": "src/SFA.DAS.AssessorService.Settings/ExternalApiConfiguration.cs",
+      "reason": "Property for configuring assessor API authentication."
+    },
+    {
+      "key": "ExternalApiConfiguration:ExternalApiAuthentication",
+      "sourceFile": "src/SFA.DAS.AssessorService.Settings/ExternalApiConfiguration.cs",
+      "reason": "Property for configuring external API authentication."
+    },
+    {
+      "key": "ExternalApiConfiguration:SandboxAssessorApiAuthentication",
+      "sourceFile": "src/SFA.DAS.AssessorService.Settings/ExternalApiConfiguration.cs",
+      "reason": "Property for configuring sandbox assessor API authentication."
+    },
+    {
+      "key": "ExternalApiConfiguration:SandboxExternalApiAuthentication",
+      "sourceFile": "src/SFA.DAS.AssessorService.Settings/ExternalApiConfiguration.cs",
+      "reason": "Property for configuring sandbox external API authentication."
     },
     {
       "key": "FeedbackUrl",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IWebConfiguration.cs",
-      "reason": "The 'FeedbackUrl' property is needed for providing feedback functionality."
+      "reason": "Found as a property in IWebConfiguration."
     },
     {
       "key": "FindAnEPAOUrl",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IWebConfiguration.cs",
-      "reason": "The 'FindAnEPAOUrl' provides a URL for the 'Find an EPAO' service."
+      "reason": "Found as a property in IWebConfiguration."
+    },
+    {
+      "key": "ICompaniesHouseApiClientConfiguration:ApiBaseAddress",
+      "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/ICompaniesHouseApiClientConfiguration.cs",
+      "reason": "Key name evidenced as a required property in ICompaniesHouseApiClientConfiguration."
+    },
+    {
+      "key": "ICompaniesHouseApiClientConfiguration:ApiKey",
+      "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/ICompaniesHouseApiClientConfiguration.cs",
+      "reason": "Key name evidenced as a required property in ICompaniesHouseApiClientConfiguration."
     },
     {
       "key": "InstanceName",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.json",
-      "reason": "InstanceName found in appsettings.json."
+      "reason": "Found in appsettings.json as part of configuration settings."
     },
     {
-      "key": "Key",
-      "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/IOuterApiClientConfiguration.cs",
-      "reason": "Key is a property of the IOuterApiClientConfiguration interface, which may suggest the need for configuration."
+      "key": "MasksMaxCount",
+      "sourceFile": "src/SFA.DAS.AssessorService.Settings/IApiConfiguration.cs",
+      "reason": "Found as a property in IApiConfiguration."
     },
     {
-      "key": "MetadataAddress",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/IAuthSettings.cs",
-      "reason": "The 'MetadataAddress' property is required for authentication metadata configuration."
+      "key": "NServiceBusConnectionString",
+      "sourceFile": "src/SFA.DAS.AssessorService.Settings/IApiConfiguration.cs",
+      "reason": "Found as a property in IApiConfiguration."
     },
     {
-      "key": "NotificationsApiClientConfiguration:ApiBaseUrl",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/NotificationsApiClientConfiguration.cs",
-      "reason": "Property named \"ApiBaseUrl\" exists in NotificationsApiClientConfiguration class, which implements external API client settings."
+      "key": "OuterApiClientConfiguration:BaseUrl",
+      "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/OuterApiClientConfiguration.cs",
+      "reason": "Key name evidenced in OuterApiClientConfiguration as a JSON-required property."
     },
     {
-      "key": "NotificationsApiClientConfiguration:ClientId",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/NotificationsApiClientConfiguration.cs",
-      "reason": "Property named \"ClientId\" exists in NotificationsApiClientConfiguration class, which implements external API client settings."
+      "key": "OuterApiClientConfiguration:Key",
+      "sourceFile": "src/SFA.DAS.AssessorService.Api.Common/Settings/OuterApiClientConfiguration.cs",
+      "reason": "Key name evidenced in OuterApiClientConfiguration as a JSON-required property."
     },
     {
-      "key": "NotificationsApiClientConfiguration:ClientSecret",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/NotificationsApiClientConfiguration.cs",
-      "reason": "Property named \"ClientSecret\" exists in NotificationsApiClientConfiguration class, which implements external API client settings."
+      "key": "PipelineCutoff",
+      "sourceFile": "src/SFA.DAS.AssessorService.Settings/IApiConfiguration.cs",
+      "reason": "Found as a property in IApiConfiguration."
     },
     {
-      "key": "NotificationsApiClientConfiguration:ClientToken",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/NotificationsApiClientConfiguration.cs",
-      "reason": "Property named \"ClientToken\" exists in NotificationsApiClientConfiguration class, which implements external API client settings."
+      "key": "ReferenceDataApiClientConfiguration:ApiBaseUrl",
+      "sourceFile": "src/SFA.DAS.AssessorService.Infrastructure/ApiClients/ReferenceData/ReferenceDataApiClientConfiguration.cs",
+      "reason": "Class declares ApiBaseUrl property for API configuration."
     },
     {
-      "key": "NotificationsApiClientConfiguration:IdentifierUri",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/NotificationsApiClientConfiguration.cs",
-      "reason": "Property named \"IdentifierUri\" exists in NotificationsApiClientConfiguration class, which implements external API client settings."
+      "key": "ReferenceDataApiClientConfiguration:ClientId",
+      "sourceFile": "src/SFA.DAS.AssessorService.Infrastructure/ApiClients/ReferenceData/ReferenceDataApiClientConfiguration.cs",
+      "reason": "Class declares ClientId property for API configuration."
     },
     {
-      "key": "NotificationsApiClientConfiguration:Tenant",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/NotificationsApiClientConfiguration.cs",
-      "reason": "Property named \"Tenant\" exists in NotificationsApiClientConfiguration class, which implements external API client settings."
+      "key": "ReferenceDataApiClientConfiguration:ClientSecret",
+      "sourceFile": "src/SFA.DAS.AssessorService.Infrastructure/ApiClients/ReferenceData/ReferenceDataApiClientConfiguration.cs",
+      "reason": "Class declares ClientSecret property for API configuration."
     },
     {
-      "key": "QnaApiAuthentication",
-      "sourceFile": "src/SFA.DAS.AssessorService.Web/StartupConfiguration/ServiceCollectionExtensions.cs",
-      "reason": "Bound to QnaApiClientConfiguration via singleton registration"
+      "key": "ReferenceDataApiClientConfiguration:IdentifierUri",
+      "sourceFile": "src/SFA.DAS.AssessorService.Infrastructure/ApiClients/ReferenceData/ReferenceDataApiClientConfiguration.cs",
+      "reason": "Class declares IdentifierUri property for API configuration."
     },
     {
-      "key": "QnaApiClientConfiguration:ApiBaseUrl",
-      "sourceFile": "src/SFA.DAS.AssessorService.Infrastructure/ApiClients/QnA/QnaApiClientConfiguration.cs",
-      "reason": "Specifies the base URL for the QnA API endpoint."
-    },
-    {
-      "key": "QnaApiClientConfiguration:IdentifierUri",
-      "sourceFile": "src/SFA.DAS.AssessorService.Infrastructure/ApiClients/QnA/QnaApiClientConfiguration.cs",
-      "reason": "Indicates the URI for managed identity authentication for the QnA API client."
+      "key": "ReferenceDataApiClientConfiguration:Tenant",
+      "sourceFile": "src/SFA.DAS.AssessorService.Infrastructure/ApiClients/ReferenceData/ReferenceDataApiClientConfiguration.cs",
+      "reason": "Class declares Tenant property for API configuration."
     },
     {
       "key": "ReferenceFormat",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IWebConfiguration.cs",
-      "reason": "The 'ReferenceFormat' property is used to define the format of references."
+      "reason": "Found as a property in IWebConfiguration."
     },
     {
       "key": "ResourceEnvironmentName",
       "sourceFile": "src/SFA.DAS.AssessorService.Web/StartupConfiguration/ServiceCollectionExtensions.cs",
-      "reason": "Key used to determine local environment mode in AddAuthenticationAndAuthorization method"
+      "reason": "Used to determine if the environment is local in AddAuthenticationAndAuthorization method."
     },
     {
-      "key": "Role",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/IAuthSettings.cs",
-      "reason": "The 'Role' property is required for role-based access control in authentication settings."
+      "key": "RoatpApiClientConfiguration:ApiBaseUrl",
+      "sourceFile": "src/SFA.DAS.AssessorService.Infrastructure/ApiClients/Roatp/RoatpApiClientConfiguration.cs",
+      "reason": "Class declares ApiBaseUrl property for API configuration."
+    },
+    {
+      "key": "RoatpApiClientConfiguration:IdentifierUri",
+      "sourceFile": "src/SFA.DAS.AssessorService.Infrastructure/ApiClients/Roatp/RoatpApiClientConfiguration.cs",
+      "reason": "Class declares IdentifierUri property for API configuration."
+    },
+    {
+      "key": "SandboxSqlConnectionString",
+      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/StartupConfiguration/DatabaseExtensions.cs",
+      "reason": "Used to set the connection string for the sandbox environment database."
+    },
+    {
+      "key": "SandboxSqlConnectionString",
+      "sourceFile": "src/SFA.DAS.AssessorService.Data/SandboxDbRepository.cs",
+      "reason": "Referenced for setting up the sandbox SQL database for testing alternative configurations."
     },
     {
       "key": "SandboxSqlConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IApiConfiguration.cs",
-      "reason": "The 'SandboxSqlConnectionString' property is required for sandbox database connectivity."
+      "reason": "Found as a property in IApiConfiguration."
     },
     {
       "key": "ServiceLink",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IApiConfiguration.cs",
-      "reason": "The 'ServiceLink' property provides a URL for the service link."
-    },
-    {
-      "key": "ServiceLink",
-      "sourceFile": "src/SFA.DAS.AssessorService.Web/StartupConfiguration/ServiceCollectionExtensions.cs",
-      "reason": "Key used to define cookie domain and login redirects in AddAuthenticationAndAuthorization method"
+      "reason": "Found as a property in IApiConfiguration."
     },
     {
       "key": "SessionRedisConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IWebConfiguration.cs",
-      "reason": "The 'SessionRedisConnectionString' property is required for session caching."
+      "reason": "Found as a property in IWebConfiguration."
     },
     {
       "key": "SessionRedisConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Web/StartupConfiguration/ServiceCollectionExtensions.cs",
-      "reason": "Redis connection string used in AddDataProtectionConfiguration method"
+      "reason": "Required for configuring StackExchange.Redis and data protection in AddDataProtectionConfiguration method."
+    },
+    {
+      "key": "SqlConnectionString",
+      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/StartupConfiguration/DatabaseExtensions.cs",
+      "reason": "Used to set the connection string for the production environment database."
     },
     {
       "key": "SqlConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IApiConfiguration.cs",
-      "reason": "The 'SqlConnectionString' property is required for database connectivity."
+      "reason": "Found as a property in IApiConfiguration."
     },
     {
       "key": "StubAuth",
       "sourceFile": "src/SFA.DAS.AssessorService.Web/appsettings.json",
-      "reason": "Key present in appsettings.json indicating stub authentication configuration for development purposes."
+      "reason": "Enables or disables stub authentication for local development."
     },
     {
       "key": "UseSandboxServices",
       "sourceFile": "src/SFA.DAS.AssessorService.Application.Api.External/appsettings.json",
-      "reason": "UseSandboxServices found in appsettings.json."
+      "reason": "Defines if sandbox services should be used for the application."
     },
     {
-      "key": "WebConfiguration:AssessorApiAuthentication",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "AssessorApiAuthentication is a required property in the WebConfiguration class."
-    },
-    {
-      "key": "WebConfiguration:AzureApiAuthentication",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "AzureApiAuthentication is a required property in the WebConfiguration class."
-    },
-    {
-      "key": "WebConfiguration:FeedbackUrl",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "FeedbackUrl is marked as [JsonRequired] in the WebConfiguration class, indicating it is a necessary configuration."
-    },
-    {
-      "key": "WebConfiguration:FindAnEPAOUrl",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "FindAnEPAOUrl is marked as [JsonRequired] in the WebConfiguration class, indicating it is a necessary configuration."
-    },
-    {
-      "key": "WebConfiguration:QnaApiAuthentication",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "QnaApiAuthentication is a required property in the WebConfiguration class."
-    },
-    {
-      "key": "WebConfiguration:ReferenceFormat",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "ReferenceFormat is marked as [JsonRequired] in the WebConfiguration class, indicating it is a necessary configuration."
-    },
-    {
-      "key": "WebConfiguration:ServiceLink",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "ServiceLink is marked as [JsonRequired] in the WebConfiguration class, indicating it is a necessary configuration."
+      "key": "UseSandboxServices",
+      "sourceFile": "src/SFA.DAS.AssessorService.Application.Api/appsettings.json",
+      "reason": "Config entry used to determine if sandbox services should be used."
     },
     {
       "key": "WebConfiguration:SessionRedisConnectionString",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "SessionRedisConnectionString is marked as [JsonRequired] in the WebConfiguration class, indicating it is a necessary configuration."
-    },
-    {
-      "key": "WebConfiguration:ZenDeskCobrowsingSnippetKey",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "ZenDeskCobrowsingSnippetKey is marked as [JsonRequired] in the WebConfiguration class, indicating it is a necessary configuration."
-    },
-    {
-      "key": "WebConfiguration:ZenDeskSectionId",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "ZenDeskSectionId is marked as [JsonRequired] in the WebConfiguration class, indicating it is a necessary configuration."
-    },
-    {
-      "key": "WebConfiguration:ZenDeskSnippetKey",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/WebConfiguration.cs",
-      "reason": "ZenDeskSnippetKey is marked as [JsonRequired] in the WebConfiguration class, indicating it is a necessary configuration."
-    },
-    {
-      "key": "WtRealm",
-      "sourceFile": "src/SFA.DAS.AssessorService.Settings/IAuthSettings.cs",
-      "reason": "The 'WtRealm' property is required for authentication settings."
+      "reason": "The property 'SessionRedisConnectionString' under WebConfiguration indicates Redis usage."
     },
     {
       "key": "ZenDeskCobrowsingSnippetKey",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IWebConfiguration.cs",
-      "reason": "The 'ZenDeskCobrowsingSnippetKey' is required for co-browsing functionality with ZenDesk."
+      "reason": "Found as a property in IWebConfiguration."
     },
     {
       "key": "ZenDeskSectionId",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IWebConfiguration.cs",
-      "reason": "The 'ZenDeskSectionId' is used for identification in ZenDesk integration."
+      "reason": "Found as a property in IWebConfiguration."
     },
     {
       "key": "ZenDeskSnippetKey",
       "sourceFile": "src/SFA.DAS.AssessorService.Settings/IWebConfiguration.cs",
-      "reason": "The 'ZenDeskSnippetKey' is required for integration with ZenDesk."
+      "reason": "Found as a property in IWebConfiguration."
     }
   ]
 }
