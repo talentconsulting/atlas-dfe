@@ -1,0 +1,280 @@
+{
+  "repository": "SkillsFundingAgency/das-recruit-api",
+  "ref": "master",
+  "path": "src",
+  "systemName": "Recruit",
+  "containers": [
+    {
+      "id": "recruit",
+      "name": "Recruit",
+      "type": "api",
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "ASP.NET Core Startup class ensures container setup."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/Recruit.Api.csproj",
+          "reason": "ASP.NET Core Web SDK project."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/Program.cs",
+          "reason": "ASP.NET Core application entry point."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/Program.cs",
+          "reason": "Program.cs exposes a web API entry point."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "Startup.cs configures API services and middleware."
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "sourceId": "recruit",
+      "name": "Azure Table Storage configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "ConfigNames",
+        "ConfigurationStorageConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "AddAzureTableStorage is used to load configuration remotely at startup."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "AddAzureTableStorage registers remote configuration store."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-azure-table-storage-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Recruit Database",
+      "kind": "database",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "GraphQlDataContext",
+      "technology": "SqlServer",
+      "configurationKeys": [
+        "ConnectionStrings",
+        "ConnectionStrings.SqlConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "AddDatabaseRegistration registers a database context with connection strings."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/AppStart/AddServiceRegistrationExtension.cs",
+          "reason": "GraphQlDataContext registered via AddDbContextFactory with SqlServer."
+        },
+        {
+          "sourceFile": "src/Recruit.Api.Data/GraphQlDataContext.cs",
+          "reason": "GraphQlDataContext uses SQL Server with a connection string."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/AppStart/AddServiceRegistrationExtension.cs",
+          "reason": "RecruitDataContext registered via AddDbContext with SqlServer."
+        },
+        {
+          "sourceFile": "src/Recruit.Api.Data/RecruitDataContext.cs",
+          "reason": "RecruitDataContext uses SQL Server with a connection string."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "database-recruit-database",
+      "description": "Reads from and writes to"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Microsoft Entra ID",
+      "kind": "identity-provider",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "AzureAd"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "AddAuthentication configured with AzureAd settings is used for external identity provider."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "AzureActiveDirectoryConfiguration evidences outbound identity-provider usage."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "identity-provider-microsoft-entra-id",
+      "description": "Authenticates with"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Azure Service Bus",
+      "kind": "message-broker",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "IMessageSession",
+      "technology": "Azure Service Bus",
+      "configurationKeys": [
+        "ServiceBusConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": [
+          "NServiceBusLicense"
+        ]
+      },
+      "operations": [],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "SFA.DAS.Recruit.Vacancies-errors",
+          "direction": "outbound",
+          "sourceFile": "src/Recruit.Api/AppStart/NServiceBusServiceRegistrations.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Api/AppStart/NServiceBusServiceRegistrations.cs",
+          "reason": "NServiceBus configured with Azure Service Bus transport."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-azure-service-bus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Azure Storage Blobs",
+      "kind": "object-storage",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "BlobServiceClient",
+      "technology": "Azure Storage",
+      "configurationKeys": [
+        "BlobStorageConfiguration.ConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [
+        {
+          "type": "container",
+          "name": "provider-application-reports",
+          "direction": "outbound",
+          "sourceFile": "src/Recruit.Api/Services/BlobStorageService.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Api/Services/BlobStorageService.cs",
+          "reason": "BlobServiceClient initializes outbound Azure blob storage dependency."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "BlobStorageConfiguration configured and registered as a dependency."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "object-storage-azure-storage-blobs",
+      "description": "Stores objects in"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Blob Storage",
+      "kind": "object-storage",
+      "classification": "unknown",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "BlobStorageConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "BlobStorageConfiguration is registered in the dependency injection container."
+        }
+      ],
+      "confidence": "medium",
+      "targetId": "object-storage-blob-storage",
+      "description": "Stores objects in"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "APPLICATIONINSIGHTS_CONNECTION_STRING"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "AddOpenTelemetryRegistration configures telemetry service."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/Startup.cs",
+          "reason": "AddOpenTelemetryRegistration includes Application Insights telemetry registration."
+        },
+        {
+          "sourceFile": "src/Recruit.Api/AppStart/AddOpenTelemetryExtensions.cs",
+          "reason": "UseAzureMonitor configures integration with Application Insights."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
+    }
+  ]
+}

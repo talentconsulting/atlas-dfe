@@ -10,12 +10,12 @@
       "type": "web",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/SFA.DAS.EmployerCommitmentsV2.Web.csproj",
-          "reason": "ASP.NET Core Web SDK project detected."
+          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Program.cs",
+          "reason": "Entry point to create and run the web host."
         },
         {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Program.cs",
-          "reason": "Web application entry point detected through CreateWebHostBuilder."
+          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/SFA.DAS.EmployerCommitmentsV2.Web.csproj",
+          "reason": "Project file specifies 'Microsoft.NET.Sdk.Web' indicating a web application."
         }
       ]
     }
@@ -28,9 +28,9 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "StackExchange.Redis",
+      "technology": "Redis",
       "configurationKeys": [
-        "ConnectionStrings"
+        "ConnectionStrings:RedisConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -41,7 +41,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Extensions/CacheStartupExtensions.cs",
-          "reason": "Detected use of StackExchange Redis configuration in production environment."
+          "reason": "AddStackExchangeRedisCache registered for production environments with Redis configuration."
         }
       ],
       "confidence": "high",
@@ -50,14 +50,16 @@
     },
     {
       "sourceId": "employer-commitments-web",
-      "name": "Azure Table Storage Configuration",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ConfigurationStorageConnectionString"
+        "ConfigNames",
+        "ConfigurationStorageConnectionString",
+        "EnvironmentName"
       ],
       "authentication": {
         "type": null,
@@ -68,7 +70,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Extensions/ConfigurationExtensions.cs",
-          "reason": "Loaded Azure Table Storage configuration in BuildDasConfiguration."
+          "reason": "Remote configuration loaded via AddAzureTableStorage with specified configuration keys."
         }
       ],
       "confidence": "high",
@@ -81,27 +83,21 @@
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": "ApprovalsApiClient",
-      "technology": "HttpClient",
+      "client": "OuterApiClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         }
       ],
       "confidence": "high",
@@ -115,12 +111,12 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "CommitmentPermissionsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "CommitmentPermissionsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "managed-identity",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -128,11 +124,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/CommitmentPermissionsApiClientFactory.cs",
-          "reason": "Factory for creating CommitmentPermissionsApiClient with Managed Identity."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of CommitmentPermissionsApiClientFactory in Startup.cs."
+          "reason": "HttpClient created using CommitmentPermissionsApiClientConfiguration."
         }
       ],
       "confidence": "high",
@@ -146,26 +138,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "CommitmentsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "CommitmentsClientApiConfiguration"
       ],
       "authentication": {
         "type": "basic",
-        "configurationKeys": [
-          "CommitmentsClientApiConfiguration"
-        ]
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/CommitmentApiClientFactory.cs",
-          "reason": "Factory for creating CommitmentsApiClient with Basic authentication."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of CommitmentsApiClientFactory in Startup.cs."
+          "reason": "HttpClient created using CommitmentsClientApiConfiguration with basic authentication for development."
         }
       ],
       "confidence": "high",
@@ -174,7 +160,7 @@
     },
     {
       "sourceId": "employer-commitments-web",
-      "name": "GOV.UK One Login",
+      "name": "Gov UK Sign In",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
@@ -192,11 +178,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/ServiceRegistrations/AuthenticationServiceRegistrations.cs",
-          "reason": "Configured authentication with GOV.UK One Login via GovUkOidcConfiguration."
+          "reason": "Identity provider registered with GovUkOidcConfiguration for authentication."
         }
       ],
       "confidence": "high",
-      "targetId": "identity-provider-gov-uk-one-login",
+      "targetId": "identity-provider-gov-uk-sign-in",
       "description": "Authenticates with"
     },
     {
@@ -219,7 +205,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Extensions/AddOpenTelemetryExtensions.cs",
-          "reason": "Configured telemetry exporter using Azure Monitor Application Insights."
+          "reason": "Telemetry registered via UseAzureMonitor with Application Insights connection string."
         }
       ],
       "confidence": "high",

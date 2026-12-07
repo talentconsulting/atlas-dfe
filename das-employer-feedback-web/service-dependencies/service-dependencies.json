@@ -11,7 +11,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Web/Program.cs",
-          "reason": "ASP.NET Core web application boilerplate code found."
+          "reason": "ASP.NET Core web application entry point"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFeedback.Web/SFA.DAS.EmployerFeedback.Web.csproj",
+          "reason": "Project file indicates a web application (Microsoft.NET.Sdk.Web)"
         }
       ]
     }
@@ -19,12 +23,39 @@
   "dependencies": [
     {
       "sourceId": "employer-feedback",
-      "name": "Redis",
+      "name": "Redis Cache",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "StackExchangeRedis",
+      "technology": "StackExchange.Redis",
+      "configurationKeys": [
+        "RedisConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFeedback.Web/StartupExtensions/CacheStartupExtensions.cs",
+          "reason": "AddStackExchangeRedisCache registration for distributed caching"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "cache-redis-cache",
+      "description": "Caches data in"
+    },
+    {
+      "sourceId": "employer-feedback",
+      "name": "Redis Data Protection",
+      "kind": "cache",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "StackExchange.Redis",
       "configurationKeys": [
         "DataProtectionKeysDatabase",
         "RedisConnectionString"
@@ -37,16 +68,12 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerFeedback.Web/StartupExtensions/CacheStartupExtensions.cs",
-          "reason": "Redis cache configured via AddStackExchangeRedisCache."
-        },
-        {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Web/StartupExtensions/DataProtectionStartupExtensions.cs",
-          "reason": "Redis configured for DataProtection using ConnectionMultiplexer.Connect."
+          "reason": "Redis connection used for ASP.NET Core Data Protection keys"
         }
       ],
       "confidence": "high",
-      "targetId": "cache-redis",
+      "targetId": "cache-redis-data-protection",
       "description": "Caches data in"
     },
     {
@@ -58,9 +85,7 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ConfigNames",
-        "ConfigurationStorageConnectionString",
-        "EnvironmentName"
+        "ConfigurationStorageConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -71,39 +96,12 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Web/StartupExtensions/ConfigurationExtensions.cs",
-          "reason": "Configuration loaded from Azure Table Storage using AddAzureTableStorage."
+          "reason": "AddAzureTableStorage registration used to load configuration from Azure Table Storage"
         }
       ],
       "confidence": "high",
       "targetId": "configuration-store-azure-app-configuration",
       "description": "Reads configuration from"
-    },
-    {
-      "sourceId": "employer-feedback",
-      "name": "Employer Feedback Outer",
-      "kind": "http-api",
-      "classification": "unknown",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "EmployerFeedbackOuterApiConfiguration"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFeedback.Web/Startup.cs",
-          "reason": "HTTP client registered using AddOuterApi with EmployerFeedbackOuterApiConfiguration."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "http-api-employer-feedback-outer",
-      "description": "Calls the API of"
     },
     {
       "sourceId": "employer-feedback",
@@ -125,7 +123,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Web/StartupExtensions/AuthenticationExtensions.cs",
-          "reason": "GovUK.Authentication registered with GovUkOidcConfiguration section."
+          "reason": "GovUK OpenID Connect authentication configured"
         }
       ],
       "confidence": "high",
@@ -152,7 +150,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFeedback.Web/StartupExtensions/AddOpenTelemetryExtensions.cs",
-          "reason": "Telemetry registered using Azure Monitor via AddOpenTelemetry and UseAzureMonitor with Application Insights."
+          "reason": "UseAzureMonitor registration for telemetry with Application Insights"
         }
       ],
       "confidence": "high",

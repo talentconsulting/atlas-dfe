@@ -1,0 +1,27 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+LAYOUT_WITH_LEGEND()
+
+System_Boundary(sys_SkillsFundingAgency_das_sfa_funding_rule_service_validation, "Funding Rule Validation") {
+  Container(c_funding_rule_validation_benchmarks, "Funding Rule Validation Benchmarks", "Background Job")
+  Container(c_funding_rule_validation_jobs, "Funding Rule Validation Jobs", "Background Job")
+  Container(c_funding_rule_validation_jobs_2, "Funding Rule Validation", "Background Job")
+}
+
+SystemDb_Ext(d_configuration_store_azure_table_storage_configuration, "Azure Table Storage configuration")
+SystemDb_Ext(d_configuration_store_user_secrets, "User Secrets")
+SystemDb_Ext(d_database_funding_rules_sql_database, "Funding Rules SQL Database", "SQL Server")
+SystemQueue_Ext(d_message_broker_azure_service_bus, "Azure Service Bus", "Azure Messaging Service Bus")
+SystemQueue_Ext(d_message_broker_service_bus, "Service Bus", "Azure Service Bus")
+SystemDb_Ext(d_object_storage_funding_rule_course_associations, "Funding Rule Course Associations", "Azure Table Storage")
+System_Ext(d_telemetry_azure_monitor, "Azure Monitor")
+
+Rel(c_funding_rule_validation_jobs_2, d_configuration_store_azure_table_storage_configuration, "Reads configuration from")
+Rel(c_funding_rule_validation_jobs, d_configuration_store_user_secrets, "Reads configuration from")
+Rel(c_funding_rule_validation_benchmarks, d_database_funding_rules_sql_database, "Reads from and writes to", "SQL Server")
+Rel(c_funding_rule_validation_jobs, d_message_broker_azure_service_bus, "Publishes messages to and consumes messages from", "Azure Messaging Service Bus")
+Rel(c_funding_rule_validation_jobs_2, d_message_broker_service_bus, "Publishes messages to and consumes messages from", "Azure Service Bus")
+Rel(c_funding_rule_validation_benchmarks, d_object_storage_funding_rule_course_associations, "Stores objects in", "Azure Table Storage")
+Rel(c_funding_rule_validation_jobs_2, d_telemetry_azure_monitor, "Sends telemetry to")
+
+@enduml

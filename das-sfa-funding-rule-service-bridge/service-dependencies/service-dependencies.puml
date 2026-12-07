@@ -1,0 +1,19 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+LAYOUT_WITH_LEGEND()
+
+System_Boundary(sys_SkillsFundingAgency_das_sfa_funding_rule_service_bridge, "Funding Rule Bridge") {
+  Container(c_funding_rule_bridge_jobs, "Funding Rule Bridge", "Background Job")
+}
+
+SystemDb_Ext(d_configuration_store_azure_table_storage_configuration, "Azure Table Storage Configuration")
+SystemQueue_Ext(d_message_broker_external_service_bus, "External Service Bus", "Azure Service Bus SDK")
+SystemQueue_Ext(d_message_broker_internal_service_bus, "Internal Service Bus", "Azure Service Bus SDK")
+SystemDb_Ext(d_object_storage_azure_blob_storage, "Azure Blob Storage", "Azure Storage SDK")
+
+Rel(c_funding_rule_bridge_jobs, d_configuration_store_azure_table_storage_configuration, "Reads configuration from")
+Rel(c_funding_rule_bridge_jobs, d_message_broker_external_service_bus, "Publishes messages to and consumes messages from", "Azure Service Bus SDK")
+Rel(c_funding_rule_bridge_jobs, d_message_broker_internal_service_bus, "Publishes messages to and consumes messages from", "Azure Service Bus SDK")
+Rel(c_funding_rule_bridge_jobs, d_object_storage_azure_blob_storage, "Stores objects in", "Azure Storage SDK")
+
+@enduml

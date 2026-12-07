@@ -6,12 +6,16 @@
   "containers": [
     {
       "id": "campaign-mockserver",
-      "name": "Campaign MockServer",
+      "name": "Campaign Mockserver",
       "type": "other",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Campaign.MockServer/Program.cs",
-          "reason": "Mock server entry point"
+          "reason": "Custom standalone application evidenced by the Program.cs entry point."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Campaign.MockServer/SFA.DAS.Campaign.MockServer.csproj",
+          "reason": "Project file specifies an executable output type, indicating a standalone utility or mock server."
         }
       ]
     },
@@ -21,12 +25,12 @@
       "type": "web",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Campaign.Web/Startup.cs",
-          "reason": "ASP.NET Core Startup class"
+          "sourceFile": "src/SFA.DAS.Campaign.Web/Program.cs",
+          "reason": "ASP.NET web entry point evidenced by CreateHostBuilder using UseStartup."
         },
         {
-          "sourceFile": "src/SFA.DAS.Campaign.Web/Program.cs",
-          "reason": "ASP.NET Core web application entry point: WebHost.CreateDefaultBuilder"
+          "sourceFile": "src/SFA.DAS.Campaign.Web/SFA.DAS.Campaign.Web.csproj",
+          "reason": "Project uses Microsoft.NET.Sdk.Web, indicating an ASP.NET web application."
         }
       ]
     }
@@ -36,7 +40,7 @@
       "sourceId": "campaign-web",
       "name": "Redis",
       "kind": "cache",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
       "client": "ConnectionMultiplexer",
       "technology": "StackExchange.Redis",
@@ -52,7 +56,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Campaign.Web/Helpers/StartupExtensions.cs",
-          "reason": "Redis-based data protection and connection to shared Redis configured"
+          "reason": "ConnectionMultiplexer.Connect shows outbound Redis configuration using connection string SharedRedis."
         }
       ],
       "confidence": "high",
@@ -61,7 +65,7 @@
     },
     {
       "sourceId": "campaign-web",
-      "name": "Azure Table Storage configuration",
+      "name": "Azure Table Storage Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
@@ -79,7 +83,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Campaign.Web/Startup.cs",
-          "reason": "AddAzureTableStorage used for configuration during startup"
+          "reason": "Configuration setup uses AddAzureTableStorage for startup remote configuration."
         }
       ],
       "confidence": "high",
@@ -88,9 +92,9 @@
     },
     {
       "sourceId": "campaign-web",
-      "name": "Outer",
+      "name": "Outer API",
       "kind": "http-api",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
       "client": "IApiClient",
       "technology": "HttpClient",
@@ -98,32 +102,32 @@
         "OuterApiConfiguration"
       ],
       "authentication": {
-        "type": "subscription-key",
+        "type": "apiKey",
         "configurationKeys": [
-          "CampaignConfiguration:OuterApi:Key"
+          "OuterApiConfiguration:Key"
         ]
       },
       "operations": [
         {
           "method": "GET",
           "methodName": "Get",
-          "path": "{GetUrl}",
+          "path": null,
           "sourceFile": "src/SFA.DAS.Campaign.Infrastructure/Api/ApiClient.cs"
         }
       ],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Campaign.Infrastructure/Api/ApiClient.cs",
-          "reason": "HTTP client using OuterApiConfiguration, outbound calls evidenced"
+          "sourceFile": "src/SFA.DAS.Campaign.Web/Startup.cs",
+          "reason": "HttpClient for IApiClient registered via AddHttpClient in Startup."
         },
         {
-          "sourceFile": "src/SFA.DAS.Campaign.Web/Startup.cs",
-          "reason": "IApiClient registered in Startup for dependency injection"
+          "sourceFile": "src/SFA.DAS.Campaign.Infrastructure/Api/ApiClient.cs",
+          "reason": "HttpClient-based API client for outbound calls, with base address set using OuterApiConfiguration."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-outer",
+      "targetId": "http-api-outer-api",
       "description": "Calls the API of"
     },
     {
@@ -146,11 +150,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Campaign.Web/Startup.cs",
-          "reason": "Application Insights telemetry configured"
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Campaign.Web/MiddleWare/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor configured to export telemetry"
+          "reason": "Telemetry setup via AddApplicationInsightsTelemetry, indicating Application Insights configuration."
         }
       ],
       "confidence": "high",

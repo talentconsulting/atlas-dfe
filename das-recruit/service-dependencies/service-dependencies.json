@@ -11,11 +11,11 @@
       "evidence": [
         {
           "sourceFile": "src/Employer/Employer.Web/Program.cs",
-          "reason": "Entry point for the web application, creating a web host."
+          "reason": "ASP.NET Core WebApplication created with WebApplication.CreateBuilder(args)."
         },
         {
-          "sourceFile": "src/Employer/Employer.Web/Employer.Web.csproj",
-          "reason": "Web SDK project file."
+          "sourceFile": "src/Employer/Employer.Web/Program.cs",
+          "reason": "Detected WebApplication builder indicating a web container entry point."
         }
       ]
     },
@@ -26,22 +26,11 @@
       "evidence": [
         {
           "sourceFile": "src/Provider/Provider.Web/Program.cs",
-          "reason": "Entry point for the web application, creating a web host."
+          "reason": "ASP.NET Core WebApplication created with WebApplication.CreateBuilder(args)."
         },
         {
-          "sourceFile": "src/Provider/Provider.Web/Provider.Web.csproj",
-          "reason": "Web SDK project file."
-        }
-      ]
-    },
-    {
-      "id": "recruit-vacancies-client",
-      "name": "Recruit",
-      "type": "other",
-      "evidence": [
-        {
-          "sourceFile": "src/Shared/Recruit.Vacancies.Client/Recruit.Vacancies.Client.csproj",
-          "reason": "This project contains shared library functionality and does not include an entry point to run as an independent process."
+          "sourceFile": "src/Provider/Provider.Web/Program.cs",
+          "reason": "Detected WebApplication builder indicating a web container entry point."
         }
       ]
     }
@@ -57,7 +46,8 @@
       "technology": null,
       "configurationKeys": [
         "ConfigNames",
-        "ConfigurationStorageConnectionString"
+        "ConfigurationStorageConnectionString",
+        "Environment"
       ],
       "authentication": {
         "type": null,
@@ -68,7 +58,7 @@
       "evidence": [
         {
           "sourceFile": "src/Employer/Employer.Web/Startup.ConfigureServices.cs",
-          "reason": "Service registration for Azure App Configuration in AddAzureTableStorage."
+          "reason": "Detected SFA.DAS.Configuration.AzureTableStorage registration indicating an outbound configuration store dependency."
         }
       ],
       "confidence": "high",
@@ -85,7 +75,8 @@
       "technology": null,
       "configurationKeys": [
         "ConfigNames",
-        "ConfigurationStorageConnectionString"
+        "ConfigurationStorageConnectionString",
+        "Environment"
       ],
       "authentication": {
         "type": null,
@@ -96,7 +87,7 @@
       "evidence": [
         {
           "sourceFile": "src/Provider/Provider.Web/Startup.ConfigureServices.cs",
-          "reason": "Service registration for Azure App Configuration in AddAzureTableStorage."
+          "reason": "Detected SFA.DAS.Configuration.AzureTableStorage registration indicating an outbound configuration store dependency."
         }
       ],
       "confidence": "high",
@@ -104,13 +95,13 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "recruit-vacancies-client",
+      "sourceId": "recruit-employer-web",
       "name": "Account API",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IAccountApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "AccountApiConfiguration"
       ],
@@ -123,7 +114,11 @@
       "evidence": [
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IAccountApiClient."
+          "reason": "AccountApiConfiguration used to configure an HTTP client."
+        },
+        {
+          "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "IAccountApiClient registered as an HTTP client."
         }
       ],
       "confidence": "high",
@@ -131,10 +126,41 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "recruit-vacancies-client",
+      "sourceId": "recruit-provider-web",
+      "name": "Account API",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IAccountApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "AccountApiConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "AccountApiConfiguration used to configure an HTTP client."
+        },
+        {
+          "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "IAccountApiClient registered as an HTTP client."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-account-api",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit-employer-web",
       "name": "Employer Vacancy",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IEmployerVacancyClient",
       "technology": null,
@@ -148,18 +174,18 @@
       "evidence": [
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IEmployerVacancyClient."
+          "reason": "IEmployerVacancyClient registered."
         }
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "targetId": "http-api-employer-vacancy",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "recruit-vacancies-client",
+      "sourceId": "recruit-employer-web",
       "name": "Get Addresses",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IGetAddressesClient",
       "technology": null,
@@ -173,18 +199,18 @@
       "evidence": [
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IGetAddressesClient."
+          "reason": "IGetAddressesClient registered."
         }
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "targetId": "http-api-get-addresses",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "recruit-vacancies-client",
+      "sourceId": "recruit-employer-web",
       "name": "Get Provider Status",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IGetProviderStatusClient",
       "technology": null,
@@ -198,18 +224,18 @@
       "evidence": [
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IGetProviderStatusClient."
+          "reason": "IGetProviderStatusClient registered."
         }
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "targetId": "http-api-get-provider-status",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "recruit-vacancies-client",
+      "sourceId": "recruit-employer-web",
       "name": "Locations",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "ILocationsClient",
       "technology": null,
@@ -223,21 +249,21 @@
       "evidence": [
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for ILocationsClient."
+          "reason": "ILocationsClient registered."
         }
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "targetId": "http-api-locations",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "recruit-vacancies-client",
+      "sourceId": "recruit-employer-web",
       "name": "Outer API",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IOuterApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "OuterApiConfiguration"
       ],
@@ -249,12 +275,12 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/Shared/Recruit.Vacancies.Client/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HttpClient constructed for accessing an external Outer API."
+          "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "IOuterApiClient registered as an HTTP client."
         },
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IOuterApiClient."
+          "reason": "OuterApiConfiguration used to configure an HTTP client."
         }
       ],
       "confidence": "high",
@@ -262,10 +288,41 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "recruit-vacancies-client",
+      "sourceId": "recruit-provider-web",
+      "name": "Outer API",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IOuterApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "OuterApiConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "IOuterApiClient registered as an HTTP client."
+        },
+        {
+          "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "OuterApiConfiguration used to configure an HTTP client."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-outer-api",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit-employer-web",
       "name": "Outer API Vacancy",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IOuterApiVacancyClient",
       "technology": null,
@@ -279,18 +336,47 @@
       "evidence": [
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IOuterApiVacancyClient."
+          "reason": "IOuterApiVacancyClient registered."
         }
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "targetId": "http-api-outer-api-vacancy",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "recruit-vacancies-client",
-      "name": "Provider Vacancy",
+      "sourceId": "recruit-provider-web",
+      "name": "Provider Recruitment",
       "kind": "http-api",
       "classification": "unknown",
+      "direction": "outbound",
+      "client": "OuterApiClient",
+      "technology": "HttpClient",
+      "configurationKeys": [
+        "OuterApiConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": [
+          "OuterApiConfiguration.Key"
+        ]
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Shared/Recruit.Vacancies.Client/Infrastructure/OuterApi/OuterApiClient.cs",
+          "reason": "Detected custom HttpClient client configuration for Outer API via OuterApiConfiguration."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-provider-recruitment",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit-employer-web",
+      "name": "Provider Vacancy",
+      "kind": "http-api",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IProviderVacancyClient",
       "technology": null,
@@ -304,18 +390,18 @@
       "evidence": [
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IProviderVacancyClient."
+          "reason": "IProviderVacancyClient registered."
         }
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "targetId": "http-api-provider-vacancy",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "recruit-vacancies-client",
+      "sourceId": "recruit-employer-web",
       "name": "Recruit Vacancy",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IRecruitVacancyClient",
       "technology": null,
@@ -329,18 +415,18 @@
       "evidence": [
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IRecruitVacancyClient."
+          "reason": "IRecruitVacancyClient registered."
         }
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "targetId": "http-api-recruit-vacancy",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "recruit-vacancies-client",
+      "sourceId": "recruit-employer-web",
       "name": "Reference Data",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IReferenceDataClient",
       "technology": null,
@@ -354,24 +440,23 @@
       "evidence": [
         {
           "sourceFile": "src/Shared/Recruit.Vacancies.Client/Ioc/ServiceCollectionExtensions.cs",
-          "reason": "HttpClient registered for IReferenceDataClient."
+          "reason": "IReferenceDataClient registered."
         }
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "targetId": "http-api-reference-data",
       "description": "Calls the API of"
     },
     {
       "sourceId": "recruit-provider-web",
-      "name": "DfE Sign-in",
+      "name": "Microsoft Entra ID",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "Authentication",
-        "DfEOidcConfiguration"
+        "DfEOidcConfiguration.BaseUrl"
       ],
       "authentication": {
         "type": null,
@@ -382,34 +467,7 @@
       "evidence": [
         {
           "sourceFile": "src/Provider/Provider.Web/Startup.ConfigureServices.cs",
-          "reason": "AddAndConfigureDfESignInAuthentication indicates authentication via DfE Sign-in."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "identity-provider-dfe-sign-in",
-      "description": "Authenticates with"
-    },
-    {
-      "sourceId": "recruit-employer-web",
-      "name": "Microsoft Entra ID",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "AzureAd"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/Employer/Employer.Web/Startup.ConfigureServices.cs",
-          "reason": "AddAndConfigureGovUkAuthentication indicates external identity provider integration."
+          "reason": "Detected AddAndConfigureDfESignInAuthentication registration indicating use of Microsoft Entra ID as an external identity provider."
         }
       ],
       "confidence": "high",
@@ -435,12 +493,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/Employer/Employer.Web/Startup.ConfigureServices.cs",
-          "reason": "Application Insights connection string provided in AddOpenTelemetryRegistration."
-        },
-        {
           "sourceFile": "src/Employer/Employer.Web/AppStart/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor function used to integrate Application Insights telemetry."
+          "reason": "Detected OpenTelemetry registration with Azure Monitor for telemetry integration."
         }
       ],
       "confidence": "high",
@@ -466,12 +520,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/Provider/Provider.Web/Startup.ConfigureServices.cs",
-          "reason": "Application Insights connection string provided in AddOpenTelemetryRegistration."
-        },
-        {
           "sourceFile": "src/Provider/Provider.Web/AppStart/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor function used to integrate Application Insights telemetry."
+          "reason": "Detected OpenTelemetry registration with Azure Monitor for telemetry integration."
         }
       ],
       "confidence": "high",
