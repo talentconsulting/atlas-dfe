@@ -6,6 +6,7 @@ import { state } from '../state.js';
 import { alphabetical, escapeHtml, getJson, orgFromRepoUrl, splitPascalCase, titleCase } from '../util.js';
 import { dependencyDetail, dependencyDetailSuffix, messageNamesFor } from './dependencies.js';
 import { jumpToSource } from './source.js';
+import { createPicker } from '../picker.js';
 
 export function setLandscapeHero() {
   $('#mode-eyebrow').textContent = 'Architecture inventory';
@@ -70,8 +71,16 @@ export function allLandscapeMessageNames(graph) {
   return [...names].sort((a, b) => a.localeCompare(b));
 }
 
-export function eventFilterControlHtml(eventNames, selected) {
-  return `<label class="source-picker" for="landscape-event-filter"><span>Event/command</span><select id="landscape-event-filter"><option value="">All</option>${eventNames.map((name) => `<option value="${escapeHtml(name)}" ${selected === name ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}</select></label>`;
+export function eventFilterControlHtml() {
+  return '<div class="source-picker"><span aria-hidden="true">Event/command</span><div id="landscape-event-filter"></div></div>';
+}
+
+/** Turns the toolbar's event/command filter into a type-ahead picker; `onChange` gets the name, or '' for all. */
+export function wireEventFilter(eventNames, selected, onChange) {
+  const root = $('#landscape-event-filter');
+  if (!root) return;
+  const picker = createPicker(root, { label: 'Event or command', noun: ['event or command', 'events and commands'], counted: (item) => item.value !== '', onChange });
+  picker.setItems([{ value: '', label: 'All' }, ...eventNames.map((name) => ({ value: name, label: name }))], selected);
 }
 
 export function edgeMatchesEventFilter(edge, eventFilter) {
@@ -136,19 +145,16 @@ export function renderLandscape() {
     ${gatewayNodes.length ? `<div class="stat"><dt>${escapeHtml(graph.gatewayLabel)} areas</dt><dd>${gatewayNodes.length}</dd></div>` : ''}
     <div class="stat"><dt>External</dt><dd>${graph.externals.length}</dd></div>
     <div class="stat"><dt>Relationships</dt><dd>${graph.edges.length}</dd></div>`;
-  toolbar.innerHTML = `${diagramControlsHtml()}${eventNames.length ? eventFilterControlHtml(eventNames, eventFilter) : ''}<span class="spacer"></span><span class="toolbar-meta">Inferred by matching each repository's outbound service dependencies and handled events/commands against the catalogue, clustering the rest as external systems${redisSystemCount ? ` · ${redisSystemCount} using Redis` : ''}${sqlServerSystemCount ? ` · ${sqlServerSystemCount} using SQL Server` : ''}${serviceBusSystemCount ? ` · ${serviceBusSystemCount} using Service Bus` : ''}${eventFilter ? ` · Showing only containers that publish or consume “${escapeHtml(eventFilter)}”` : ''}</span>`;
-  const eventFilterSelect = $('#landscape-event-filter');
-  if (eventFilterSelect) {
-    eventFilterSelect.onchange = (event) => {
-      // Picking an event resets the checklist to just its publishers and handlers (still editable
-      // afterwards); going back to "All" restores everything.
-      state.landscapeEventFilter = event.target.value;
-      state.landscapeChecked = state.landscapeEventFilter
-        ? eventParticipantIds(graph, state.landscapeEventFilter)
-        : new Set(allNodes.map((node) => node.id));
-      renderLandscape();
-    };
-  }
+  toolbar.innerHTML = `${diagramControlsHtml()}${eventNames.length ? eventFilterControlHtml() : ''}<span class="spacer"></span><span class="toolbar-meta">Inferred by matching each repository's outbound service dependencies and handled events/commands against the catalogue, clustering the rest as external systems${redisSystemCount ? ` · ${redisSystemCount} using Redis` : ''}${sqlServerSystemCount ? ` · ${sqlServerSystemCount} using SQL Server` : ''}${serviceBusSystemCount ? ` · ${serviceBusSystemCount} using Service Bus` : ''}${eventFilter ? ` · Showing only containers that publish or consume “${escapeHtml(eventFilter)}”` : ''}</span>`;
+  // Picking an event resets the checklist to just its publishers and handlers (still editable
+  // afterwards); going back to "All" restores everything.
+  wireEventFilter(eventNames, eventFilter, (name) => {
+    state.landscapeEventFilter = name;
+    state.landscapeChecked = state.landscapeEventFilter
+      ? eventParticipantIds(graph, state.landscapeEventFilter)
+      : new Set(allNodes.map((node) => node.id));
+    renderLandscape();
+  });
   if (!allNodes.length) {
     destroyCy();
     content.innerHTML = '<div class="empty-state"><span class="empty-icon" aria-hidden="true">◇</span><h2>No dependency data available</h2><p>None of the cataloged repositories publish service-dependencies data.</p></div>';

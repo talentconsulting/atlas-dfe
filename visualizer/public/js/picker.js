@@ -44,8 +44,9 @@ function remember(key, value) {
  * - recentKey: remember recent choices under this localStorage key and list them first.
  * - footer: (count) => HTML under the list, e.g. a link to browse everything.
  * - onChange: (value) => called when the user picks an item; setting `value` in code doesn't call it.
+ * - counted: (item) => whether an item counts towards the totals shown; an "All" item, say, doesn't.
  */
-export function createPicker(root, { label, noun = ['item', 'items'], recentKey = null, footer = null, onChange = () => {} }) {
+export function createPicker(root, { label, noun = ['item', 'items'], recentKey = null, footer = null, onChange = () => {}, counted = () => true }) {
   const id = `picker-${++pickerCount}`;
   let items = [];
   let value = null;
@@ -70,12 +71,13 @@ export function createPicker(root, { label, noun = ['item', 'items'], recentKey 
   const list = root.querySelector('.picker-list');
   const summary = root.querySelector('.picker-summary');
   const count = (n) => `${n} ${n === 1 ? noun[0] : noun[1]}`;
+  const total = () => items.filter(counted).length;
 
   function renderButton() {
     const current = items.find((item) => item.value === value);
     root.querySelector('.picker-value').textContent = current?.label ?? '';
-    root.querySelector('.picker-count').textContent = items.length > 1 ? count(items.length) : '';
-    button.setAttribute('aria-label', `${label}: ${current?.label ?? 'none'}, one of ${count(items.length)}. Change`);
+    root.querySelector('.picker-count').textContent = total() > 1 ? count(total()) : '';
+    button.setAttribute('aria-label', `${label}: ${current?.label ?? 'none'}, from ${count(total())}. Change`);
     button.disabled = items.length === 0;
   }
 
@@ -97,9 +99,9 @@ export function createPicker(root, { label, noun = ['item', 'items'], recentKey 
     const heading = (text) => `<li class="picker-group" role="presentation">${escapeHtml(text)}</li>`;
     list.innerHTML = shown.length === 0
       ? `<li class="picker-empty" role="presentation">No ${escapeHtml(noun[1])} match “${escapeHtml(query.trim())}”.</li>`
-      : (recent.length ? heading('Recent') + recent.map(option).join('') + heading(`All ${count(items.length)}`) : '')
+      : (recent.length ? heading('Recent') + recent.map(option).join('') + heading(`All ${count(total())}`) : '')
         + shown.slice(recent.length).map((item, index) => option(item, index + recent.length)).join('');
-    summary.textContent = query.trim() ? `${count(matches.length)} of ${items.length} match` : `${count(items.length)}`;
+    summary.textContent = query.trim() ? `${count(matches.filter(counted).length)} of ${total()} match` : count(total());
     search.setAttribute('aria-activedescendant', shown.length ? `${id}-${active}` : '');
     list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }
@@ -114,7 +116,7 @@ export function createPicker(root, { label, noun = ['item', 'items'], recentKey 
     renderList();
     const current = shown.findIndex((item) => item.value === value);
     if (current > 0) { active = current; renderList(); }
-    const footerHtml = footer?.(items.length) ?? '';
+    const footerHtml = footer?.(total()) ?? '';
     root.querySelector('.picker-footer').innerHTML = footerHtml;
     root.querySelector('.picker-footer').hidden = !footerHtml;
     search.focus();

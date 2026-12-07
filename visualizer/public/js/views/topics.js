@@ -4,7 +4,7 @@ import { destroyCy, diagramControlsHtml, markCySelection, mountCy, positionFor, 
 import { edgeLabel } from '../model.js';
 import { state } from '../state.js';
 import { escapeHtml, titleCase } from '../util.js';
-import { allLandscapeMessageNames, eventFilterControlHtml, fetchLandscapeGraph, landscapeForEvent, wireLandscapeRefToggles } from './landscape.js';
+import { allLandscapeMessageNames, eventFilterControlHtml, fetchLandscapeGraph, landscapeForEvent, wireEventFilter, wireLandscapeRefToggles } from './landscape.js';
 import { jumpToSource } from './source.js';
 
 export const OTHER_TOPIC_ID = 'topic:__other';
@@ -161,23 +161,20 @@ export function renderTopics() {
     <div class="stat"><dt>Topics shown</dt><dd>${graph.nodes.filter((node) => !node.isOther).length}/${counts.size}</dd></div>
     <div class="stat"><dt>Services</dt><dd>${landscape.systems.length}</dd></div>
     <div class="stat"><dt>Cross-topic links</dt><dd>${crossCount}</dd></div>`;
-  toolbar.innerHTML = `${diagramControlsHtml()}${eventNames.length ? eventFilterControlHtml(eventNames, eventFilter) : ''}<span class="spacer"></span><span class="toolbar-meta">Services grouped by GitHub topic, with the landscape's service-to-service relationships rolled up between topics. A service with several topics appears in each.${eventFilter ? ` · Showing only services that publish or consume “${escapeHtml(eventFilter)}”` : ''}</span>`;
-  const eventFilterSelect = $('#landscape-event-filter');
-  if (eventFilterSelect) {
-    eventFilterSelect.onchange = (event) => {
-      // Like the landscape: picking an event resets the checklist to the topics of its publishers
-      // and handlers (minus any unticked by default, such as the org-wide topic); "All" restores
-      // the defaults.
-      state.topicEventFilter = event.target.value;
-      const participants = landscapeForEvent(state.topicsLandscape, state.topicEventFilter).systems;
-      state.topicChecked = state.topicEventFilter
-        ? new Set(participants.flatMap((system) => state.topicsBySource.get(system.sourceId) || []).filter((topic) => state.topicDefaultChecked.has(topic)))
-        : new Set(state.topicDefaultChecked);
-      state.topicSelected = null;
-      state.topicPositions = null;
-      renderTopics();
-    };
-  }
+  toolbar.innerHTML = `${diagramControlsHtml()}${eventNames.length ? eventFilterControlHtml() : ''}<span class="spacer"></span><span class="toolbar-meta">Services grouped by GitHub topic, with the landscape's service-to-service relationships rolled up between topics. A service with several topics appears in each.${eventFilter ? ` · Showing only services that publish or consume “${escapeHtml(eventFilter)}”` : ''}</span>`;
+  // Like the landscape: picking an event resets the checklist to the topics of its publishers
+  // and handlers (minus any unticked by default, such as the org-wide topic); "All" restores
+  // the defaults.
+  wireEventFilter(eventNames, eventFilter, (name) => {
+    state.topicEventFilter = name;
+    const participants = landscapeForEvent(state.topicsLandscape, state.topicEventFilter).systems;
+    state.topicChecked = state.topicEventFilter
+      ? new Set(participants.flatMap((system) => state.topicsBySource.get(system.sourceId) || []).filter((topic) => state.topicDefaultChecked.has(topic)))
+      : new Set(state.topicDefaultChecked);
+    state.topicSelected = null;
+    state.topicPositions = null;
+    renderTopics();
+  });
 
   const checklistHtml = `<aside class="landscape-checklist" aria-label="Topics to show">
     <div class="checklist-controls">
