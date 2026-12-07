@@ -40,6 +40,26 @@ test.describe('system landscape', () => {
   });
 });
 
+for (const [path, meta] of [['/landscape', 'Showing only containers that publish or consume'], ['/topics', 'Showing only services that publish or consume']]) {
+  test(`${path} filters by an event or command picked by typing`, async ({ page }) => {
+    await page.goto(path);
+    const filter = page.locator('#landscape-event-filter');
+    await expect(filter.locator('.picker-button')).toContainText('All');
+    await expect(filter.locator('.picker-button')).toContainText('2 events and commands');
+    await filter.locator('.picker-button').click();
+    await page.getByRole('combobox', { name: 'Search event or command' }).fill('learning');
+    await expect(filter.locator('.picker-summary')).toHaveText('1 event or command of 2 match');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#toolbar .toolbar-meta')).toContainText(`${meta} “SyncLearningCommand”`);
+    await expect(filter.locator('.picker-button')).toContainText('SyncLearningCommand');
+
+    await filter.locator('.picker-button').click();
+    await page.getByRole('combobox', { name: 'Search event or command' }).fill('all');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#toolbar .toolbar-meta')).not.toContainText(meta);
+  });
+}
+
 test('topics groups services by GitHub topic', async ({ page }) => {
   await page.goto('/topics');
   await expect(page.locator('#source-title')).toHaveText('Topics');
