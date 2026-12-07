@@ -4,7 +4,7 @@ import { destroyCy, diagramControlsHtml, markCySelection, mountCy, positionFor, 
 import { edgeLabel } from '../model.js';
 import { state } from '../state.js';
 import { escapeHtml, titleCase } from '../util.js';
-import { allLandscapeMessageNames, eventFilterControlHtml, fetchLandscapeGraph, landscapeForEvent, wireEventFilter, wireLandscapeRefToggles } from './landscape.js';
+import { eventFilterControlHtml, eventFilterNote, fetchLandscapeGraph, landscapeEventItems, landscapeForEvent, wireEventFilter, wireLandscapeRefToggles } from './landscape.js';
 import { jumpToSource } from './source.js';
 
 export const OTHER_TOPIC_ID = 'topic:__other';
@@ -151,8 +151,8 @@ export function renderTopics() {
     content.innerHTML = '<div class="empty-state"><span class="empty-icon" aria-hidden="true">◇</span><h2>No topic data available</h2><p>Run the fetch-repo-topics job to publish each repository\'s GitHub topics.</p></div>';
     return;
   }
-  const eventNames = allLandscapeMessageNames(state.topicsLandscape);
-  if (state.topicEventFilter && !eventNames.includes(state.topicEventFilter)) state.topicEventFilter = '';
+  const eventItems = landscapeEventItems(state.topicsLandscape);
+  if (state.topicEventFilter && !eventItems.some((item) => item.value === state.topicEventFilter)) state.topicEventFilter = '';
   const eventFilter = state.topicEventFilter;
   const landscape = landscapeForEvent(state.topicsLandscape, eventFilter);
   const graph = buildTopicGraph(landscape, state.topicsBySource, state.topicChecked, state.topicShowOther);
@@ -161,11 +161,11 @@ export function renderTopics() {
     <div class="stat"><dt>Topics shown</dt><dd>${graph.nodes.filter((node) => !node.isOther).length}/${counts.size}</dd></div>
     <div class="stat"><dt>Services</dt><dd>${landscape.systems.length}</dd></div>
     <div class="stat"><dt>Cross-topic links</dt><dd>${crossCount}</dd></div>`;
-  toolbar.innerHTML = `${diagramControlsHtml()}${eventNames.length ? eventFilterControlHtml() : ''}<span class="spacer"></span><span class="toolbar-meta">Services grouped by GitHub topic, with the landscape's service-to-service relationships rolled up between topics. A service with several topics appears in each.${eventFilter ? ` · Showing only services that publish or consume “${escapeHtml(eventFilter)}”` : ''}</span>`;
+  toolbar.innerHTML = `${diagramControlsHtml()}${eventItems.length > 1 ? eventFilterControlHtml() : ''}<span class="spacer"></span><span class="toolbar-meta">Services grouped by GitHub topic, with the landscape's service-to-service relationships rolled up between topics. A service with several topics appears in each.${eventFilterNote(state.topicsLandscape, eventFilter, 'Showing only services that publish or consume')}</span>`;
   // Like the landscape: picking an event resets the checklist to the topics of its publishers
   // and handlers (minus any unticked by default, such as the org-wide topic); "All" restores
   // the defaults.
-  wireEventFilter(eventNames, eventFilter, (name) => {
+  wireEventFilter(eventItems, eventFilter, (name) => {
     state.topicEventFilter = name;
     const participants = landscapeForEvent(state.topicsLandscape, state.topicEventFilter).systems;
     state.topicChecked = state.topicEventFilter
