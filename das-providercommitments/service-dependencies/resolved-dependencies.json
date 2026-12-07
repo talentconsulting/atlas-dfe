@@ -5,36 +5,40 @@
   "systemName": "Provider Commitments",
   "containers": [
     {
-      "id": "provider-commitments-web",
+      "id": "provider-commitments",
       "name": "Provider Commitments",
       "type": "web",
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Program.cs",
+          "reason": "ASP.NET Core WebHost creation."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "Startup class evidences ASP.NET Core app configuration."
+        },
+        {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
-          "reason": "Project file indicating a web application."
+          "reason": "Web SDK and ASP.NET Core specific packages included."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Program.cs",
-          "reason": "Web application entry point using ASP.NET Core host."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Program.cs",
-          "reason": "Web project evidenced by Program.cs with ASP.NET Core host configuration."
+          "reason": "Web entry point with host and startup configuration."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "provider-commitments-web",
-      "name": "StackExchange Redis",
+      "sourceId": "provider-commitments",
+      "name": "Redis",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": "Redis",
       "configurationKeys": [
-        "DataProtectionConnectionStrings:RedisConnectionString"
+        "ProviderCommitmentsConfigurationKeys.DataProtectionConnectionStrings.RedisConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -45,22 +49,24 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Extensions/CacheStartupExtensions.cs",
-          "reason": "AddStackExchangeRedisCache registration with configuration evidences Redis usage."
+          "reason": "AddStackExchangeRedisCache evidences use of Redis as a cache."
         }
       ],
       "confidence": "high",
-      "targetId": "cache-stackexchange-redis",
+      "targetId": "cache-redis",
       "description": "Caches data in"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Blob File Transfer",
-      "kind": "cloud-service",
-      "classification": "unknown",
+      "sourceId": "provider-commitments",
+      "name": "StackExchange Redis",
+      "kind": "cache",
+      "classification": "third-party",
       "direction": "outbound",
-      "client": "IBlobFileTransferClient",
-      "technology": null,
-      "configurationKeys": [],
+      "client": "ConnectionMultiplexer",
+      "technology": "Redis",
+      "configurationKeys": [
+        "DistributedCacheOptions:Configuration"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -69,27 +75,51 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/ServiceRegistrations/ApplicationServiceRegistrations.cs",
-          "reason": "IBlobFileTransferClient service registration in ApplicationServiceRegistrations."
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "AddCache and Redis configuration detected."
         }
       ],
       "confidence": "high",
-      "targetId": "cloud-service-blob-file-transfer",
-      "description": "Uses"
+      "targetId": "cache-stackexchange-redis",
+      "description": "Caches data in"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Azure Table Storage configuration",
+      "sourceId": "provider-commitments",
+      "name": "Azure App Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ConfigNames",
-        "ConfigurationStorageConnectionString",
-        "EnvironmentName",
-        "SFA.DAS.Configuration.AzureTableStorage"
+        "AzureTableStorageConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "AddConfigurationOptions with Azure Table Storage configuration registered."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-azure-app-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "provider-commitments",
+      "name": "Azure Table Storage Configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "Azure Table Storage",
+      "configurationKeys": [
+        "ConfigurationStorageConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -100,11 +130,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Extensions/ConfigurationExtensions.cs",
-          "reason": "AddAzureTableStorage registration evidences remote configuration store usage."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
-          "reason": "Azure Table Storage configuration loaded using SFA.DAS.Configuration.AzureTableStorage."
+          "reason": "AddAzureTableStorage indicates remote configuration is loaded at startup."
         }
       ],
       "confidence": "high",
@@ -112,30 +138,32 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Commitments API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "ICommitmentsV2ApiClient, IInternalApiClient, InternalApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/AccountLegalEntity/Queries/GetAccountLegalEntityQueryHandler.cs",
@@ -158,7 +186,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -166,30 +194,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Employer Accounts API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IAccountsApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Accounts/Queries/GetAccountQuery/GetAccountQueryHandler.cs",
@@ -212,7 +242,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -220,84 +250,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Reservations API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IReservationApiClient",
-      "technology": null,
-      "configurationKeys": [
-        "ApprovalsOuterApiConfiguration"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddAndApproveDraftApprenticeshipsCommandHandler.cs",
-          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddDraftApprenticeshipsCommandHandler.cs",
-          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/ValidateBulkUploadRecordsCommandHandler.cs",
-          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-reservations-api",
-      "targetRepo": "das-reservations-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Courses API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "ICoursesApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Cohorts/Queries/GetCohortDetails/GetCohortDetailsQuery.cs",
@@ -320,7 +298,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -328,30 +306,88 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Levy Transfer Matching API",
+      "sourceId": "provider-commitments",
+      "name": "Reservations API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": "ILevyTransferMatchingApiClient",
-      "technology": null,
+      "client": "IReservationApiClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
+        },
+        {
+          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddAndApproveDraftApprenticeshipsCommandHandler.cs",
+          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
+        },
+        {
+          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddDraftApprenticeshipsCommandHandler.cs",
+          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
+        },
+        {
+          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/ValidateBulkUploadRecordsCommandHandler.cs",
+          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
+        }
+      ],
+      "confidence": "medium",
+      "targetId": "http-api-reservations-api",
+      "targetRepo": "das-reservations-api",
+      "description": "Calls via APIM (Approvals)",
+      "via": {
+        "repo": "das-apim-endpoints",
+        "label": "APIM",
+        "area": "Approvals",
+        "dependencyName": "Approvals Outer",
+        "operations": [],
+        "areas": [
+          "Approvals"
+        ]
+      }
+    },
+    {
+      "sourceId": "provider-commitments",
+      "name": "Levy Transfer Matching API",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "ILevyTransferMatchingApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "ApprovalsOuterApiConfiguration"
+      ],
+      "authentication": {
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/LevyTransferMatching/Queries/GetApprovedAccountApplication/GetAcceptedEmployerAccountApplicationsQueryHandler.cs",
@@ -373,7 +409,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -381,30 +417,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Provider Courses API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IProviderCoursesApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Providers/Queries/GetProvidersQueryHandler.cs",
@@ -426,7 +464,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -434,30 +472,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Provider Relationships API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IProviderRelationshipsApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Queries/Apprenticeship/GetSelectNewEmployer/GetSelectNewEmployerQueryHandler.cs",
@@ -479,7 +519,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -487,30 +527,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Learner Data API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IInternalApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/DraftApprenticeships/Commands/SyncLearnerData/SyncLearnerDataCommandHandler.cs",
@@ -533,7 +575,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -541,30 +583,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Provider Account API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IProviderAccountApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/ProviderUsers/Commands/ProviderEmailCommandHandler.cs",
@@ -586,7 +630,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -594,30 +638,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Provider Events API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IProviderPaymentEventsApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/CommitmentPayment/Queries/GetDataLockEvents/GetDataLockStatusesQueryHandler.cs",
@@ -639,7 +685,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -647,30 +693,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Employer Finance API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IFinanceApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/SelectDirectTransferConnection/Queries/GetSelectDirectTransferConnectionQueryHandler.cs",
@@ -693,7 +741,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -701,30 +749,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Apprentice Accounts API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IApprenticeAccountsApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Queries/GetApprenticeQueryHandler.cs",
@@ -742,7 +792,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -750,30 +800,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Assessors API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IAssessorsApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Epaos/Queries/GetEpaosQueryHandler.cs",
@@ -791,7 +843,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -799,30 +851,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Fjaa API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IFjaaApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Services/FjaaService.cs",
@@ -840,7 +894,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -848,30 +902,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Collection Calendar API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "ICollectionCalendarApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Queries/Apprenticeship/GetManageApprenticeshipDetails/GetManageApprenticeshipDetailsQueryHandler.cs",
@@ -889,7 +945,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -897,30 +953,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Course Types API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IInternalApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Services/ICourseTypesApiClient.cs",
@@ -938,7 +996,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -946,30 +1004,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Employment Check API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IEmploymentCheckApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/EmploymentChecks/Queries/GetEmploymentChecksQuery/GetEmploymentChecksQueryHandler.cs",
@@ -987,7 +1047,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -995,30 +1055,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Apprentice Commitments API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IApprenticeCommitmentsApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1033,7 +1095,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -1041,30 +1103,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Employer Profiles API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IEmployerProfilesApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1078,7 +1142,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -1086,30 +1150,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Learning API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "ILearningApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1124,7 +1190,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -1132,30 +1198,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Roatp API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IRoatpServiceApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1169,7 +1237,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -1177,30 +1245,32 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Roatp V2 API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IRoatpCourseManagementApiClient",
-      "technology": null,
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsOuterApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "API Key",
+        "configurationKeys": [
+          "ApprovalsOuterApiConfiguration:SubscriptionKey"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/ApprovalsOuterApiHttpClientFactory.cs",
-          "reason": "Factory creating HTTP client using ApprovalsOuterApiConfiguration for outbound calls."
+          "reason": "ApprovalsOuterApiConfiguration used to configure the HTTP client."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/OuterApi/OuterApiClient.cs",
-          "reason": "HTTP client built using ApprovalsOuterApiConfiguration with BaseAddress for outbound requests."
+          "reason": "HttpClient set up to communicate with Approvals Outer API."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1214,7 +1284,7 @@
         "repo": "das-apim-endpoints",
         "label": "APIM",
         "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
+        "dependencyName": "Approvals Outer",
         "operations": [],
         "areas": [
           "Approvals"
@@ -1222,18 +1292,43 @@
       }
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Commitment Permissions API",
+      "sourceId": "provider-commitments",
+      "name": "Blob File Transfer",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": null,
+      "client": "IBlobFileTransferClient",
       "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/ServiceRegistrations/ApplicationServiceRegistrations.cs",
+          "reason": "Client IBlobFileTransferClient registered as a service."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-blob-file-transfer",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "provider-commitments",
+      "name": "Commitment Permissions",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "CommitmentPermissionsApiClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "CommitmentPermissionsApiClientConfiguration"
       ],
       "authentication": {
-        "type": null,
+        "type": "Managed Identity",
         "configurationKeys": []
       },
       "operations": [],
@@ -1241,50 +1336,50 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Client/CommitmentPermissionsApiClientFactory.cs",
-          "reason": "Factory creating HTTP client using CommitmentPermissionsApiClientConfiguration."
+          "reason": "CommitmentPermissionsApiClientConfiguration used to configure the HTTP client."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-commitment-permissions-api",
+      "targetId": "http-api-commitment-permissions",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Commitments API",
+      "sourceId": "provider-commitments",
+      "name": "Commitments",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": null,
-      "technology": null,
+      "client": "CommitmentsApiClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "CommitmentsClientApiConfiguration"
       ],
       "authentication": {
-        "type": null,
+        "type": "Basic",
         "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/LocalDevRegistry/CommitmentApiClientFactory.cs",
-          "reason": "CommitmentsClientApiConfiguration evidences outbound API service."
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Client/CommitmentApiClientFactory.cs",
+          "reason": "CommitmentsClientApiConfiguration used to configure the HTTP client."
         },
         {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Client/CommitmentApiClientFactory.cs",
-          "reason": "HTTP client built using CommitmentsClientApiConfiguration with BaseAddress for outbound requests."
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/LocalDevRegistry/CommitmentApiClientFactory.cs",
+          "reason": "CommitmentsClientApiConfiguration used to create HTTP client, evidencing API dependency."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-commitments-api",
+      "targetId": "http-api-commitments",
       "description": "Calls the API of",
       "targetRepo": "das-commitments"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "Outer API",
+      "sourceId": "provider-commitments",
+      "name": "Outer Api",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IOuterApiClient",
       "technology": null,
@@ -1298,7 +1393,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/ServiceRegistrations/ApplicationServiceRegistrations.cs",
-          "reason": "IOuterApiClient service registration in ApplicationServiceRegistrations."
+          "reason": "Client IOuterApiClient registered as a service."
         }
       ],
       "confidence": "high",
@@ -1306,10 +1401,10 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "PAS Account API",
+      "sourceId": "provider-commitments",
+      "name": "PAS Account",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IPasAccountApiClient",
       "technology": null,
@@ -1317,35 +1412,72 @@
         "PasAccountApiConfiguration"
       ],
       "authentication": {
-        "type": null,
-        "configurationKeys": []
+        "type": "OAuth or Managed Identity",
+        "configurationKeys": [
+          "PasAccountApiConfiguration.ClientId",
+          "PasAccountApiConfiguration.ClientSecret",
+          "PasAccountApiConfiguration.Tenant"
+        ]
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/ServiceRegistrations/ProviderApprenticeshipsApiClientServiceRegistrations.cs",
-          "reason": "IPasAccountApiClient service registration in ProviderApprenticeshipsApiClientServiceRegistrations."
+          "reason": "IPasAccountApiClient registered as a service."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/LocalDevRegistry/LocalDevPasAccountApiClientFactory.cs",
-          "reason": "PasAccountApiConfiguration evidences outbound API client."
+          "reason": "PasAccountApiConfiguration used to construct IPasAccountApiClient."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-pas-account-api",
+      "targetId": "http-api-pas-account",
       "description": "Calls the API of"
     },
     {
-      "sourceId": "provider-commitments-web",
-      "name": "DfE Sign-in",
+      "sourceId": "provider-commitments",
+      "name": "DfE Sign In",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "SFA.DAS.Provider.DfeSignIn"
+        "DfE:SignIn"
+      ],
+      "authentication": {
+        "type": "OpenID Connect",
+        "configurationKeys": [
+          "DfE:SignIn"
+        ]
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
+          "reason": "AddProviderAuthentication method used to integrate with an external identity provider."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
+          "reason": "SFA.DAS.DfESignIn.Auth package used for DfE Sign In integration."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "identity-provider-dfe-sign-in",
+      "description": "Authenticates with"
+    },
+    {
+      "sourceId": "provider-commitments",
+      "name": "Microsoft Entra ID",
+      "kind": "identity-provider",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "AzureAd"
       ],
       "authentication": {
         "type": null,
@@ -1356,35 +1488,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Authentication/AuthenticationExtensions.cs",
-          "reason": "DfE Sign-in authentication configured with AddAndConfigureDfESignInAuthentication."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "identity-provider-dfe-sign-in",
-      "description": "Authenticates with"
-    },
-    {
-      "sourceId": "provider-commitments-web",
-      "name": "Microsoft Entra ID",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "Microsoft.AspNetCore.Authentication.JwtBearer",
-        "Microsoft.AspNetCore.Authentication.OpenIdConnect"
-      ],
-      "authentication": {
-        "type": "open-id-connect",
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
-          "reason": "JwtBearer and OpenIdConnect authentication configured in the application."
+          "reason": "AddAndConfigureDfESignInAuthentication evidences authentication via Microsoft Entra ID."
         }
       ],
       "confidence": "high",
@@ -1392,14 +1496,17 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Azure Blob Storage",
       "kind": "object-storage",
       "classification": "third-party",
       "direction": "outbound",
-      "client": null,
-      "technology": "Azure Storage",
-      "configurationKeys": [],
+      "client": "BlobServiceClient",
+      "technology": "Azure Blob Storage",
+      "configurationKeys": [
+        "BlobStorageSettings:BulkuploadContainer",
+        "BlobStorageSettings:ConnectionString"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -1409,7 +1516,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments/Infrastructure/BlobFileTransferClient.cs",
-          "reason": "BlobServiceClient initialized for uploading, downloading, and deleting files."
+          "reason": "BlobServiceClient instantiated with storage settings for Azure Blob Container."
         }
       ],
       "confidence": "high",
@@ -1417,13 +1524,13 @@
       "description": "Stores objects in"
     },
     {
-      "sourceId": "provider-commitments-web",
+      "sourceId": "provider-commitments",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Monitor",
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -1436,15 +1543,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/SFA.DAS.ProviderCommitments.Web.csproj",
-          "reason": "Application Insights configured via Microsoft.ApplicationInsights.AspNetCore package."
+          "reason": "Microsoft.ApplicationInsights.AspNetCore package referenced for Application Insights integration."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Startup.cs",
-          "reason": "OpenTelemetry logging configured in services for telemetry export."
+          "reason": "OpenTelemetry logs registered with Azure Monitor."
         },
         {
           "sourceFile": "src/SFA.DAS.ProviderCommitments/SFA.DAS.ProviderCommitments.Web/Exceptions/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor registration evidences Application Insights for telemetry."
+          "reason": "UseAzureMonitor used for telemetry integration with Application Insights."
         }
       ],
       "confidence": "high",
@@ -1454,7 +1561,7 @@
   ],
   "resolution": {
     "overlay": "dfe-overlay/apim-routing.json",
-    "apimCommit": "cb28ce9d593dcd27df01e56dfe6b143479db94ff",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
     "precision": "area"
   }
 }

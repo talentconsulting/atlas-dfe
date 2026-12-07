@@ -2,28 +2,28 @@
   "repository": "SkillsFundingAgency/das-findapprenticeship-api",
   "ref": "main",
   "path": "src",
-  "systemName": "FindApprenticeships",
+  "systemName": "FindApprenticeship",
   "containers": [
     {
-      "id": "findapprenticeships",
-      "name": "FindApprenticeships",
+      "id": "findapprenticeship",
+      "name": "FindApprenticeship",
       "type": "api",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Api/Program.cs",
-          "reason": "ASP.NET application entry point via CreateHostBuilder."
+          "reason": "ASP.NET Core web entry point evidenced by CreateHostBuilder."
         },
         {
           "sourceFile": "src/SFA.DAS.FAA.Api/SFA.DAS.FAA.Api.csproj",
-          "reason": "Project targets Microsoft.NET.Sdk.Web, indicating a web/API application."
+          "reason": "Project SDK 'Microsoft.NET.Sdk.Web' evidences an API container."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "findapprenticeships",
-      "name": "Azure Table Storage configuration",
+      "sourceId": "findapprenticeship",
+      "name": "Azure App Configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
@@ -31,8 +31,7 @@
       "technology": null,
       "configurationKeys": [
         "ConfigNames",
-        "ConfigurationStorageConnectionString",
-        "Environment"
+        "ConfigurationStorageConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -43,23 +42,23 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Api/Startup.cs",
-          "reason": "Configuration loaded from Azure Table Storage via AddAzureTableStorage."
+          "reason": "AddAzureTableStorage evidences Azure App Configuration usage."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
+      "targetId": "configuration-store-azure-app-configuration",
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "findapprenticeships",
-      "name": "Find Apprenticeships",
+      "sourceId": "findapprenticeship",
+      "name": "FindApprenticeships Database",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
-      "client": null,
-      "technology": "Microsoft SQL Server",
+      "client": "FindApprenticeshipsDataContext",
+      "technology": "SQL Server",
       "configurationKeys": [
-        "FindApprenticeshipsApi:DatabaseConnectionString"
+        "FindApprenticeshipsApi.DatabaseConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -69,24 +68,20 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.FAA.Api/Startup.cs",
-          "reason": "Database configured via AddDatabaseRegistration in Startup."
-        },
-        {
           "sourceFile": "src/SFA.DAS.FAA.Api/AppStart/DatabaseExtensions.cs",
-          "reason": "DbContext for Find Apprenticeships configured with UseSqlServer and a connection string."
+          "reason": "AddDbContext with SQL Server connection string evidences database registration."
         },
         {
           "sourceFile": "src/SFA.DAS.FAA.Data/FindApprenticeshipsDataContext.cs",
-          "reason": "FindApprenticeshipsDataContext connects to a SQL Server database."
+          "reason": "FindApprenticeshipsDataContext uses SQL Server connection string."
         }
       ],
       "confidence": "high",
-      "targetId": "database-find-apprenticeships",
+      "targetId": "database-findapprenticeships-database",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "findapprenticeships",
+      "sourceId": "findapprenticeship",
       "name": "Microsoft Entra ID",
       "kind": "identity-provider",
       "classification": "third-party",
@@ -105,11 +100,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.FAA.Api/Startup.cs",
-          "reason": "Microsoft JWT Bearer authentication configured via AddAuthentication and AzureAd section."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.FAA.Api/SFA.DAS.FAA.Api.csproj",
-          "reason": "Microsoft.AspNetCore.Authentication.JwtBearer package is referenced."
+          "reason": "AddAuthentication configured with AzureAd section evidences Microsoft Entra ID identity provider."
         }
       ],
       "confidence": "high",
@@ -117,8 +108,8 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "findapprenticeships",
-      "name": "Application Insights",
+      "sourceId": "findapprenticeship",
+      "name": "Azure Monitor",
       "kind": "telemetry",
       "classification": "third-party",
       "direction": "outbound",
@@ -133,22 +124,18 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.FAA.Api/SFA.DAS.FAA.Api.csproj",
-          "reason": "Microsoft.ApplicationInsights.AspNetCore package is referenced."
-        },
-        {
           "sourceFile": "src/SFA.DAS.FAA.Api/Startup.cs",
-          "reason": "Telemetry configured with UseAzureMonitor, targeting Application Insights."
+          "reason": "UseAzureMonitor evidences Azure Monitor as a telemetry destination."
         }
       ],
       "confidence": "high",
-      "targetId": "telemetry-application-insights",
+      "targetId": "telemetry-azure-monitor",
       "description": "Sends telemetry to"
     }
   ],
   "resolution": {
     "overlay": "dfe-overlay/apim-routing.json",
-    "apimCommit": "cb28ce9d593dcd27df01e56dfe6b143479db94ff",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
     "precision": "area"
   }
 }

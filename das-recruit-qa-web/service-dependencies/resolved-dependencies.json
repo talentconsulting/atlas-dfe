@@ -1,0 +1,387 @@
+{
+  "repository": "SkillsFundingAgency/das-recruit-qa-web",
+  "ref": "main",
+  "path": "src",
+  "systemName": "Recruit Qa",
+  "containers": [
+    {
+      "id": "recruit",
+      "name": "Recruit",
+      "type": "web",
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Qa.Web/Program.cs",
+          "reason": "ASP.NET Core web application entry point via Program.cs"
+        }
+      ]
+    },
+    {
+      "id": "recruit-qa",
+      "name": "Recruit Qa",
+      "type": "web",
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Qa.Web/Program.cs",
+          "reason": "ASP.NET Core application entry point."
+        },
+        {
+          "sourceFile": "src/Recruit.Qa.Web/Recruit.QA.Web.csproj",
+          "reason": "Project SDK is 'Microsoft.NET.Sdk.Web', typical for web applications."
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "sourceId": "recruit-qa",
+      "name": "Azure App Configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "ConfigNames",
+        "ConfigurationStorageConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Qa.Web/Startup.ConfigureServices.cs",
+          "reason": "AddAzureTableStorage is called to load configuration from Azure Table Storage."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-azure-app-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Account",
+      "kind": "http-api",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "IAccountApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "AccountApiConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "IAccountApiClient registered with configuration for AccountApiConfiguration"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-account",
+      "description": "Calls the API of",
+      "targetRepo": "das-employer-accounts"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Qa Vacancy",
+      "kind": "http-api",
+      "classification": "unknown",
+      "direction": "outbound",
+      "client": "IQaVacancyClient",
+      "technology": "HTTP",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "IQaVacancyClient registered for outbound HTTP calls"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-qa-vacancy",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit-qa",
+      "name": "Recruit Outer",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "RecruitOuterApiClient",
+      "technology": "HttpClient",
+      "configurationKeys": [
+        "RecruitOuterApiConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [
+        {
+          "method": "GET",
+          "methodName": "Get",
+          "path": "{request.GetUrl}",
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/OuterApi/RecruitOuterApiClient.cs"
+        },
+        {
+          "method": "POST",
+          "methodName": "Post",
+          "path": "{request.PostUrl}",
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/OuterApi/RecruitOuterApiClient.cs"
+        }
+      ],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/OuterApi/RecruitOuterApiClient.cs",
+          "reason": "RecruitOuterApiClient is constructed with HttpClient using RecruitOuterApiConfiguration containing BaseUrl."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-recruit-outer",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Recruit Outer",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IRecruitOuterApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "OuterApiConfiguration",
+        "RecruitOuterApiConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "IRecruitOuterApiClient registered with configuration for OuterApiConfiguration and RecruitOuterApiConfiguration"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-recruit-outer",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Recruit Qa Outer",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IRecruitQaOuterApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "RecruitQaOuterApiConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [
+        {
+          "method": "GET",
+          "methodName": "Get",
+          "path": null,
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/OuterApi/RecruitQaOuterApiClient.cs"
+        },
+        {
+          "method": "POST",
+          "methodName": "Post",
+          "path": null,
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/OuterApi/RecruitQaOuterApiClient.cs"
+        }
+      ],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/OuterApi/RecruitQaOuterApiClient.cs",
+          "reason": "HTTP client implementation for RecruitQaOuterApi"
+        },
+        {
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "IRecruitQaOuterApiClient registered with configuration for RecruitQaOuterApiConfiguration"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-recruit-qa-outer",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Recruit Qa Outer Vacancy",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IRecruitQaOuterApiVacancyClient",
+      "technology": "HTTP",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "IRecruitQaOuterApiVacancyClient registered for outbound HTTP API calls"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-recruit-qa-outer-vacancy",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit-qa",
+      "name": "DfE Sign-in",
+      "kind": "identity-provider",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "DfEOidcConfiguration.BaseUrl"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Qa.Web/Configuration/ServiceCollectionExtensions.cs",
+          "reason": "AddAndConfigureDfESignInAuthentication is invoked, setting up authentication with DfE Sign-in."
+        },
+        {
+          "sourceFile": "src/Recruit.Qa.Web/Startup.ConfigureServices.cs",
+          "reason": "DfEOidcConfiguration is loaded for authentication with DfE Sign-in."
+        },
+        {
+          "sourceFile": "src/Recruit.Qa.Web/Startup.Configure.cs",
+          "reason": "DfEOidcConfiguration.BaseUrl is added to the redirect whitelist."
+        },
+        {
+          "sourceFile": "src/Recruit.Qa.Web/Models/Error/Error403ViewModel.cs",
+          "reason": "References the DfE Sign-in Select service link."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "identity-provider-dfe-sign-in",
+      "description": "Authenticates with"
+    },
+    {
+      "sourceId": "recruit",
+      "name": "Storage Queue",
+      "kind": "message-broker",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": null,
+      "technology": "Azure Storage Queue",
+      "configurationKeys": [
+        "QueueStorage"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": [
+          "QueueStorage"
+        ]
+      },
+      "operations": [],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "communications-house-keeping-queue",
+          "direction": "outbound",
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/StorageQueue/QueueNames.cs"
+        },
+        {
+          "type": "queue",
+          "name": "domain-events-queue",
+          "direction": "outbound",
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/StorageQueue/QueueNames.cs"
+        },
+        {
+          "type": "queue",
+          "name": "report-queue",
+          "direction": "outbound",
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/StorageQueue/QueueNames.cs"
+        },
+        {
+          "type": "queue",
+          "name": "update-employer-user-account-queue",
+          "direction": "outbound",
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/StorageQueue/QueueNames.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Ioc/ServiceCollectionExtensions.cs",
+          "reason": "Azure Storage Queue client registered for QueueStorage"
+        },
+        {
+          "sourceFile": "src/Recruit.Shared/Recruit.Shared.Client/Infrastructure/StorageQueue/QueueNames.cs",
+          "reason": "Queue names defined for outbound messaging"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-storage-queue",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "recruit-qa",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "APPLICATIONINSIGHTS_CONNECTION_STRING"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/Recruit.Qa.Web/Startup.ConfigureServices.cs",
+          "reason": "Services configured with AddOpenTelemetryRegistration using an Application Insights connection string."
+        },
+        {
+          "sourceFile": "src/Recruit.Qa.Web/AppStart/AddOpenTelemetryExtensions.cs",
+          "reason": "UseAzureMonitor is configured to send telemetry to Azure Monitor."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
+    }
+  ],
+  "resolution": {
+    "overlay": "dfe-overlay/apim-routing.json",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
+    "precision": "area"
+  }
+}

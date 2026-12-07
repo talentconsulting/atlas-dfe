@@ -10,12 +10,12 @@
       "type": "web",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/SFA.DAS.EmployerCommitmentsV2.Web.csproj",
-          "reason": "ASP.NET Core Web SDK project detected."
+          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Program.cs",
+          "reason": "Entry point to create and run the web host."
         },
         {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Program.cs",
-          "reason": "Web application entry point detected through CreateWebHostBuilder."
+          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/SFA.DAS.EmployerCommitmentsV2.Web.csproj",
+          "reason": "Project file specifies 'Microsoft.NET.Sdk.Web' indicating a web application."
         }
       ]
     }
@@ -28,9 +28,9 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "StackExchange.Redis",
+      "technology": "Redis",
       "configurationKeys": [
-        "ConnectionStrings"
+        "ConnectionStrings:RedisConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -41,7 +41,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Extensions/CacheStartupExtensions.cs",
-          "reason": "Detected use of StackExchange Redis configuration in production environment."
+          "reason": "AddStackExchangeRedisCache registered for production environments with Redis configuration."
         }
       ],
       "confidence": "high",
@@ -50,14 +50,16 @@
     },
     {
       "sourceId": "employer-commitments-web",
-      "name": "Azure Table Storage Configuration",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ConfigurationStorageConnectionString"
+        "ConfigNames",
+        "ConfigurationStorageConnectionString",
+        "EnvironmentName"
       ],
       "authentication": {
         "type": null,
@@ -68,7 +70,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Extensions/ConfigurationExtensions.cs",
-          "reason": "Loaded Azure Table Storage configuration in BuildDasConfiguration."
+          "reason": "Remote configuration loaded via AddAzureTableStorage with specified configuration keys."
         }
       ],
       "confidence": "high",
@@ -82,26 +84,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "ICommitmentsV2ApiClient, IInternalApiClient, InternalApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/AccountLegalEntity/Queries/GetAccountLegalEntityQueryHandler.cs",
@@ -138,26 +134,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IAccountsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Accounts/Queries/GetAccountQuery/GetAccountQueryHandler.cs",
@@ -189,87 +179,25 @@
     },
     {
       "sourceId": "employer-commitments-web",
-      "name": "Reservations API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IReservationApiClient",
-      "technology": "HttpClient",
-      "configurationKeys": [
-        "ApprovalsApiClientConfiguration"
-      ],
-      "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddAndApproveDraftApprenticeshipsCommandHandler.cs",
-          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddDraftApprenticeshipsCommandHandler.cs",
-          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/ValidateBulkUploadRecordsCommandHandler.cs",
-          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-reservations-api",
-      "targetRepo": "das-reservations-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "employer-commitments-web",
       "name": "Courses API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "ICoursesApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Cohorts/Queries/GetCohortDetails/GetCohortDetailsQuery.cs",
@@ -301,31 +229,75 @@
     },
     {
       "sourceId": "employer-commitments-web",
-      "name": "Levy Transfer Matching API",
+      "name": "Reservations API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": "ILevyTransferMatchingApiClient",
-      "technology": "HttpClient",
+      "client": "IReservationApiClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddAndApproveDraftApprenticeshipsCommandHandler.cs",
+          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
+        },
+        {
+          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddDraftApprenticeshipsCommandHandler.cs",
+          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
+        },
+        {
+          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/ValidateBulkUploadRecordsCommandHandler.cs",
+          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
+        }
+      ],
+      "confidence": "medium",
+      "targetId": "http-api-reservations-api",
+      "targetRepo": "das-reservations-api",
+      "description": "Calls via APIM (Approvals)",
+      "via": {
+        "repo": "das-apim-endpoints",
+        "label": "APIM",
+        "area": "Approvals",
+        "dependencyName": "Approvals",
+        "operations": [],
+        "areas": [
+          "Approvals"
+        ]
+      }
+    },
+    {
+      "sourceId": "employer-commitments-web",
+      "name": "Levy Transfer Matching API",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "ILevyTransferMatchingApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "ApprovalsApiClientConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/LevyTransferMatching/Queries/GetApprovedAccountApplication/GetAcceptedEmployerAccountApplicationsQueryHandler.cs",
@@ -361,26 +333,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IProviderCoursesApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Providers/Queries/GetProvidersQueryHandler.cs",
@@ -416,26 +382,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IProviderRelationshipsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Queries/Apprenticeship/GetSelectNewEmployer/GetSelectNewEmployerQueryHandler.cs",
@@ -471,26 +431,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IInternalApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/DraftApprenticeships/Commands/SyncLearnerData/SyncLearnerDataCommandHandler.cs",
@@ -527,26 +481,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IProviderAccountApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/ProviderUsers/Commands/ProviderEmailCommandHandler.cs",
@@ -582,26 +530,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IProviderPaymentEventsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/CommitmentPayment/Queries/GetDataLockEvents/GetDataLockStatusesQueryHandler.cs",
@@ -637,26 +579,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IFinanceApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/SelectDirectTransferConnection/Queries/GetSelectDirectTransferConnectionQueryHandler.cs",
@@ -693,26 +629,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IApprenticeAccountsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Queries/GetApprenticeQueryHandler.cs",
@@ -744,26 +674,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IAssessorsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Epaos/Queries/GetEpaosQueryHandler.cs",
@@ -795,26 +719,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IFjaaApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Services/FjaaService.cs",
@@ -846,26 +764,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "ICollectionCalendarApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Queries/Apprenticeship/GetManageApprenticeshipDetails/GetManageApprenticeshipDetailsQueryHandler.cs",
@@ -897,26 +809,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IInternalApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Services/ICourseTypesApiClient.cs",
@@ -948,26 +854,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IEmploymentCheckApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/EmploymentChecks/Queries/GetEmploymentChecksQuery/GetEmploymentChecksQueryHandler.cs",
@@ -999,26 +899,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IApprenticeCommitmentsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1047,26 +941,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IEmployerProfilesApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1094,26 +982,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "ILearningApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1142,26 +1024,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IRoatpServiceApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1189,26 +1065,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "IRoatpCourseManagementApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "ApprovalsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "apim",
-        "configurationKeys": [
-          "ApprovalsApiClientConfiguration"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/ApprovalsApiClientFactory.cs",
-          "reason": "Factory for creating ApprovalsApiClient using HttpClient with API configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of ApprovalsApiClientFactory in Startup.cs."
+          "reason": "HttpClientFactory created using ApprovalsApiClientConfiguration."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -1236,12 +1106,12 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "CommitmentPermissionsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "CommitmentPermissionsApiClientConfiguration"
       ],
       "authentication": {
-        "type": "managed-identity",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -1249,11 +1119,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/CommitmentPermissionsApiClientFactory.cs",
-          "reason": "Factory for creating CommitmentPermissionsApiClient with Managed Identity."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of CommitmentPermissionsApiClientFactory in Startup.cs."
+          "reason": "HttpClient created using CommitmentPermissionsApiClientConfiguration."
         }
       ],
       "confidence": "high",
@@ -1267,26 +1133,20 @@
       "classification": "internal",
       "direction": "outbound",
       "client": "CommitmentsApiClient",
-      "technology": "HttpClient",
+      "technology": "HTTP",
       "configurationKeys": [
         "CommitmentsClientApiConfiguration"
       ],
       "authentication": {
         "type": "basic",
-        "configurationKeys": [
-          "CommitmentsClientApiConfiguration"
-        ]
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2/Client/CommitmentApiClientFactory.cs",
-          "reason": "Factory for creating CommitmentsApiClient with Basic authentication."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Startup.cs",
-          "reason": "Registration of CommitmentsApiClientFactory in Startup.cs."
+          "reason": "HttpClient created using CommitmentsClientApiConfiguration with basic authentication for development."
         }
       ],
       "confidence": "high",
@@ -1296,7 +1156,7 @@
     },
     {
       "sourceId": "employer-commitments-web",
-      "name": "GOV.UK One Login",
+      "name": "Gov UK Sign In",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
@@ -1314,11 +1174,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/ServiceRegistrations/AuthenticationServiceRegistrations.cs",
-          "reason": "Configured authentication with GOV.UK One Login via GovUkOidcConfiguration."
+          "reason": "Identity provider registered with GovUkOidcConfiguration for authentication."
         }
       ],
       "confidence": "high",
-      "targetId": "identity-provider-gov-uk-one-login",
+      "targetId": "identity-provider-gov-uk-sign-in",
       "description": "Authenticates with"
     },
     {
@@ -1341,7 +1201,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerCommitmentsV2.Web/Extensions/AddOpenTelemetryExtensions.cs",
-          "reason": "Configured telemetry exporter using Azure Monitor Application Insights."
+          "reason": "Telemetry registered via UseAzureMonitor with Application Insights connection string."
         }
       ],
       "confidence": "high",
@@ -1351,7 +1211,7 @@
   ],
   "resolution": {
     "overlay": "dfe-overlay/apim-routing.json",
-    "apimCommit": "cb28ce9d593dcd27df01e56dfe6b143479db94ff",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
     "precision": "area"
   }
 }

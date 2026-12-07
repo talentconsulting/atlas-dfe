@@ -5,24 +5,13 @@
   "systemName": "Learning",
   "containers": [
     {
-      "id": "learning",
+      "id": "learning-command",
       "name": "Learning Command",
-      "type": "other",
+      "type": "job",
       "evidence": [
         {
           "sourceFile": "src/Command/SFA.DAS.Learning.Command.csproj",
-          "reason": "Command project entry with no specific container type markers"
-        }
-      ]
-    },
-    {
-      "id": "learning-api",
-      "name": "Learning",
-      "type": "api",
-      "evidence": [
-        {
-          "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "Web API entry point file with ASP.NET Core application setup"
+          "reason": "Found a .csproj file targeting .NET runtime and including job-specific service registrations in ServiceCollectionExtensions."
         }
       ]
     },
@@ -33,38 +22,42 @@
       "evidence": [
         {
           "sourceFile": "src/Functions/Program.cs",
-          "reason": "Azure Functions entry point file"
+          "reason": "Azure Functions entry point detected"
         },
         {
           "sourceFile": "src/Functions/SFA.DAS.Learning.Functions.csproj",
-          "reason": "Azure Functions project with OutputType \"Exe\" specified."
+          "reason": "AzureFunctionsVersion and OutputType indicate an Azure Functions project."
         },
         {
           "sourceFile": "src/Functions/Program.cs",
-          "reason": "Azure Functions worker application entry point detected in source code."
+          "reason": "Found entry point for Azure Functions application."
         },
         {
           "sourceFile": "src/Functions/Program.cs",
-          "reason": "Contains entry point for Azure Functions application."
+          "reason": "HostBuilder and Functions Web application configuration indicate an Azure Functions container."
         }
       ]
     },
     {
-      "id": "learning-innerapi",
-      "name": "Learning InnerApi",
+      "id": "learning-inner-api",
+      "name": "Learning Inner Api",
       "type": "api",
       "evidence": [
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "API project with WebApplication entry point detected in source code."
-        },
-        {
-          "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "ASP.NET Core Web API project entry-point evidenced by WebApplication.CreateBuilder and UseMiddleware calls."
+          "reason": "Found an ASP.NET Core application entry point with API setup."
         },
         {
           "sourceFile": "src/InnerApi/SFA.DAS.Learning.InnerApi.csproj",
-          "reason": "Web SDK project file specifies a target framework and web-specific references."
+          "reason": "Microsoft.NET.Sdk.Web and nullable settings indicate a web API project."
+        },
+        {
+          "sourceFile": "src/InnerApi/Program.cs",
+          "reason": "Web application API entry point detected"
+        },
+        {
+          "sourceFile": "src/InnerApi/Program.cs",
+          "reason": "WebApplication.CreateBuilder and MapControllers indicate a web API container."
         }
       ]
     }
@@ -77,7 +70,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Table Storage",
+      "technology": null,
       "configurationKeys": [
         "ConfigNames",
         "ConfigurationStorageConnectionString",
@@ -92,15 +85,11 @@
       "evidence": [
         {
           "sourceFile": "src/Functions/Startup.cs",
-          "reason": "AddAzureTableStorage registration detected for remote configuration."
+          "reason": "AddAzureTableStorage used to load configuration during startup for Azure Functions."
         },
         {
           "sourceFile": "src/Functions/Startup.cs",
-          "reason": "AddAzureTableStorage registration for remote configuration management"
-        },
-        {
-          "sourceFile": "src/Functions/Startup.cs",
-          "reason": "AddAzureTableStorage used to bind application configuration."
+          "reason": "Configuration registration for Azure Table Storage detected"
         }
       ],
       "confidence": "high",
@@ -108,13 +97,13 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "learning-innerapi",
+      "sourceId": "learning-inner-api",
       "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Table Storage",
+      "technology": null,
       "configurationKeys": [
         "ConfigurationStorageConnectionString",
         "EnvironmentName",
@@ -130,38 +119,15 @@
       "evidence": [
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddAzureTableStorage registration detected for remote configuration."
+          "reason": "AddAzureTableStorage is invoked for Azure Table Storage configuration."
         },
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddAzureTableStorage used to bind application configuration."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
-      "description": "Reads configuration from"
-    },
-    {
-      "sourceId": "learning-api",
-      "name": "Azure Table Storage configuration",
-      "kind": "configuration-store",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "ConfigurationStorageConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
+          "reason": "AddAzureTableStorage used to load configuration during startup."
+        },
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddAzureTableStorage registration for remote configuration management"
+          "reason": "Configuration registration for Azure Table Storage detected"
         }
       ],
       "confidence": "high",
@@ -170,15 +136,17 @@
     },
     {
       "sourceId": "learning-functions",
-      "name": "Learning Sql Database",
+      "name": "Learning Database",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
-      "client": null,
-      "technology": "Microsoft SQL Server",
-      "configurationKeys": [],
+      "client": "LearningDataContext",
+      "technology": "SQL Server",
+      "configurationKeys": [
+        "ApplicationSettings:DbConnectionString"
+      ],
       "authentication": {
-        "type": null,
+        "type": "Azure Managed Identity",
         "configurationKeys": []
       },
       "operations": [],
@@ -186,55 +154,71 @@
       "evidence": [
         {
           "sourceFile": "src/Queries/GetShortCoursesForEarnings/GetShortCoursesForEarningsQueryHandler.cs",
-          "reason": "Database context usage in query handler."
+          "reason": "Entity Framework DbContext detected in database access code"
+        },
+        {
+          "sourceFile": "src/DataAccess/LearningDataContext.cs",
+          "reason": "Found LearningDataContext subclass of DbContext using EF Core."
+        },
+        {
+          "sourceFile": "src/Functions/Startup.cs",
+          "reason": "LearningDataContext registered with UseSqlServer and ApplicationSettings.DbConnectionString in Azure Functions."
         }
       ],
       "confidence": "high",
-      "targetId": "database-learning-sql-database",
+      "targetId": "database-learning-database",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "learning",
-      "name": "Learning Sql Database",
+      "sourceId": "learning-inner-api",
+      "name": "Learning Database",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
       "client": "LearningDataContext",
-      "technology": "SQL Server",
+      "technology": "EntityFramework",
       "configurationKeys": [
-        "DbConnectionString"
+        "ApplicationSettings.ConnectionString",
+        "ApplicationSettings:DbConnectionString",
+        "ConnectionStrings:ApprenticeshipDatabase"
       ],
       "authentication": {
-        "type": "Azure Identity",
+        "type": "Azure Managed Identity",
         "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/InnerApi/Program.cs",
+          "reason": "AddEntityFrameworkForApprenticeships registers the DbContext with a connection string."
+        },
+        {
           "sourceFile": "src/DataAccess/LearningDataContext.cs",
-          "reason": "LearningDataContext implementation indicating database use"
+          "reason": "Found LearningDataContext subclass of DbContext using EF Core."
+        },
+        {
+          "sourceFile": "src/Queries/CheckApprovedApprenticeshipExists/CheckApprovedApprenticeshipExistsQueryHandler.cs",
+          "reason": "LearningDataContext is referenced, showing database dependency."
         },
         {
           "sourceFile": "src/DataAccess/ServiceCollectionExtensions.cs",
-          "reason": "LearningDataContext registration with SQL Server and Azure authentication"
+          "reason": "LearningDataContext registered with UseSqlServer and ApplicationSettings.DbConnectionString."
         }
       ],
       "confidence": "high",
-      "targetId": "database-learning-sql-database",
+      "targetId": "database-learning-database",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "learning-innerapi",
-      "name": "Learning Sql Database",
-      "kind": "database",
+      "sourceId": "learning-command",
+      "name": "Collection Calendar API",
+      "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": "LearningDataContext",
-      "technology": "SQL Server",
-      "configurationKeys": [
-        "ConnectionStrings:ApprenticeshipLearningDatabase"
-      ],
+      "client": "ICollectionCalendarClient",
+      "technology": null,
+      "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -243,37 +227,8 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/Queries/GetShortCoursesByAcademicYear/GetShortCoursesByAcademicYearQueryHandler.cs",
-          "reason": "LearningDataContext used to query apprenticeship data in SQL Server."
-        },
-        {
-          "sourceFile": "src/Queries/GetLearnings/GetLearningsQueryHandler.cs",
-          "reason": "LearningDataContext used with Entity Framework to query ApprenticeshipLearningDbSet."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "database-learning-sql-database",
-      "description": "Reads from and writes to"
-    },
-    {
-      "sourceId": "learning",
-      "name": "Collection Calendar API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ICollectionCalendarClient",
-      "technology": "HttpClient",
-      "configurationKeys": [],
-      "authentication": {
-        "type": "unknown",
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
           "sourceFile": "src/Command/ServiceCollectionExtensions.cs",
-          "reason": "ILearningOuterApiClient registration and HttpClient setup for outbound calls"
+          "reason": "ILearningOuterApiClient registered explicitly as a scoped dependency with an HTTP client in AddLearningOuterApiClient."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Learning/SFA.DAS.Learning.Api/Controllers/CollectionCalendarController.cs",
@@ -295,16 +250,16 @@
       }
     },
     {
-      "sourceId": "learning",
+      "sourceId": "learning-command",
       "name": "Employer Accounts API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IAccountsApiClient",
-      "technology": "HttpClient",
+      "technology": null,
       "configurationKeys": [],
       "authentication": {
-        "type": "unknown",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -312,7 +267,7 @@
       "evidence": [
         {
           "sourceFile": "src/Command/ServiceCollectionExtensions.cs",
-          "reason": "ILearningOuterApiClient registration and HttpClient setup for outbound calls"
+          "reason": "ILearningOuterApiClient registered explicitly as a scoped dependency with an HTTP client in AddLearningOuterApiClient."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Learning/SFA.DAS.Learning.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -335,16 +290,16 @@
       }
     },
     {
-      "sourceId": "learning",
+      "sourceId": "learning-command",
       "name": "Commitments API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "ICommitmentsV2ApiClient",
-      "technology": "HttpClient",
+      "technology": null,
       "configurationKeys": [],
       "authentication": {
-        "type": "unknown",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -352,7 +307,7 @@
       "evidence": [
         {
           "sourceFile": "src/Command/ServiceCollectionExtensions.cs",
-          "reason": "ILearningOuterApiClient registration and HttpClient setup for outbound calls"
+          "reason": "ILearningOuterApiClient registered explicitly as a scoped dependency with an HTTP client in AddLearningOuterApiClient."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Learning/SFA.DAS.Learning.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -375,16 +330,16 @@
       }
     },
     {
-      "sourceId": "learning",
+      "sourceId": "learning-command",
       "name": "Courses API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "ICoursesApiClient",
-      "technology": "HttpClient",
+      "technology": null,
       "configurationKeys": [],
       "authentication": {
-        "type": "unknown",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -392,7 +347,7 @@
       "evidence": [
         {
           "sourceFile": "src/Command/ServiceCollectionExtensions.cs",
-          "reason": "ILearningOuterApiClient registration and HttpClient setup for outbound calls"
+          "reason": "ILearningOuterApiClient registered explicitly as a scoped dependency with an HTTP client in AddLearningOuterApiClient."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Learning/SFA.DAS.Learning.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -415,16 +370,16 @@
       }
     },
     {
-      "sourceId": "learning",
+      "sourceId": "learning-command",
       "name": "Provider Account API",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
       "client": "IProviderAccountApiClient",
-      "technology": "HttpClient",
+      "technology": null,
       "configurationKeys": [],
       "authentication": {
-        "type": "unknown",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -432,7 +387,7 @@
       "evidence": [
         {
           "sourceFile": "src/Command/ServiceCollectionExtensions.cs",
-          "reason": "ILearningOuterApiClient registration and HttpClient setup for outbound calls"
+          "reason": "ILearningOuterApiClient registered explicitly as a scoped dependency with an HTTP client in AddLearningOuterApiClient."
         },
         {
           "sourceFile": "das-apim-endpoints/src/Learning/SFA.DAS.Learning.Api/AppStart/AddServiceRegistrationExtensions.cs",
@@ -454,13 +409,13 @@
       }
     },
     {
-      "sourceId": "learning-innerapi",
+      "sourceId": "learning-inner-api",
       "name": "Microsoft Entra ID",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Microsoft Identity Platform (Azure AD)",
+      "technology": null,
       "configurationKeys": [
         "AzureAd"
       ],
@@ -473,65 +428,11 @@
       "evidence": [
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddAuthentication configured for Azure Active Directory, indicating an external identity provider."
+          "reason": "Authentication configuration for Microsoft Entra ID (formerly Azure Active Directory) is found."
         },
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddAuthentication configured to use Azure Active Directory authentication."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "identity-provider-microsoft-entra-id",
-      "description": "Authenticates with"
-    },
-    {
-      "sourceId": "learning-functions",
-      "name": "Microsoft Entra ID",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "AzureAd"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/Functions/Startup.cs",
-          "reason": "Azure AD authentication configured for the service"
-        }
-      ],
-      "confidence": "high",
-      "targetId": "identity-provider-microsoft-entra-id",
-      "description": "Authenticates with"
-    },
-    {
-      "sourceId": "learning-api",
-      "name": "Microsoft Entra ID",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "AzureAd"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "Azure AD authentication configured for the API"
+          "reason": "External authentication registration detected"
         }
       ],
       "confidence": "high",
@@ -543,43 +444,43 @@
       "name": "Azure Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
-      "direction": "bidirectional",
-      "client": "AzureServiceBusTransport",
+      "direction": "outbound",
+      "client": null,
       "technology": "Azure Service Bus",
       "configurationKeys": [
         "ApplicationSettings:NServiceBusConnectionString"
       ],
       "authentication": {
-        "type": "DefaultAzureCredential",
+        "type": "azure_credential",
         "configurationKeys": []
       },
       "operations": [],
       "resources": [
         {
           "type": "queue",
-          "name": null,
+          "name": "Constants.EndpointName",
           "direction": "inbound",
           "sourceFile": "src/Functions/NsbCustomTrigger.cs"
         },
         {
           "type": "queue",
-          "name": null,
+          "name": "Constants.EndpointName-error",
           "direction": "outbound",
-          "sourceFile": "src/Infrastructure/Extensions/NServiceBusExtensions.cs"
+          "sourceFile": "src/Functions/AppStart/NServiceBusConfiguration.cs"
         }
       ],
       "evidence": [
         {
           "sourceFile": "src/Infrastructure/Extensions/NServiceBusExtensions.cs",
-          "reason": "Messages published using NServiceBus transport configured for Azure Service Bus."
+          "reason": "Custom transport configuration for sending Azure Service Bus messages."
         },
         {
           "sourceFile": "src/Functions/AppStart/NServiceBusConfiguration.cs",
-          "reason": "NServiceBus transport configured to use Azure Service Bus."
+          "reason": "Endpoint configuration for Azure Service Bus sending messages is present."
         },
         {
           "sourceFile": "src/Functions/NsbCustomTrigger.cs",
-          "reason": "ServiceBusTrigger function processes messages using NServiceBus."
+          "reason": "ServiceBusTrigger indicates inbound message reception through Azure Service Bus."
         }
       ],
       "confidence": "high",
@@ -593,7 +494,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Monitor",
+      "technology": null,
       "configurationKeys": [],
       "authentication": {
         "type": null,
@@ -604,15 +505,11 @@
       "evidence": [
         {
           "sourceFile": "src/Functions/Startup.cs",
-          "reason": "AddApplicationInsightsTelemetryWorkerService registers Application Insights telemetry."
+          "reason": "AddApplicationInsightsTelemetryWorkerService used for telemetry in Azure Functions."
         },
         {
           "sourceFile": "src/Functions/Startup.cs",
-          "reason": "AddApplicationInsightsTelemetryWorkerService registration detected for telemetry."
-        },
-        {
-          "sourceFile": "src/Functions/Startup.cs",
-          "reason": "Application Insights telemetry registration for worker service"
+          "reason": "Application Insights telemetry registration detected"
         }
       ],
       "confidence": "high",
@@ -620,36 +517,7 @@
       "description": "Sends telemetry to"
     },
     {
-      "sourceId": "learning-innerapi",
-      "name": "Application Insights",
-      "kind": "telemetry",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": "Azure Monitor",
-      "configurationKeys": [],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddApplicationInsightsTelemetry registers Application Insights telemetry."
-        },
-        {
-          "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "AddApplicationInsightsTelemetry registration detected for telemetry."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "telemetry-application-insights",
-      "description": "Sends telemetry to"
-    },
-    {
-      "sourceId": "learning-api",
+      "sourceId": "learning-inner-api",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
@@ -666,7 +534,15 @@
       "evidence": [
         {
           "sourceFile": "src/InnerApi/Program.cs",
-          "reason": "Application Insights telemetry registration for the API"
+          "reason": "AddApplicationInsightsTelemetry is invoked for telemetry tracking."
+        },
+        {
+          "sourceFile": "src/InnerApi/Program.cs",
+          "reason": "AddApplicationInsightsTelemetry used for telemetry in InnerApi."
+        },
+        {
+          "sourceFile": "src/InnerApi/Program.cs",
+          "reason": "Application Insights telemetry registration detected"
         }
       ],
       "confidence": "high",
@@ -676,7 +552,7 @@
   ],
   "resolution": {
     "overlay": "dfe-overlay/apim-routing.json",
-    "apimCommit": "cb28ce9d593dcd27df01e56dfe6b143479db94ff",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
     "precision": "area"
   }
 }
