@@ -1,0 +1,226 @@
+{
+  "repository": "SkillsFundingAgency/das-recruit-vacancy-ai-api",
+  "ref": "main",
+  "path": "src",
+  "systemName": "Recruit Vacancy AI",
+  "containers": [
+    {
+      "id": "recruit-vacancy-ai",
+      "name": "Recruit Vacancy AI",
+      "type": "api",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Program.cs",
+          "reason": "ASP.NET Web API entry point is defined."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/SFA.DAS.RAA.Vacancy.AI.Api.csproj",
+          "reason": "Web SDK is specified in the project file."
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "sourceId": "recruit-vacancy-ai",
+      "name": "Azure Table Storage configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "ConfigNames",
+        "ConfigurationStorageConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Startup.cs",
+          "reason": "AddAzureTableStorage registered to load application configuration from Azure Table Storage."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-azure-table-storage-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "recruit-vacancy-ai",
+      "name": "Vacancy AI",
+      "kind": "database",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": null,
+      "technology": "SQL Server",
+      "configurationKeys": [
+        "ConnectionStrings.SqlConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Data/AiDataContext.cs",
+          "reason": "DbContext for the Vacancy AI database utilizing SQL Server is configured."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Core/AppStart/AddServiceRegistrationExtension.cs",
+          "reason": "SQL Server database registration for AiDataContext with connection string configuration."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "database-vacancy-ai",
+      "description": "Reads from and writes to"
+    },
+    {
+      "sourceId": "recruit-vacancy-ai",
+      "name": "Azure AI",
+      "kind": "http-api",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Core/AppStart/AddServiceRegistrationExtension.cs",
+          "reason": "IAzureAiClient registered as a scoped service which represents an outbound HTTP API client."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-azure-ai",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit-vacancy-ai",
+      "name": "Chat Gpt",
+      "kind": "http-api",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Core/AppStart/AddServiceRegistrationExtension.cs",
+          "reason": "IChatGptClient registered as a scoped service which represents an outbound HTTP API client."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-chat-gpt",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "recruit-vacancy-ai",
+      "name": "Microsoft Entra ID",
+      "kind": "identity-provider",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "AzureAd"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Startup.cs",
+          "reason": "AddAuthentication registered using AzureAd section to authenticate external users via Microsoft Entra ID."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "identity-provider-microsoft-entra-id",
+      "description": "Authenticates with"
+    },
+    {
+      "sourceId": "recruit-vacancy-ai",
+      "name": "Recruit Vacancies",
+      "kind": "message-broker",
+      "classification": "internal",
+      "direction": "bidirectional",
+      "client": null,
+      "technology": "Azure Service Bus",
+      "configurationKeys": [
+        "ServiceBusConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "SFA.DAS.Recruit.Vacancies-errors",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Core/NServiceBus/NServiceBusServiceRegistrations.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Core/NServiceBus/EndpointConfigurationExtensions.cs",
+          "reason": "Azure Service Bus transport is used for messaging."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Core/NServiceBus/NServiceBusServiceRegistrations.cs",
+          "reason": "The NServiceBus endpoint is configured to send and receive messages and use Azure Service Bus as the transport."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-recruit-vacancies",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "recruit-vacancy-ai",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "APPLICATIONINSIGHTS_CONNECTION_STRING"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.RAA.Vacancy.AI.Api/Core/AppStart/AddOpenTelemetryExtensions.cs",
+          "reason": "Telemetry data is being sent to Azure Monitor using the Application Insights SDK."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
+    }
+  ]
+}

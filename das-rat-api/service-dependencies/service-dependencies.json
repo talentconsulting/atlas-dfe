@@ -11,7 +11,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/Program.cs",
-          "reason": "ASP.NET Core Program class with Web Host configured"
+          "reason": "ASP.NET Core entry point with UseStartup."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/SFA.DAS.RequestApprenticeTraining.Api.csproj",
+          "reason": "Project file specifies the Microsoft.NET.Sdk.Web SDK."
         }
       ]
     }
@@ -39,7 +43,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/Startup.cs",
-          "reason": "AddAzureTableStorage registration detected"
+          "reason": "Configuration loaded from Azure Table Storage at startup."
         }
       ],
       "confidence": "high",
@@ -48,12 +52,12 @@
     },
     {
       "sourceId": "request-apprentice-training",
-      "name": "Request Apprentice Training Database",
+      "name": "Azure SQL",
       "kind": "database",
-      "classification": "internal",
+      "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "SQL Server",
+      "technology": "Entity Framework Core",
       "configurationKeys": [
         "ApplicationSettings:DbConnectionString"
       ],
@@ -66,20 +70,20 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/AddDatabaseRegistrations.cs",
-          "reason": "Database registration for RequestApprenticeTrainingDataContext using UseSqlServer"
+          "reason": "Database context added with SQL Server and Azure Managed Identity."
         },
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Data/RequestApprenticeTrainingDataContext.cs",
-          "reason": "RequestApprenticeTrainingDataContext configured with SQL Server"
+          "reason": "Entity Framework Core DbContext configured for SQL Server."
         }
       ],
       "confidence": "high",
-      "targetId": "database-request-apprentice-training-database",
+      "targetId": "database-azure-sql",
       "description": "Reads from and writes to"
     },
     {
       "sourceId": "request-apprentice-training",
-      "name": "Microsoft Entra ID",
+      "name": "Azure Active Directory",
       "kind": "identity-provider",
       "classification": "third-party",
       "direction": "outbound",
@@ -98,16 +102,16 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/Authentication/AuthenticationServiceCollectionExtensions.cs",
-          "reason": "AddJwtBearer registration with Azure AD Authority"
+          "reason": "JWT Bearer Authentication configured with Azure AD authority and audience."
         }
       ],
       "confidence": "high",
-      "targetId": "identity-provider-microsoft-entra-id",
+      "targetId": "identity-provider-azure-active-directory",
       "description": "Authenticates with"
     },
     {
       "sourceId": "request-apprentice-training",
-      "name": "Azure Service Bus",
+      "name": "N Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
       "direction": "outbound",
@@ -121,47 +125,27 @@
         "configurationKeys": []
       },
       "operations": [],
-      "resources": [],
+      "resources": [
+        {
+          "type": "queue",
+          "name": null,
+          "direction": "outbound",
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs"
+        }
+      ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs",
-          "reason": "UseAzureServiceBusTransport registration detected"
+          "reason": "NServiceBus endpoint configured with Azure Service Bus transport."
         }
       ],
       "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
+      "targetId": "message-broker-n-service-bus",
       "description": "Publishes messages to and consumes messages from"
     },
     {
       "sourceId": "request-apprentice-training",
-      "name": "Learning Transport",
-      "kind": "message-broker",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": null,
-      "technology": "Learning Transport",
-      "configurationKeys": [
-        "ApplicationSettings:NServiceBusConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/NServiceBusRegistration.cs",
-          "reason": "UseTransport with LearningTransport registration detected"
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-learning-transport",
-      "description": "Publishes messages to and consumes messages from"
-    },
-    {
-      "sourceId": "request-apprentice-training",
-      "name": "Application Insights",
+      "name": "Azure App Insights",
       "kind": "telemetry",
       "classification": "third-party",
       "direction": "outbound",
@@ -178,12 +162,16 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/Startup.cs",
+          "reason": "Configured OpenTelemetry using an Application Insights connection string."
+        },
+        {
           "sourceFile": "src/SFA.DAS.RequestApprenticeTraining.Api/AppStart/AddOpenTelemetryExtensions.cs",
-          "reason": "UseAzureMonitor registration detected"
+          "reason": "Registration of OpenTelemetry with Azure Monitor."
         }
       ],
       "confidence": "high",
-      "targetId": "telemetry-application-insights",
+      "targetId": "telemetry-azure-app-insights",
       "description": "Sends telemetry to"
     }
   ]

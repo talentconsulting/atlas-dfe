@@ -5,44 +5,40 @@
   "systemName": "Reservations",
   "containers": [
     {
-      "id": "reservations",
+      "id": "reservations-web",
       "name": "Reservations",
       "type": "web",
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/appsettings.json",
-          "reason": "File contains configuration for a hosted web service."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/AppStart/ControllerConventions.cs",
-          "reason": "File contains web entry point configuration using ASP.NET conventions."
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
+          "reason": "ASP.NET Core startup configuration file."
         },
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Program.cs",
-          "reason": "Program class with .NET Core WebHost.CreateDefaultBuilder for a web application."
+          "reason": "ASP.NET entry point (Main method with WebHost builder)."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Program.cs",
+          "reason": "Program entry point for ASP.NET Core application."
         },
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/SFA.DAS.Reservations.Web.csproj",
-          "reason": "Project file indicating an ASP.NET Core Web application."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
-          "reason": "Startup class configuring ASP.NET Core middleware and services."
+          "reason": "Project file targeting Microsoft.NET.Sdk.Web."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "reservations",
-      "name": "Redis Cache",
+      "sourceId": "reservations-web",
+      "name": "Redis",
       "kind": "cache",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": "StackExchange.Redis",
       "configurationKeys": [
-        "ReservationsWeb:RedisCacheConnectionString"
+        "RedisCacheConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -53,7 +49,38 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
-          "reason": "AddStackExchangeRedisCache is used to configure the Redis cache client."
+          "reason": "AddStackExchangeRedisCache registered for distributed caching."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "cache-redis",
+      "description": "Caches data in"
+    },
+    {
+      "sourceId": "reservations-web",
+      "name": "Redis Cache",
+      "kind": "cache",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "StackExchangeRedis",
+      "technology": "Redis",
+      "configurationKeys": [
+        "ReservationsWeb.RedisCacheConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
+          "reason": "AddStackExchangeRedisCache registration with configured Redis connection."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/SFA.DAS.Reservations.Web.csproj",
+          "reason": "Package reference for StackExchange.Redis."
         }
       ],
       "confidence": "high",
@@ -61,15 +88,14 @@
       "description": "Caches data in"
     },
     {
-      "sourceId": "reservations",
-      "name": "Azure App Configuration",
+      "sourceId": "reservations-web",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ConfigNames",
         "ConfigurationStorageConnectionString"
       ],
       "authentication": {
@@ -81,22 +107,24 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Extensions/ConfigurationExtensions.cs",
-          "reason": "Detected the use of AddAzureTableStorage method for configuration loading."
+          "reason": "AddAzureTableStorage used for configuration management."
         }
       ],
       "confidence": "high",
-      "targetId": "configuration-store-azure-app-configuration",
+      "targetId": "configuration-store-azure-table-storage-configuration",
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "reservations",
+      "sourceId": "reservations-web",
       "name": "Reservations",
       "kind": "http-api",
       "classification": "internal",
       "direction": "outbound",
-      "client": "IApiClient",
+      "client": null,
       "technology": "HttpClient",
-      "configurationKeys": [],
+      "configurationKeys": [
+        "ReservationsApiConfiguration"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -106,15 +134,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/AppStart/ServiceRegistrationExtension.cs",
-          "reason": "AddSingleton registration of IApiClient as a service dependency indicates outbound HTTP API calls."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
-          "reason": "HealthCheck registration with name 'Reservation Api' and evidence of a third-party API."
+          "reason": "IApiClient registered as a service for API calls."
         },
         {
           "sourceFile": "src/SFA.DAS.Reservations.Infrastructure/Api/ApiClient.cs",
-          "reason": "Provides implementation of IApiClient, directly constructs HttpClient and performs calls to make outbound HTTP requests."
+          "reason": "ReservationsApiConfiguration used to configure API client."
         }
       ],
       "confidence": "high",
@@ -122,24 +146,35 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "reservations",
+      "sourceId": "reservations-web",
       "name": "Reservations Outer",
       "kind": "http-api",
-      "classification": "unknown",
+      "classification": "internal",
       "direction": "outbound",
-      "client": "IReservationsOuterApiClient",
-      "technology": null,
+      "client": "IReservationsOuterService",
+      "technology": "HttpClient",
       "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
       },
-      "operations": [],
+      "operations": [
+        {
+          "method": null,
+          "methodName": "GetAccountProviderLegalEntitiesWithCreateCohort",
+          "path": null,
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Infrastructure/Authorization/Helpers/CreateCohortAuthorizationHelper.cs"
+        }
+      ],
       "resources": [],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/AppStart/ServiceRegistrationExtension.cs",
-          "reason": "AddTransient registration of IReservationsOuterApiClient as a service dependency indicates outbound HTTP API calls."
+          "reason": "IReservationsOuterApiClient registered as a service for API calls."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Infrastructure/Authorization/Helpers/CreateCohortAuthorizationHelper.cs",
+          "reason": "IReservationsOuterService client is used for HTTP calls."
         }
       ],
       "confidence": "high",
@@ -147,7 +182,7 @@
       "description": "Calls the API of"
     },
     {
-      "sourceId": "reservations",
+      "sourceId": "reservations-web",
       "name": "DfE Sign-in",
       "kind": "identity-provider",
       "classification": "third-party",
@@ -155,6 +190,7 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
+        "AuthType",
         "GovUkOidcConfiguration"
       ],
       "authentication": {
@@ -165,8 +201,20 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/AppStart/CustomServiceRole.cs",
+          "reason": "Claim-based custom role configuration for DfE Sign-in."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/SFA.DAS.Reservations.Web.csproj",
+          "reason": "Dependency registered for SFA.DAS.DfESignIn.Auth."
+        },
+        {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Extensions/AuthenticationStartupExtensions.cs",
-          "reason": "Detected AddAndConfigureDfESignInAuthentication registration for external identity provider."
+          "reason": "DfE Sign-in authentication registered."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
+          "reason": "SetupEmployerAuth and SetupProviderAuth indicate interaction with DfE authentication."
         }
       ],
       "confidence": "high",
@@ -174,68 +222,13 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "reservations",
-      "name": "GOV.UK One Login",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "GovUkOidcConfiguration"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/Extensions/AuthenticationStartupExtensions.cs",
-          "reason": "Detected AddAndConfigureGovUkAuthentication registration for external identity provider."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "identity-provider-gov-uk-one-login",
-      "description": "Authenticates with"
-    },
-    {
-      "sourceId": "reservations",
-      "name": "Microsoft Entra ID",
-      "kind": "identity-provider",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "AzureActiveDirectoryConfiguration",
-        "AzureAd"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
-          "reason": "JwtBearer authentication is configured indicating use of Microsoft Entra ID."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "identity-provider-microsoft-entra-id",
-      "description": "Authenticates with"
-    },
-    {
-      "sourceId": "reservations",
+      "sourceId": "reservations-web",
       "name": "Application Insights",
       "kind": "telemetry",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Monitor",
+      "technology": null,
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -247,12 +240,20 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Reservations.Web/appsettings.json",
-          "reason": "Detected APPLICATIONINSIGHTS_CONNECTION_STRING in the appsettings.json file, indicating telemetry integration."
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
+          "reason": "Application Insights integration with logging."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Startup.cs",
+          "reason": "Application Insights logging filter added (ApplicationInsightsLoggerProvider)."
         },
         {
           "sourceFile": "src/SFA.DAS.Reservations.Web/Program.cs",
-          "reason": "UseApplicationInsights is called to configure telemetry collection."
+          "reason": "UseApplicationInsights registration in the WebHost builder."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Reservations.Web/Program.cs",
+          "reason": "UseApplicationInsights used for telemetry configuration."
         }
       ],
       "confidence": "high",

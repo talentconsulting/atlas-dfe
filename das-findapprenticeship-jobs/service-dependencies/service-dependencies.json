@@ -1,0 +1,202 @@
+{
+  "repository": "SkillsFundingAgency/das-findapprenticeship-jobs",
+  "ref": "main",
+  "path": "src",
+  "systemName": "Find Apprenticeship",
+  "containers": [
+    {
+      "id": "find-apprenticeship-jobs",
+      "name": "Find Apprenticeship Jobs",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/Program.cs",
+          "reason": "HostBuilder configuration for Azure Functions jobs in the entry point."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/SFA.DAS.FindApprenticeship.Jobs.csproj",
+          "reason": "Project file defines an Azure Functions worker with OutputType set to Exe."
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "sourceId": "find-apprenticeship-jobs",
+      "name": "Azure Key Vault Secrets",
+      "kind": "cloud-service",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "SecretClient",
+      "technology": "Azure",
+      "configurationKeys": [
+        "FindApprenticeshipJobsConfiguration:SecretClientUrl",
+        "FindApprenticeshipJobsConfiguration:SecretName"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/Program.cs",
+          "reason": "SecretClient is instantiated to interact with Azure Key Vault using a TokenCredential."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "cloud-service-azure-key-vault-secrets",
+      "description": "Uses"
+    },
+    {
+      "sourceId": "find-apprenticeship-jobs",
+      "name": "Azure Table Storage configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "ConfigNames",
+        "ConfigurationStorageConnectionString",
+        "EnvironmentName"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/StartupExtensions/Configuration.cs",
+          "reason": "AddAzureTableStorage registered within configuration extension."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-azure-table-storage-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "find-apprenticeship-jobs",
+      "name": "Outer",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IOuterApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "FindApprenticeshipJobsConfiguration"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/Program.cs",
+          "reason": "HttpClient is configured for IOuterApiClient."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-outer",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "find-apprenticeship-jobs",
+      "name": "Teams",
+      "kind": "http-api",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "ITeamsClient",
+      "technology": "HTTP",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/Program.cs",
+          "reason": "HttpClient is conditionally configured for ITeamsClient based on alerting configuration."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-teams",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "find-apprenticeship-jobs",
+      "name": "NServiceBus",
+      "kind": "message-broker",
+      "classification": "internal",
+      "direction": "inbound",
+      "client": null,
+      "technology": "NServiceBus",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [
+        {
+          "method": "RECEIVE",
+          "methodName": null,
+          "path": null,
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/StartupExtensions/ConfigureNServiceBusExtentensions.cs"
+        }
+      ],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "SFA.DAS.FindApprenticeship.Jobs",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/Program.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/Program.cs",
+          "reason": "NServiceBus is configured with the SFA.DAS.FindApprenticeship.Jobs queue."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/StartupExtensions/ConfigureNServiceBusExtentensions.cs",
+          "reason": "NServiceBus queue defined and configured for receiving messages."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-nservicebus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "find-apprenticeship-jobs",
+      "name": "Azure App Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FindApprenticeship.Jobs/Program.cs",
+          "reason": "Application Insights is registered using AddApplicationInsightsTelemetryWorkerService."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-azure-app-insights",
+      "description": "Sends telemetry to"
+    }
+  ]
+}

@@ -2,20 +2,24 @@
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 LAYOUT_WITH_LEGEND()
 
-System_Boundary(sys_SkillsFundingAgency_das_payments_v2_providerpayments, "ProviderPayments") {
-  Container(c_payments_provider_payments_service, "Payments Provider Payments Service", "Background Job")
-  Container(c_payments_provider_payments_specs, "Payments Provider Payments Specs", "Component")
-  Container(c_providerpayments_application, "ProviderPayments", "Component")
-  Container(c_providerpayments_legacyexportservice, "ProviderPayments LegacyExportService", "Background Job")
+System_Boundary(sys_SkillsFundingAgency_das_payments_v2_providerpayments, "Provider Payments") {
+  Container(c_legacy_payments_export_service, "Legacy Payments Export Service", "Background Job")
+  Container(c_provider_payments_application, "Provider Payments Application", "Component")
+  Container(c_provider_payments_legacy_export_service, "Provider Payments Legacy Export Service", "Background Job")
+  Container(c_provider_payments_service, "Provider Payments Service", "Background Job")
+  Container(c_provider_payments_specs, "Provider Payments Specs", "Component")
 }
 
-SystemDb_Ext(d_database_dasperiodendconnectionstring, "DasPeriodEndConnectionString", "SQL Server")
-SystemQueue_Ext(d_message_broker_dasservicebusconnectionstring, "DASServiceBusConnectionString", "Azure Service Bus")
-SystemQueue_Ext(d_message_broker_service_bus, "Service Bus", "Azure Service Bus")
+SystemDb_Ext(d_database_azure_table_storage, "Azure Table Storage", "Azure Table Storage")
+SystemQueue_Ext(d_message_broker_das_service_bus, "DAS Service Bus", "Azure Service Bus")
+SystemQueue_Ext(d_message_broker_das_service_bus_connection, "DAS Service Bus Connection", "Azure Service Bus")
+SystemQueue_Ext(d_message_broker_pv2_service_bus_connection, "PV2 Service Bus Connection", "Azure Service Bus")
 
-Rel(c_providerpayments_application, d_database_dasperiodendconnectionstring, "Reads from and writes to", "SQL Server")
-Rel(c_payments_provider_payments_specs, d_database_dasperiodendconnectionstring, "Reads from and writes to", "SQL Server")
-Rel(c_providerpayments_application, d_message_broker_dasservicebusconnectionstring, "Publishes messages to and consumes messages from", "Azure Service Bus")
-Rel(c_payments_provider_payments_service, d_message_broker_service_bus, "Publishes messages to and consumes messages from", "Azure Service Bus")
+Rel(c_provider_payments_service, d_database_azure_table_storage, "Reads from and writes to", "Azure Table Storage")
+Rel(c_provider_payments_application, d_database_azure_table_storage, "Reads from and writes to", "SQL Server")
+Rel(c_provider_payments_specs, d_database_azure_table_storage, "Reads from and writes to", "SQL Server")
+Rel(c_provider_payments_service, d_message_broker_das_service_bus, "Publishes messages to and consumes messages from", "Azure Service Bus")
+Rel(c_provider_payments_specs, d_message_broker_das_service_bus_connection, "Publishes messages to and consumes messages from", "Azure Service Bus")
+Rel(c_provider_payments_specs, d_message_broker_pv2_service_bus_connection, "Publishes messages to and consumes messages from", "Azure Service Bus")
 
 @enduml

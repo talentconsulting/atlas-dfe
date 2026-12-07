@@ -2,65 +2,105 @@
   "repository": "SkillsFundingAgency/das-payments-v2-providerpayments",
   "ref": "main",
   "path": "src",
-  "systemName": "ProviderPayments",
+  "systemName": "Provider Payments",
   "containers": [
     {
-      "id": "payments-provider-payments-service",
-      "name": "Payments Provider Payments Service",
-      "type": "job",
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.ProviderPaymentsService/Program.cs",
-          "reason": "Main method and Service Fabric container for stateful service."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.ProviderPaymentsService/SFA.DAS.Payments.ProviderPayments.ProviderPaymentsService.csproj",
-          "reason": "Service Fabric project with OutputType set to Exe."
-        }
-      ]
-    },
-    {
-      "id": "payments-provider-payments-specs",
-      "name": "Payments Provider Payments Specs",
-      "type": "other",
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/SFA.DAS.Payments.ProviderPayments.Specs.csproj",
-          "reason": "Test project with Test SDK dependency and bindings for NServiceBus."
-        }
-      ]
-    },
-    {
-      "id": "providerpayments-application",
-      "name": "ProviderPayments",
-      "type": "other",
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/SFA.DAS.Payments.ProviderPayments.Application.csproj",
-          "reason": "This project is designed for a general application and lacks the specific traits of an API, web, or job container."
-        }
-      ]
-    },
-    {
-      "id": "providerpayments-legacyexportservice",
-      "name": "ProviderPayments LegacyExportService",
+      "id": "legacy-payments-export-service",
+      "name": "Legacy Payments Export Service",
       "type": "job",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.LegacyExportService/Program.cs",
-          "reason": "This project defines a worker service entry point for the legacy export functionality."
+          "reason": "Contains the entry point for another independent worker/service."
+        }
+      ]
+    },
+    {
+      "id": "provider-payments-application",
+      "name": "Provider Payments Application",
+      "type": "other",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/SFA.DAS.Payments.ProviderPayments.Application.csproj",
+          "reason": "Project file with no clear API or worker entry point, indicating a general application logic container."
+        }
+      ]
+    },
+    {
+      "id": "provider-payments-legacy-export-service",
+      "name": "Provider Payments Legacy Export Service",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.LegacyExportService/Program.cs",
+          "reason": "Evidences a ServiceFabric container hosting LegacyPaymentsExportService."
+        }
+      ]
+    },
+    {
+      "id": "provider-payments-service",
+      "name": "Provider Payments Service",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.ProviderPaymentsService/Program.cs",
+          "reason": "Contains the entry point for an NServiceBus-based service."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.ProviderPaymentsService/Program.cs",
+          "reason": "Evidences a ServiceFabric container hosting ProviderPaymentsStatefulService."
+        }
+      ]
+    },
+    {
+      "id": "provider-payments-specs",
+      "name": "Provider Payments Specs",
+      "type": "other",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/SFA.DAS.Payments.ProviderPayments.Specs.csproj",
+          "reason": "Specifications/testing project consuming Provider Payments dependencies."
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "sourceId": "providerpayments-application",
-      "name": "DasPeriodEndConnectionString",
+      "sourceId": "provider-payments-service",
+      "name": "Azure Table Storage",
+      "kind": "database",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": "Azure Table Storage",
+      "configurationKeys": [
+        "StorageConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": [
+          "StorageConnectionString"
+        ]
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.ProviderPaymentsService/Infrastructure/DasEndpointFactory.cs",
+          "reason": "Azure Table Storage persistence registered with NServiceBus endpoint configuration."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "database-azure-table-storage",
+      "description": "Reads from and writes to"
+    },
+    {
+      "sourceId": "provider-payments-application",
+      "name": "Azure Table Storage",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
-      "client": "SqlConnection",
+      "client": "ProviderPaymentsDataContext",
       "technology": "SQL Server",
       "configurationKeys": [
         "DasPeriodEndConnectionString",
@@ -75,24 +115,24 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Infrastructure/ioc/ProviderPaymentsModule.cs",
-          "reason": "The IoC container registers the ProviderPaymentsDataContext with the PaymentsConnectionString."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Repositories/LegacyPaymentsRepository.cs",
-          "reason": "The LegacyPaymentsRepository uses SqlConnection to interact with the database using the DasPeriodEndConnectionString configuration key."
+          "reason": "SQL Server DbContext registered in Autofac container."
         },
         {
           "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Data/ProviderPaymentsDataContext.cs",
-          "reason": "The ProviderPaymentsDataContext class constructs a SQL Server DbContext using a connection string named PaymentsConnectionString."
+          "reason": "SQL Server database evidenced in DbContext OnConfiguring method."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Repositories/LegacyPaymentsRepository.cs",
+          "reason": "SQL connection initialized with DasPeriodEndConnectionString configuration key."
         }
       ],
       "confidence": "high",
-      "targetId": "database-dasperiodendconnectionstring",
+      "targetId": "database-azure-table-storage",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "payments-provider-payments-specs",
-      "name": "DasPeriodEndConnectionString",
+      "sourceId": "provider-payments-specs",
+      "name": "Azure Table Storage",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
@@ -108,22 +148,52 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/Data/TestSessionDataContext.cs",
-          "reason": "DbContext subclass using a SQL Server database with schema 'Payments2'."
+          "reason": "TestSessionDataContext establishes SQL Server connection with a connection string to Payments2 database."
         }
       ],
       "confidence": "high",
-      "targetId": "database-dasperiodendconnectionstring",
+      "targetId": "database-azure-table-storage",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "providerpayments-application",
-      "name": "DASServiceBusConnectionString",
+      "sourceId": "provider-payments-service",
+      "name": "DAS Service Bus",
       "kind": "message-broker",
       "classification": "internal",
-      "direction": "outbound",
+      "direction": "bidirectional",
+      "client": null,
+      "technology": "Azure Service Bus",
+      "configurationKeys": [
+        "DASServiceBusConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": [
+          "DASServiceBusConnectionString"
+        ]
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.ProviderPaymentsService/Infrastructure/DasEndpointFactory.cs",
+          "reason": "Azure Service Bus transport registered with NServiceBus endpoint configuration."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-das-service-bus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "provider-payments-specs",
+      "name": "DAS Service Bus Connection",
+      "kind": "message-broker",
+      "classification": "third-party",
+      "direction": "bidirectional",
       "client": "AzureServiceBusTransport",
       "technology": "Azure Service Bus",
       "configurationKeys": [
+        "ConnectionStrings:DASServiceBusConnectionString",
         "DASServiceBusConnectionString"
       ],
       "authentication": {
@@ -134,24 +204,24 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.ProviderPaymentsService/Infrastructure/DasEndpointFactory.cs",
-          "reason": "The DasEndpointFactory configures an Azure Service Bus transport using the DASServiceBusConnectionString."
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/StepDefinitions/TestRunBindings.cs",
+          "reason": "Creates a bidirectional Azure Service Bus transport using DASServiceBusConnectionString."
         }
       ],
       "confidence": "high",
-      "targetId": "message-broker-dasservicebusconnectionstring",
+      "targetId": "message-broker-das-service-bus-connection",
       "description": "Publishes messages to and consumes messages from"
     },
     {
-      "sourceId": "payments-provider-payments-service",
-      "name": "Service Bus",
+      "sourceId": "provider-payments-specs",
+      "name": "PV2 Service Bus Connection",
       "kind": "message-broker",
       "classification": "third-party",
-      "direction": "outbound",
+      "direction": "bidirectional",
       "client": "AzureServiceBusTransport",
       "technology": "Azure Service Bus",
       "configurationKeys": [
-        "DASServiceBusConnectionString",
+        "ConnectionStrings:ServiceBusConnectionString",
         "ServiceBusConnectionString"
       ],
       "authentication": {
@@ -163,11 +233,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/StepDefinitions/TestRunBindings.cs",
-          "reason": "Uses AzureServiceBusTransport for messaging via NServiceBus."
+          "reason": "Creates a bidirectional Azure Service Bus transport using ServiceBusConnectionString."
         }
       ],
       "confidence": "high",
-      "targetId": "message-broker-service-bus",
+      "targetId": "message-broker-pv2-service-bus-connection",
       "description": "Publishes messages to and consumes messages from"
     }
   ]

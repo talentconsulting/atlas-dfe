@@ -1,0 +1,183 @@
+{
+  "repository": "SkillsFundingAgency/das-sfa-funding-rule-service-bridge",
+  "ref": "main",
+  "path": "src",
+  "systemName": "Funding Rule Bridge",
+  "containers": [
+    {
+      "id": "funding-rule-bridge-jobs",
+      "name": "Funding Rule Bridge",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Program.cs",
+          "reason": "Program.cs file instantiates and runs the Azure Functions worker, indicating this is a jobs container."
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "sourceId": "funding-rule-bridge-jobs",
+      "name": "Azure Table Storage Configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "ConfigNames",
+        "ConfigurationStorageConnectionString",
+        "EnvironmentName"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Core/ConfigurationManagerExtensions.cs",
+          "reason": "AddAzureTableStorageConfiguration registers Azure Table Storage configuration store."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-azure-table-storage-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "funding-rule-bridge-jobs",
+      "name": "External Service Bus",
+      "kind": "message-broker",
+      "classification": "third-party",
+      "direction": "inbound",
+      "client": "ServiceBusTrigger",
+      "technology": "Azure Service Bus SDK",
+      "configurationKeys": [
+        "IncomingServiceBusConnection"
+      ],
+      "authentication": {
+        "type": "Azure identity",
+        "configurationKeys": []
+      },
+      "operations": [
+        {
+          "method": "RECEIVE",
+          "methodName": "RunAsync",
+          "path": "ilr2627submissiontopic/ASFundingValidation",
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Endpoints/JobContextMessageEndpoint.cs"
+        },
+        {
+          "method": "RECEIVE",
+          "methodName": "ValidateLearnerCallbackTrigger",
+          "path": "validate-learner-callback",
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Endpoints/ValidateLearnerCallbackEndpoint.cs"
+        }
+      ],
+      "resources": [
+        {
+          "type": "subscription",
+          "name": "ilr2627submissiontopic/ASFundingValidation",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Endpoints/JobContextMessageEndpoint.cs"
+        },
+        {
+          "type": "queue",
+          "name": "validate-learner-callback",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Endpoints/ValidateLearnerCallbackEndpoint.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Endpoints/JobContextMessageEndpoint.cs",
+          "reason": "JobContextMessageEndpoint subscribes to an external Service Bus topic and subscription."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Core/QueueConstants.cs",
+          "reason": "Queue names and connection string keys for external Service Bus interactions defined in QueueConstants."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Endpoints/ValidateLearnerCallbackEndpoint.cs",
+          "reason": "ValidateLearnerCallbackEndpoint subscribes to the validate-learner-callback queue."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-external-service-bus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "funding-rule-bridge-jobs",
+      "name": "Internal Service Bus",
+      "kind": "message-broker",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "ServiceBusClient",
+      "technology": "Azure Service Bus SDK",
+      "configurationKeys": [
+        "ServiceBusConnection"
+      ],
+      "authentication": {
+        "type": "Azure identity",
+        "configurationKeys": []
+      },
+      "operations": [
+        {
+          "method": "SEND",
+          "methodName": "Run",
+          "path": "validate-learner-requests",
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Activities/SendValidationRequestActivity.cs"
+        }
+      ],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "validate-learner-requests",
+          "direction": "outbound",
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Activities/SendValidationRequestActivity.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Activities/SendValidationRequestActivity.cs",
+          "reason": "SendValidationRequestActivity sends messages to the validate-learner-requests queue using the ServiceBusClient."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Core/HostBuilderExtensions.cs",
+          "reason": "ServiceBusClient registered with internal Service Bus connection string, confirming outbound dependency."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-internal-service-bus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "funding-rule-bridge-jobs",
+      "name": "Azure Blob Storage",
+      "kind": "object-storage",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": "BlobServiceClient",
+      "technology": "Azure Storage SDK",
+      "configurationKeys": [
+        "IlrBlobStorageConnection"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleBridge/Infrastructure/IlrBlobStorageClient.cs",
+          "reason": "BlobServiceClient is constructed with a connection string, which is evidence of an outbound object storage dependency."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "object-storage-azure-blob-storage",
+      "description": "Stores objects in"
+    }
+  ]
+}
