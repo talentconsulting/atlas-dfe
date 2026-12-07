@@ -1,34 +1,36 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Vacancy Custom Wage API",
-    "description": "API for managing custom wage information for employer vacancies.",
-    "version": "1.0.0"
+    "title": "Custom Wage API",
+    "version": "1.0.0",
+    "description": "API for managing custom wage operations in a recruitment system."
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/custom-wage": {
+    "/accounts/{ukprn}/vacancies/{vacancyId}/custom-wage": {
       "get": {
         "operationId": "getCustomWage",
-        "summary": "Fetch custom wage view",
+        "summary": "Get Custom Wage",
+        "description": "Retrieves the custom wage view model for the specified vacancy.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "example": "ABC123"
-            }
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The UK Provider Reference Number."
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
-              "example": "123e4567-e89b-12d3-a456-426614174000"
-            }
+              "format": "uuid"
+            },
+            "description": "The ID of the vacancy."
           },
           {
             "name": "wizard",
@@ -36,44 +38,39 @@
             "required": false,
             "schema": {
               "type": "string",
-              "default": "true",
-              "description": "Indicates if the wizard view is enabled."
-            }
+              "default": "true"
+            },
+            "description": "Indicates if the wizard mode is enabled (default: true)."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "The custom wage view model retrieved successfully.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {}
-                }
-              }
+              "text/html": {}
             }
           }
         }
       },
       "post": {
-        "operationId": "submitCustomWage",
-        "summary": "Submit custom wage edit model",
+        "operationId": "postCustomWage",
+        "summary": "Submit Custom Wage",
+        "description": "Submits the custom wage data for the specified vacancy.",
         "parameters": [
           {
             "name": "wizard",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
-              "type": "boolean",
-              "default": false,
-              "description": "Indicates if the wizard view is enabled."
-            }
+              "type": "boolean"
+            },
+            "description": "Indicates if the wizard mode is enabled."
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "application/x-www-form-urlencoded": {
               "schema": {
                 "$ref": "#/components/schemas/CustomWageEditModel"
               }
@@ -81,44 +78,13 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Successful response, redirect on success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "EmployerAccountId": {
-                      "type": "string"
-                    },
-                    "VacancyId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "wizard": {
-                      "type": "boolean"
-                    }
-                  }
-                }
-              }
-            }
+          "302": {
+            "description": "Redirect to add extra information page after successful submission."
           },
           "400": {
-            "description": "Invalid input",
+            "description": "Invalid input data; errors are returned in the model state.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "errors": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  }
-                }
-              }
+              "text/html": {}
             }
           }
         }
@@ -127,45 +93,29 @@
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
-        "type": "object",
-        "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "ID of the employer account."
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "ID of the vacancy."
-          }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId"
-        ]
-      },
       "CustomWageEditModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "ID of the employer account."
-          },
-          "VacancyId": {
+          "vacancyId": {
             "type": "string",
             "format": "uuid",
-            "description": "ID of the vacancy."
+            "description": "The ID of the vacancy."
           },
-          "FixedWageYearlyAmount": {
+          "ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The UK Provider Reference Number."
+          },
+          "fixedWageYearlyAmount": {
             "type": "string",
-            "description": "Yearly amount for fixed wage.",
-            "pattern": "^\\d+(\\.\\d{1,2})?$"
+            "description": "The custom yearly wage amount.",
+            "pattern": "^[0-9]+(\\.[0-9]{1,2})?$"
           }
         },
         "required": [
-          "EmployerAccountId",
-          "VacancyId"
+          "vacancyId",
+          "ukprn",
+          "fixedWageYearlyAmount"
         ]
       }
     }

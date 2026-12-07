@@ -1,20 +1,22 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "VacancyHowTheApprenticeWillTrain API",
+    "title": "Vacancy How The Apprentice Will Train API",
     "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/{VacancyId}/how-will-the-apprentice-train": {
+    "/provider/{Ukprn}/vacancies/{VacancyId}/how-will-the-apprentice-train": {
       "get": {
-        "operationId": "VacancyHowTheApprenticeWillTrain_Index_Get",
+        "operationId": "getVacancyHowTheApprenticeWillTrain",
+        "summary": "Get details of how the apprentice will train",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -29,19 +31,28 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "ViewModel containing details of how the apprentice will train",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacancyHowTheApprenticeWillTrainViewModel"
+                }
+              }
+            }
           }
         }
       },
       "post": {
-        "operationId": "VacancyHowTheApprenticeWillTrain_Index_Post",
+        "operationId": "postVacancyHowTheApprenticeWillTrain",
+        "summary": "Submit updates to how the apprentice will train",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -66,7 +77,24 @@
         },
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Redirects to appropriate route depending on task list completion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedirectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation errors occurred",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -74,39 +102,71 @@
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
+      "VacancyHowTheApprenticeWillTrainEditModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
+          "TrainingDescription": {
             "type": "string"
+          },
+          "AdditionalTrainingDescription": {
+            "type": "string"
+          },
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid"
           }
+        },
+        "required": [
+          "TrainingDescription",
+          "Ukprn",
+          "VacancyId"
+        ]
+      },
+      "VacancyHowTheApprenticeWillTrainViewModel": {
+        "type": "object",
+        "properties": {
+          "TrainingDescription": {
+            "type": "string"
+          },
+          "AdditionalTrainingDescription": {
+            "type": "string"
+          },
+          "IsTaskListCompleted": {
+            "type": "boolean"
+          }
         }
       },
-      "VacancyHowTheApprenticeWillTrainEditModel": {
+      "ValidationErrorResponse": {
         "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
-          },
-          {
-            "properties": {
-              "TrainingDescription": {
-                "type": "string"
-              },
-              "AdditionalTrainingDescription": {
-                "type": "string"
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
               }
             }
           }
-        ],
-        "required": [
-          "EmployerAccountId",
-          "VacancyId"
-        ]
+        }
+      },
+      "RedirectResponse": {
+        "type": "object",
+        "properties": {
+          "redirectUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
       }
     }
   }

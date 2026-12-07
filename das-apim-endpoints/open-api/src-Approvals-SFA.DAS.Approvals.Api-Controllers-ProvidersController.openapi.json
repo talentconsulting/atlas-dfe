@@ -1,0 +1,291 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Providers API",
+    "version": "1.0.0",
+    "description": "API for managing providers and their related entities."
+  },
+  "paths": {
+    "/providers": {
+      "get": {
+        "summary": "Get all providers",
+        "operationId": "getAllProviders",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProvidersListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/users": {
+      "get": {
+        "summary": "Get users associated with a provider",
+        "operationId": "getProviderUsers",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Unique provider reference number"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProvidersUsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        }
+      }
+    },
+    "/providers/{providerId}/courses/{trainingCode}": {
+      "get": {
+        "summary": "Get delivery model for a provider's course (obsolete endpoint)",
+        "operationId": "getProviderCoursesDeliveryModelObsolete",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID of the provider"
+          },
+          {
+            "name": "trainingCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Training code for the course"
+          },
+          {
+            "name": "accountLegalEntityId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "Account legal entity ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/providers/{providerId}/courses": {
+      "get": {
+        "summary": "Get delivery model for provider's courses using query parameters",
+        "operationId": "getProviderCoursesDeliveryModelByQuery",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID of the provider"
+          },
+          {
+            "name": "trainingCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Training code for the course"
+          },
+          {
+            "name": "accountLegalEntityId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "Account legal entity ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/emails": {
+      "post": {
+        "summary": "Send emails to provider users",
+        "operationId": "emailProviderUsers",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Unique provider reference number"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderEmailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Emails sent successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/status": {
+      "get": {
+        "summary": "Get provider status",
+        "operationId": "getProviderStatus",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Unique provider reference number"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderAccountDetailsResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetProvidersListResponse": {
+        "type": "object",
+        "properties": {
+          "Providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetProvidersResponse"
+            }
+          }
+        }
+      },
+      "GetProvidersResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "GetProvidersUsersResponse": {
+        "type": "object",
+        "properties": {
+          "Users": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "ProviderEmailRequest": {
+        "type": "object",
+        "properties": {
+          "TemplateId": {
+            "type": "string"
+          },
+          "Tokens": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "ExplicitEmailAddresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ProviderAccountDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "ProviderStatusTypeId": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

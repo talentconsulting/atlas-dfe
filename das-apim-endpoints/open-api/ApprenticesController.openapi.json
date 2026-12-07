@@ -5,13 +5,12 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/apprentices/{apprenticeId}/account": {
+    "/apprentices/{id}": {
       "get": {
-        "summary": "Get apprentice account details",
-        "operationId": "GetApprenticeAccount",
+        "summary": "Get Apprentice by ID",
         "parameters": [
           {
-            "name": "apprenticeId",
+            "name": "id",
             "in": "path",
             "required": true,
             "schema": {
@@ -22,77 +21,206 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Successful response",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetApprenticeAccountQueryResult"
-                }
+                "schema": {}
               }
             }
           },
           "404": {
-            "description": "Not Found"
+            "description": "Apprentice not found"
+          },
+          "400": {
+            "description": "Bad request"
           }
         }
       }
     },
-    "/apprentices/{apprenticeId}": {
+    "/provider/{providerId}/apprentices/{apprenticeshipId}/change-employer/inform": {
       "get": {
-        "summary": "Get apprentice details",
-        "operationId": "GetApprentice",
+        "summary": "Get information about changing employer for an apprenticeship",
         "parameters": [
           {
-            "name": "apprenticeId",
+            "name": "providerId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "apprenticeshipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetApprenticeResult"
+                  "$ref": "#/components/schemas/GetInformResponse"
                 }
               }
             }
           },
           "404": {
-            "description": "Not Found"
+            "description": "Apprenticeship change employer info not found"
+          },
+          "400": {
+            "description": "Bad request"
           }
         }
       }
     },
-    "/apprentices": {
+    "/provider/{providerId}/apprentices/{apprenticeshipId}/change-employer/confirm-employer": {
+      "get": {
+        "summary": "Confirm apprenticeship employer information",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "apprenticeshipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "accountLegalEntityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetConfirmEmployerResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Employer confirmation data not found"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        }
+      }
+    },
+    "/provider/{providerId}/apprentices/{apprenticeshipId}/change-employer/apprenticeship-data": {
+      "get": {
+        "summary": "Get apprenticeship data for change employer process",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "apprenticeshipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "accountLegalEntityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Apprenticeship data not found"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        }
+      }
+    },
+    "/provider/{providerId}/apprentices/{apprenticeshipId}/change-employer/confirm": {
       "post": {
-        "summary": "Create new apprentice member",
-        "operationId": "CreateApprenticeMember",
+        "summary": "Create a change of employer",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "apprenticeshipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateApprenticeMemberCommand"
+                "$ref": "#/components/schemas/CreateChangeOfEmployerRequest"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateApprenticeMemberCommandResult"
-                }
-              }
-            }
+            "description": "Change of employer successfully created"
+          },
+          "400": {
+            "description": "Bad request"
           }
         }
       }
@@ -100,209 +228,90 @@
   },
   "components": {
     "schemas": {
-      "GetApprenticeAccountQueryResult": {
+      "UserInfo": {
         "type": "object",
         "properties": {
-          "ApprenticeId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "FirstName": {
+          "userId": {
             "type": "string"
           },
-          "LastName": {
+          "userDisplayName": {
             "type": "string"
           },
-          "Email": {
+          "userEmail": {
             "type": "string",
             "format": "email"
-          },
-          "DateOfBirth": {
-            "type": "string",
-            "format": "date-time"
           }
-        },
-        "required": [
-          "ApprenticeId",
-          "FirstName",
-          "LastName",
-          "Email",
-          "DateOfBirth"
-        ]
+        }
       },
-      "GetApprenticeResult": {
+      "CreateChangeOfEmployerRequest": {
         "type": "object",
         "properties": {
-          "MemberId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "FirstName": {
-            "type": "string"
-          },
-          "LastName": {
-            "type": "string"
-          },
-          "Email": {
-            "type": "string",
-            "format": "email"
-          },
-          "OrganisationName": {
-            "type": "string"
-          },
-          "Status": {
-            "type": "string"
-          },
-          "RegionId": {
+          "accountLegalEntityId": {
             "type": "integer",
-            "format": "int32"
-          }
-        },
-        "required": [
-          "MemberId",
-          "FirstName",
-          "LastName",
-          "Email",
-          "OrganisationName",
-          "Status",
-          "RegionId"
-        ]
-      },
-      "CreateApprenticeMemberCommand": {
-        "type": "object",
-        "properties": {
-          "ApprenticeId": {
-            "type": "string",
-            "format": "uuid"
+            "format": "int64"
           },
-          "Email": {
-            "type": "string",
-            "format": "email"
-          },
-          "FirstName": {
-            "type": "string"
-          },
-          "LastName": {
-            "type": "string"
-          },
-          "JoinedDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "RegionId": {
+          "price": {
             "type": "integer",
-            "format": "int32"
+            "nullable": true
           },
-          "OrganisationName": {
-            "type": "string"
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
           },
-          "ProfileValues": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProfileValue"
-            }
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
           },
-          "MemberNotificationEventFormatValues": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MemberNotificationEventFormatValues"
-            }
+          "employmentEndDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
           },
-          "MemberNotificationLocationValues": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MemberNotificationLocationValues"
-            }
+          "employmentPrice": {
+            "type": "integer",
+            "nullable": true
           },
-          "ReceiveNotifications": {
+          "deliveryModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasOverlappingTrainingDates": {
             "type": "boolean"
+          },
+          "userInfo": {
+            "$ref": "#/components/schemas/UserInfo"
           }
-        },
-        "required": [
-          "ApprenticeId",
-          "Email",
-          "FirstName",
-          "LastName",
-          "JoinedDate",
-          "RegionId",
-          "OrganisationName",
-          "ProfileValues",
-          "ReceiveNotifications"
-        ]
+        }
       },
-      "ProfileValue": {
+      "GetInformResponse": {
         "type": "object",
         "properties": {
-          "Id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "Value": {
+          "legalEntityName": {
             "type": "string"
           }
-        },
-        "required": [
-          "Id",
-          "Value"
-        ]
+        }
       },
-      "MemberNotificationEventFormatValues": {
+      "GetConfirmEmployerResponse": {
         "type": "object",
         "properties": {
-          "EventFormat": {
+          "legalEntityName": {
             "type": "string"
           },
-          "Ordering": {
-            "type": "integer",
-            "format": "int32"
+          "accountLegalEntityName": {
+            "type": "string"
           },
-          "ReceiveNotifications": {
+          "accountName": {
+            "type": "string"
+          },
+          "isFlexiJobAgency": {
             "type": "boolean"
-          }
-        },
-        "required": [
-          "EventFormat",
-          "Ordering",
-          "ReceiveNotifications"
-        ]
-      },
-      "MemberNotificationLocationValues": {
-        "type": "object",
-        "properties": {
-          "Name": {
+          },
+          "deliveryModel": {
             "type": "string"
-          },
-          "Radius": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "Latitude": {
-            "type": "number",
-            "format": "double"
-          },
-          "Longitude": {
-            "type": "number",
-            "format": "double"
           }
-        },
-        "required": [
-          "Name",
-          "Radius",
-          "Latitude",
-          "Longitude"
-        ]
-      },
-      "CreateApprenticeMemberCommandResult": {
-        "type": "object",
-        "properties": {
-          "MemberId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "MemberId"
-        ]
+        }
       }
     }
   }

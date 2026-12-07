@@ -2,23 +2,22 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Recruit Nationally API",
-    "version": "1.0.0",
-    "description": "API for managing recruitment processes."
+    "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/{VacancyId}/location-information": {
+    "/{Ukprn}/{VacancyId}/location-information": {
       "get": {
-        "operationId": "RecruitNationallyGet",
-        "summary": "Retrieve location information for a vacancy.",
+        "operationId": "RecruitNationally_Get",
+        "summary": "Get location information for recruiting nationally.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            },
-            "description": "The identifier for the employer account."
+              "type": "integer",
+              "format": "int64"
+            }
           },
           {
             "name": "VacancyId",
@@ -27,23 +26,20 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "The identifier for the vacancy."
+            }
           },
           {
             "name": "wizard",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
-              "type": "boolean",
-              "default": true
-            },
-            "description": "Flag indicating if wizard mode is enabled."
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "Successful response",
             "content": {
               "application/json": {
                 "schema": {
@@ -55,17 +51,17 @@
         }
       },
       "post": {
-        "operationId": "RecruitNationallyPost",
-        "summary": "Update location information for a vacancy.",
+        "operationId": "RecruitNationally_Post",
+        "summary": "Submit location information for recruiting nationally.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            },
-            "description": "The identifier for the employer account."
+              "type": "integer",
+              "format": "int64"
+            }
           },
           {
             "name": "VacancyId",
@@ -74,18 +70,15 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "The identifier for the vacancy."
+            }
           },
           {
             "name": "wizard",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
-              "type": "boolean",
-              "default": true
-            },
-            "description": "Flag indicating if wizard mode is enabled."
+              "type": "boolean"
+            }
           }
         ],
         "requestBody": {
@@ -100,7 +93,24 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response."
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecruitNationallyViewModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityValidationResult"
+                }
+              }
+            }
           }
         }
       }
@@ -111,36 +121,31 @@
       "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "The identifier for the employer account."
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid",
-            "description": "The identifier for the vacancy."
+            "format": "uuid"
           }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId"
-        ]
+        }
       },
       "RecruitNationallyEditModel": {
         "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
-          }
-        ],
         "properties": {
+          "Ukprn": {
+            "$ref": "#/components/schemas/VacancyRouteModel/properties/Ukprn"
+          },
+          "VacancyId": {
+            "$ref": "#/components/schemas/VacancyRouteModel/properties/VacancyId"
+          },
           "AdditionalInformation": {
-            "type": "string",
-            "description": "Additional location information."
+            "type": "string"
           }
         },
         "required": [
-          "EmployerAccountId",
+          "Ukprn",
           "VacancyId",
           "AdditionalInformation"
         ]
@@ -149,24 +154,19 @@
         "type": "object",
         "properties": {
           "ApprenticeshipTitle": {
-            "type": "string",
-            "description": "The title of the apprenticeship."
+            "type": "string"
           },
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "The identifier for the employer account."
+          "Ukprn": {
+            "$ref": "#/components/schemas/VacancyRouteModel/properties/Ukprn"
           },
           "AdditionalInformation": {
-            "type": "string",
-            "description": "Additional location information."
+            "type": "string"
           },
           "PageInfo": {
             "$ref": "#/components/schemas/PartOnePageInfoViewModel"
           },
           "VacancyId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The identifier for the vacancy."
+            "$ref": "#/components/schemas/VacancyRouteModel/properties/VacancyId"
           },
           "Review": {
             "$ref": "#/components/schemas/ReviewSummaryViewModel"
@@ -174,7 +174,8 @@
         },
         "required": [
           "ApprenticeshipTitle",
-          "EmployerAccountId",
+          "Ukprn",
+          "AdditionalInformation",
           "PageInfo",
           "VacancyId"
         ]
@@ -183,63 +184,86 @@
         "type": "object",
         "properties": {
           "HasCompletedPartOne": {
-            "type": "boolean",
-            "description": "Indicates if part one is completed."
+            "type": "boolean"
           },
           "HasStartedPartTwo": {
-            "type": "boolean",
-            "description": "Indicates if part two is started."
+            "type": "boolean"
           },
           "IsWizard": {
-            "type": "boolean",
-            "description": "Flag for wizard mode."
+            "type": "boolean"
+          },
+          "SubmitButtonText": {
+            "type": "string"
           }
         },
         "required": [
           "HasCompletedPartOne",
           "HasStartedPartTwo",
-          "IsWizard"
+          "IsWizard",
+          "SubmitButtonText"
         ]
       },
       "ReviewSummaryViewModel": {
         "type": "object",
         "properties": {
           "HasBeenReviewed": {
-            "type": "boolean",
-            "description": "Indicates if the field has been reviewed."
+            "type": "boolean"
           },
           "ReviewerComments": {
-            "type": "string",
-            "description": "Comments provided by the reviewer."
+            "type": "string"
           },
           "FieldIndicators": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReviewFieldIndicatorViewModel"
-            },
-            "description": "Indicators for fields that are reviewed."
+            }
           }
         },
         "required": [
-          "HasBeenReviewed",
-          "FieldIndicators"
+          "HasBeenReviewed"
         ]
       },
       "ReviewFieldIndicatorViewModel": {
         "type": "object",
         "properties": {
           "FieldIdentifier": {
-            "type": "string",
-            "description": "Identifier for the reviewed field."
+            "type": "string"
           },
           "IsChangeRequested": {
-            "type": "boolean",
-            "description": "Indicates if a change was requested."
+            "type": "boolean"
           }
         },
         "required": [
-          "FieldIdentifier",
-          "IsChangeRequested"
+          "FieldIdentifier"
+        ]
+      },
+      "EntityValidationResult": {
+        "type": "object",
+        "properties": {
+          "HasErrors": {
+            "type": "boolean"
+          },
+          "Errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "FieldName": {
+                  "type": "string"
+                },
+                "ErrorMessage": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "FieldName",
+                "ErrorMessage"
+              ]
+            }
+          }
+        },
+        "required": [
+          "HasErrors"
         ]
       }
     }

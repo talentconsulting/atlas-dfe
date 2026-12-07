@@ -1,0 +1,312 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Apprentice Feedback API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/FeedbackTransaction/outcome-recorded": {
+      "post": {
+        "operationId": "CreateOutcomeRecordedFeedbackTransaction",
+        "summary": "Create an outcome-recorded feedback transaction.",
+        "requestBody": {
+          "description": "Command to create a feedback transaction for recorded outcome.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOutcomeRecordedFeedbackTransactionCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No content - Transaction created successfully."
+          },
+          "404": {
+            "description": "Not found - The specified apprenticeship was not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/FeedbackTransaction/generate-email-transactions": {
+      "post": {
+        "operationId": "GenerateEmailTransactions",
+        "summary": "Generate email transactions.",
+        "responses": {
+          "200": {
+            "description": "A null response indicating successful generation of email transactions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NullResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/FeedbackTransaction/{feedbackTransactionId}": {
+      "post": {
+        "operationId": "ProcessEmailTransaction",
+        "summary": "Process an email transaction.",
+        "parameters": [
+          {
+            "name": "feedbackTransactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Feedback transaction details.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackTransaction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed email transaction result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessEmailTransactionResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/FeedbackTransaction/{feedbackTransactionId}/track-click": {
+      "post": {
+        "operationId": "TrackClick",
+        "summary": "Track a click in an email transaction.",
+        "parameters": [
+          {
+            "name": "feedbackTransactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Details of the click to track.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackTransactionClick"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tracked click result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackEmailTransactionClickResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/FeedbackTransaction": {
+      "get": {
+        "operationId": "GetFeedbackTransactionsToEmail",
+        "summary": "Retrieve feedback transactions to email.",
+        "parameters": [
+          {
+            "name": "batchSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Feedback transactions to email retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GetFeedbackTransactionsToEmailResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateOutcomeRecordedFeedbackTransactionCommand": {
+        "type": "object",
+        "properties": {
+          "ApprenticeshipId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "ApprenticeshipId"
+        ]
+      },
+      "CreateOutcomeRecordedFeedbackTransactionResponse": {
+        "type": "object",
+        "properties": {
+          "NotFound": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NullResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "FeedbackTransaction": {
+        "type": "object",
+        "properties": {
+          "FeedbackTransactionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ApprenticeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ApprenticeFeedbackTargetId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "FeedbackTransactionId",
+          "ApprenticeId",
+          "ApprenticeFeedbackTargetId"
+        ]
+      },
+      "FeedbackTransactionClick": {
+        "type": "object",
+        "properties": {
+          "ApprenticeFeedbackTargetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "LinkName": {
+            "type": "string"
+          },
+          "LinkUrl": {
+            "type": "string"
+          },
+          "ClickedOn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "ApprenticeFeedbackTargetId",
+          "LinkName",
+          "LinkUrl",
+          "ClickedOn"
+        ]
+      },
+      "ProcessEmailTransactionResult": {
+        "type": "object",
+        "properties": {
+          "FeedbackTransactionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "EmailStatus": {
+            "type": "string",
+            "enum": [
+              "Successful",
+              "NotAllowed",
+              "Failed"
+            ]
+          }
+        },
+        "required": [
+          "FeedbackTransactionId",
+          "EmailStatus"
+        ]
+      },
+      "TrackEmailTransactionClickResult": {
+        "type": "object",
+        "properties": {
+          "FeedbackTransactionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ApprenticeFeedbackTargetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ClickStatus": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "FeedbackTransactionId",
+          "ApprenticeFeedbackTargetId",
+          "ClickStatus"
+        ]
+      },
+      "GetFeedbackTransactionsToEmailResponse": {
+        "type": "object",
+        "properties": {
+          "FeedbackTransactionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ApprenticeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ApprenticeFeedbackTargetId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "FeedbackTransactionId",
+          "ApprenticeId",
+          "ApprenticeFeedbackTargetId"
+        ]
+      }
+    }
+  }
+}

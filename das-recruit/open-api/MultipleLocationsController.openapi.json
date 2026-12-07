@@ -1,26 +1,26 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Multiple Locations API",
-    "description": "API for managing multiple locations and related vacancy operations in an employer recruitment system.",
-    "version": "1.0.0"
+    "title": "Recruitment API",
+    "version": "1.0.0",
+    "description": "API document for the recruitment application focused on managing apprenticeship vacancies with multiple locations functionality."
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/part1/multiple/location-availability": {
+    "/{ukprn}/{vacancyId}/location-availability": {
       "get": {
-        "operationId": "LocationAvailability_Get",
-        "summary": "Retrieve the location availability for a specific vacancy.",
+        "operationId": "getLocationAvailability",
+        "summary": "Retrieve location availability configuration of a vacancy",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -33,30 +33,44 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "boolean",
-              "default": true
+              "type": "boolean"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Returns the location availability details."
+            "description": "Location availability view model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "apprenticeshipTitle": {
+                      "type": "string"
+                    },
+                    "selectedAvailability": {
+                      "$ref": "#/components/schemas/AvailableWhere"
+                    },
+                    "vacancyId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "ukprn": {
+                      "type": "integer"
+                    },
+                    "isTaskListCompleted": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
       "post": {
-        "operationId": "LocationAvailability_Post",
-        "summary": "Update the location availability for a specific vacancy.",
-        "parameters": [
-          {
-            "name": "wizard",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
+        "operationId": "updateLocationAvailability",
+        "summary": "Update location availability configuration of a vacancy",
         "requestBody": {
           "required": true,
           "content": {
@@ -67,28 +81,77 @@
             }
           }
         },
+        "parameters": [
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
+          "302": {
+            "description": "Redirect based on selected location availability"
+          },
           "200": {
-            "description": "Redirects based on updated location availability."
+            "description": "Failed update with validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "apprenticeshipTitle": {
+                      "type": "string"
+                    },
+                    "availableLocations": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Address"
+                      }
+                    },
+                    "groupedLocations": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "selectedLocations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "bannerAddress": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
     },
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/part1/multiple/add-many-locations": {
+    "/{ukprn}/{vacancyId}/add-many-locations": {
       "get": {
-        "operationId": "AddMoreThanOneLocation_Get",
-        "summary": "Retrieve data for adding multiple locations to a vacancy.",
+        "operationId": "getAddManyLocations",
+        "summary": "Retrieve vacancy locations for modifications",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -99,7 +162,7 @@
           {
             "name": "wizard",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "boolean"
             }
@@ -107,23 +170,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Returns view model for adding multiple locations."
+            "description": "Add more than one location view model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddMoreThanOneLocationViewModel"
+                }
+              }
+            }
           }
         }
       },
       "post": {
-        "operationId": "AddMoreThanOneLocation_Post",
-        "summary": "Add multiple locations to a vacancy.",
-        "parameters": [
-          {
-            "name": "wizard",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
+        "operationId": "updateAddManyLocations",
+        "summary": "Update vacancy locations for multiple locations configuration",
         "requestBody": {
           "required": true,
           "content": {
@@ -134,17 +194,6 @@
             }
           }
         },
-        "responses": {
-          "200": {
-            "description": "Redirects to a new page based on the update status of the vacancy locations."
-          }
-        }
-      }
-    },
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/part1/multiple/add-many-locations/add-new-location": {
-      "post": {
-        "operationId": "AddNewLocationJourney_Post",
-        "summary": "Initiate the process of adding a new location.",
         "parameters": [
           {
             "name": "wizard",
@@ -155,6 +204,27 @@
             }
           }
         ],
+        "responses": {
+          "302": {
+            "description": "Redirect to confirmation page"
+          },
+          "200": {
+            "description": "Failed update with validation errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddMoreThanOneLocationViewModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{ukprn}/{vacancyId}/add-many-locations/add-new-location": {
+      "post": {
+        "operationId": "addNewLocationForManyLocations",
+        "summary": "Redirect to add new location",
         "requestBody": {
           "required": true,
           "content": {
@@ -165,28 +235,38 @@
             }
           }
         },
+        "parameters": [
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
-          "200": {
-            "description": "Redirects to a new page to add a location."
+          "302": {
+            "description": "Redirect to add location page"
           }
         }
       }
     },
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/part1/multiple/confirm-locations": {
+    "/{ukprn}/{vacancyId}/confirm-locations": {
       "get": {
-        "operationId": "ConfirmLocations_Get",
-        "summary": "Retrieve data to confirm the selected locations for a vacancy.",
+        "operationId": "getConfirmLocations",
+        "summary": "Confirm added locations for a vacancy",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -197,7 +277,7 @@
           {
             "name": "wizard",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "boolean"
             }
@@ -205,43 +285,33 @@
         ],
         "responses": {
           "200": {
-            "description": "Returns view model for confirming locations."
+            "description": "Confirmation of Locations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmLocationsViewModel"
+                }
+              }
+            }
           }
         }
       },
       "post": {
-        "operationId": "ConfirmLocations_Post",
-        "summary": "Confirm the selected locations for a vacancy.",
-        "parameters": [
-          {
-            "name": "EmployerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "VacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "wizard",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "boolean"
+        "operationId": "confirmLocations",
+        "summary": "Finalize selected locations for vacancy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmLocationsEditModel"
+              }
             }
           }
-        ],
+        },
         "responses": {
-          "200": {
-            "description": "Redirects user to the task list or check your answers page based on wizard status."
+          "302": {
+            "description": "Redirect based on task list completion"
           }
         }
       }
@@ -251,55 +321,162 @@
     "schemas": {
       "LocationAvailabilityEditModel": {
         "type": "object",
-        "required": [
-          "EmployerAccountId",
-          "VacancyId",
-          "SelectedAvailability"
-        ],
         "properties": {
-          "EmployerAccountId": {
+          "vacancyId": {
             "type": "string",
-            "description": "The ID of the employer account."
+            "format": "uuid"
           },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The ID of the vacancy."
+          "ukprn": {
+            "type": "integer"
           },
-          "SelectedAvailability": {
-            "type": "string",
-            "enum": [
-              "OneLocation",
-              "MultipleLocations",
-              "AcrossEngland"
-            ],
-            "description": "Indicates the availability of the location. Must be one of 'OneLocation', 'MultipleLocations', or 'AcrossEngland'."
+          "selectedAvailability": {
+            "$ref": "#/components/schemas/AvailableWhere"
           }
-        }
+        },
+        "required": [
+          "vacancyId",
+          "ukprn",
+          "selectedAvailability"
+        ]
+      },
+      "AvailableWhere": {
+        "type": "string",
+        "enum": [
+          "OneLocation",
+          "MultipleLocations",
+          "AcrossEngland"
+        ]
       },
       "AddMoreThanOneLocationEditModel": {
         "type": "object",
-        "required": [
-          "EmployerAccountId",
-          "VacancyId",
-          "SelectedLocations"
-        ],
         "properties": {
-          "EmployerAccountId": {
+          "vacancyId": {
             "type": "string",
-            "description": "The ID of the employer account."
+            "format": "uuid"
           },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The ID of the vacancy."
+          "ukprn": {
+            "type": "integer"
           },
-          "SelectedLocations": {
+          "selectedLocations": {
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "description": "List of selected location IDs."
+            }
+          }
+        },
+        "required": [
+          "vacancyId",
+          "ukprn",
+          "selectedLocations"
+        ]
+      },
+      "AddMoreThanOneLocationViewModel": {
+        "type": "object",
+        "properties": {
+          "apprenticeshipTitle": {
+            "type": "string"
+          },
+          "availableLocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "groupedLocations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ukprn": {
+            "type": "integer"
+          },
+          "selectedLocations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bannerAddress": {
+            "type": "string"
+          }
+        }
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "addressLine1": {
+            "type": "string"
+          },
+          "addressLine2": {
+            "type": "string"
+          },
+          "addressLine3": {
+            "type": "string"
+          },
+          "addressLine4": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ConfirmLocationsEditModel": {
+        "type": "object",
+        "properties": {
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ukprn": {
+            "type": "integer"
+          },
+          "wizard": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "vacancyId",
+          "ukprn"
+        ]
+      },
+      "ConfirmLocationsViewModel": {
+        "type": "object",
+        "properties": {
+          "apprenticeshipTitle": {
+            "type": "string"
+          },
+          "ukprn": {
+            "type": "integer"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       }

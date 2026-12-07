@@ -1,25 +1,27 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Recruit Employer Location API",
-    "version": "1.0.0"
+    "title": "LocationController API",
+    "version": "1.0.0",
+    "description": "API for managing vacancy locations."
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/add-one-location": {
+    "/{ukprn}/{vacancyId}/add-one-location": {
       "get": {
-        "operationId": "addOneLocationGet",
-        "description": "Renders the form for adding a single location to a vacancy.",
+        "operationId": "AddOneLocationGet",
+        "summary": "Retrieve details for adding one location to a vacancy.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -38,33 +40,35 @@
         ],
         "responses": {
           "200": {
-            "description": "Renders the Add One Location View.",
+            "description": "Details for adding one location successfully retrieved",
             "content": {
-              "text/html": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddOneLocationViewModel"
+                }
+              }
             }
           },
           "400": {
-            "description": "Binding errors in the request."
-          },
-          "403": {
-            "description": "Unauthorized access to the vacancy."
+            "description": "Bad Request. Error occurred while retrieving details for adding one location."
           }
         }
       },
       "post": {
-        "operationId": "addOneLocationPost",
-        "description": "Submit the selected location for a vacancy and perform validation.",
+        "operationId": "AddOneLocationPost",
+        "summary": "Add one location to a vacancy.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -93,16 +97,17 @@
         },
         "responses": {
           "200": {
-            "description": "Validation failed and the user is presented with the Add One Location View.",
+            "description": "Location successfully added",
             "content": {
-              "text/html": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddOneLocationViewModel"
+                }
+              }
             }
           },
-          "302": {
-            "description": "Redirect after successful submission."
-          },
-          "403": {
-            "description": "Unauthorized access to the vacancy."
+          "400": {
+            "description": "Bad Request. Validation error occurred when adding one location."
           }
         }
       }
@@ -110,28 +115,110 @@
   },
   "components": {
     "schemas": {
-      "AddOneLocationEditModel": {
+      "AddOneLocationViewModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
+          "ApprenticeshipTitle": {
             "type": "string"
+          },
+          "AvailableLocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Address"
+            }
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid"
           },
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "PageInfo": {
+            "$ref": "#/components/schemas/PartOnePageInfoViewModel"
+          },
+          "SelectedLocation": {
+            "type": "string"
+          },
+          "Review": {
+            "$ref": "#/components/schemas/ReviewSummaryViewModel"
+          },
+          "BannerAddress": {
+            "type": "string"
+          }
+        }
+      },
+      "AddOneLocationEditModel": {
+        "type": "object",
+        "properties": {
           "Review": {
             "$ref": "#/components/schemas/ReviewSummaryViewModel"
           },
           "SelectedLocation": {
             "type": "string"
+          },
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
           }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId",
-          "SelectedLocation"
-        ]
+        }
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "AddressLine1": {
+            "type": "string"
+          },
+          "AddressLine2": {
+            "type": "string"
+          },
+          "AddressLine3": {
+            "type": "string"
+          },
+          "AddressLine4": {
+            "type": "string"
+          },
+          "Postcode": {
+            "type": "string"
+          },
+          "Country": {
+            "type": "string"
+          },
+          "Latitude": {
+            "type": "number",
+            "format": "float"
+          },
+          "Longitude": {
+            "type": "number",
+            "format": "float"
+          }
+        }
+      },
+      "PartOnePageInfoViewModel": {
+        "type": "object",
+        "properties": {
+          "HasCompletedPartOne": {
+            "type": "boolean"
+          },
+          "HasStartedPartTwo": {
+            "type": "boolean"
+          },
+          "IsWizard": {
+            "type": "boolean"
+          },
+          "IsNotWizard": {
+            "type": "boolean",
+            "description": "True if not in wizard mode."
+          },
+          "SubmitButtonText": {
+            "type": "string"
+          }
+        }
       },
       "ReviewSummaryViewModel": {
         "type": "object",
@@ -153,13 +240,10 @@
       "ReviewFieldIndicatorViewModel": {
         "type": "object",
         "properties": {
-          "FieldId": {
+          "FieldIdentifier": {
             "type": "string"
           },
-          "Title": {
-            "type": "string"
-          },
-          "IsChangeRequested": {
+          "IsChanged": {
             "type": "boolean"
           }
         }

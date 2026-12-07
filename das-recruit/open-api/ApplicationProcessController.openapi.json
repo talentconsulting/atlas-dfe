@@ -2,20 +2,22 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Application Process API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing application processes."
   },
   "paths": {
-    "/{EmployerAccountId}/{VacancyId}/application-process": {
+    "/accounts/{Ukprn}/vacancies/{VacancyId}/application-process": {
       "get": {
         "operationId": "getApplicationProcess",
-        "summary": "Retrieve Application Process View",
+        "summary": "Retrieve the application process view",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -30,6 +32,7 @@
           {
             "name": "wizard",
             "in": "query",
+            "required": false,
             "schema": {
               "type": "boolean"
             }
@@ -37,23 +40,33 @@
         ],
         "responses": {
           "200": {
-            "description": "Application Process View retrieved successfully.",
+            "description": "Successful response",
             "content": {
-              "text/html": {}
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       },
       "post": {
         "operationId": "postApplicationProcess",
-        "summary": "Submit Application Process Edit",
+        "summary": "Submit the application process edit",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -77,19 +90,22 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Application process successfully submitted or updated.",
-            "content": {
-              "text/html": {}
-            }
-          },
           "302": {
-            "description": "Redirect based on task completion.",
+            "description": "Redirects to either the next step in the process or the check your answers page",
             "content": {
-              "text/html": {}
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       }
     }
   },
@@ -111,11 +127,11 @@
             "type": "string"
           },
           "ApplicationUrl": {
-            "type": "string",
-            "format": "uri"
-          },
-          "EmployerAccountId": {
             "type": "string"
+          },
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
           },
           "VacancyId": {
             "type": "string",
@@ -126,9 +142,16 @@
           }
         },
         "required": [
-          "EmployerAccountId",
+          "Ukprn",
           "VacancyId"
         ]
+      }
+    },
+    "securitySchemes": {
+      "HasContributorOrAbovePermission": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
       }
     }
   }

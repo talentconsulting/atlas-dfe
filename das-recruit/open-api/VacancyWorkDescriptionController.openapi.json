@@ -5,21 +5,21 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/vacancy-work-description": {
+    "/{ukprn}/{vacancyId}/vacancy-work-description": {
       "get": {
-        "operationId": "GetVacancyWorkDescription",
-        "summary": "Retrieve the vacancy work description view model",
+        "operationId": "VacancyWorkDescription_Get",
+        "summary": "Get vacancy work description details",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -30,24 +30,31 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful operation. Returns the vacancy work description view model."
+            "description": "Vacancy work description retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacancyWorkDescriptionViewModel"
+                }
+              }
+            }
           }
         }
       },
       "post": {
-        "operationId": "UpdateVacancyWorkDescription",
-        "summary": "Update the vacancy work description",
+        "operationId": "VacancyWorkDescription_Post",
+        "summary": "Update vacancy work description details",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -68,10 +75,17 @@
         },
         "responses": {
           "200": {
-            "description": "Successful operation. Redirects depending on the task list completion status."
+            "description": "Vacancy work description updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacancyWorkDescriptionViewModel"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Validation errors in the request body."
+            "description": "Invalid input provided"
           }
         }
       }
@@ -79,25 +93,47 @@
   },
   "components": {
     "schemas": {
-      "VacancyWorkDescriptionEditModel": {
+      "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string"
+          "ukprn": {
+            "type": "integer"
           },
-          "VacancyId": {
+          "vacancyId": {
             "type": "string",
             "format": "uuid"
-          },
-          "VacancyDescription": {
+          }
+        },
+        "required": [
+          "ukprn"
+        ]
+      },
+      "VacancyWorkDescriptionEditModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          }
+        ],
+        "properties": {
+          "vacancyDescription": {
             "type": "string"
           }
         },
         "required": [
-          "EmployerAccountId",
-          "VacancyId",
-          "VacancyDescription"
+          "vacancyDescription"
         ]
+      },
+      "VacancyWorkDescriptionViewModel": {
+        "type": "object",
+        "properties": {
+          "vacancyDescription": {
+            "type": "string"
+          },
+          "isTaskListCompleted": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }

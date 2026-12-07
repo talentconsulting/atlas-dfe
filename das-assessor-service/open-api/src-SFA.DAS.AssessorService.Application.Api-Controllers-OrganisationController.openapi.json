@@ -1,19 +1,15 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Assessor Service API",
-    "description": "API for managing organisations in the Assessor Service",
+    "title": "Organisation API",
     "version": "1.0.0"
   },
   "paths": {
     "/api/v1/organisations": {
       "post": {
         "operationId": "CreateOrganisation",
-        "summary": "Create a new organisation",
-        "tags": [
-          "Organisations"
-        ],
-        "parameters": [],
+        "summary": "Create an organisation",
+        "description": "Creates a new organisation.",
         "requestBody": {
           "required": true,
           "content": {
@@ -61,17 +57,14 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "OAuth2": []
           }
         ]
       },
       "put": {
         "operationId": "UpdateOrganisation",
-        "summary": "Update an existing organisation",
-        "tags": [
-          "Organisations"
-        ],
-        "parameters": [],
+        "summary": "Update an organisation",
+        "description": "Updates an existing organisation.",
         "requestBody": {
           "required": true,
           "content": {
@@ -112,22 +105,18 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "OAuth2": []
           }
         ]
-      }
-    },
-    "/api/v1/organisations/{endPointAssessorOrganisationId}": {
+      },
       "delete": {
         "operationId": "DeleteOrganisation",
         "summary": "Delete an organisation",
-        "tags": [
-          "Organisations"
-        ],
+        "description": "Deletes an organisation by its ID.",
         "parameters": [
           {
             "name": "endPointAssessorOrganisationId",
-            "in": "path",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string"
@@ -139,7 +128,7 @@
             "description": "Organisation deleted successfully"
           },
           "404": {
-            "description": "Organisation not found"
+            "description": "Not Found"
           },
           "500": {
             "description": "Internal Server Error",
@@ -154,7 +143,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "OAuth2": []
           }
         ]
       }
@@ -163,10 +152,7 @@
       "put": {
         "operationId": "NotifyUserManagementUsers",
         "summary": "Notify user management users",
-        "tags": [
-          "Organisations"
-        ],
-        "parameters": [],
+        "description": "Notifies users of user management updates.",
         "requestBody": {
           "required": true,
           "content": {
@@ -207,7 +193,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "OAuth2": []
           }
         ]
       }
@@ -216,10 +202,7 @@
       "post": {
         "operationId": "WithdrawOrganisation",
         "summary": "Withdraw an organisation",
-        "tags": [
-          "Organisations"
-        ],
-        "parameters": [],
+        "description": "Withdraws an organisation with the specified details.",
         "requestBody": {
           "required": true,
           "content": {
@@ -260,7 +243,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "OAuth2": []
           }
         ]
       }
@@ -268,6 +251,21 @@
   },
   "components": {
     "schemas": {
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode"
+        ]
+      },
       "CreateOrganisationRequest": {
         "type": "object",
         "properties": {
@@ -275,8 +273,7 @@
             "type": "string"
           },
           "endPointAssessorUkprn": {
-            "type": "integer",
-            "nullable": true
+            "type": "integer"
           },
           "endPointAssessorName": {
             "type": "string"
@@ -300,8 +297,7 @@
             "type": "string"
           },
           "endPointAssessorUkprn": {
-            "type": "integer",
-            "nullable": true
+            "type": "integer"
           },
           "apiEnabled": {
             "type": "boolean"
@@ -311,52 +307,7 @@
           }
         },
         "required": [
-          "endPointAssessorOrganisationId",
-          "endPointAssessorName"
-        ]
-      },
-      "WithdrawOrganisationRequest": {
-        "type": "object",
-        "properties": {
-          "applicationId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "endPointAssessorOrganisationId": {
-            "type": "string"
-          },
-          "withdrawalDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedBy": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "applicationId",
-          "withdrawalDate",
-          "updatedBy",
           "endPointAssessorOrganisationId"
-        ]
-      },
-      "NotifyUserManagementUsersRequest": {
-        "type": "object",
-        "properties": {
-          "displayName": {
-            "type": "string"
-          },
-          "endPointAssessorOrganisationId": {
-            "type": "string"
-          },
-          "serviceLink": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "displayName",
-          "endPointAssessorOrganisationId",
-          "serviceLink"
         ]
       },
       "OrganisationResponse": {
@@ -370,8 +321,7 @@
             "type": "string"
           },
           "endPointAssessorUkprn": {
-            "type": "integer",
-            "nullable": true
+            "type": "integer"
           },
           "endPointAssessorName": {
             "type": "string"
@@ -396,31 +346,68 @@
           },
           "postcode": {
             "type": "string"
-          },
-          "companySummary": {
-            "type": "object"
-          },
-          "charitySummary": {
-            "type": "object"
           }
-        }
+        },
+        "required": [
+          "id",
+          "endPointAssessorOrganisationId",
+          "endPointAssessorName"
+        ]
       },
-      "ApiResponse": {
+      "NotifyUserManagementUsersRequest": {
         "type": "object",
         "properties": {
-          "statusCode": {
-            "type": "integer"
+          "displayName": {
+            "type": "string"
           },
-          "message": {
+          "endPointAssessorOrganisationId": {
+            "type": "string"
+          },
+          "serviceLink": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "displayName",
+          "endPointAssessorOrganisationId",
+          "serviceLink"
+        ]
+      },
+      "WithdrawOrganisationRequest": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "endPointAssessorOrganisationId": {
+            "type": "string"
+          },
+          "withdrawalDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId",
+          "endPointAssessorOrganisationId",
+          "withdrawalDate",
+          "updatedBy"
+        ]
       }
     },
     "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer"
+      "OAuth2": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://auth.example.com/oauth/token",
+            "scopes": {}
+          }
+        }
       }
     }
   }

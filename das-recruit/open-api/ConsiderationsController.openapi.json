@@ -1,21 +1,24 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Employer Web API",
+    "title": "Considerations API",
     "version": "1.0.0"
   },
   "paths": {
-    "/account/{EmployerAccountId}/vacancy/{VacancyId}/considerations": {
+    "/accounts/{Ukprn}/vacancies/{VacancyId}/considerations": {
       "get": {
+        "tags": [
+          "Considerations"
+        ],
+        "summary": "Get considerations for a vacancy",
         "operationId": "getConsiderations",
-        "summary": "Retrieve considerations for a specific vacancy.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             }
           },
           {
@@ -30,27 +33,35 @@
         ],
         "responses": {
           "200": {
-            "description": "Considerations view model retrieved successfully.",
+            "description": "A form displaying the considerations view model.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConsiderationsViewModel"
+                  "type": "object"
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       },
       "post": {
+        "tags": [
+          "Considerations"
+        ],
+        "summary": "Submit considerations for a vacancy",
         "operationId": "postConsiderations",
-        "summary": "Submit considerations for a specific vacancy.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer"
             }
           },
           {
@@ -74,81 +85,70 @@
           }
         },
         "responses": {
-          "302": {
-            "description": "Redirected to either the task list or check your answers page."
-          },
-          "400": {
-            "description": "Invalid input or validation errors.",
+          "200": {
+            "description": "The request was successful, return updated destination view.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation errors occurred, return error messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       }
     }
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
-        "type": "object",
-        "properties": {
-          "EmployerAccountId": {
-            "type": "string"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId"
-        ]
-      },
       "ConsiderationsEditModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
+          "ThingsToConsider": {
             "type": "string"
+          },
+          "Ukprn": {
+            "type": "integer"
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid"
-          },
-          "ThingsToConsider": {
-            "type": "string"
           }
         },
         "required": [
-          "EmployerAccountId",
+          "Ukprn",
           "VacancyId"
         ]
-      },
-      "ConsiderationsViewModel": {
-        "type": "object",
-        "properties": {
-          "ThingsToConsider": {
-            "type": "string"
-          },
-          "IsTaskListCompleted": {
-            "type": "boolean"
-          }
-        }
-      },
-      "ErrorResponse": {
-        "type": "object",
-        "properties": {
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
+      }
+    },
+    "securitySchemes": {
+      "HasContributorOrAbovePermission": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header"
       }
     }
   }

@@ -1,28 +1,31 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Dates API",
-    "version": "1.0.0"
+    "title": "DatesController API",
+    "version": "1.0.0",
+    "description": "API for managing dates related to vacancies in the DAS Recruit application."
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/dates": {
+    "/{ukprn}/{vacancyId}/dates": {
       "get": {
-        "operationId": "getDates",
-        "summary": "Get Dates View",
-        "description": "Retrieve the view model for vacancy dates based on EmployerAccountId and VacancyId. Optionally include a wizard query parameter.",
+        "operationId": "Dates_Get",
+        "summary": "Retrieve Dates view model for a vacancy.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
+            "description": "UK Provider Registration Number.",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
+            "description": "ID of the vacancy.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -31,6 +34,8 @@
           {
             "name": "wizard",
             "in": "query",
+            "required": false,
+            "description": "Flag to indicate wizard mode.",
             "schema": {
               "type": "string",
               "default": "true"
@@ -39,26 +44,29 @@
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "HTML view for the vacancy's dates page.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DatesViewModel"
-                }
-              }
+              "text/html": {}
             }
           }
-        }
+        },
+        "security": [
+          {
+            "policy": [
+              "HasContributorOrAbovePermission"
+            ]
+          }
+        ]
       },
       "post": {
-        "operationId": "postDates",
-        "summary": "Submit Dates Edit",
-        "description": "Update the dates for a vacancy and handle validation errors if any.",
+        "operationId": "Dates_Post",
+        "summary": "Submit edited dates for a vacancy.",
         "parameters": [
           {
             "name": "wizard",
             "in": "query",
-            "required": false,
+            "required": true,
+            "description": "Flag to indicate wizard mode.",
             "schema": {
               "type": "boolean"
             }
@@ -66,6 +74,7 @@
         ],
         "requestBody": {
           "required": true,
+          "description": "Edited dates for the vacancy.",
           "content": {
             "application/json": {
               "schema": {
@@ -76,135 +85,79 @@
         },
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "Redirect to another page based on input."
+          },
+          "400": {
+            "description": "Validation errors occurred.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "redirectRoute": {
-                      "type": "string",
-                      "description": "Route to redirect depending whether wizard is true or false."
-                    }
-                  }
-                }
-              }
+              "application/json": {}
             }
           }
-        }
+        },
+        "security": [
+          {
+            "policy": [
+              "HasContributorOrAbovePermission"
+            ]
+          }
+        ]
       }
     }
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
-        "type": "object",
-        "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "Employer account identifier."
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Identifier for a specific vacancy."
-          }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId"
-        ]
-      },
       "DatesEditModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
+          "closingDay": {
             "type": "string",
-            "description": "Employer account identifier."
+            "description": "Day component of the closing date."
           },
-          "VacancyId": {
+          "closingMonth": {
             "type": "string",
-            "format": "uuid",
-            "description": "Identifier for a specific vacancy."
+            "description": "Month component of the closing date."
           },
-          "ClosingDay": {
+          "closingYear": {
             "type": "string",
-            "description": "Day of the closing date."
+            "description": "Year component of the closing date."
           },
-          "ClosingMonth": {
+          "closingDate": {
             "type": "string",
-            "description": "Month of the closing date."
+            "description": "Closing date in dd/mm/yyyy format.",
+            "nullable": true
           },
-          "ClosingYear": {
+          "startDay": {
             "type": "string",
-            "description": "Year of the closing date."
+            "description": "Day component of the start date."
           },
-          "ClosingDate": {
+          "startMonth": {
             "type": "string",
-            "description": "Computed closing date in dd/mm/yyyy format."
+            "description": "Month component of the start date."
           },
-          "StartDay": {
+          "startYear": {
             "type": "string",
-            "description": "Day of the start date."
+            "description": "Year component of the start date."
           },
-          "StartMonth": {
+          "startDate": {
             "type": "string",
-            "description": "Month of the start date."
+            "description": "Start date in dd/mm/yyyy format.",
+            "nullable": true
           },
-          "StartYear": {
-            "type": "string",
-            "description": "Year of the start date."
-          },
-          "StartDate": {
-            "type": "string",
-            "description": "Computed start date in dd/mm/yyyy format."
-          }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId",
-          "ClosingDay",
-          "ClosingMonth",
-          "ClosingYear",
-          "StartDay",
-          "StartMonth",
-          "StartYear"
-        ]
-      },
-      "DatesViewModel": {
-        "type": "object",
-        "properties": {
-          "PageInfo": {
-            "type": "object",
-            "properties": {
-              "Wizard": {
-                "type": "string",
-                "description": "Indicates the wizard state."
-              }
-            }
-          },
-          "CanShowTrainingErrorHint": {
+          "isDisabilityConfident": {
             "type": "boolean",
-            "description": "Indicates if the training error hint can be shown."
-          },
-          "SoftValidationErrors": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "PropertyName": {
-                  "type": "string",
-                  "description": "The name of the property causing the validation error."
-                },
-                "ErrorMessage": {
-                  "type": "string",
-                  "description": "The validation error message."
-                },
-                "ErrorCode": {
-                  "type": "string",
-                  "description": "The error code associated with validation."
-                }
-              }
+            "description": "Indicates whether the employer is disability confident."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "policy": {
+        "type": "oauth2",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://example.com/oauth2/authorize",
+            "scopes": {
+              "HasContributorOrAbovePermission": "Permission to access contributor or above functionality."
             }
           }
         }

@@ -2,24 +2,26 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Number of Positions API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API for managing the number of job positions in vacancies for providers."
   },
   "paths": {
-    "/{EmployerAccountId}/vacancies/{VacancyId}/number-of-positions": {
+    "/accounts/{ukprn}/vacancies/{vacancyId}/number-of-positions": {
       "get": {
+        "summary": "Get Number of Positions for Vacancy",
         "operationId": "getNumberOfPositions",
-        "summary": "Retrieve the number of positions view model",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -30,51 +32,41 @@
           {
             "name": "wizard",
             "in": "query",
-            "required": false,
             "schema": {
-              "type": "string"
-            },
-            "description": "Whether the wizard is enabled or not. Default is 'true'."
+              "type": "string",
+              "default": "true"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "The view model for the number of positions.",
+            "description": "Successfully retrieved the number of positions view model.",
             "content": {
-              "text/html": {}
+              "text/html": {
+                "example": "<html><body>View representing number of positions</body></html>"
+              }
             }
+          },
+          "401": {
+            "description": "Unauthorized"
           }
-        }
+        },
+        "security": [
+          {
+            "ContributorOrAbovePermission": []
+          }
+        ]
       },
       "post": {
+        "summary": "Submit Number of Positions",
         "operationId": "postNumberOfPositions",
-        "summary": "Submit the number of positions data",
         "parameters": [
-          {
-            "name": "EmployerAccountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "VacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "wizard",
             "in": "query",
-            "required": false,
             "schema": {
               "type": "boolean"
-            },
-            "description": "Whether the wizard is enabled or not."
+            }
           }
         ],
         "requestBody": {
@@ -89,57 +81,76 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect based on the wizard flag."
+            "description": "Redirect to next step or check your answers.",
+            "headers": {
+              "Location": {
+                "description": "URL to the next step or check-your-answers page.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Invalid input data, view model returned with errors.",
+            "description": "Validation errors occurred.",
             "content": {
-              "text/html": {}
+              "text/html": {
+                "example": "<html><body>Error view</body></html>"
+              }
             }
+          },
+          "401": {
+            "description": "Unauthorized"
           }
-        }
+        },
+        "security": [
+          {
+            "ContributorOrAbovePermission": []
+          }
+        ]
       }
     }
   },
   "components": {
     "schemas": {
-      "VacancyRouteModel": {
-        "type": "object",
-        "properties": {
-          "EmployerAccountId": {
-            "type": "string"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "EmployerAccountId",
-          "VacancyId"
-        ]
-      },
       "NumberOfPositionsEditModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "NumberOfPositions": {
+          "numberOfPositions": {
             "type": "string",
             "description": "The number of positions available.",
             "example": "5"
+          },
+          "ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "UKPRN identifier for the provider."
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the vacancy."
           }
         },
         "required": [
-          "EmployerAccountId",
-          "VacancyId",
-          "NumberOfPositions"
+          "numberOfPositions",
+          "ukprn",
+          "vacancyId"
         ]
+      }
+    },
+    "securitySchemes": {
+      "ContributorOrAbovePermission": {
+        "type": "oauth2",
+        "description": "Contributor role or above permission required.",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://example.com/oauth/authorize",
+            "tokenUrl": "https://example.com/oauth/token",
+            "scopes": {}
+          }
+        }
       }
     }
   }

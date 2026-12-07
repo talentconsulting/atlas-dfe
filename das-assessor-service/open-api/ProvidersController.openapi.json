@@ -1,27 +1,21 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Assessor Service API",
+    "title": "API for Provider and EPA Management",
     "version": "1.0.0",
-    "description": "API for managing assessor services including EPA operations and provider cache updates."
+    "description": "This API provides functionalities for managing provider and EPA records."
   },
   "paths": {
     "/api/providers/refresh-providers": {
       "post": {
-        "summary": "Refresh the provider cache.",
-        "description": "Triggers a refresh of the existing providers cache.",
-        "operationId": "refreshProvidersCache",
         "tags": [
           "Providers"
         ],
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
+        "summary": "Refresh the providers cache.",
+        "operationId": "RefreshProvidersCache",
         "responses": {
           "202": {
-            "description": "Accepted.",
+            "description": "Providers cache refresh operation has been accepted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31,72 +25,32 @@
             }
           },
           "500": {
-            "description": "Internal Server Error.",
+            "description": "Internal server error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/epa": {
-      "post": {
-        "summary": "Create EPA records",
-        "description": "Creates initial EPA records for valid items in the request.",
-        "operationId": "createEpaRecords",
-        "tags": [
-          "EPA"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/CreateEpaRequest"
                 }
               }
             }
           }
         },
-        "responses": {
-          "200": {
-            "description": "List of created EPA records or validation errors.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CreateCertificateResponse"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Too many EPA records specified within the request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse"
-                }
-              }
-            }
+        "security": [
+          {
+            "oauth2": [
+              "AssessorServiceInternalAPI"
+            ]
           }
-        }
-      },
+        ]
+      }
+    },
+    "/api/v1/epa": {
       "put": {
-        "summary": "Update EPA records",
-        "description": "Updates the specified EPA record with valid information in the request.",
-        "operationId": "updateEpaRecords",
         "tags": [
-          "EPA"
+          "Epa"
         ],
+        "summary": "Update EPA records.",
+        "operationId": "UpdateEpaRecords",
         "requestBody": {
           "required": true,
           "content": {
@@ -112,7 +66,7 @@
         },
         "responses": {
           "200": {
-            "description": "List of updated EPA records or validation errors.",
+            "description": "Updated EPA records if valid, else a list of validation errors.",
             "content": {
               "application/json": {
                 "schema": {
@@ -139,19 +93,19 @@
     },
     "/api/v1/epa/{uln}/{familyName}/{standard}/{epaReference}": {
       "delete": {
-        "summary": "Delete an EPA record",
-        "description": "Deletes the specified EPA record.",
-        "operationId": "deleteEpaRecord",
         "tags": [
-          "EPA"
+          "Epa"
         ],
+        "summary": "Delete an EPA record.",
+        "operationId": "DeleteEpaRecord",
         "parameters": [
           {
             "name": "uln",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -181,10 +135,10 @@
         ],
         "responses": {
           "204": {
-            "description": "Record deleted successfully."
+            "description": "Specified EPA record has been deleted."
           },
           "403": {
-            "description": "Validation errors preventing record deletion.",
+            "description": "Validation errors prevent deletion of the EPA record.",
             "content": {
               "application/json": {
                 "schema": {
@@ -203,10 +157,12 @@
         "type": "object",
         "properties": {
           "statusCode": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int32"
           },
           "message": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -230,11 +186,25 @@
           }
         }
       },
+      "Standard": {
+        "type": "object",
+        "properties": {
+          "standardCode": {
+            "type": "integer",
+            "nullable": true
+          },
+          "standardReference": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "Learner": {
         "type": "object",
         "properties": {
           "uln": {
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "familyName": {
             "type": "string"
@@ -244,11 +214,9 @@
       "LearningDetails": {
         "type": "object",
         "properties": {
-          "version": {
-            "type": "string"
-          },
           "courseOption": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "overallGrade": {
             "type": "string"
@@ -256,17 +224,10 @@
           "achievementDate": {
             "type": "string",
             "format": "date-time"
-          }
-        }
-      },
-      "Standard": {
-        "type": "object",
-        "properties": {
-          "standardCode": {
-            "type": "integer"
           },
-          "standardReference": {
-            "type": "string"
+          "version": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -292,10 +253,12 @@
             "type": "string"
           },
           "resit": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "retake": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           }
         }
       },
@@ -322,8 +285,8 @@
           "requestId": {
             "type": "string"
           },
-          "epaReference": {
-            "type": "string"
+          "standard": {
+            "$ref": "#/components/schemas/Standard"
           },
           "learner": {
             "$ref": "#/components/schemas/Learner"
@@ -331,11 +294,11 @@
           "learningDetails": {
             "$ref": "#/components/schemas/LearningDetails"
           },
-          "standard": {
-            "$ref": "#/components/schemas/Standard"
-          },
           "epaDetails": {
             "$ref": "#/components/schemas/EpaDetails"
+          },
+          "epaReference": {
+            "type": "string"
           }
         }
       },
@@ -355,10 +318,16 @@
       }
     },
     "securitySchemes": {
-      "BearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://example.com/oauth/token",
+            "scopes": {
+              "AssessorServiceInternalAPI": "Access internal API of Assessor Service"
+            }
+          }
+        }
       }
     }
   }

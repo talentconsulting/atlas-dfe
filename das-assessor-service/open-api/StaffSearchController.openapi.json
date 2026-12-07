@@ -1,18 +1,23 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Staff Management API",
-    "description": "API for managing staff-related operations in the Assessor Service.",
-    "version": "1.0.0"
+    "title": "Staff Search API",
+    "version": "1.0.0",
+    "description": "API definition for staff-related search functionalities."
   },
   "paths": {
     "/api/v1/staffsearch": {
       "get": {
-        "summary": "Search staff records.",
         "operationId": "StaffSearch",
-        "tags": [
-          "Staff"
+        "security": [
+          {
+            "BearerAuth": []
+          }
         ],
+        "tags": [
+          "StaffSearch"
+        ],
+        "summary": "Performs a staff search based on the given query and pagination.",
         "parameters": [
           {
             "name": "searchQuery",
@@ -34,17 +39,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Search results returned successfully.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedList_StaffSearchItems"
+                  "$ref": "#/components/schemas/PaginatedStaffSearchItems"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad request",
+            "description": "Invalid search request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -57,7 +62,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal server error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -71,11 +76,16 @@
     },
     "/api/v1/staffsearch/batch": {
       "get": {
-        "summary": "Search batch of staff records.",
         "operationId": "StaffBatchSearch",
-        "tags": [
-          "Staff"
+        "security": [
+          {
+            "BearerAuth": []
+          }
         ],
+        "tags": [
+          "StaffSearch"
+        ],
+        "summary": "Searches for staff within a specific batch and paginates the results.",
         "parameters": [
           {
             "name": "batchNumber",
@@ -97,7 +107,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Batch search results returned successfully.",
             "content": {
               "application/json": {
                 "schema": {
@@ -107,7 +117,7 @@
             }
           },
           "400": {
-            "description": "Bad request",
+            "description": "Invalid batch search request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -120,7 +130,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal server error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -134,11 +144,16 @@
     },
     "/api/v1/staffsearch/batchlog": {
       "get": {
-        "summary": "Retrieve staff batch log.",
         "operationId": "StaffBatchLog",
-        "tags": [
-          "Staff"
+        "security": [
+          {
+            "BearerAuth": []
+          }
         ],
+        "tags": [
+          "StaffSearch"
+        ],
+        "summary": "Retrieves a paginated list of staff batch logs.",
         "parameters": [
           {
             "name": "page",
@@ -152,17 +167,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Batch log details returned successfully.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedList_StaffBatchLogResult"
+                  "$ref": "#/components/schemas/PaginatedStaffBatchLogResult"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad request",
+            "description": "Invalid batch log request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -175,7 +190,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal server error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -189,11 +204,16 @@
     },
     "/api/v1/staffsearch/framework-learners": {
       "post": {
-        "summary": "Search for framework learners.",
         "operationId": "StaffFrameworkSearch",
-        "tags": [
-          "Staff"
+        "security": [
+          {
+            "BearerAuth": []
+          }
         ],
+        "tags": [
+          "StaffSearch"
+        ],
+        "summary": "Searches for learners based on framework criteria.",
         "requestBody": {
           "required": true,
           "content": {
@@ -206,7 +226,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Learner search results returned successfully.",
             "content": {
               "application/json": {
                 "schema": {
@@ -219,7 +239,7 @@
             }
           },
           "400": {
-            "description": "Bad request",
+            "description": "Invalid learner search request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -232,7 +252,7 @@
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal server error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -246,10 +266,34 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
     "schemas": {
-      "PaginatedList_StaffSearchItems": {
+      "StaffSearchRequest": {
         "type": "object",
         "properties": {
+          "searchQuery": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer"
+          }
+        }
+      },
+      "PaginatedStaffSearchItems": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffSearchItem"
+            }
+          },
           "pageIndex": {
             "type": "integer"
           },
@@ -259,55 +303,12 @@
           "totalRecordCount": {
             "type": "integer"
           },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StaffSearchItems"
-            }
+          "totalPages": {
+            "type": "integer"
           }
         }
       },
-      "PaginatedList_StaffBatchLogResult": {
-        "type": "object",
-        "properties": {
-          "pageIndex": {
-            "type": "integer"
-          },
-          "pageSize": {
-            "type": "integer"
-          },
-          "totalRecordCount": {
-            "type": "integer"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StaffBatchLogResult"
-            }
-          }
-        }
-      },
-      "StaffBatchSearchResponse": {
-        "type": "object",
-        "properties": {
-          "sentToPrinterDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "printedDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "results": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StaffBatchSearchResult"
-            }
-          }
-        }
-      },
-      "StaffSearchItems": {
+      "StaffSearchItem": {
         "type": "object",
         "properties": {
           "uln": {
@@ -336,8 +337,103 @@
           },
           "lastUpdatedAt": {
             "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "StaffBatchSearchResponse": {
+        "type": "object",
+        "properties": {
+          "sentToPrinterDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "printedDate": {
+            "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "results": {
+            "$ref": "#/components/schemas/PaginatedStaffBatchSearchResult"
+          }
+        }
+      },
+      "PaginatedStaffBatchSearchResult": {
+        "type": "object",
+        "properties": {
+          "pageIndex": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "totalRecordCount": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffBatchSearchDetail"
+            }
+          }
+        }
+      },
+      "StaffBatchSearchDetail": {
+        "type": "object",
+        "properties": {
+          "batchNumber": {
+            "type": "integer",
+            "nullable": true
+          },
+          "statusAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "certificateReference": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "certificateData": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "uln": {
+            "type": "integer"
+          },
+          "standardCode": {
+            "type": "integer"
+          },
+          "frameworkLearnerId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PaginatedStaffBatchLogResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffBatchLogResult"
+            }
+          },
+          "pageIndex": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "totalRecordCount": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
           }
         }
       },
@@ -408,43 +504,13 @@
             "type": "integer"
           },
           "message": {
-            "type": "string"
-          }
-        }
-      },
-      "StaffBatchSearchResult": {
-        "type": "object",
-        "properties": {
-          "batchNumber": {
-            "type": "integer",
-            "nullable": true
-          },
-          "statusAt": {
             "type": "string",
-            "format": "date-time"
-          },
-          "certificateReference": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "certificateData": {
-            "type": "object",
-            "additionalProperties": true
-          },
-          "uln": {
-            "type": "integer"
-          },
-          "standardCode": {
-            "type": "integer"
-          },
-          "frameworkLearnerId": {
-            "type": "string",
-            "format": "uuid",
             "nullable": true
           }
-        }
+        },
+        "required": [
+          "statusCode"
+        ]
       }
     }
   }

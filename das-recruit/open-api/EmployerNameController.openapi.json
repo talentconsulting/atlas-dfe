@@ -1,20 +1,23 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "EmployerNameController",
+    "title": "Provider Employer Name API",
+    "description": "API for managing employer name-related operations in the provider application.",
     "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/{VacancyId}/employer-name": {
+    "/provider/{Ukprn}/vacancies/{VacancyId}/employer-name": {
       "get": {
         "operationId": "GetEmployerName",
+        "summary": "Retrieve employer name view model.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -37,26 +40,26 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
-            "content": {
-              "text/html": {}
-            }
-          },
-          "302": {
-            "description": "Redirect to another route",
-            "content": {}
+            "description": "Success retrieving employer name view model."
           }
-        }
+        },
+        "security": [
+          {
+            "ContributorOrAbovePermission": []
+          }
+        ]
       },
       "post": {
         "operationId": "PostEmployerName",
+        "summary": "Update employer name.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -81,28 +84,28 @@
         },
         "responses": {
           "200": {
-            "description": "Successful Response",
-            "content": {
-              "text/html": {}
-            }
-          },
-          "302": {
-            "description": "Redirect to another route",
-            "content": {}
+            "description": "Employer name updated successfully."
           }
-        }
+        },
+        "security": [
+          {
+            "ContributorOrAbovePermission": []
+          }
+        ]
       }
     },
-    "/{EmployerAccountId}/{VacancyId}/employer-name-cancel": {
+    "/provider/{Ukprn}/vacancies/{VacancyId}/employer-name-cancel": {
       "get": {
         "operationId": "CancelEmployerName",
+        "summary": "Cancel employer name operation.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -124,11 +127,15 @@
           }
         ],
         "responses": {
-          "302": {
-            "description": "Redirect to another route",
-            "content": {}
+          "200": {
+            "description": "Operation canceled."
           }
-        }
+        },
+        "security": [
+          {
+            "ContributorOrAbovePermission": []
+          }
+        ]
       }
     }
   },
@@ -138,7 +145,13 @@
         "type": "object",
         "properties": {
           "SelectedEmployerIdentityOption": {
-            "$ref": "#/components/schemas/EmployerIdentityOption"
+            "type": "string",
+            "enum": [
+              "RegisteredName",
+              "ExistingTradingName",
+              "NewTradingName",
+              "Anonymous"
+            ]
           },
           "NewTradingName": {
             "type": "string"
@@ -149,30 +162,35 @@
           "AnonymousReason": {
             "type": "string"
           },
+          "IsTaskList": {
+            "type": "boolean"
+          },
           "VacancyId": {
             "type": "string",
             "format": "uuid"
           },
-          "EmployerAccountId": {
-            "type": "string"
-          },
-          "IsTaskList": {
-            "type": "boolean"
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "required": [
           "VacancyId",
-          "EmployerAccountId"
+          "Ukprn"
         ]
-      },
-      "EmployerIdentityOption": {
-        "type": "string",
-        "enum": [
-          "RegisteredName",
-          "ExistingTradingName",
-          "NewTradingName",
-          "Anonymous"
-        ]
+      }
+    },
+    "securitySchemes": {
+      "ContributorOrAbovePermission": {
+        "type": "oauth2",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://example.com/oauth/authorize",
+            "scopes": {
+              "ContributorOrAbovePermission": "Access with contributor or above permissions."
+            }
+          }
+        }
       }
     }
   }

@@ -2,52 +2,58 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Select Location API",
-    "description": "API for handling selection of locations for recruitment vacancies.",
+    "description": "API for managing the selection of locations for vacancies.",
     "version": "1.0.0"
   },
   "paths": {
-    "/{EmployerAccountId}/{VacancyId}/select-location": {
+    "/accounts/{ukprn}/vacancies/{vacancyId}/select-location": {
       "get": {
-        "operationId": "SelectLocationGet",
-        "summary": "Retrieve the location selection page.",
+        "summary": "Get the Select Location page",
+        "operationId": "getSelectLocation",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The unique provider UKPRN identifier."
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The unique identifier for the vacancy."
           },
           {
             "name": "Origin",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
               "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
-            }
+            },
+            "description": "The origin of the multiple locations journey."
           },
           {
             "name": "Wizard",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "boolean"
-            }
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Whether the wizard is enabled for the journey."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response, returns the location selection page.",
+            "description": "Success. Returns the Select Location view.",
             "content": {
               "application/json": {
                 "schema": {
@@ -57,33 +63,33 @@
             }
           },
           "302": {
-            "description": "Redirect to add location when postcode is missing."
-          },
-          "400": {
-            "description": "Invalid input, validation errors encountered."
+            "description": "Redirect to Add Location page."
           }
         }
       },
       "post": {
-        "operationId": "SelectLocationPost",
-        "summary": "Process the location selection and save employer address.",
+        "summary": "Submit the selected location",
+        "operationId": "postSelectLocation",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The unique provider UKPRN identifier."
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The unique identifier for the vacancy."
           }
         ],
         "requestBody": {
@@ -98,10 +104,10 @@
         },
         "responses": {
           "302": {
-            "description": "Redirect based on journey origin or to location add page."
+            "description": "Redirect to the next appropriate page depending on whether it's a single or multiple location journey."
           },
           "400": {
-            "description": "Validation error or failure to process location selection.",
+            "description": "Validation errors occurred. Returns the Select Location view with validation messages.",
             "content": {
               "application/json": {
                 "schema": {
@@ -116,14 +122,22 @@
   },
   "components": {
     "schemas": {
+      "MultipleLocationsJourneyOrigin": {
+        "type": "string",
+        "enum": [
+          "One",
+          "Many"
+        ]
+      },
       "SelectLocationViewModel": {
         "type": "object",
         "properties": {
           "ApprenticeshipTitle": {
             "type": "string"
           },
-          "EmployerAccountId": {
-            "type": "string"
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
           },
           "Locations": {
             "type": "array",
@@ -134,47 +148,44 @@
           "Origin": {
             "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
           },
+          "PageInfo": {
+            "type": "object"
+          },
           "Postcode": {
             "type": "string"
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid"
-          },
-          "PageInfo": {
-            "type": "object"
           }
         }
       },
       "SelectLocationEditModel": {
         "type": "object",
         "properties": {
-          "SelectedLocation": {
-            "type": "string"
-          },
-          "VacancyId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "EmployerAccountId": {
-            "type": "string"
-          },
           "Origin": {
             "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
           },
           "Wizard": {
-            "type": "boolean"
+            "type": "boolean",
+            "default": true
+          },
+          "SelectedLocation": {
+            "type": "string",
+            "description": "The address selected by the user.",
+            "minLength": 1
+          },
+          "Ukprn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
           "SelectedLocation"
-        ]
-      },
-      "MultipleLocationsJourneyOrigin": {
-        "type": "string",
-        "enum": [
-          "One",
-          "Many"
         ]
       }
     }

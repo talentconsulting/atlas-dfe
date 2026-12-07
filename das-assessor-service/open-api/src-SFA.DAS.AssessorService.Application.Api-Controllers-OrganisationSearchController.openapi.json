@@ -2,22 +2,17 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Organisation Search API",
-    "version": "1.0.0",
-    "description": "API for searching and retrieving details about organisations such as charities, companies, and EPAOs."
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/organisationsearch/organisations": {
       "get": {
-        "summary": "Search Organisations",
-        "description": "Search for organisations based on various criteria including name, UKPRN, EPAO ID, company number, or charity number.",
-        "tags": [
-          "Organisation Search"
-        ],
+        "operationId": "OrganisationSearchPaged",
+        "summary": "Search organisations with pagination",
         "parameters": [
           {
             "name": "searchTerm",
             "in": "query",
-            "description": "Search term for organisation lookup.",
             "required": true,
             "schema": {
               "type": "string"
@@ -26,48 +21,52 @@
           {
             "name": "pageSize",
             "in": "query",
-            "description": "Number of items per page.",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
             "name": "pageIndex",
             "in": "query",
-            "description": "Page number for paginated results.",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Paginated list of organisation search results.",
+            "description": "Paginated organisation search results",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedListOrganisationSearchResult"
+                  "$ref": "#/components/schemas/PaginatedList_OrganisationSearchResult_"
                 }
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ],
+        "tags": [
+          "OrganisationSearch"
+        ]
       }
     },
     "/api/v1/organisationsearch/company/{companyNumber}/isActivelyTrading": {
       "get": {
-        "summary": "Check if Company is Actively Trading",
-        "description": "Determines whether a company with the given company number is actively trading.",
-        "tags": [
-          "Companies"
-        ],
+        "operationId": "IsCompanyActivelyTrading",
+        "summary": "Check if a company is actively trading",
         "parameters": [
           {
             "name": "companyNumber",
             "in": "path",
-            "description": "Company number.",
             "required": true,
             "schema": {
               "type": "string"
@@ -76,7 +75,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Boolean value indicating if the company is actively trading.",
+            "description": "Company actively trading status",
             "content": {
               "application/json": {
                 "schema": {
@@ -85,21 +84,25 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ],
+        "tags": [
+          "OrganisationSearch"
+        ]
       }
     },
     "/api/v1/organisationsearch/company/{companyNumber}": {
       "get": {
-        "summary": "Get Company Details",
-        "description": "Retrieves full details of a company with the specified company number.",
-        "tags": [
-          "Companies"
-        ],
+        "operationId": "GetCompanyDetails",
+        "summary": "Retrieve company details",
         "parameters": [
           {
             "name": "companyNumber",
             "in": "path",
-            "description": "Company number.",
             "required": true,
             "schema": {
               "type": "string"
@@ -108,7 +111,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Company details.",
+            "description": "Company details",
             "content": {
               "application/json": {
                 "schema": {
@@ -117,30 +120,35 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ],
+        "tags": [
+          "OrganisationSearch"
+        ]
       }
     },
     "/api/v1/organisationsearch/charity/{charityNumber}": {
       "get": {
-        "summary": "Get Charity Details",
-        "description": "Retrieves full details of a charity with the specified charity number.",
-        "tags": [
-          "Charities"
-        ],
+        "operationId": "GetCharityDetails",
+        "summary": "Retrieve charity details",
         "parameters": [
           {
             "name": "charityNumber",
             "in": "path",
-            "description": "Charity number.",
             "required": true,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "format": "int32"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Charity details.",
+            "description": "Charity details",
             "content": {
               "application/json": {
                 "schema": {
@@ -149,32 +157,43 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "OAuth2": []
+          }
+        ],
+        "tags": [
+          "OrganisationSearch"
+        ]
       }
     }
   },
   "components": {
     "schemas": {
-      "PaginatedListOrganisationSearchResult": {
+      "PaginatedList_OrganisationSearchResult_": {
         "type": "object",
         "properties": {
+          "pageIndex": {
+            "type": "integer",
+            "description": "Current page index",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Number of items per page",
+            "example": 10
+          },
+          "totalRecordCount": {
+            "type": "integer",
+            "description": "Total number of records",
+            "example": 100
+          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OrganisationSearchResult"
             }
-          },
-          "pageIndex": {
-            "type": "integer"
-          },
-          "pageSize": {
-            "type": "integer"
-          },
-          "totalRecordCount": {
-            "type": "integer"
-          },
-          "totalPages": {
-            "type": "integer"
           }
         }
       },
@@ -189,7 +208,8 @@
             "nullable": true
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "email": {
             "type": "string",
@@ -236,9 +256,13 @@
           "roATPApproved": {
             "type": "boolean"
           },
+          "easApiOrganisationType": {
+            "type": "string",
+            "nullable": true
+          },
           "financialDueDate": {
             "type": "string",
-            "format": "date",
+            "format": "date-time",
             "nullable": true
           },
           "financialExempt": {
@@ -285,14 +309,15 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "type": {
             "type": "string",
             "nullable": true
           },
           "registeredOfficeAddress": {
-            "$ref": "#/components/schemas/CompanyAddress"
+            "$ref": "#/components/schemas/Address"
           },
           "natureOfBusiness": {
             "type": "array",
@@ -302,141 +327,12 @@
           },
           "incorporatedOn": {
             "type": "string",
-            "format": "date",
+            "format": "date-time",
             "nullable": true
           },
           "dissolvedOn": {
             "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "isLiquidated": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "previousNames": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "accounts": {
-            "$ref": "#/components/schemas/CompanyAccounts"
-          },
-          "officers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CompanyOfficer"
-            }
-          },
-          "peopleWithSignificantControl": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PersonWithSignificantControl"
-            }
-          }
-        }
-      },
-      "CompanyAddress": {
-        "type": "object",
-        "properties": {
-          "addressLine1": {
-            "type": "string"
-          },
-          "addressLine2": {
-            "type": "string",
-            "nullable": true
-          },
-          "city": {
-            "type": "string"
-          },
-          "county": {
-            "type": "string",
-            "nullable": true
-          },
-          "country": {
-            "type": "string",
-            "nullable": true
-          },
-          "postalCode": {
-            "type": "string"
-          }
-        }
-      },
-      "CompanyAccounts": {
-        "type": "object",
-        "properties": {
-          "lastAccountsDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "lastConfirmationStatementDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          }
-        }
-      },
-      "CompanyOfficer": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          },
-          "address": {
-            "$ref": "#/components/schemas/CompanyAddress"
-          },
-          "dateOfBirth": {
-            "type": "string",
-            "format": "date"
-          },
-          "appointedOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "resignedOn": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          }
-        }
-      },
-      "PersonWithSignificantControl": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "address": {
-            "$ref": "#/components/schemas/CompanyAddress"
-          },
-          "dateOfBirth": {
-            "type": "string",
-            "format": "date"
-          },
-          "naturesOfControl": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "notifiedOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "ceasedOn": {
-            "type": "string",
-            "format": "date",
+            "format": "date-time",
             "nullable": true
           }
         }
@@ -455,13 +351,15 @@
             "type": "string"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "registeredOfficeAddress": {
-            "$ref": "#/components/schemas/CharityAddress"
+            "$ref": "#/components/schemas/Address"
           },
           "natureOfBusiness": {
             "type": "array",
@@ -471,37 +369,30 @@
           },
           "incorporatedOn": {
             "type": "string",
-            "format": "date",
+            "format": "date-time",
             "nullable": true
           },
           "dissolvedOn": {
             "type": "string",
-            "format": "date",
+            "format": "date-time",
             "nullable": true
-          },
-          "accounts": {
-            "$ref": "#/components/schemas/CharityAccounts"
-          },
-          "trustees": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CharityTrustee"
-            }
           }
         }
       },
-      "CharityAddress": {
+      "Address": {
         "type": "object",
         "properties": {
           "addressLine1": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "addressLine2": {
             "type": "string",
             "nullable": true
           },
           "city": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "county": {
             "type": "string",
@@ -512,28 +403,8 @@
             "nullable": true
           },
           "postalCode": {
-            "type": "string"
-          }
-        }
-      },
-      "CharityAccounts": {
-        "type": "object",
-        "properties": {
-          "lastAccountsDate": {
             "type": "string",
-            "format": "date",
             "nullable": true
-          }
-        }
-      },
-      "CharityTrustee": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
           }
         }
       }

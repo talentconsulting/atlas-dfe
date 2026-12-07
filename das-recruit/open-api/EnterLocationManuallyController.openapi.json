@@ -3,23 +3,22 @@
   "info": {
     "title": "Enter Location Manually API",
     "version": "1.0.0",
-    "description": "API for managing manual entry of location details in the Employer project."
+    "description": "API for entering a location manually in the DAS Recruit system."
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/enter-location": {
+    "/accounts/{Ukprn}/vacancies/{VacancyId}/enter-location": {
       "get": {
-        "tags": [
-          "EnterLocationManually"
-        ],
-        "operationId": "enterLocationManually_Get",
+        "operationId": "GetEnterLocationManually",
+        "summary": "Get the manual location entry page.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "integer"
+            },
+            "description": "Unique Provider Reference Number (UKPRN) of the account."
           },
           {
             "name": "VacancyId",
@@ -28,15 +27,21 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "Unique identifier for the vacancy."
           },
           {
             "name": "Origin",
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin"
-            }
+              "type": "string",
+              "enum": [
+                "One",
+                "Many"
+              ]
+            },
+            "description": "Indicates the origin for the multiple locations journey."
           },
           {
             "name": "Wizard",
@@ -45,34 +50,35 @@
             "schema": {
               "type": "boolean",
               "default": true
-            }
+            },
+            "description": "Specifies whether the wizard functionality is enabled."
           }
         ],
         "responses": {
           "200": {
-            "description": "Successfully retrieved manual entry location view.",
+            "description": "The manual location entry page.",
             "content": {
-              "text/html": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnterLocationManuallyViewModel"
+                }
+              }
             }
-          },
-          "400": {
-            "description": "Invalid data provided."
           }
         }
       },
       "post": {
-        "tags": [
-          "EnterLocationManually"
-        ],
-        "operationId": "enterLocationManually_Post",
+        "operationId": "PostEnterLocationManually",
+        "summary": "Submit the manually entered location information.",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "Ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "integer"
+            },
+            "description": "Unique Provider Reference Number (UKPRN) of the account."
           },
           {
             "name": "VacancyId",
@@ -81,7 +87,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "Unique identifier for the vacancy."
           }
         ],
         "requestBody": {
@@ -95,11 +102,31 @@
           }
         },
         "responses": {
-          "303": {
-            "description": "Redirect to next location route."
+          "200": {
+            "description": "Successfully submitted the location details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "The location has been successfully submitted."
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Validation errors in the submitted data."
+            "description": "Validation error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -107,57 +134,123 @@
   },
   "components": {
     "schemas": {
-      "MultipleLocationsJourneyOrigin": {
-        "type": "string",
-        "enum": [
-          "One",
-          "Many"
-        ],
-        "description": "Defines the origin of the multiple locations journey."
+      "EnterLocationManuallyViewModel": {
+        "type": "object",
+        "properties": {
+          "ApprenticeshipTitle": {
+            "type": "string"
+          },
+          "Ukprn": {
+            "type": "integer"
+          },
+          "Origin": {
+            "type": "string",
+            "enum": [
+              "One",
+              "Many"
+            ]
+          },
+          "PageInfo": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "ReturnRoute": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Wizard": {
+            "type": "boolean"
+          },
+          "AddressLine1": {
+            "type": "string"
+          },
+          "AddressLine2": {
+            "type": "string"
+          },
+          "City": {
+            "type": "string"
+          },
+          "Postcode": {
+            "type": "string"
+          }
+        }
       },
       "EnterLocationManuallyEditModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "ID of the employer account."
+          "Ukprn": {
+            "type": "integer"
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid",
-            "description": "ID of the vacancy."
+            "format": "uuid"
           },
           "Origin": {
-            "$ref": "#/components/schemas/MultipleLocationsJourneyOrigin",
-            "description": "Origin of the journey."
+            "type": "string",
+            "enum": [
+              "One",
+              "Many"
+            ]
           },
           "Wizard": {
             "type": "boolean",
-            "default": true,
-            "description": "Indicates if the wizard is enabled."
+            "default": true
           },
           "AddressLine1": {
-            "type": "string",
-            "description": "First line of the address."
+            "type": "string"
           },
           "AddressLine2": {
-            "type": "string",
-            "description": "Second line of the address."
+            "type": "string"
           },
           "City": {
-            "type": "string",
-            "description": "City name."
+            "type": "string"
           },
           "Postcode": {
-            "type": "string",
-            "description": "Postal code."
+            "type": "string"
           }
         },
         "required": [
-          "EmployerAccountId",
-          "VacancyId",
+          "AddressLine1",
           "Postcode"
         ]
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
       }
     }
   }

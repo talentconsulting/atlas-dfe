@@ -5,21 +5,22 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/vacancy-description": {
+    "/account/{ukprn}/vacancy/{vacancyId}/vacancy-description": {
       "get": {
         "operationId": "getVacancyDescription",
         "summary": "Get vacancy description",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -30,31 +31,33 @@
         ],
         "responses": {
           "200": {
-            "description": "The vacancy description view model",
+            "description": "Vacancy description retrieved successfully",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VacancyDescriptionViewModel"
-                }
-              }
+              "text/html": {}
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       },
       "post": {
         "operationId": "postVacancyDescription",
         "summary": "Update vacancy description",
         "parameters": [
           {
-            "name": "EmployerAccountId",
+            "name": "ukprn",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
-            "name": "VacancyId",
+            "name": "vacancyId",
             "in": "path",
             "required": true,
             "schema": {
@@ -75,34 +78,23 @@
         },
         "responses": {
           "200": {
-            "description": "Updated successfully. Depending on the response, redirects to either task list or check your answers page.",
+            "description": "Vacancy description submitted successfully",
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VacancyDescriptionViewModel"
-                }
-              }
+              "text/html": {}
             }
           },
           "400": {
-            "description": "Invalid request. Errors are added to the model state.",
+            "description": "Validation errors occurred",
             "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "errors": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  }
-                }
-              }
+              "application/json": {}
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
       }
     }
   },
@@ -111,19 +103,17 @@
       "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "EmployerAccountId": {
-            "type": "string",
-            "description": "The ID of the employer's account."
+          "ukprn": {
+            "type": "integer",
+            "format": "int64"
           },
-          "VacancyId": {
+          "vacancyId": {
             "type": "string",
-            "format": "uuid",
-            "description": "The unique identifier of the vacancy."
+            "format": "uuid"
           }
         },
         "required": [
-          "EmployerAccountId",
-          "VacancyId"
+          "ukprn"
         ]
       },
       "VacancyDescriptionEditModel": {
@@ -131,26 +121,31 @@
         "allOf": [
           {
             "$ref": "#/components/schemas/VacancyRouteModel"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "VacancyDescription": {
-                "type": "string",
-                "description": "Description of the vacancy."
-              },
-              "TrainingDescription": {
-                "type": "string",
-                "description": "Description of the training provided for the vacancy."
-              }
-            }
           }
+        ],
+        "properties": {
+          "vacancyDescription": {
+            "type": "string"
+          },
+          "trainingDescription": {
+            "type": "string"
+          },
+          "outcomeDescription": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "vacancyDescription",
+          "trainingDescription",
+          "ukprn"
         ]
-      },
-      "VacancyDescriptionViewModel": {
-        "type": "object",
-        "additionalProperties": true,
-        "description": "The view model representing the vacancy description."
+      }
+    },
+    "securitySchemes": {
+      "HasContributorOrAbovePermission": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization scheme for users with contributor or above permission"
       }
     }
   }
