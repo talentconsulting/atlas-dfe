@@ -1,64 +1,76 @@
 {
   "repository": "SkillsFundingAgency/das-funding-projection-api",
-  "ref": "23ab140b020c61b422c637389d5595209e8e1e36",
+  "ref": "main",
   "path": "src",
   "localServices": [
+    {
+      "name": "Redis",
+      "kind": "cache",
+      "technology": "redis",
+      "configurationKeys": [
+        "LoggingRedisConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/FundingProjection.Api/appsettings.json",
+          "reason": "Includes 'LoggingRedisConnectionString' for Redis-based logging."
+        }
+      ]
+    },
     {
       "name": "SQL Server",
       "kind": "database",
       "technology": "sqlserver",
       "configurationKeys": [
-        "ConnectionStrings:SqlConnectionString"
+        "ConnectionStrings:SqlConnectionString",
+        "TestingDbSchemaName"
       ],
       "evidence": [
         {
-          "sourceFile": "src/FundingProjection.Data/Configuration/ApprenticeshipPaymentSummaryEntityConfiguration.cs",
-          "reason": "The code defines entity configurations for a database schema using Entity Framework Core, indicating the use of SQL Server."
-        },
-        {
-          "sourceFile": "src/FundingProjection.Data/Configuration/EmployerFundingProjectionEntityConfiguration.cs",
-          "reason": "The code defines entity configurations for a database schema using Entity Framework Core, indicating the use of SQL Server."
-        },
-        {
-          "sourceFile": "src/FundingProjection.Data/Configuration/ImportJobStateConfiguration.cs",
-          "reason": "The code defines entity configurations for a database schema using Entity Framework Core, indicating the use of SQL Server."
-        },
-        {
           "sourceFile": "src/FundingProjection.Data/FundingProjectionDataContext.cs",
-          "reason": "Direct dependency of the FundingProjectionDataContext DbContext on ConnectionStrings.SqlConnectionString"
+          "reason": "Database connection configured in EF Core DbContext."
         },
         {
           "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
-          "reason": "Use of UseSqlServer method with SqlConnectionString for EF Core configuration"
+          "reason": "Used in AddDatabaseRegistration to configure EF Core context with SQL Server or in-memory database."
         }
       ]
     },
     {
       "name": "Azure Service Bus",
       "kind": "message-broker",
-      "technology": "servicebus",
+      "technology": null,
       "configurationKeys": [
         "QueueConstants.ServiceBusConnection",
-        "QueueConstants.ServiceBusConnection:fullyQualifiedNamespace",
+        "QueueConstants.ServiceBusConnection:fullyQualifiedNamespace"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/FundingProjection.Domain/Services/EventService.cs",
+          "reason": "ServiceBusClient dependency for sending messages to the message broker."
+        },
+        {
+          "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
+          "reason": "Used in AddServiceBusRegistration to configure ServiceBusClient instance."
+        }
+      ]
+    },
+    {
+      "name": "Service Bus Emulator",
+      "kind": "message-broker",
+      "technology": null,
+      "configurationKeys": [
         "ServiceBusConnection"
       ],
       "evidence": [
         {
           "sourceFile": "src/FundingProjection.Api/appsettings.json",
-          "reason": "A Service Bus connection string is defined in the appsettings.json file."
-        },
-        {
-          "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
-          "reason": "ServiceBusClient dependency using QueueConstants.ServiceBusConnection and fullyQualifiedNamespace"
-        },
-        {
-          "sourceFile": "src/FundingProjection.Domain/Services/EventService.cs",
-          "reason": "ServiceBusClient injected into EventService for messaging"
+          "reason": "Defines 'ServiceBusConnection' with parameters suggesting local Service Bus emulator usage."
         }
       ]
     },
     {
-      "name": "Azurite",
+      "name": "Azure Storage Emulator",
       "kind": "object-storage",
       "technology": "azurite",
       "configurationKeys": [
@@ -67,7 +79,7 @@
       "evidence": [
         {
           "sourceFile": "src/FundingProjection.Api/appsettings.json",
-          "reason": "An Azure Storage connection string is defined, set to use a local emulator (Azurite)."
+          "reason": "Contains 'ConfigurationStorageConnectionString' set to use development storage."
         }
       ]
     }
@@ -76,97 +88,87 @@
     {
       "key": "AllowedHosts",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "The allowed hosts configuration is defined in appsettings.json."
+      "reason": "Configures the allowed hostnames for the application."
     },
     {
       "key": "APPINSIGHTS_INSTRUMENTATIONKEY",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "Application Insights instrumentation key is defined in appsettings.json."
+      "reason": "Expected to configure Application Insights monitoring."
     },
     {
       "key": "APPLICATIONINSIGHTS_CONNECTION_STRING",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "Application Insights connection string is defined in appsettings.json."
+      "reason": "Expected to configure Application Insights monitoring."
     },
     {
       "key": "ConfigNames",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "Indicates a required configuration key defined in appsettings.json."
+      "reason": "Specifies configuration name(s) for the application."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "The Azure Storage connection string for configuration storage is defined in appsettings.json."
+      "reason": "Specifies connection string for Azure Storage Emulator."
     },
     {
       "key": "ConnectionStrings:SqlConnectionString",
       "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
-      "reason": "SQL Server connection string required for EF Core database configuration"
-    },
-    {
-      "key": "ConnectionStrings:SqlConnectionString",
-      "sourceFile": "src/FundingProjection.Data/FundingProjectionDataContext.cs",
-      "reason": "SQL Server configuration accessed for DbContext initialization"
+      "reason": "Used in AddDatabaseRegistration to configure the EF Core SQL Server connection."
     },
     {
       "key": "Environment",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "Environment variable is defined in appsettings.json."
+      "reason": "Specifies the deployment environment for the application."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "Environment name is defined in appsettings.json."
+      "reason": "Specifies the logical name of the environment for the application."
     },
     {
       "key": "Logging:LogLevel:Default",
       "sourceFile": "src/FundingProjection.Api/appsettings.Development.json",
-      "reason": "The logging configuration is defined in appsettings.Development.json for local development."
-    },
-    {
-      "key": "Logging:LogLevel:Default",
-      "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "The logging configuration is defined in appsettings.json."
+      "reason": "Specifies log level configuration for local development."
     },
     {
       "key": "Logging:LogLevel:Microsoft.AspNetCore",
       "sourceFile": "src/FundingProjection.Api/appsettings.Development.json",
-      "reason": "The logging configuration is defined in appsettings.Development.json for local development."
-    },
-    {
-      "key": "Logging:LogLevel:Microsoft.AspNetCore",
-      "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "The logging configuration is defined in appsettings.json."
+      "reason": "Specifies log level configuration for ASP.NET Core in local development."
     },
     {
       "key": "LoggingRedisConnectionString",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "The logging Redis configuration is defined in appsettings.json."
+      "reason": "Specifies connection string for Redis used in logging."
     },
     {
       "key": "QueueConstants.ServiceBusConnection",
       "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
-      "reason": "Service Bus connection string accessed in AddServiceBusRegistration"
+      "reason": "Used to configure the ServiceBusClient connection string."
     },
     {
       "key": "QueueConstants.ServiceBusConnection:fullyQualifiedNamespace",
       "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
-      "reason": "Alternative Service Bus namespace configuration for ServiceBusClient"
+      "reason": "Optionally used to configure the ServiceBusClient with fully qualified namespace."
     },
     {
       "key": "ResourceEnvironmentName",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "Resource environment name is defined in appsettings.json."
+      "reason": "Specifies the name of the resource environment for the application."
     },
     {
       "key": "ServiceBusConnection",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "The Service Bus connection string is defined in appsettings.json."
+      "reason": "Specifies connection string for Service Bus Emulator."
+    },
+    {
+      "key": "TestingDbSchemaName",
+      "sourceFile": "src/FundingProjection.Api/AppStart/AddServiceRegistrationExtension.cs",
+      "reason": "Configures the in-memory database schema for local or test environments."
     },
     {
       "key": "Version",
       "sourceFile": "src/FundingProjection.Api/appsettings.json",
-      "reason": "Version is defined in appsettings.json."
+      "reason": "Specifies the version of the application."
     }
   ]
 }

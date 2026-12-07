@@ -8,21 +8,27 @@
       "kind": "cache",
       "technology": "redis",
       "configurationKeys": [
+        "ConnectionStrings:RedisLogging",
         "DataProtectionKeysDatabase",
+        "DigitalCertificatesWebConfiguration:RedisConnectionString",
         "RedisConnectionString"
       ],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+          "reason": "Key 'ConnectionStrings:RedisLogging' indicates a connection to a Redis cache is required."
+        },
+        {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
-          "reason": "RedisConnectionString is explicitly defined as a required configuration in DigitalCertificatesWebConfiguration."
+          "reason": "Property 'RedisConnectionString' under 'DigitalCertificatesWebConfiguration' evidences a Redis cache."
         },
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/CacheStartupExtensions.cs",
-          "reason": "The AddStackExchangeRedisCache method is configured with the RedisConnectionString for non-development environments."
+          "reason": "Redis cache is configured using RedisConnectionString."
         },
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/DataProtectionStartupExtensions.cs",
-          "reason": "The DataProtection service is configured with RedisConnectionString and DataProtectionKeysDatabase."
+          "reason": "Redis is used for data protection keys with RedisConnectionString and DataProtectionKeysDatabase."
         }
       ]
     },
@@ -31,21 +37,31 @@
       "kind": "object-storage",
       "technology": "azureblob",
       "configurationKeys": [
-        "ContainerName",
         "StorageConnectionString"
       ],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/Services/BlobService.cs",
-          "reason": "BlobService uses BlobServiceClient which requires a connection string and container name for Azure Blob Storage."
+          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/AddServiceRegistrationExtensions.cs",
+          "reason": "BlobServiceClient is initialized with StorageConnectionString for Azure Blob Storage usage."
+        }
+      ]
+    },
+    {
+      "name": "Azurite",
+      "kind": "object-storage",
+      "technology": "azurite",
+      "configurationKeys": [
+        "ConfigurationStorageConnectionString",
+        "DigitalCertificatesWebConfiguration:StorageConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+          "reason": "Key 'ConfigurationStorageConnectionString' configured for development storage indicates Azure Blob Storage emulation (Azureite)."
         },
         {
           "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
-          "reason": "StorageConnectionString and ContainerName are defined as required properties in DigitalCertificatesWebConfiguration to support blob storage operations."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/AddServiceRegistrationExtensions.cs",
-          "reason": "The BlobServiceClient is registered using the StorageConnectionString."
+          "reason": "Property 'StorageConnectionString' under 'DigitalCertificatesWebConfiguration' evidences Azure Blob Storage."
         }
       ]
     }
@@ -54,72 +70,152 @@
     {
       "key": "APPLICATIONINSIGHTS_CONNECTION_STRING",
       "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
-      "reason": "Listed in appsettings.json as required for application insights."
-    },
-    {
-      "key": "AsposeLicenseContainerName",
-      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
-      "reason": "Appears as a required configuration for identifying the license container."
+      "reason": "Application Insights connection string for monitoring."
     },
     {
       "key": "cdn:url",
       "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
-      "reason": "URL for a content delivery network appears in appsettings.json."
+      "reason": "Key for configuring content delivery network URL."
+    },
+    {
+      "key": "ConfigNames",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+      "reason": "Indicates the configuration files or sources to load."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
-      "reason": "Used for accessing the configuration storage as evidenced in appsettings.json."
+      "reason": "Connection string configured for local Azure Blob Storage emulation."
     },
     {
-      "key": "ContainerName",
-      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
-      "reason": "Required for identifying the blob container in Azure Blob Storage."
-    },
-    {
-      "key": "DataProtectionKeysDatabase",
-      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
-      "reason": "Appears as a required configuration for storing data protection keys."
+      "key": "ConnectionStrings:RedisLogging",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+      "reason": "Key in appsettings.json for configuring Redis connection."
     },
     {
       "key": "DataProtectionKeysDatabase",
       "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/DataProtectionStartupExtensions.cs",
-      "reason": "DataProtection configuration requires DataProtectionKeysDatabase setting."
+      "reason": "Required to configure Redis for data protection key storage."
     },
     {
-      "key": "OneLoginBaseUrl",
-      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
-      "reason": "OneLoginBaseUrl is explicitly defined as a required configuration."
+      "key": "DigitalCertificatesOuterApiConfiguration:ApiBaseUrl",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesOuterApiConfiguration.cs",
+      "reason": "Base URL of the outer API service."
     },
     {
-      "key": "OneLoginSettingsPath",
-      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
-      "reason": "OneLoginSettingsPath is explicitly defined as a required configuration."
+      "key": "DigitalCertificatesOuterApiConfiguration:ApiVersion",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesOuterApiConfiguration.cs",
+      "reason": "Specifies the API version of the outer service."
     },
     {
-      "key": "RedisConnectionString",
+      "key": "DigitalCertificatesOuterApiConfiguration:SubscriptionKey",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesOuterApiConfiguration.cs",
+      "reason": "API subscription key for authentication purposes."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:AsposeLicenseContainerName",
       "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
-      "reason": "RedisConnectionString is explicitly defined as a required configuration in DigitalCertificatesWebConfiguration."
+      "reason": "Specific license-related container configuration."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:ContainerName",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "Name of the blob container for storage."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:DataProtectionKeysDatabase",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "DataProtection keys database configuration."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:FrameworkTemplateBlobName",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "Blob name for the framework template."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:GreenStandardTemplateBlobName",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "Blob name for the green standard template."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:LicenseBlobName",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "Blob name for license-related data."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:OneLoginBaseUrl",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "URL of OneLogin base service required for authentication."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:OneLoginSettingsPath",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "Path for OneLogin settings."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:RedisConnectionString",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "Property evidences a Redis connection requirement."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:ServiceBaseUrl",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "Property required for setting the base URL of the service."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:StandardTemplateBlobName",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "Blob name for the standard template."
+    },
+    {
+      "key": "DigitalCertificatesWebConfiguration:StorageConnectionString",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
+      "reason": "Property evidences a Blob Storage connection string."
+    },
+    {
+      "key": "EnvironmentName",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+      "reason": "Specifies the active environment for application configuration."
     },
     {
       "key": "RedisConnectionString",
       "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/CacheStartupExtensions.cs",
-      "reason": "Redis cache configuration requires RedisConnectionString for non-development environments."
+      "reason": "Required to configure Redis as the distributed cache."
     },
     {
-      "key": "RedisConnectionString",
-      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/DataProtectionStartupExtensions.cs",
-      "reason": "DataProtection service configuration requires RedisConnectionString."
-    },
-    {
-      "key": "StorageConnectionString",
-      "sourceFile": "src/SFA.DAS.DigitalCertificates.Infrastructure/Configuration/DigitalCertificatesWebConfiguration.cs",
-      "reason": "Required for Azure Blob Storage interactions defined by DigitalCertificatesWebConfiguration."
+      "key": "ResourceEnvironmentName",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+      "reason": "Specifies the resource environment in use."
     },
     {
       "key": "StorageConnectionString",
       "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/StartupExtensions/AddServiceRegistrationExtensions.cs",
-      "reason": "BlobServiceClient registration requires StorageConnectionString."
+      "reason": "Required to configure Azure Blob Storage for object storage."
+    },
+    {
+      "key": "StubAuth",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+      "reason": "Stub configuration for authentication."
+    },
+    {
+      "key": "StubEmail",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+      "reason": "Stub configuration for email."
+    },
+    {
+      "key": "StubId",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+      "reason": "Stub configuration for ID."
+    },
+    {
+      "key": "StubPhone",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+      "reason": "Stub configuration for phone."
+    },
+    {
+      "key": "Version",
+      "sourceFile": "src/SFA.DAS.DigitalCertificates.Web/appsettings.json",
+      "reason": "Specifies the application version."
     }
   ]
 }

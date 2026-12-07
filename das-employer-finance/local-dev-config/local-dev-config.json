@@ -1,6 +1,6 @@
 {
   "repository": "SkillsFundingAgency/das-employer-finance",
-  "ref": "e7794faa88428dfdb66448ca9d709c1320851fd3",
+  "ref": "eb6536ff3000f20bbd2484d2e526d1a369c2bafa",
   "path": "src",
   "localServices": [
     {
@@ -14,11 +14,11 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
-          "reason": "A property named RedisConnectionString is declared in EmployerFinanceConfiguration."
+          "reason": "Contains the property RedisConnectionString that appears to be a connection string for Redis."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Api/ServiceRegistrations/CachingServiceRegistrations.cs",
-          "reason": "Redis is conditionally added in non-development environments using AddStackExchangeRedisCache and a configuration key named RedisConnectionString."
+          "reason": "Redis (via StackExchangeRedisCache) is configured for non-development environments using the `EmployerFinanceConfiguration:RedisConnectionString` key."
         }
       ]
     },
@@ -28,44 +28,57 @@
       "technology": "sqlserver",
       "configurationKeys": [
         "EmployerFinanceConfiguration:SqlConnectionString",
-        "LevyDeclarationProviderConfiguration:DatabaseConnectionString"
+        "LevyDeclarationProviderConfiguration:DatabaseConnectionString",
+        "SqlConnectionString"
       ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
-          "reason": "A property named SqlConnectionString is declared in EmployerFinanceConfiguration."
+          "reason": "Contains the property SqlConnectionString that indicates a connection string for SQL Server."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/LevyDeclarationProviderConfiguration.cs",
-          "reason": "Contains a property 'DatabaseConnectionString' which suggests a connection string for a SQL Server database."
+          "reason": "Property 'DatabaseConnectionString' indicates the presence of a SQL Server database."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/Data/EmployerFinanceDbContext.cs",
-          "reason": "DbContext configured to use SQL Server with SqlConnectionString from EmployerFinanceConfiguration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/EntityFrameworkStartup.cs",
-          "reason": "DbContextOptionsBuilder configured with SqlConnectionString in EmployerFinanceConfiguration."
+          "reason": "The DbContext is configured to use SQL Server via SqlConnection."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Extensions/ServiceCollectionExtensions.cs",
-          "reason": "UseSqlServerPersistence configured with SqlConnectionString in EmployerFinanceConfiguration."
+          "reason": "The code uses the SqlConnectionString property from EmployerFinanceConfiguration for SQL Server persistence."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/EntityFrameworkStartup.cs",
+          "reason": "The code uses the SqlConnectionString property from EmployerFinanceConfiguration to connect to the database."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/Extensions/DatabaseExtensions.cs",
-          "reason": "Database connection is configured through SqlConnection in a helper method."
+          "reason": "SQL Server connection created using `new SqlConnection(connectionString)`."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/DatabaseServiceRegistrations.cs",
-          "reason": "Database service registration uses a connection string to configure a SQL Server DbContext."
+          "reason": "SQL Server connection identified through the usage of `options.UseSqlServer` and `GetSqlConnection` with `EmployerFinanceConfiguration:SqlConnectionString`."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/Data/TransactionLineStagingRepository.cs",
-          "reason": "The repository interacts with a SQL Server database using a DbContext and performs bulk inserts using SqlBulkCopy."
+          "reason": "SQL Server connection usage via `SqlConnection` for transaction operations."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/Data/TransferStagingRepository.cs",
-          "reason": "The repository interacts with a SQL Server database using a DbContext and performs bulk inserts using SqlBulkCopy."
+          "reason": "SQL Server connection usage via `SqlConnection` for transfer operations."
+        }
+      ]
+    },
+    {
+      "name": "SQL Server LocalDB",
+      "kind": "database",
+      "technology": "sqlserver",
+      "configurationKeys": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers.TestHarness/App.config",
+          "reason": "Entity Framework LocalDbConnectionFactory indicates dependency on SQL Server LocalDB."
         }
       ]
     },
@@ -75,7 +88,6 @@
       "technology": null,
       "configurationKeys": [
         "EmployerFinanceConfiguration:ServiceBusConnectionString",
-        "EmployerFinanceJobsConfiguration:ServiceBusConnectionString",
         "LevyDeclarationProviderConfiguration:MessageServiceBusConnectionString",
         "LevyDeclarationProviderConfiguration:ServiceBusConnectionString",
         "Microsoft.ServiceBus.ConnectionString"
@@ -83,30 +95,40 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers.TestHarness/App.config",
-          "reason": "AppSettings entry for Service Bus connection string found."
+          "reason": "Microsoft.ServiceBus.ConnectionString is configured in appSettings."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers.TestHarness/appsettings.json",
-          "reason": "Service Bus connection key found in JSON configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
-          "reason": "A property named ServiceBusConnectionString is declared in EmployerFinanceConfiguration."
+          "reason": "Microsoft.ServiceBus.ConnectionString mentioned for message broker configuration."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/LevyDeclarationProviderConfiguration.cs",
-          "reason": "Contains properties 'ServiceBusConnectionString' and 'MessageServiceBusConnectionString' which suggest connections to Azure Service Bus."
+          "reason": "Properties 'ServiceBusConnectionString' and 'MessageServiceBusConnectionString' indicate the use of a message broker."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Extensions/ServiceCollectionExtensions.cs",
-          "reason": "ServiceBusClient configured with ServiceBusConnectionString from EmployerFinanceJobsConfiguration and used in messaging setup."
+          "reason": "The code uses the ServiceBusConnectionString property from EmployerFinanceConfiguration for Azure Service Bus transport."
+        }
+      ]
+    },
+    {
+      "name": "Service Bus",
+      "kind": "message-broker",
+      "technology": null,
+      "configurationKeys": [
+        "ServiceBusConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+          "reason": "Contains the property ServiceBusConnectionString suggesting connection details for a service bus."
         }
       ]
     },
     {
       "name": "Azure Storage Emulator",
       "kind": "object-storage",
-      "technology": "azurite",
+      "technology": "localstorage",
       "configurationKeys": [
         "ConfigurationStorageConnectionString",
         "ConnectionStrings:AzureWebJobsDashboard",
@@ -116,11 +138,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/appsettings.json",
-          "reason": "Detected the use of Azurite with connection strings containing 'UseDevelopmentStorage=true'."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
-          "reason": "Detected the use of Azurite with connection strings containing 'UseDevelopmentStorage=true'."
+          "reason": "Settings mention UseDevelopmentStorage=true for Azure Storage Emulator."
         }
       ]
     },
@@ -137,365 +155,505 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Api/appsettings.json",
-          "reason": "The key 'ConfigurationStorageConnectionString' suggests the use of an Azure Storage emulator with 'UseDevelopmentStorage=true'."
+          "reason": "Found `ConfigurationStorageConnectionString` configured for Azure storage emulator."
         },
         {
           "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/appsettings.json",
-          "reason": "The keys 'StorageConnectionString', 'ConnectionStrings:AzureWebJobsDashboard', and 'ConnectionStrings:AzureWebJobsStorage' also indicate usage of an Azure Storage emulator."
+          "reason": "Found keys related to Azure storage emulator configuration."
         }
       ]
     }
   ],
   "configurationKeys": [
     {
+      "key": "AllowedHosts",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Specifies allowed hostnames for the app."
+    },
+    {
+      "key": "ApiBaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Api.Client/EmployerFinanceApiClientConfiguration.cs",
+      "reason": "Found as a property in `EmployerFinanceApiClientConfiguration` for API base URL."
+    },
+    {
       "key": "APPINSIGHTS_INSTRUMENTATIONKEY",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Api/appsettings.json",
-      "reason": "Used to configure application insights instrumentation."
+      "reason": "Configured Application Insights key for telemetry."
     },
     {
       "key": "APPINSIGHTS_INSTRUMENTATIONKEY",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/appsettings.json",
-      "reason": "Used to configure application insights instrumentation."
+      "reason": "Configured Application Insights key for telemetry."
+    },
+    {
+      "key": "APPINSIGHTS_INSTRUMENTATIONKEY",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/appsettings.json",
+      "reason": "Sets up Application Insights instrumentation for logging."
+    },
+    {
+      "key": "APPINSIGHTS_INSTRUMENTATIONKEY",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Sets up Application Insights instrumentation for logging."
     },
     {
       "key": "AzureActiveDirectoryApiConfiguration:Identifier",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/AzureActiveDirectoryApiConfiguration.cs",
-      "reason": "A property named Identifier is declared in AzureActiveDirectoryApiConfiguration."
+      "reason": "Public property Identifier is defined in AzureActiveDirectoryApiConfiguration."
     },
     {
       "key": "AzureActiveDirectoryApiConfiguration:Tenant",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/AzureActiveDirectoryApiConfiguration.cs",
-      "reason": "A property named Tenant is declared in AzureActiveDirectoryApiConfiguration."
+      "reason": "Public property Tenant is defined in AzureActiveDirectoryApiConfiguration."
+    },
+    {
+      "key": "cdn:url",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Configures content delivery network base URL."
     },
     {
       "key": "CommitmentsApiV2ClientConfiguration:ApiBaseUrl",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/CommitmentsApiV2ClientConfiguration.cs",
-      "reason": "A property named ApiBaseUrl is declared in CommitmentsApiV2ClientConfiguration."
+      "reason": "Public property ApiBaseUrl is defined in CommitmentsApiV2ClientConfiguration."
     },
     {
       "key": "CommitmentsApiV2ClientConfiguration:IdentifierUri",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/CommitmentsApiV2ClientConfiguration.cs",
-      "reason": "A property named IdentifierUri is declared in CommitmentsApiV2ClientConfiguration."
+      "reason": "Public property IdentifierUri is defined in CommitmentsApiV2ClientConfiguration."
     },
     {
       "key": "ConfigNames",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Api/appsettings.json",
-      "reason": "Specifies configuration names the application depends on."
+      "reason": "Configured named configurations used in the application."
+    },
+    {
+      "key": "ConfigNames",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/appsettings.json",
+      "reason": "Specifies configuration components to load."
+    },
+    {
+      "key": "ConfigNames",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Specifies configuration components to load."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Api/appsettings.json",
-      "reason": "This setting appears to configure Azure Storage for use in local development."
+      "reason": "Configured for local development emulated storage."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/appsettings.json",
-      "reason": "Used for configuring Azure Storage in local development."
+      "reason": "Configured for local development emulated storage."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/appsettings.json",
-      "reason": "Detected ConfigurationStorageConnectionString for Azurite in appsettings.json."
+      "reason": "This key is used for configuring Azure Storage Emulator."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
-      "reason": "Detected ConfigurationStorageConnectionString for Azurite in Web project appsettings.json."
+      "reason": "This key is used for configuring Azure Storage Emulator."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsDashboard",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/appsettings.json",
-      "reason": "Azure WebJobs Dashboard connection string."
+      "reason": "Specified for Azure WebJobs dashboard using Azure emulator."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsDashboard",
       "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/appsettings.json",
-      "reason": "Detected AzureWebJobsDashboard connection string for Azurite in appsettings.json."
+      "reason": "Azure Functions dashboard connectivity."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsStorage",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/appsettings.json",
-      "reason": "Azure WebJobs Storage connection string."
+      "reason": "Specified for Azure WebJobs storage using Azure emulator."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsStorage",
       "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/appsettings.json",
-      "reason": "Detected AzureWebJobsStorage connection string for Azurite in appsettings.json."
+      "reason": "Azure Functions runtime storage connectivity."
     },
     {
       "key": "ContentApi:ApiBaseUrl",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/ContentClientApiConfiguration.cs",
-      "reason": "A static property SectionName defines 'ContentApi' and an ApiBaseUrl property is declared in ContentClientApiConfiguration."
+      "reason": "Property ApiBaseUrl is under the ContentApi section as per static SectionName in ContentClientApiConfiguration."
     },
     {
       "key": "ContentApi:IdentifierUri",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/ContentClientApiConfiguration.cs",
-      "reason": "A static property SectionName defines 'ContentApi' and an IdentifierUri property is declared in ContentClientApiConfiguration."
+      "reason": "Property IdentifierUri is under the ContentApi section as per static SectionName in ContentClientApiConfiguration."
     },
     {
-      "key": "ContentClientApi:ApiBaseUrl",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/IManagedIdentityClientConfiguration.cs",
-      "reason": "ApiBaseUrl property is defined in IManagedIdentityClientConfiguration interface, which is extended by IContentClientApiConfiguration."
+      "key": "DeclarationsEnabled",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/appsettings.json",
+      "reason": "Indicates declarations feature configuration."
     },
     {
-      "key": "ContentClientApi:IdentifierUri",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/IManagedIdentityClientConfiguration.cs",
-      "reason": "IdentifierUri property is defined in IManagedIdentityClientConfiguration interface, which is extended by IContentClientApiConfiguration."
+      "key": "EmployerFinanceBaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines EmployerFinanceBaseUrl for the base URL of an API or system."
+    },
+    {
+      "key": "EmployerFinanceConfiguration:DefaultCacheExpirationInMinutes",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines DefaultCacheExpirationInMinutes in EmployerFinanceConfiguration."
+    },
+    {
+      "key": "EmployerFinanceConfiguration:FundsExpiryPeriod",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines FundsExpiryPeriod in EmployerFinanceConfiguration."
+    },
+    {
+      "key": "EmployerFinanceConfiguration:FundsExpiryPolicyChangeDate",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines FundsExpiryPolicyChangeDate in EmployerFinanceConfiguration."
+    },
+    {
+      "key": "EmployerFinanceConfiguration:NewFundsExpiryPeriod",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines NewFundsExpiryPeriod in EmployerFinanceConfiguration."
     },
     {
       "key": "EmployerFinanceConfiguration:RedisConnectionString",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
-      "reason": "A property named RedisConnectionString is declared in EmployerFinanceConfiguration."
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Api/ServiceRegistrations/CachingServiceRegistrations.cs",
+      "reason": "This key is used to configure Redis caching in non-development environments."
     },
     {
       "key": "EmployerFinanceConfiguration:ServiceBusConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Extensions/ServiceCollectionExtensions.cs",
-      "reason": "ServiceBusConnectionString used for Azure Service Bus transport in messaging setup."
-    },
-    {
-      "key": "EmployerFinanceConfiguration:ServiceBusConnectionString",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
-      "reason": "A property named ServiceBusConnectionString is declared in EmployerFinanceConfiguration."
+      "reason": "The ServiceBusConnectionString is used to configure Azure Service Bus in the application."
     },
     {
       "key": "EmployerFinanceConfiguration:SqlConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Extensions/ServiceCollectionExtensions.cs",
-      "reason": "SqlConnectionString used to configure SQL Server persistence in messaging setup."
+      "reason": "The code accesses the SqlConnectionString to configure SQL Server persistence."
     },
     {
       "key": "EmployerFinanceConfiguration:SqlConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Web/StartupExtensions/EntityFrameworkStartup.cs",
-      "reason": "SqlConnectionString used to initialize DbContext with SQL Server connection."
-    },
-    {
-      "key": "EmployerFinanceConfiguration:SqlConnectionString",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
-      "reason": "A property named SqlConnectionString is declared in EmployerFinanceConfiguration."
-    },
-    {
-      "key": "EmployerFinanceConfiguration:SqlConnectionString",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Data/EmployerFinanceDbContext.cs",
-      "reason": "SqlConnectionString used by DbContext for SQL Server initialization."
+      "reason": "The SqlConnectionString is required to establish a connection to the SQL Server database."
     },
     {
       "key": "EmployerFinanceConfiguration:SqlConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance/ServiceRegistration/DatabaseServiceRegistrations.cs",
-      "reason": "Key EmployerFinanceConfiguration:SqlConnectionString is used in database service registration to configure a SQL Server connection."
+      "reason": "SQL Server connection string required to configure the DbContext dependency injection."
     },
     {
-      "key": "EmployerFinanceJobsConfiguration:ServiceBusConnectionString",
-      "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Extensions/ServiceCollectionExtensions.cs",
-      "reason": "ServiceBusConnectionString used to configure a ServiceBusClient for job processing."
+      "key": "EmployerFinanceConfiguration:TransferAllowancePercentage",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines TransferAllowancePercentage in EmployerFinanceConfiguration."
     },
     {
       "key": "EmployerFinanceOuterApiConfiguration:BaseUrl",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceOuterApiConfiguration.cs",
-      "reason": "A property named BaseUrl is declared in EmployerFinanceOuterApiConfiguration."
+      "reason": "Defines BaseUrl in EmployerFinanceOuterApiConfiguration."
     },
     {
       "key": "EmployerFinanceOuterApiConfiguration:Key",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceOuterApiConfiguration.cs",
-      "reason": "A property named Key is declared in EmployerFinanceOuterApiConfiguration."
+      "reason": "Defines Key in EmployerFinanceOuterApiConfiguration."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:ApplicationId",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines ApplicationId in EmployerFinanceWebConfiguration for web-specific settings."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:DataProtectionKeysDatabase",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines DataProtectionKeysDatabase in EmployerFinanceWebConfiguration."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:EmployerAccountsBaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines EmployerAccountsBaseUrl in EmployerFinanceWebConfiguration."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:EmployerCommitmentsV2BaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines EmployerCommitmentsV2BaseUrl in EmployerFinanceWebConfiguration."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:EmployerPortalBaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines EmployerPortalBaseUrl in EmployerFinanceWebConfiguration."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:EmployerProjectionsBaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines EmployerProjectionsBaseUrl in EmployerFinanceWebConfiguration."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:EmployerRecruitBaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines EmployerRecruitBaseUrl in EmployerFinanceWebConfiguration."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:LevyTransferMatchingBaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines LevyTransferMatchingBaseUrl in EmployerFinanceWebConfiguration."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:ReservationsBaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines ReservationsBaseUrl in EmployerFinanceWebConfiguration."
+    },
+    {
+      "key": "EmployerFinanceWebConfiguration:ShowLevyTransparency",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines ShowLevyTransparency in EmployerFinanceWebConfiguration."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Api/appsettings.json",
-      "reason": "Specifies the runtime environment for the application."
+      "reason": "Specified as `LOCAL` for environment discrimination in appsettings."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/appsettings.json",
-      "reason": "Specifies the runtime environment for the application."
+      "reason": "Specified as `LOCAL` for environment discrimination in appsettings."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/Extensions/ServiceCollectionExtensions.cs",
-      "reason": "EnvironmentName value used to determine if environment is local."
+      "reason": "The code checks the EnvironmentName configuration to determine if it's running in a local environment."
+    },
+    {
+      "key": "EnvironmentName",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/appsettings.json",
+      "reason": "Specifies the local environment setup."
+    },
+    {
+      "key": "EnvironmentName",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Specifies the local environment setup."
     },
     {
       "key": "FinanceApiIdaAudience",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Api/appsettings.json",
-      "reason": "Specifies the API audience for authentication or authorization."
-    },
-    {
-      "key": "Hmrc:AzureAppKey",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "AzureAppKey property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:AzureClientId",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "AzureClientId property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:AzureResourceId",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "AzureResourceId property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:AzureTenant",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "AzureTenant property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:BaseUrl",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "BaseUrl property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:ClientId",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "ClientId property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:ClientSecret",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "ClientSecret property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:OgdClientId",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "OgdClientId property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:OgdSecret",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "OgdSecret property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:Scope",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "Scope property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:ServerToken",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "ServerToken property is defined in IHmrcConfiguration interface, expected to be configured."
-    },
-    {
-      "key": "Hmrc:UseHiDataFeed",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
-      "reason": "UseHiDataFeed property is defined in IHmrcConfiguration interface, expected to be configured."
+      "reason": "Configured for API audience identifier."
     },
     {
       "key": "HmrcConfiguration:AzureAppKey",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'AzureAppKey' property in the HmrcConfiguration class which indicates a required configuration key."
+      "reason": "Property 'AzureAppKey' is a required configuration key for Azure integration with HMRC."
     },
     {
       "key": "HmrcConfiguration:AzureClientId",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'AzureClientId' property in the HmrcConfiguration class which indicates a required configuration key."
+      "reason": "Property 'AzureClientId' is a required configuration key for Azure integration with HMRC."
     },
     {
       "key": "HmrcConfiguration:AzureResourceId",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'AzureResourceId' property in the HmrcConfiguration class which indicates a required configuration key."
+      "reason": "Property 'AzureResourceId' is a required configuration key for Azure integration with HMRC."
     },
     {
       "key": "HmrcConfiguration:AzureTenant",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'AzureTenant' property in the HmrcConfiguration class which indicates a required configuration key."
+      "reason": "Property 'AzureTenant' is a required configuration key for Azure integration with HMRC."
     },
     {
       "key": "HmrcConfiguration:BaseUrl",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'BaseUrl' property in the HmrcConfiguration class which indicates a required configuration key."
+      "reason": "Property 'BaseUrl' is a required configuration key for HMRC integration."
     },
     {
       "key": "HmrcConfiguration:ClientId",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'ClientId' property in the HmrcConfiguration class which indicates a required configuration key."
-    },
-    {
-      "key": "HmrcConfiguration:ClientSecret",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'ClientSecret' property in the HmrcConfiguration class which indicates a required configuration key."
-    },
-    {
-      "key": "HmrcConfiguration:OgdClientId",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'OgdClientId' property in the HmrcConfiguration class which indicates a required configuration key."
-    },
-    {
-      "key": "HmrcConfiguration:OgdSecret",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'OgdSecret' property in the HmrcConfiguration class which indicates a required configuration key."
+      "reason": "Property 'ClientId' is a required configuration key for HMRC integration."
     },
     {
       "key": "HmrcConfiguration:Scope",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'Scope' property in the HmrcConfiguration class which indicates a required configuration key."
-    },
-    {
-      "key": "HmrcConfiguration:ServerToken",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'ServerToken' property in the HmrcConfiguration class which indicates a required configuration key."
-    },
-    {
-      "key": "HmrcConfiguration:UseHiDataFeed",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/HmrcConfiguration.cs",
-      "reason": "Public 'UseHiDataFeed' boolean property in the HmrcConfiguration class which indicates a required configuration key."
+      "reason": "Property 'Scope' is a required configuration key for HMRC integration."
     },
     {
       "key": "idaTenant",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Api/appsettings.json",
-      "reason": "Specifies the Azure AD tenant for identity purposes."
+      "reason": "Configured Azure Active Directory tenant identifying key."
+    },
+    {
+      "key": "IdentifierUri",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Api.Client/EmployerFinanceApiClientConfiguration.cs",
+      "reason": "Found as a property in `EmployerFinanceApiClientConfiguration` for identifier URI."
+    },
+    {
+      "key": "IHmrcConfiguration:AzureAppKey",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for Azure integration."
+    },
+    {
+      "key": "IHmrcConfiguration:AzureClientId",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for Azure integration."
+    },
+    {
+      "key": "IHmrcConfiguration:AzureResourceId",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for Azure integration."
+    },
+    {
+      "key": "IHmrcConfiguration:AzureTenant",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for Azure integration."
+    },
+    {
+      "key": "IHmrcConfiguration:BaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for the HMRC service."
+    },
+    {
+      "key": "IHmrcConfiguration:ClientId",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for the HMRC service."
+    },
+    {
+      "key": "IHmrcConfiguration:ClientSecret",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for the HMRC service."
+    },
+    {
+      "key": "IHmrcConfiguration:OgdClientId",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for the HMRC service."
+    },
+    {
+      "key": "IHmrcConfiguration:OgdSecret",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for the HMRC service."
+    },
+    {
+      "key": "IHmrcConfiguration:Scope",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for the HMRC service."
+    },
+    {
+      "key": "IHmrcConfiguration:ServerToken",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for the HMRC service."
+    },
+    {
+      "key": "IHmrcConfiguration:UseHiDataFeed",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/Hmrc/IHmrcConfiguration.cs",
+      "reason": "Part of the `IHmrcConfiguration` interface, this key represents a required configuration for HMRC feature toggling."
+    },
+    {
+      "key": "IManagedIdentityClientConfiguration:ApiBaseUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/IManagedIdentityClientConfiguration.cs",
+      "reason": "Part of the `IManagedIdentityClientConfiguration` interface, this key represents the base URL for API access."
+    },
+    {
+      "key": "IManagedIdentityClientConfiguration:IdentifierUri",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Interfaces/IManagedIdentityClientConfiguration.cs",
+      "reason": "Part of the `IManagedIdentityClientConfiguration` interface, this key represents the identifier URI for API authorization."
     },
     {
       "key": "InstrumentationKey",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Api/appsettings.json",
-      "reason": "Another key for configuring application insights instrumentation."
+      "reason": "Optional key for Application Insights telemetry."
     },
     {
       "key": "LevyDeclarationProviderConfiguration:DatabaseConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/LevyDeclarationProviderConfiguration.cs",
-      "reason": "Public 'DatabaseConnectionString' property in the LevyDeclarationProviderConfiguration class which indicates a required configuration key."
+      "reason": "Property 'DatabaseConnectionString' indicates a required setting for database connectivity."
     },
     {
       "key": "LevyDeclarationProviderConfiguration:MessageServiceBusConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/LevyDeclarationProviderConfiguration.cs",
-      "reason": "Public 'MessageServiceBusConnectionString' property in the LevyDeclarationProviderConfiguration class which indicates a required configuration key."
+      "reason": "Property 'MessageServiceBusConnectionString' indicates a required setting for message broker connectivity."
     },
     {
       "key": "LevyDeclarationProviderConfiguration:ServiceBusConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/LevyDeclarationProviderConfiguration.cs",
-      "reason": "Public 'ServiceBusConnectionString' property in the LevyDeclarationProviderConfiguration class which indicates a required configuration key."
-    },
-    {
-      "key": "LevyDeclarationProviderConfiguration:TransferAllowancePercentage",
-      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/LevyDeclarationProviderConfiguration.cs",
-      "reason": "Public 'TransferAllowancePercentage' property in the LevyDeclarationProviderConfiguration class which indicates a required configuration key."
+      "reason": "Property 'ServiceBusConnectionString' indicates a required setting for message broker connectivity."
     },
     {
       "key": "Microsoft.ServiceBus.ConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers.TestHarness/App.config",
-      "reason": "AppSettings entry for Service Bus connection string found."
+      "reason": "This key is configured in appSettings for Service Bus connection."
     },
     {
       "key": "Microsoft.ServiceBus.ConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers.TestHarness/appsettings.json",
-      "reason": "Service Bus connection key found in JSON configuration."
+      "reason": "This key is included in JSON file for Service Bus configuration."
     },
     {
       "key": "RedisConnectionString",
-      "sourceFile": "src/SFA.DAS.EmployerFinance.Api/ServiceRegistrations/CachingServiceRegistrations.cs",
-      "reason": "Referenced in the AddStackExchangeRedisCache configuration for the Redis service."
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines RedisConnectionString for connecting to Redis."
     },
     {
       "key": "ResourceEnvironmentName",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Api/appsettings.json",
-      "reason": "Specifies the resource environment for the application."
+      "reason": "Local configuration for resource environment."
+    },
+    {
+      "key": "ResourceEnvironmentName",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Specifies the resource environment name."
+    },
+    {
+      "key": "ServiceBusConnectionString",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines ServiceBusConnectionString for connecting to a message broker."
+    },
+    {
+      "key": "SqlConnectionString",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines SqlConnectionString for connecting to a SQL database."
     },
     {
       "key": "StorageConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.Jobs/appsettings.json",
-      "reason": "Defines a connection string for Azure Storage emulator."
+      "reason": "Configured for Azure storage emulator, used for local emulation."
     },
     {
       "key": "StorageConnectionString",
       "sourceFile": "src/SFA.DAS.EmployerFinance.MessageHandlers/appsettings.json",
-      "reason": "Detected StorageConnectionString for Azurite in appsettings.json."
+      "reason": "Configures Azure Storage Emulator connection."
+    },
+    {
+      "key": "StubAuth",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Stub authentication for local testing."
+    },
+    {
+      "key": "StubEmail",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Stub email used for testing purposes."
+    },
+    {
+      "key": "StubId",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Stub ID used for testing purposes."
+    },
+    {
+      "key": "Version",
+      "sourceFile": "src/SFA.DAS.EmployerFinance.Web/appsettings.json",
+      "reason": "Defines application version for diagnostics."
+    },
+    {
+      "key": "ZenDeskConfiguration:ZenDeskCobrowsingSnippetKey",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines ZenDeskCobrowsingSnippetKey in ZenDeskConfiguration."
+    },
+    {
+      "key": "ZenDeskConfiguration:ZenDeskHelpCentreUrl",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines ZenDeskHelpCentreUrl in ZenDeskConfiguration."
+    },
+    {
+      "key": "ZenDeskConfiguration:ZenDeskSectionId",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines ZenDeskSectionId in ZenDeskConfiguration."
+    },
+    {
+      "key": "ZenDeskConfiguration:ZenDeskSnippetKey",
+      "sourceFile": "src/SFA.DAS.EmployerFinance/Configuration/EmployerFinanceConfiguration.cs",
+      "reason": "Defines ZenDeskSnippetKey in ZenDeskConfiguration."
     }
   ]
 }

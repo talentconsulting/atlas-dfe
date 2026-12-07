@@ -8,195 +8,185 @@
       "kind": "database",
       "technology": "sqlserver",
       "configurationKeys": [
-        "APPSETTING_EnvironmentName",
-        "DatabaseConnectionString",
-        "NotificationService:DatabaseConnectionString",
+        "ConnectionString",
         "NotificationServiceConfiguration:DatabaseConnectionString"
       ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
-          "reason": "DatabaseConnectionString property in NotificationServiceConfiguration class indicates a dependency on SQL Server."
+          "reason": "Property DatabaseConnectionString indicates connection to a SQL Server database."
         },
         {
-          "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
-          "reason": "UseSqlServerPersistence is configured with a connection string key named DatabaseConnectionString."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/DependencyResolution/DataRegistry.cs",
-          "reason": "SQL Server dependency evidenced by its usage in creating a SqlConnection instance."
+          "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/DependencyResolution/DatabaseConnectionFactory.cs",
+          "reason": "Calls SqlConnection constructor with a connection string."
         }
       ]
     },
     {
-      "name": "Azure Service Bus",
-      "kind": "message-broker",
-      "technology": null,
+      "name": "sqlserver",
+      "kind": "database",
+      "technology": "sqlserver",
       "configurationKeys": [
+        "DatabaseConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
+          "reason": "The method `UseSqlServerPersistence` demonstrates the use of a SQL Server database connection through the `DatabaseConnectionString` key."
+        }
+      ]
+    },
+    {
+      "name": "azure service bus",
+      "kind": "message-broker",
+      "technology": "azureservicebus",
+      "configurationKeys": [
+        "NServiceBusConfiguration:NServiceBusLicense",
         "NServiceBusConfiguration:ServiceBusConnectionString"
       ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
-          "reason": "UseAzureServiceBusTransport configured with a connection string key NServiceBusConfiguration:ServiceBusConnectionString."
+          "reason": "AzureServiceBusTransport is configured using the keys `NServiceBusConfiguration:ServiceBusConnectionString` and `NServiceBusConfiguration:NServiceBusLicense` for non-local environments."
         }
       ]
     },
     {
       "name": "NServiceBus",
-      "kind": "other",
+      "kind": "message-broker",
       "technology": null,
       "configurationKeys": [
-        "NServiceBusConfiguration:NServiceBusLicense"
+        "NotificationServiceConfiguration:NServiceBusConfiguration"
       ],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
+          "reason": "Property NServiceBusConfiguration suggests an NServiceBus messaging configuration."
+        }
+      ]
+    },
+    {
+      "name": "nservicebus learning transport",
+      "kind": "message-broker",
+      "technology": null,
+      "configurationKeys": [],
+      "evidence": [
+        {
           "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
-          "reason": "License for NServiceBus configured through NServiceBusConfiguration:NServiceBusLicense."
+          "reason": "The code conditionally configures a local NServiceBus Learning Transport for local or development environments."
+        }
+      ]
+    },
+    {
+      "name": "SMTP",
+      "kind": "other",
+      "technology": null,
+      "configurationKeys": [
+        "NotificationServiceConfiguration:SmtpConfiguration"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
+          "reason": "Property SmtpConfiguration suggests an SMTP email service configuration."
         }
       ]
     }
   ],
   "configurationKeys": [
     {
-      "key": "ActiveDirectory:AppId",
+      "key": "ActiveDirectoryConfiguration:AppId",
       "sourceFile": "src/SFA.DAS.Notifications.Api/Security/ActiveDirectoryConfiguration.cs",
-      "reason": "AppId property in ActiveDirectoryConfiguration requires local setup for Active Directory integration."
+      "reason": "Property AppId is part of Active Directory configuration."
     },
     {
-      "key": "ActiveDirectory:IdentifierUri",
+      "key": "ActiveDirectoryConfiguration:IdentifierUri",
       "sourceFile": "src/SFA.DAS.Notifications.Api/Security/ActiveDirectoryConfiguration.cs",
-      "reason": "IdentifierUri property in ActiveDirectoryConfiguration requires local setup for Active Directory integration."
+      "reason": "Property IdentifierUri is part of Active Directory configuration."
     },
     {
-      "key": "ActiveDirectory:Tenant",
+      "key": "ActiveDirectoryConfiguration:Tenant",
       "sourceFile": "src/SFA.DAS.Notifications.Api/Security/ActiveDirectoryConfiguration.cs",
-      "reason": "Tenant property in ActiveDirectoryConfiguration requires local setup for Active Directory integration."
+      "reason": "Property Tenant is part of Active Directory configuration."
     },
     {
       "key": "APPINSIGHTS_INSTRUMENTATIONKEY",
       "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/appsettings.Development.json",
-      "reason": "Referenced in appsettings.Development.json for application telemetry."
+      "reason": "Found in appsettings.Development.json, likely related to Application Insights integration."
     },
     {
       "key": "APPLICATIONINSIGHTS_CONNECTION_STRING",
       "sourceFile": "src/SFA.DAS.Notifications.Api/appsettings.json",
-      "reason": "Application Insights connection string required for telemetry integration."
+      "reason": "Key APPLICATIONINSIGHTS_CONNECTION_STRING is required for Application Insights configuration."
     },
     {
       "key": "APPSETTING_EnvironmentName",
-      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/DependencyResolution/DataRegistry.cs",
-      "reason": "Environment variable is used to conditionally configure local vs other environments for SQL Server connection."
+      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/DependencyResolution/DatabaseConnectionFactory.cs",
+      "reason": "Environment variable checked to determine local or cloud environment."
     },
     {
       "key": "APPSETTING_EnvironmentName",
       "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/appsettings.Development.json",
-      "reason": "Defines the environment name (e.g., LOCAL)."
+      "reason": "Found in appsettings.Development.json, used to determine the running environment."
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/appsettings.Development.json",
-      "reason": "Configuration for development storage."
+      "reason": "Found in appsettings.Development.json, related to configuration storage connectivity."
+    },
+    {
+      "key": "ConnectionString",
+      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/DependencyResolution/DatabaseConnectionFactory.cs",
+      "reason": "Parameter passed to Create method to initialize a SQL database connection."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsDashboard",
       "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/appsettings.Development.json",
-      "reason": "Provides connection string for Azure WebJobs Dashboard."
+      "reason": "Found in appsettings.Development.json, related to Azure WebJobs dashboard connection."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsStorage",
       "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/appsettings.Development.json",
-      "reason": "Provides connection string for Azure WebJobs Storage."
+      "reason": "Found in appsettings.Development.json, related to Azure WebJobs storage connection."
     },
     {
       "key": "DatabaseConnectionString",
       "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
-      "reason": "Required for SQL Server persistence in NServiceBus configuration."
+      "reason": "Required for configuring SQL Server using `UseSqlServerPersistence`."
     },
     {
       "key": "LocalConfig",
       "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/appsettings.Development.json",
-      "reason": "Indicates if local configuration is used."
-    },
-    {
-      "key": "Logging:LogLevel:Default",
-      "sourceFile": "src/SFA.DAS.Notifications.Api/appsettings.Development.json",
-      "reason": "Default log level for Logging indicated under the Development configuration."
-    },
-    {
-      "key": "Logging:LogLevel:Default",
-      "sourceFile": "src/SFA.DAS.Notifications.Api/appsettings.json",
-      "reason": "Default log level for Logging indicated in the app settings."
-    },
-    {
-      "key": "Logging:LogLevel:Microsoft",
-      "sourceFile": "src/SFA.DAS.Notifications.Api/appsettings.Development.json",
-      "reason": "Microsoft-level log level for Logging indicated under the Development configuration."
-    },
-    {
-      "key": "Logging:LogLevel:Microsoft",
-      "sourceFile": "src/SFA.DAS.Notifications.Api/appsettings.json",
-      "reason": "Microsoft-level log level for Logging indicated in the app settings."
-    },
-    {
-      "key": "Logging:LogLevel:Microsoft.ApplicationInsights",
-      "sourceFile": "src/SFA.DAS.Notifications.Api/appsettings.json",
-      "reason": "Microsoft Application Insights log level indicated in the app settings."
-    },
-    {
-      "key": "Logging:LogLevel:System",
-      "sourceFile": "src/SFA.DAS.Notifications.Api/appsettings.Development.json",
-      "reason": "System-level log level for Logging indicated under the Development configuration."
-    },
-    {
-      "key": "Logging:LogLevel:System",
-      "sourceFile": "src/SFA.DAS.Notifications.Api/appsettings.json",
-      "reason": "System-level log level for Logging indicated in the app settings."
-    },
-    {
-      "key": "NotificationService:DatabaseConnectionString",
-      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
-      "reason": "DatabaseConnectionString property in NotificationServiceConfiguration class requires local setup."
-    },
-    {
-      "key": "NotificationService:EmailService",
-      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
-      "reason": "EmailService property in NotificationServiceConfiguration class requires local setup."
-    },
-    {
-      "key": "NotificationService:NotificationServiceApiKey",
-      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
-      "reason": "NotificationServiceApiKey property in NotificationServiceConfiguration class requires local setup."
-    },
-    {
-      "key": "NotificationService:NServiceBusConfiguration",
-      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
-      "reason": "NServiceBusConfiguration property in NotificationServiceConfiguration class requires local setup."
-    },
-    {
-      "key": "NotificationService:SmtpConfiguration",
-      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
-      "reason": "SmtpConfiguration property in NotificationServiceConfiguration class requires local setup."
+      "reason": "Found in appsettings.Development.json, potentially toggles local configuration behaviors."
     },
     {
       "key": "NotificationServiceConfiguration:DatabaseConnectionString",
-      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/DependencyResolution/DataRegistry.cs",
-      "reason": "Key is accessed to configure a SqlConnection for SQL Server."
+      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
+      "reason": "Property DatabaseConnectionString indicates connection to a database."
+    },
+    {
+      "key": "NotificationServiceConfiguration:NServiceBusConfiguration",
+      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
+      "reason": "Property NServiceBusConfiguration suggests an NServiceBus messaging configuration."
+    },
+    {
+      "key": "NotificationServiceConfiguration:SmtpConfiguration",
+      "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/Configuration/NotificationServiceConfiguration.cs",
+      "reason": "Property SmtpConfiguration suggests an SMTP email service configuration."
     },
     {
       "key": "NServiceBusConfiguration:NServiceBusLicense",
       "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
-      "reason": "License key for NServiceBus configuration."
+      "reason": "Optional NServiceBus license configuration."
     },
     {
       "key": "NServiceBusConfiguration:ServiceBusConnectionString",
       "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
-      "reason": "Required for Azure Service Bus transport in NServiceBus configuration."
+      "reason": "Required for Azure Service Bus transport configuration in NServiceBus."
     },
     {
       "key": "StorageConnectionString",
       "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/appsettings.Development.json",
-      "reason": "Configuration for development storage."
+      "reason": "Found in appsettings.Development.json, related to storage connectivity."
     }
   ]
 }
