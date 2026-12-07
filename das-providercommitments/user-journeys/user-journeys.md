@@ -1,146 +1,160 @@
 # User journeys: SkillsFundingAgency/das-providercommitments
 
-Generated from `master/src`: 115 pages, 146 transitions, 2 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
+Generated from `master/src`: 115 pages, 146 transitions, 3 journeys. 🔒 means sign-in is required. Dotted arrows return to a hub.
 
-## Resolve data lock issues
+## Review and manage a draft cohort
 
-Address data lock errors by selecting an update approach and confirming the action.
+Review the details of a draft cohort, manage apprentices, and perform cohort-level actions such as sending, approving, or deleting the cohort.
+
+Complete the sections in any order, returning to the hub.
 
 ```mermaid
 flowchart LR
-  p0["UpdateDateLock 🔒"] -->|"if SubmitStatusViewModel is Confirm"| p1["UpdateDataLockConfirm 🔒"]
-  p1["UpdateDataLockConfirm 🔒"] -->|"after saving the form"| p2["ApprenticeDetail 🔒"]
+  p0["Details 🔒"] -->|"if user chooses 'Send' or 'Approve' and passes validation"| p1["Acknowledgement 🔒"]
+  p0["Details 🔒"] -->|"if user chooses 'ApprenticeRequest'"| p2["CohortReview 🔒"]
+  p0["Details 🔒"] --> p3["ApprenticeDelete 🔒"]
+  p3["ApprenticeDelete 🔒"] -.->|"after confirming delete or visiting the delete page"| p0["Details 🔒"]
 ```
 
-## Change employer for an apprentice
+## Edit apprenticeship details
 
-Progress through the screens to start, inform, and request the employer change flow for an apprentice.
+Edit an existing apprenticeship's details through a guided form, confirming the changes and viewing the updated record.
 
 ```mermaid
 flowchart LR
-  p0["ApprenticeDetail 🔒"] --> p1["ChangeEmployer 🔒"]
-  p1["ChangeEmployer 🔒"] -->|"when view model is of type InformViewModel"| p2["ChangeEmployerInform 🔒"]
+  p0["EditApprenticeship 🔒"] -->|"after saving the form when no further option selection is needed"| p1["ConfirmEditApprenticeship 🔒"]
+  p1["ConfirmEditApprenticeship 🔒"] -->|"after confirming changes"| p2["ApprenticeDetail 🔒"]
+```
+
+## Handle ILR data mismatch (data lock)
+
+Resolve a data lock for an apprenticeship by selecting a resolution path and confirming updates.
+
+```mermaid
+flowchart LR
+  p0["UpdateDateLock 🔒"] -->|"if SubmitStatusViewModel is 'Confirm'"| p1["UpdateDataLockConfirm 🔒"]
+  p1["UpdateDataLockConfirm 🔒"] -->|"after saving data lock changes"| p2["ApprenticeDetail 🔒"]
 ```
 
 ## Pages
 
 | Page | Route | Sign-in | Purpose |
 | --- | --- | --- | --- |
-| `Apprentice.ChangeHistory` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-history` | Yes | Shows the change history for a specific apprentice. |
-| `Apprentice.ChangeOption` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/change-option` | Yes | Allows the user to select or modify the option for an apprentice's training course. |
-| `Apprentice.ConfirmEditApprenticeship` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/confirm` | Yes | Lets the user confirm whether to proceed with proposed apprenticeship changes. |
-| `Apprentice.DeclinedChanges` | `{providerId}/apprentices/{apprenticeshipHashedId}/declined-changes` | Yes | Displays information about declined changes for a specific apprentice. |
-| `Apprentice.EditApprenticeship` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit` | Yes | Lets the user edit details of an apprenticeship. |
-| `Apprentice.EditApprenticeshipCourse` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/select-course` | Yes | Lets the user pick a training course for an apprenticeship. |
-| `Apprentice.GetAllChangeHistory` | `{providerId}/apprentices/change-history` | Yes | Shows the change history for all apprentices. |
-| `Apprentice.InvalidIlrChanges` | `{providerId}/apprentices/{apprenticeshipHashedId}/invalid-ilr-changes` | Yes | Displays information about invalid ILR changes for an apprenticeship. |
-| `Apprentice.ResendEmailInvitation` | `{providerId}/apprentices/{apprenticeshipHashedId}/details/resend-email-invitation` | Yes | Resends an email invitation for a specific apprentice. |
-| `Apprentice.ReviewApprenticeshipUpdates` | `{providerId}/apprentices/{apprenticeshipHashedId}/changes/review` | Yes | Shows and reviews proposed updates to an apprenticeship. |
-| `Apprentice.SelectDeliveryModelForEdit` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/select-delivery-model` | Yes | Lets the user select a delivery model for editing the apprenticeship. |
-| `Apprentice.SetCourseForEdit` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/select-course` | Yes | Processes the selected course for editing the apprenticeship. |
-| `Apprentice.SetDeliveryModelForEdit` | `{providerId}/apprentices/{DraftApprenticeshipHashedId}/edit/select-delivery-model` | Yes | Processes the selected delivery model for editing the apprenticeship. |
-| `Apprentice.ViewApprenticeshipUpdates` | `{providerId}/apprentices/{apprenticeshipHashedId}/changes/view` | Yes | Displays the updates made to an apprenticeship. |
-| `ApprenticeConfirm` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/confirm` | Yes | Lets the user confirm the details before submitting an employer change for an apprentice. |
-| `ApprenticeConfirmEmployer` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/confirm-employer` | Yes | Lets the user confirm if the selected employer is the new employer for the apprentice. |
-| `ApprenticeDelete` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/Delete` | Yes | Lets the user confirm removal of an apprentice record from the cohort. |
-| `ApprenticeDetail` | `{providerId}/apprentices/{apprenticeshipHashedId}` | Yes | Displays details about a specific apprentice and provides access to related actions. |
-| `ApprenticeEmail` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/email` | Yes | Lets the provider add or change the apprentice's email address. |
-| `ApprenticePrice` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/price` | Yes | Lets the provider enter the new apprenticeship price (and employment price if applicable) for a change of employer. |
-| `ApprenticeReviewApprenticeshipUpdates` | `{providerId}/apprentices/{apprenticeshipHashedId}/changes/review` | Yes | Allows the provider to review and approve or reject proposed updates to an apprentice's record. |
-| `ApprenticeSelectDeliveryModel` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/select-delivery-model` | Yes | Lets the provider choose the delivery model for the apprentice after a change of employer. |
-| `ApprenticeSelectEmployer` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/select-employer` | Yes | Lets the user search for and select a new employer for an apprenticeship. |
-| `ApprenticeSent` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/sent` | Yes | Shows that the change request has been sent to the employer for approval. |
-| `ApprenticeTrainingDates` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/training-dates` | Yes | Lets the provider review or set the new apprentice training dates after a change of employer. |
-| `ApprenticeViewApprenticeshipUpdates` | `{providerId}/apprentices/{apprenticeshipHashedId}/changes/view` | Yes | Lets the provider view proposed updates to an apprentice and optionally undo the changes. |
-| `ApprenticesIndex` | `{providerId}/apprentices` | Yes | Displays a list of apprentices with search and filtering options. |
-| `CancelInProgressChangeOfCircumstance` | `{providerId}/apprentices/{apprenticeshipHashedId}/cancel-change-of-circumstance` | Yes | Cancels a change of circumstance that is in progress for an apprentice. |
+| `Apprentice.ChangeHistory` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-history` | Yes | Shows the history of changes for a specific apprentice. |
+| `Apprentice.ChangeOption` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/change-option` | Yes | Lets the user select a course option during apprenticeship editing. |
+| `Apprentice.ConfirmEditApprenticeship` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/confirm` | Yes | Lets the user confirm edits made to an apprenticeship. |
+| `Apprentice.DeclinedChanges` | `{providerId}/apprentices/{apprenticeshipHashedId}/declined-changes` | Yes | Shows declined changes for a specific apprenticeship. |
+| `Apprentice.EditApprenticeship` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit` | Yes | Lets the user edit details for a specific apprenticeship. |
+| `Apprentice.EditApprenticeshipCourse` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/select-course` | Yes | Lets the user select the apprenticeship training course when editing. |
+| `Apprentice.GetAllChangeHistory` | `{providerId}/apprentices/change-history` | Yes | Shows the history of changes for all apprentices. |
+| `Apprentice.InvalidIlrChanges` | `{providerId}/apprentices/{apprenticeshipHashedId}/invalid-ilr-changes` | Yes | Displays invalid changes from ILR for an apprentice. |
+| `Apprentice.ResendEmailInvitation` | `{providerId}/apprentices/{apprenticeshipHashedId}/details/resend-email-invitation` | Yes | Allows the user to resend an email invitation to the apprentice. |
+| `Apprentice.ReviewApprenticeshipUpdates` | `{providerId}/apprentices/{apprenticeshipHashedId}/changes/review` | Yes | Lets the user review proposed updates to an apprenticeship. |
+| `Apprentice.SelectDeliveryModelForEdit` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/select-delivery-model` | Yes | Lets the user select the delivery model when editing an apprenticeship. |
+| `Apprentice.SetCourseForEdit` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/select-course` | Yes | — |
+| `Apprentice.SetDeliveryModelForEdit` | `{providerId}/apprentices/{DraftApprenticeshipHashedId}/edit/select-delivery-model` | Yes | — |
+| `Apprentice.ViewApprenticeshipUpdates` | `{providerId}/apprentices/{apprenticeshipHashedId}/changes/view` | Yes | Lets the user view the proposed updates for an apprenticeship. |
+| `ApprenticeConfirm` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/confirm` | Yes | Lets the user confirm the change of employer for an apprentice. |
+| `ApprenticeConfirmEmployer` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/confirm-employer` | Yes | Lets the user confirm the new employer for the apprentice. |
+| `ApprenticeDelete` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/Delete` | Yes | Lets the provider confirm removal of an apprentice record from the cohort. |
+| `ApprenticeDetail` | `{providerId}/apprentices/{apprenticeshipHashedId}` | Yes | Shows detailed information about an individual apprentice and offers various actions relating to their apprenticeship record. |
+| `ApprenticeEmail` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/email` | Yes | Lets the provider add or edit an apprentice's email address. |
+| `ApprenticePrice` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/price` | Yes | Lets the user enter new price details for an apprentice when changing employer. |
+| `ApprenticeReviewApprenticeshipUpdates` | `{providerId}/apprentices/{apprenticeshipHashedId}/changes/review` | Yes | Lets the user review and approve or reject proposed changes to an apprentice's apprenticeship details. |
+| `ApprenticeSelectDeliveryModel` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/select-delivery-model` | Yes | Lets the user select the delivery model for the apprenticeship when changing employer. |
+| `ApprenticeSelectEmployer` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/select-employer` | Yes | Lets the user search for and select an employer during change of employer flow. |
+| `ApprenticeSent` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/sent` | Yes | Shows confirmation that the change of employer has been sent to the employer. |
+| `ApprenticeTrainingDates` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/training-dates` | Yes | Lets the user enter and review training, employment and end dates for the apprenticeship. |
+| `ApprenticeViewApprenticeshipUpdates` | `{providerId}/apprentices/{apprenticeshipHashedId}/changes/view` | Yes | Shows pending changes to an apprentice's apprenticeship and allows undoing those changes. |
+| `ApprenticesIndex` | `{providerId}/apprentices` | Yes | Lets the user search and filter the list of apprentices. |
+| `CancelInProgressChangeOfCircumstance` | `{providerId}/apprentices/{apprenticeshipHashedId}/cancel-change-of-circumstance` | Yes | Lets the user cancel a change of circumstance that is in progress for an apprentice. |
 | `ChangeEmployer` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer` | Yes | Starts the process to change the employer for an apprentice. |
-| `ChangeEmployerDetails` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/change-employer-details` | Yes | Displays the details for changing the employer when requested. |
-| `ChangeEmployerInform` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/inform` | Yes | Informs the user about the change of employer process. |
-| `ChangeEmployerOverlapAlert` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/overlap-alert` | Yes | Shows an alert if there is an overlap during the change of employer process. |
-| `ChangeOption` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/change-option` | Yes | Lets the provider select or change the apprentice's option during apprenticeship edits. |
-| `ChangeVersion` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/change-version` | Yes | Lets the user select a new version for the apprenticeship. |
-| `ChooseCohort` | `{providerId}/unapproved/choose-cohort` | Yes | Lets the provider select a cohort to work with. |
-| `Cohort.Acknowledgement` | `{providerId}/unapproved/{cohortReference}/Acknowledgement` | Yes | Displays a confirmation that the cohort action was acknowledged. |
-| `Cohort.AddNewDraftApprenticeship` | `{providerId}/unapproved/add-apprentice` | Yes | Initiates the process of adding a new draft apprenticeship to a cohort. |
-| `Cohort.BeforeYouContinue` | `{providerId}/unapproved/add/before-you-continue` | Yes | Shows information and steps before continuing with ILR-based apprenticeship additions. |
-| `Cohort.BeforeYouContinueMultiSelect` | `{providerId}/unapproved/add/before-you-continue-multi-select` | Yes | Shows information and steps before continuing with multi-select apprenticeship additions. |
-| `Cohort.ConfirmEmployer` | `{providerId}/unapproved/add/confirm-employer` | Yes | Lets the provider confirm if the selected employer is correct before adding learner details. |
-| `Cohort.Delete` | `{providerId}/unapproved/{cohortReference}/details/delete` | Yes | Lets the user confirm deletion of an entire cohort and all its learners. |
-| `Cohort.Details` | `{providerId}/unapproved/{cohortReference}` | Yes | Shows cohort details and lets the user select actions like sending or approving, and provide confirmation or messages. |
-| `Cohort.FileUploadAmendedFile` | `{providerId}/unapproved/add/file-upload/amended-file` | Yes | Lets the user confirm uploading an amended file for bulk apprenticeship additions. |
-| `Cohort.FileUploadDiscard` | `{providerId}/unapproved/add/file-upload/discard-file` | Yes | Lets the user confirm discarding the uploaded file for bulk apprenticeship additions. |
-| `Cohort.FileUploadInform` | `{providerId}/unapproved/add/file-upload/inform` | Yes | Informs the provider about the file upload process for adding apprentices. |
-| `Cohort.FileUploadReview` | `{providerId}/unapproved/add/file-upload/review` | Yes | Lets the user review the uploaded file and choose what to do next for a cohort. |
-| `Cohort.FileUploadReviewApprentices` | `{providerId}/unapproved/add/file-upload/review-cohort` | Yes | Shows a review of apprentices uploaded via file for a cohort. |
-| `Cohort.FileUploadReviewDelete` | `{providerId}/unapproved/add/file-upload/review-delete` | Yes | Handles review and deletion of uploaded files for bulk cohort actions. |
-| `Cohort.FileUploadStart` | `{providerId}/unapproved/add/file-upload/start` | Yes | Lets the provider start the bulk upload process for apprentice data. |
-| `Cohort.NoDeclaredStandards` | `{providerId}/unapproved/NoDeclaredStandards` | Yes | Informs the provider that there are no declared standards available. |
-| `Cohort.SelectAddDraftApprenticeshipJourney` | `{providerId}/unapproved/add/select-journey` | Yes | Lets the user choose whether to add apprentices to an existing cohort or create a new cohort. |
-| `Cohort.SelectCourse` | `{providerId}/unapproved/add/select-course` | Yes | Lets the user select the apprenticeship training course. |
-| `Cohort.SelectDeliveryModel` | `{providerId}/unapproved/add/select-delivery-model` | Yes | Lets the user select the delivery model for the apprenticeship they are adding. |
-| `Cohort.SelectDraftApprenticeshipsEntryMethod` | `{providerId}/unapproved/add/entry-method` | Yes | Lets the user choose how to add apprentice details. |
-| `Cohort.SelectHowManyLearnersToAdd` | `{providerId}/unapproved/add/how-many-learners` | Yes | Lets the user choose how many learners they want to add. |
-| `Cohort.SelectHowToAddApprentice` | `{providerId}/unapproved/add/select-how` | Yes | Lets the user choose how to add learner details. |
-| `Cohort.SetDeliveryModel` | `{providerId}/unapproved/add/select-delivery-model` | Yes | Lets the provider select a delivery model for new apprenticeships. |
-| `CohortAddApprenticeship` | `{providerId}/unapproved/add/apprenticeship` | Yes | Allows the provider to add a first apprenticeship to a new cohort. |
-| `CohortDraft` | `{providerId}/unapproved/draft` | Yes | View cohorts that are in draft status. |
-| `CohortReview` | `{providerId}/unapproved/review` | Yes | Review cohorts pending action from the provider. |
-| `CohortWithEmployer` | `{providerId}/unapproved/with-employer` | Yes | View cohorts that are with the employer for processing. |
-| `CohortWithTransferSender` | `{providerId}/unapproved/with-transfer-sender` | Yes | Shows cohorts that involve a transfer sender to the provider. |
-| `ConfirmRestart` | `{providerId}/apprentices/{apprenticeshipHashedId}/datalock/confirmrestart` | Yes | Lets the provider confirm and optionally request that the employer make changes to resolve the data lock. |
-| `CreateCohortAndAddFirstApprenticeship` | `{providerId}/unapproved/add/apprenticeship` | Yes | Allows the provider to add a draft apprenticeship to a new cohort. |
-| `Dashboard` | `{providerId}/dashboard` | Yes | Redirects the user to the provider's dashboard. |
-| `DeclinedChanges` | `{providerId}/apprentices/{apprenticeshipHashedId}/declined-changes` | Yes | Shows alerts for declined changes and lets the user acknowledge or delete them. |
+| `ChangeEmployerDetails` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/change-employer-details` | Yes | Shows the details for the change of employer request. |
+| `ChangeEmployerInform` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/inform` | Yes | Informs the user about restrictions or information related to changing employer. |
+| `ChangeEmployerOverlapAlert` | `{providerId}/apprentices/{apprenticeshipHashedId}/change-employer/overlap-alert` | Yes | Alerts the user of any overlapping training dates when changing employer. |
+| `ChangeOption` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/change-option` | Yes | Lets the user select or change an option when editing an apprenticeship. |
+| `ChangeVersion` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit/change-version` | Yes | Lets the user select and change the version of the apprenticeship standard. |
+| `ChooseCohort` | `{providerId}/unapproved/choose-cohort` | Yes | Lets the user choose a cohort for managing unapproved apprenticeships. |
+| `Cohort.Acknowledgement` | `{providerId}/unapproved/{cohortReference}/Acknowledgement` | Yes | Acknowledges actions performed on a cohort, such as sending or approving. |
+| `Cohort.AddNewDraftApprenticeship` | `{providerId}/unapproved/add-apprentice` | Yes | Starts adding a new draft apprentice to a cohort. |
+| `Cohort.BeforeYouContinue` | `{providerId}/unapproved/add/before-you-continue` | Yes | Displays information or instructions before continuing with the cohort creation or selection journey. |
+| `Cohort.BeforeYouContinueMultiSelect` | `{providerId}/unapproved/add/before-you-continue-multi-select` | Yes | Displays information before continuing with a journey involving multiple learner selection. |
+| `Cohort.ConfirmEmployer` | `{providerId}/unapproved/add/confirm-employer` | Yes | Lets the provider confirm if the selected employer is correct for adding learner details. |
+| `Cohort.Delete` | `{providerId}/unapproved/{cohortReference}/details/delete` | Yes | Allows the user to confirm removal of a cohort and all its learners. |
+| `Cohort.Details` | `{providerId}/unapproved/{cohortReference}` | Yes | Displays the details of a cohort and provides options to approve, send, or request changes. |
+| `Cohort.FileUploadAmendedFile` | `{providerId}/unapproved/add/file-upload/amended-file` | Yes | Allows the user to confirm uploading an amended file. |
+| `Cohort.FileUploadDiscard` | `{providerId}/unapproved/add/file-upload/discard-file` | Yes | Lets the user confirm discarding an uploaded file. |
+| `Cohort.FileUploadInform` | `{providerId}/unapproved/add/file-upload/inform` | Yes | Informs the provider about the bulk file upload process for adding apprentices. |
+| `Cohort.FileUploadReview` | `{providerId}/unapproved/add/file-upload/review` | Yes | Lets the user review and choose how to proceed with a bulk apprentice file upload. |
+| `Cohort.FileUploadReviewApprentices` | `{providerId}/unapproved/add/file-upload/review-cohort` | Yes | Displays a review of individual apprentices within the uploaded cohort file. |
+| `Cohort.FileUploadReviewDelete` | `{providerId}/unapproved/add/file-upload/review-delete` | Yes | Lets the user review or confirm the deletion of a file uploaded during cohort creation. |
+| `Cohort.FileUploadStart` | `{providerId}/unapproved/add/file-upload/start` | Yes | Lets the provider begin the bulk file upload process for adding apprentices. |
+| `Cohort.NoDeclaredStandards` | `{providerId}/unapproved/NoDeclaredStandards` | Yes | Notifies the user that there are no declared standards available for the cohort. |
+| `Cohort.SelectAddDraftApprenticeshipJourney` | `{providerId}/unapproved/add/select-journey` | Yes | Lets the user choose whether to add apprentices to an existing cohort or create a new one. |
+| `Cohort.SelectCourse` | `{providerId}/unapproved/add/select-course` | Yes | Lets the user select an apprenticeship training course for the cohort. |
+| `Cohort.SelectDeliveryModel` | `{providerId}/unapproved/add/select-delivery-model` | Yes | Lets the user select the delivery model for the apprenticeship. |
+| `Cohort.SelectDraftApprenticeshipsEntryMethod` | `{providerId}/unapproved/add/entry-method` | Yes | Lets the user select the method for adding apprentice details. |
+| `Cohort.SelectHowManyLearnersToAdd` | `{providerId}/unapproved/add/how-many-learners` | Yes | Lets the user specify how many learners to add to the cohort. |
+| `Cohort.SelectHowToAddApprentice` | `{providerId}/unapproved/add/select-how` | Yes | Lets the user choose how they want to add apprentice learner details (e.g., via record or course selection). |
+| `Cohort.SetDeliveryModel` | `{providerId}/unapproved/add/select-delivery-model` | Yes | Lets the user select the delivery model for apprenticeships in the cohort. |
+| `CohortAddApprenticeship` | `{providerId}/unapproved/add/apprenticeship` | Yes | Adds an apprenticeship to a new cohort during creation. |
+| `CohortDraft` | `{providerId}/unapproved/draft` | Yes | Shows draft cohorts awaiting further actions or approvals. |
+| `CohortReview` | `{providerId}/unapproved/review` | Yes | Lets the user review cohorts and their status. |
+| `CohortWithEmployer` | `{providerId}/unapproved/with-employer` | Yes | Displays cohorts that are currently assigned to an employer. |
+| `CohortWithTransferSender` | `{providerId}/unapproved/with-transfer-sender` | Yes | Shows cohorts that are with a transfer sender for the provider. |
+| `ConfirmRestart` | `{providerId}/apprentices/{apprenticeshipHashedId}/datalock/confirmrestart` | Yes | Lets the provider confirm if they want to ask the employer to make the required changes for the apprentice restart. |
+| `CreateCohortAndAddFirstApprenticeship` | `{providerId}/unapproved/add/apprenticeship` | Yes | Lets the provider add a draft apprenticeship to a new cohort. |
+| `Dashboard` | `{providerId}/dashboard` | Yes | Redirects the provider to their dashboard page. |
+| `DeclinedChanges` | `{providerId}/apprentices/{apprenticeshipHashedId}/declined-changes` | Yes | Lets the user acknowledge and potentially delete declined change alerts for an apprentice. |
 | `DownloadApprentices` | `{providerId}/apprentices/download` | Yes | Allows the user to download the list of apprentices. |
-| `DraftApprenticeship.AddAnotherSelectMethod` | `{providerId}/unapproved/{cohortReference}/apprentices/add/select-how` | Yes | Lets the provider choose how to add learner details for a new apprentice. |
-| `DraftApprenticeship.AddDraftApprenticeship` | `{providerId}/unapproved/{cohortReference}/apprentices/add/details` | Yes | Lets the provider add details for a new draft apprentice within a cohort. |
-| `DraftApprenticeship.AddEmail` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/email` | Yes | Lets the provider add an apprentice email address to an existing draft apprenticeship. |
-| `DraftApprenticeship.AddNewDraftApprenticeship` | `{providerId}/unapproved/{cohortReference}/apprentices/add` | Yes | Lets the provider start adding a new draft apprentice to a cohort. |
-| `DraftApprenticeship.EditDraftApprenticeship` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit` | Yes | Lets the provider edit details of an existing draft apprentice. |
-| `DraftApprenticeship.EditDraftApprenticeshipCourse` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit/select-course` | Yes | Lets the provider edit the apprenticeship training course for a draft apprenticeship. |
-| `DraftApprenticeship.GetReservationId` | `{providerId}/unapproved/{cohortReference}/apprentices/add/reservation` | Yes | Redirects to the reservation selection process for an apprentice. |
-| `DraftApprenticeship.PostSelectOptions` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/select-options` | Yes | Handles the selection of apprenticeship options for a draft apprentice. |
-| `DraftApprenticeship.RecognisePriorLearningData` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning-data` | Yes | Lets the provider input prior learning data for an apprentice if applicable. |
-| `DraftApprenticeship.RecognisePriorLearningSummary` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning-summary` | Yes | Shows a summary of the prior learning data entered for an apprentice. |
-| `DraftApprenticeship.SelectDeliveryModel` | `{providerId}/unapproved/{cohortReference}/apprentices/add/select-delivery-model` | Yes | Lets the provider select a delivery model for the apprenticeship before adding details. |
-| `DraftApprenticeship.SelectDeliveryModelForEdit` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit/select-delivery-model` | Yes | Lets the provider select the delivery model for editing a draft apprenticeship. |
-| `DraftApprenticeship.SelectOptions` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/select-options` | Yes | Lets the user choose a specific standard option for the apprenticeship. |
-| `DraftApprenticeship.SetDeliveryModel` | `{providerId}/unapproved/{cohortReference}/apprentices/add/select-delivery-model` | Yes | Handles the submission of the selected delivery model for a new apprentice. |
-| `DraftApprenticeship.SetDeliveryModelForEdit` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit/select-delivery-model` | Yes | Handles the submission of the selected delivery model when editing an apprentice. |
-| `DraftApprenticeship.SetReference` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/reference` | Yes | Lets the provider set a reference identifier for an apprentice. |
-| `DraftApprenticeship.ViewDraftApprenticeship` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}` | Yes | Shows the details for a draft apprentice record. |
-| `DraftApprenticeshipAddAnother` | `{providerId}/unapproved/{cohortReference}/apprentices/add/details` | Yes | Lets the user add a new apprentice's details to the cohort. |
-| `DraftApprenticeshipEdit` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit` | Yes | Lets the provider edit a draft apprenticeship's details such as learner number, name, dates, and prices. |
-| `EditApprenticeship` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit` | Yes | Allows editing details of an apprenticeship. |
-| `InvalidIlrChanges` | `{providerId}/apprentices/{apprenticeshipHashedId}/invalid-ilr-changes` | Yes | Displays alerts regarding invalid ILR changes and allows acknowledgement. |
-| `Learner.LearnerSelectedForNewCohort` | `{providerId}/unapproved/add/learners/select/{learnerDataId}` | Yes | Lets the provider select a learner to start a new apprenticeship cohort. |
-| `Learner.LearnerToBeAddedToCohort` | `{providerId}/unapproved/add-another/learners/select/{learnerDataId}` | Yes | Lets the provider add another learner to an existing draft apprenticeship cohort. |
-| `Learner.SelectMultipleLearnerRecords` | `{providerId}/unapproved/add/learners/select-multiple` | Yes | Lets the provider select multiple learners to add to an apprenticeship cohort. |
-| `NewCohortSelectEmployer` | `{providerId}/unapproved/add/select-employer` | Yes | Lets the provider select an employer when creating a cohort. |
-| `NewCohortSelectEmployerRedirect` | `{providerId}/unapproved/add/select-employer-redirect` | Yes | Redirects the provider to select multiple learner records after employer selection. |
-| `ProviderAccountIndex` | — | Yes | Redirects the user to the cohort page based on their provider ID. |
-| `ProviderSignOut` | `signout` | Yes | Signs the user out of the provider account. |
-| `RecognisePriorLearning` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning` | Yes | Lets the user specify whether prior learning should be recognised for this apprentice. |
-| `RecognisePriorLearningData` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning-data` | Yes | Lets the user record details about prior learning for the apprentice. |
-| `RecognisePriorLearningDataRemove` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning-data-remove` | Yes | Removes previously entered prior learning data for this apprentice. |
-| `RequestRestart` | `{providerId}/apprentices/{apprenticeshipHashedId}/datalock/requestrestart` | Yes | Lets the provider indicate how they want to fix a data lock mismatch for this apprentice. |
-| `SelectCourse` | `{providerId}/unapproved/{cohortReference}/apprentices/add/select-course` | Yes | Lets the user select the apprenticeship training course to apply. |
-| `SelectLearnerRecord` | `{providerId}/unapproved/add/learners/select` | Yes | Lets the provider search for and select a learner record to add to an apprenticeship. |
-| `SelectMultipleChangeEmployer` | `{providerId}/unapproved/add/change-employer` | Yes | Lets the provider change the employer for multiple learners. |
-| `SelectMultipleChangeEmployerRedirect` | `{providerId}/unapproved/add/change-employer-redirect` | Yes | Redirects the provider to select multiple learner records when changing employer. |
-| `SelectMultipleLearnerRecords` | `{providerId}/unapproved/add/learners/select-multiple` | Yes | Allows the provider to search, filter, and select multiple learners to add to a cohort. |
-| `SelectMultipleLearnerRecordsAdd` | `{providerId}/unapproved/add/learners/select-multiple-add` | Yes | Adds a learner record to the current selection. |
-| `SelectMultipleLearnerRecordsFilter` | `{providerId}/unapproved/add/learners/select-multiple-filter` | Yes | Filters the list of learner records available for selection. |
-| `SelectMultipleLearnerRecordsRemove` | `{providerId}/unapproved/add/learners/select-multiple-remove` | Yes | Removes a learner record from the selection. |
-| `SelectMultipleLearnerRecordsRemoveAll` | `{providerId}/unapproved/add/learners/select-multiple-remove-all` | Yes | Removes all learner records from the current selection. |
-| `SelectMultipleLearnerRecordsSort` | `{providerId}/unapproved/add/learners/select-multiple-sort` | Yes | Sorts the list of learner records for selection. |
-| `SuccessSaveDraft` | `{providerId}/unapproved/add/file-upload/success-save-draft` | Yes | Shows a success message after saving a draft file upload. |
-| `SuccessSendToEmployer` | `{providerId}/unapproved/add/file-upload/success` | Yes | Shows a success message after sending the file upload to the employer. |
-| `UpdateDataLockConfirm` | `{providerId}/apprentices/{apprenticeshipHashedId}/datalock/confirm` | Yes | Lets the user confirm a request to fix a data lock issue for an apprentice. |
-| `UpdateDateLock` | `{providerId}/apprentices/{apprenticeshipHashedId}/datalock` | Yes | Lets the provider choose how to resolve a data lock mismatch for the apprenticeship. |
-| `setReference` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/reference` | Yes | Lets the user set or change a reference for the draft apprentice record. |
-| `signed-out` | `~/signed-out` | No | Lets the user view the signed out page after logging out. |
+| `DraftApprenticeship.AddAnotherSelectMethod` | `{providerId}/unapproved/{cohortReference}/apprentices/add/select-how` | Yes | Lets the user choose how they want to add learner details (for example using ILR data or manually). |
+| `DraftApprenticeship.AddDraftApprenticeship` | `{providerId}/unapproved/{cohortReference}/apprentices/add/details` | Yes | Lets the provider add details for a new draft apprenticeship within a cohort. |
+| `DraftApprenticeship.AddEmail` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/email` | Yes | Lets the provider add an email address for a draft apprenticeship. |
+| `DraftApprenticeship.AddNewDraftApprenticeship` | `{providerId}/unapproved/{cohortReference}/apprentices/add` | Yes | Lets the provider start the process of adding a new draft apprenticeship to a cohort. |
+| `DraftApprenticeship.EditDraftApprenticeship` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit` | Yes | Lets the provider edit the details of a draft apprenticeship. |
+| `DraftApprenticeship.EditDraftApprenticeshipCourse` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit/select-course` | Yes | Lets the user select the apprenticeship training course when editing a draft apprenticeship. |
+| `DraftApprenticeship.GetReservationId` | `{providerId}/unapproved/{cohortReference}/apprentices/add/reservation` | Yes | Redirects the provider to select a reservation for the new apprentice. |
+| `DraftApprenticeship.PostSelectOptions` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/select-options` | Yes | Lets the provider select an option for the draft apprenticeship standard. |
+| `DraftApprenticeship.RecognisePriorLearningData` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning-data` | Yes | Lets the provider enter prior learning data for an apprentice. |
+| `DraftApprenticeship.RecognisePriorLearningSummary` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning-summary` | Yes | Shows a summary of the apprentice's recognised prior learning. |
+| `DraftApprenticeship.SelectDeliveryModel` | `{providerId}/unapproved/{cohortReference}/apprentices/add/select-delivery-model` | Yes | Lets the provider select a delivery model for the draft apprenticeship. |
+| `DraftApprenticeship.SelectDeliveryModelForEdit` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit/select-delivery-model` | Yes | Lets the user select the apprenticeship delivery model when editing a draft apprenticeship. |
+| `DraftApprenticeship.SelectOptions` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/select-options` | Yes | Lets the provider choose a standard option for the apprenticeship. |
+| `DraftApprenticeship.SetDeliveryModel` | `{providerId}/unapproved/{cohortReference}/apprentices/add/select-delivery-model` | Yes | Updates the delivery model for the draft apprenticeship. |
+| `DraftApprenticeship.SetDeliveryModelForEdit` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit/select-delivery-model` | Yes | Updates the delivery model for an apprenticeship being edited. |
+| `DraftApprenticeship.SetReference` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/reference` | Yes | Lets the provider set or update the reference for the draft apprenticeship. |
+| `DraftApprenticeship.ViewDraftApprenticeship` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}` | Yes | Shows details of a draft apprentice record. |
+| `DraftApprenticeshipAddAnother` | `{providerId}/unapproved/{cohortReference}/apprentices/add/details` | Yes | Lets the provider add another apprentice's details to the cohort. |
+| `DraftApprenticeshipEdit` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/edit` | Yes | Lets the user edit the draft apprenticeship details including personal information, dates and costs. |
+| `EditApprenticeship` | `{providerId}/apprentices/{apprenticeshipHashedId}/edit` | Yes | Lets the user edit the details of an apprenticeship record. |
+| `InvalidIlrChanges` | `{providerId}/apprentices/{apprenticeshipHashedId}/invalid-ilr-changes` | Yes | Shows any invalid changes from the ILR and allows acknowledgment or alert deletion. |
+| `Learner.LearnerSelectedForNewCohort` | `{providerId}/unapproved/add/learners/select/{learnerDataId}` | Yes | Redirects after selecting a learner record for a new cohort. |
+| `Learner.LearnerToBeAddedToCohort` | `{providerId}/unapproved/add-another/learners/select/{learnerDataId}` | Yes | Redirects after selecting a learner to add to an existing cohort. |
+| `Learner.SelectMultipleLearnerRecords` | `{providerId}/unapproved/add/learners/select-multiple` | Yes | Lets the user select multiple learner records to add to a cohort. |
+| `NewCohortSelectEmployer` | `{providerId}/unapproved/add/select-employer` | Yes | Lets the provider search for and select an employer for a new cohort. |
+| `NewCohortSelectEmployerRedirect` | `{providerId}/unapproved/add/select-employer-redirect` | Yes | Redirects to selecting multiple learner records after employer selection. |
+| `ProviderAccountIndex` | — | Yes | Redirects the provider to their cohort index page. |
+| `ProviderSignOut` | `signout` | Yes | Signs the provider out of the application. |
+| `RecognisePriorLearning` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning` | Yes | Lets the provider indicate if the apprentice has prior learning to be recognised. |
+| `RecognisePriorLearningData` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning-data` | Yes | Lets the provider enter details about prior learning for the apprentice. |
+| `RecognisePriorLearningDataRemove` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/recognise-prior-learning-data-remove` | Yes | Lets the provider remove prior learning data from the apprentice record. |
+| `RequestRestart` | `{providerId}/apprentices/{apprenticeshipHashedId}/datalock/requestrestart` | Yes | Lets the provider choose how they want to fix the data lock mismatch for an apprentice. |
+| `SelectCourse` | `{providerId}/unapproved/{cohortReference}/apprentices/add/select-course` | Yes | Lets the provider select an apprenticeship training course for the apprentice. |
+| `SelectLearnerRecord` | `{providerId}/unapproved/add/learners/select` | Yes | Lets the user search and filter available learner records to select one. |
+| `SelectMultipleChangeEmployer` | `{providerId}/unapproved/add/change-employer` | Yes | Lets the provider search for and select a new employer when managing multiple apprentices. |
+| `SelectMultipleChangeEmployerRedirect` | `{providerId}/unapproved/add/change-employer-redirect` | Yes | Redirects to selecting multiple learner records after employer change. |
+| `SelectMultipleLearnerRecords` | `{providerId}/unapproved/add/learners/select-multiple` | Yes | Lets the provider select multiple learner records and filter or sort the list. |
+| `SelectMultipleLearnerRecordsAdd` | `{providerId}/unapproved/add/learners/select-multiple-add` | Yes | Handles adding multiple learner records to the cohort. |
+| `SelectMultipleLearnerRecordsFilter` | `{providerId}/unapproved/add/learners/select-multiple-filter` | Yes | Handles filtering the multiple learner records selection. |
+| `SelectMultipleLearnerRecordsRemove` | `{providerId}/unapproved/add/learners/select-multiple-remove` | Yes | Handles removing a selected learner record from the multiple selection. |
+| `SelectMultipleLearnerRecordsRemoveAll` | `{providerId}/unapproved/add/learners/select-multiple-remove-all` | Yes | Handles removing all selected learner records from the multiple selection. |
+| `SelectMultipleLearnerRecordsSort` | `{providerId}/unapproved/add/learners/select-multiple-sort` | Yes | Handles sorting the multiple learner records view. |
+| `SuccessSaveDraft` | `{providerId}/unapproved/add/file-upload/success-save-draft` | Yes | Shows a success message after saving draft apprenticeships using file upload. |
+| `SuccessSendToEmployer` | `{providerId}/unapproved/add/file-upload/success` | Yes | Shows a success message after sending draft apprenticeships to the employer via file upload. |
+| `UpdateDataLockConfirm` | `{providerId}/apprentices/{apprenticeshipHashedId}/datalock/confirm` | Yes | Lets the user confirm data lock changes for an apprentice. |
+| `UpdateDateLock` | `{providerId}/apprentices/{apprenticeshipHashedId}/datalock` | Yes | Lets the user choose how to resolve a mismatched data lock for an apprentice. |
+| `setReference` | `{providerId}/unapproved/{cohortReference}/apprentices/{DraftApprenticeshipHashedId}/reference` | Yes | Lets the provider set or update a reference for the apprentice. |
+| `signed-out` | `~/signed-out` | No | Shows the signed out page or auto sign-out notice after signing out. |
 
 ## Form fields
 
@@ -162,13 +176,13 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `DeliveryModel` | radios | Select delivery model | — | — | — |
+| `DeliveryModel` | radios | Select delivery model | — | required; must select the apprenticeship delivery model | — |
 
 ### `ApprenticeConfirmEmployer`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Confirm` | radios | Is this the new employer you'd like to move the learner record to? | — | required; cannot select certain options when delivery model is PortableFlexiJob | Yes, confirm, No, choose a different employer |
+| `Confirm` | radios | Is this the new employer you'd like to move the learner record to? | — | required; cannot change to a Flexi-Job Apprenticeship Agency employer when using Portable Flexi-Job delivery model | Yes, confirm, No, choose a different employer |
 
 ### `ApprenticeDelete`
 
@@ -186,22 +200,22 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `EmploymentPrice` | text | — | — | required and between 1 and Price, only when DeliveryModel is PortableFlexiJob; must not exceed the total apprenticeship price; must be greater than zero | — |
-| `Price` | text | — | — | required; between 1 and 100000 inclusive | — |
+| `EmploymentPrice` | text | — | — | required and must be at least 1 and no more than the total price; required only for PortableFlexiJob delivery model; must not exceed Price; must be a valid number. | — |
+| `Price` | text | — | — | required; must be at least 1 and at most 100000; must be a valid number. | — |
 
 ### `ApprenticeReviewApprenticeshipUpdates`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `ApproveAddStandardToTraining` | radios | Would you like to? | — | required when the course code is invalid | Add this standard to your standard training venues, Reject these changes |
-| `ApproveChanges` | radios | Are you happy to approve these changes? | — | required when the course code is valid | Yes, approve these changes, No, reject these changes |
+| `ApproveAddStandardToTraining` | radios | Would you like to? | — | required when the training course is not valid; must be answered | Add this standard to your standard training venues, Reject these changes |
+| `ApproveChanges` | radios | Are you happy to approve these changes? | — | required when the training course is valid; must be answered | Yes, approve these changes, No, reject these changes |
 | `UndoChanges` | radios | Do you want to undo these changes? | — | — | Yes, undo these changes, No, keep these changes |
 
 ### `ApprenticeSelectDeliveryModel`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `DeliveryModel` | radios | Select delivery model | — | required | — |
+| `DeliveryModel` | radios | Select delivery model | — | required; must select a delivery model. | — |
 
 ### `ApprenticeSelectEmployer`
 
@@ -213,7 +227,7 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `UndoChanges` | radios | Do you want to undo these changes? | — | required | Yes, undo these changes, No, keep these changes |
+| `UndoChanges` | radios | Do you want to undo these changes? | — | required; must confirm whether to undo changes | Yes, undo these changes, No, keep these changes |
 
 ### `ApprenticesIndex`
 
@@ -233,7 +247,7 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedOption` | radios | — | — | required; must be different from CurrentOption unless canceling; not required if ReturnToChangeVersion or ReturnToEdit | Confirm option at a later date |
+| `SelectedOption` | radios | — | — | required; must select an option; must not be the current option, unless returning to ChangeVersion or Edit. | Confirm option at a later date |
 
 ### `ChangeVersion`
 
@@ -251,13 +265,13 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Confirm` | radios | Are you sure you want to remove this entire cohort and all the learners in it? | — | required; must indicate if cohort should be removed | Yes, remove cohort, No, don't remove cohort |
+| `Confirm` | radios | Are you sure you want to remove this entire cohort and all the learners in it? | — | required; must confirm if you want to remove the cohort | Yes, remove cohort, No, don't remove cohort |
 
 ### `Cohort.Details`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `RplVerified` | checkboxes | — | — | required when ShowRplConfirmation is true and selection is 'Send' or 'Approve'; must be checked | I confirm I’ve checked RPL for each apprentice and added details where needed |
+| `RplVerified` | checkboxes | — | — | required (must be checked) when RPL confirmation is shown and option is 'Send' or 'Approve' | I confirm I’ve checked RPL for each apprentice and added details where needed |
 | `selection` | radios | — | — | required; must choose an option | — |
 | `approvemessage` | textarea | — | — | — | — |
 | `sendmessage` | textarea | — | — | — | — |
@@ -266,61 +280,61 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Confirm` | radios | Are you sure you want to upload an amended file? | — | required; must confirm if uploading a new file | Yes, No |
+| `Confirm` | radios | Are you sure you want to upload an amended file? | — | required; must confirm if you want to upload a new file | Yes, No |
 
 ### `Cohort.FileUploadDiscard`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `FileDiscardConfirmed` | radios | — | — | required; must confirm file discard | Yes, No |
+| `FileDiscardConfirmed` | radios | — | — | required; must confirm you want to discard the file | Yes, No |
 
 ### `Cohort.FileUploadReview`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SelectedOption` | radios | — | — | required; must not be null | — |
+| `SelectedOption` | radios | — | — | required | — |
 
 ### `Cohort.SelectAddDraftApprenticeshipJourney`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Selection` | radios | Do you want to create a new cohort? | — | required; must not be null | Yes, create a new cohort, No, add to an existing cohort |
+| `Selection` | radios | Do you want to create a new cohort? | — | required | Yes, create a new cohort, No, add to an existing cohort |
 
 ### `Cohort.SelectCourse`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `CourseCode` | select | Apprenticeship training course | — | required; must not be empty | — |
+| `CourseCode` | select | Apprenticeship training course | — | required | — |
 
 ### `Cohort.SelectDeliveryModel`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `DeliveryModel` | radios | Select delivery model | — | required; must be selected | — |
+| `DeliveryModel` | radios | Select delivery model | — | required; must select an option | — |
 
 ### `Cohort.SelectDraftApprenticeshipsEntryMethod`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Selection` | radios | How do you want to add learner details? | — | required; must not be null | Choose details from ILR (individual learner record), Add 1 or more learners from ILR (individual learner record), Upload a CSV file, Manually add details |
+| `Selection` | radios | How do you want to add learner details? | — | required | Choose details from ILR (individual learner record), Add 1 or more learners from ILR (individual learner record), Upload a CSV file, Manually add details |
 
 ### `Cohort.SelectHowManyLearnersToAdd`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Selection` | radios | How many learners would you like to add? | — | — | 1 learner at a time, 2 or more learners at once |
+| `Selection` | radios | How many learners would you like to add? | — | required | 1 learner at a time, 2 or more learners at once |
 
 ### `Cohort.SelectHowToAddApprentice`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `Selection` | radios | How do you want to add learner details? | — | required; must not be null | Choose details from ILR (individual learner record), Manually add details |
+| `Selection` | radios | How do you want to add learner details? | — | required | Choose details from ILR (individual learner record), Manually add details |
 
 ### `ConfirmRestart`
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SendRequestToEmployer` | radios | Do you want to ask the employer to make these changes? | — | required | Yes, request this change, No, leave for now |
+| `SendRequestToEmployer` | radios | Do you want to ask the employer to make these changes? | — | required; must be selected | Yes, request this change, No, leave for now |
 
 ### `DeclinedChanges`
 
@@ -431,7 +445,7 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SubmitStatusViewModel` | radios | How do you want to fix the mismatch? | — | required | Ask the employer to fix the mismatch, I'll update the ILR later |
+| `SubmitStatusViewModel` | radios | How do you want to fix the mismatch? | — | required; must be selected | Ask the employer to fix the mismatch, I'll update the ILR later |
 
 ### `SelectCourse`
 
@@ -477,5 +491,5 @@ Field definitions only: no values a user enters are recorded.
 
 | Field | Type | Label | Required | Rules | Options |
 | --- | --- | --- | --- | --- | --- |
-| `SubmitStatusViewModel` | radios | How do you want to fix the mismatch? | — | required | Request these details are updated to match the ILR, Leave for now |
+| `SubmitStatusViewModel` | radios | How do you want to fix the mismatch? | — | required; must confirm how to fix the mismatch. | Request these details are updated to match the ILR, Leave for now |
 
