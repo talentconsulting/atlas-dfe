@@ -1,0 +1,199 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ukrlp Data API",
+    "description": "API to manage UKRLP provider lookups.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/lookup/ukrlp/providers": {
+      "post": {
+        "tags": [
+          "Lookups"
+        ],
+        "summary": "Retrieve UKRLP provider data",
+        "description": "Returns provider data for a list of UKPRNs, optionally filtered by an updated date.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetUkrlpProvidersQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "UKRLP provider data retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetUkrlpProvidersQueryResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. No UKPRNs provided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "example": "No UKPRNs provided"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetUkrlpProvidersQuery": {
+        "type": "object",
+        "properties": {
+          "Ukprns": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "example": 12345678
+            }
+          },
+          "UpdatedSinceDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2023-01-01T00:00:00Z"
+          }
+        },
+        "required": [
+          "Ukprns"
+        ]
+      },
+      "GetUkrlpProvidersQueryResult": {
+        "type": "object",
+        "properties": {
+          "Providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderDetails"
+            }
+          }
+        }
+      },
+      "ProviderDetails": {
+        "type": "object",
+        "properties": {
+          "Ukprn": {
+            "type": "integer",
+            "example": 12345678
+          },
+          "LegalName": {
+            "type": "string",
+            "example": "Example Provider Ltd"
+          },
+          "TradingName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Example Trading Co."
+          },
+          "LegalAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "PrimaryContact": {
+            "$ref": "#/components/schemas/ProviderContactModel"
+          }
+        },
+        "required": [
+          "Ukprn",
+          "LegalName",
+          "LegalAddress",
+          "PrimaryContact"
+        ]
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "Address1": {
+            "type": "string",
+            "example": "123 Main Street"
+          },
+          "Address2": {
+            "type": "string",
+            "nullable": true,
+            "example": "Suite 200"
+          },
+          "Address3": {
+            "type": "string",
+            "nullable": true,
+            "example": "Business Park"
+          },
+          "Address4": {
+            "type": "string",
+            "nullable": true,
+            "example": "Central District"
+          },
+          "Town": {
+            "type": "string",
+            "example": "Anytown"
+          },
+          "County": {
+            "type": "string",
+            "nullable": true,
+            "example": "Anystate"
+          },
+          "Postcode": {
+            "type": "string",
+            "example": "AB12 3CD"
+          }
+        },
+        "required": [
+          "Address1",
+          "Town",
+          "Postcode"
+        ]
+      },
+      "ProviderContactModel": {
+        "type": "object",
+        "properties": {
+          "Title": {
+            "type": "string",
+            "nullable": true,
+            "example": "Mr."
+          },
+          "FirstName": {
+            "type": "string",
+            "nullable": true,
+            "example": "John"
+          },
+          "LastName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Doe"
+          },
+          "Email": {
+            "type": "string",
+            "format": "email",
+            "example": "john.doe@example.com"
+          },
+          "Telephone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+44 1234 567890"
+          },
+          "Website": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://example.com"
+          }
+        },
+        "required": [
+          "Email"
+        ]
+      }
+    }
+  }
+}

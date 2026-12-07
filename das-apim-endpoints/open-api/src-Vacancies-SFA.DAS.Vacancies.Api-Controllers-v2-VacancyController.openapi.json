@@ -1,0 +1,445 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Vacancy API",
+    "version": "2.0.0",
+    "description": "API for retrieving vacancies information."
+  },
+  "paths": {
+    "/vacancy": {
+      "get": {
+        "summary": "Retrieve a list of vacancies",
+        "description": "Returns a list of vacancies matching query parameters.",
+        "parameters": [
+          {
+            "name": "x-request-context-subscription-name",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Subscription name identifying the context."
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            },
+            "description": "Current page number."
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "example": 10
+            },
+            "description": "Number of items per page."
+          },
+          {
+            "name": "Routes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by route."
+          },
+          {
+            "name": "NationWideOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Flag to filter nationwide vacancies."
+          },
+          {
+            "name": "PostedInLastNumberOfDays",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Filter by vacancies posted in the last number of days."
+          },
+          {
+            "name": "Lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "float"
+            },
+            "description": "Latitude for location-based filtering."
+          },
+          {
+            "name": "Lon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "float"
+            },
+            "description": "Longitude for location-based filtering."
+          },
+          {
+            "name": "DistanceInMiles",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Filter vacancies within a specified distance in miles."
+          },
+          {
+            "name": "StandardLarsCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "description": "Filter by standard LARS code."
+          },
+          {
+            "name": "FilterBySubscription",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter based on subscription."
+          },
+          {
+            "name": "AccountLegalEntityPublicHashedId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter vacancies for a specific legal entity."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with a list of vacancies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GetVacanciesListResponseV2"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetVacanciesDetailsListResponseV2"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden due to unauthorized subscription."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/vacancy/{vacancyReference}": {
+      "get": {
+        "summary": "Retrieve a specific vacancy by reference number",
+        "description": "Returns details of a specific vacancy by its reference number.",
+        "parameters": [
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "10001122"
+            },
+            "description": "Unique reference number of the vacancy."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with vacancy details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVacancyResponseV2"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No vacancy found for the given reference number."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetVacanciesListResponseV2": {
+        "type": "object",
+        "properties": {
+          "Vacancies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetVacanciesListResponseItemV2"
+            }
+          },
+          "Total": {
+            "type": "integer"
+          },
+          "TotalFiltered": {
+            "type": "integer"
+          },
+          "TotalPages": {
+            "type": "integer"
+          }
+        }
+      },
+      "GetVacanciesDetailsListResponseV2": {
+        "type": "object",
+        "properties": {
+          "Vacancies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetVacancyResponseV2"
+            }
+          },
+          "Total": {
+            "type": "integer"
+          },
+          "TotalFiltered": {
+            "type": "integer"
+          },
+          "TotalPages": {
+            "type": "integer"
+          }
+        }
+      },
+      "GetVacanciesListResponseItemV2": {
+        "type": "object",
+        "properties": {
+          "Title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "Description": {
+            "type": "string",
+            "maxLength": 350
+          },
+          "NumberOfPositions": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "PostedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ClosingDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Wage": {
+            "$ref": "#/components/schemas/GetVacancyWageItem"
+          },
+          "HoursPerWeek": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "ExpectedDuration": {
+            "type": "string"
+          },
+          "Addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetVacancyAddressItem"
+            }
+          },
+          "ApplicationUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "Distance": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "EmployerName": {
+            "type": "string"
+          },
+          "EmployerWebsiteUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "Course": {
+            "$ref": "#/components/schemas/GetVacancyCourseItem"
+          },
+          "ApprenticeshipLevel": {
+            "type": "string"
+          },
+          "Ukprn": {
+            "type": "integer"
+          },
+          "VacancyReference": {
+            "type": "string"
+          },
+          "IsNationalVacancy": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GetVacancyResponseV2": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/GetVacanciesListResponseItemV2"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "EmployerDescription": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "TrainingDescription": {
+                "type": "string"
+              },
+              "AdditionalTrainingDescription": {
+                "type": "string"
+              },
+              "OutcomeDescription": {
+                "type": "string"
+              },
+              "FullDescription": {
+                "type": "string"
+              },
+              "Skills": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "Qualifications": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GetVacancyQualification"
+                }
+              },
+              "ThingsToConsider": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "GetVacancyWageItem": {
+        "type": "object",
+        "properties": {
+          "WageType": {
+            "type": "string"
+          },
+          "WageAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "WageUnit": {
+            "type": "string"
+          },
+          "WageAdditionalInformation": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "WorkingWeekDescription": {
+            "type": "string",
+            "maxLength": 250
+          }
+        }
+      },
+      "GetVacancyAddressItem": {
+        "type": "object",
+        "properties": {
+          "AddressLine1": {
+            "type": "string"
+          },
+          "AddressLine2": {
+            "type": "string"
+          },
+          "AddressLine3": {
+            "type": "string"
+          },
+          "AddressLine4": {
+            "type": "string"
+          },
+          "Postcode": {
+            "type": "string"
+          },
+          "Latitude": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "Longitude": {
+            "type": "number",
+            "format": "decimal"
+          }
+        }
+      },
+      "GetVacancyCourseItem": {
+        "type": "object",
+        "properties": {
+          "LarsCode": {
+            "type": "integer"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "Level": {
+            "type": "integer"
+          },
+          "Route": {
+            "type": "string"
+          },
+          "Type": {
+            "type": "string"
+          }
+        }
+      },
+      "GetVacancyQualification": {
+        "type": "object",
+        "properties": {
+          "QualificationType": {
+            "type": "string"
+          },
+          "Subject": {
+            "type": "string"
+          },
+          "Grade": {
+            "type": "string"
+          },
+          "Weighting": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
