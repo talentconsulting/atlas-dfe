@@ -1,23 +1,24 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Provider Courses API",
-    "version": "1.0.0"
+    "title": "RoATP Course Management API",
+    "version": "1.0.0",
+    "description": "API for managing provider courses in the RoATP system"
   },
   "paths": {
     "/providers/{ukprn}/courses/{larsCode}": {
       "get": {
+        "operationId": "GetProviderCourse",
         "tags": [
           "Provider Courses"
         ],
-        "summary": "Get provider course by UKPRN and LarsCode",
-        "operationId": "getProviderCourse",
+        "summary": "Retrieve a specific provider course",
         "parameters": [
           {
             "name": "ukprn",
             "in": "path",
             "required": true,
-            "description": "UK provider reference number",
+            "description": "The UKPRN of the provider",
             "schema": {
               "type": "integer"
             }
@@ -26,7 +27,7 @@
             "name": "larsCode",
             "in": "path",
             "required": true,
-            "description": "Learning Aim Reference Service code",
+            "description": "The LARS code of the course",
             "schema": {
               "type": "string"
             }
@@ -34,17 +35,206 @@
         ],
         "responses": {
           "200": {
-            "description": "Provider course found",
+            "description": "Provider course retrieved successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetProviderCourseResponse"
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid UKPRN or LARS code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
           },
           "404": {
-            "description": "Provider course not found"
+            "description": "Provider course not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/courses": {
+      "get": {
+        "operationId": "GetAllProviderCourses",
+        "tags": [
+          "Provider Courses"
+        ],
+        "summary": "Retrieve all courses for a provider with optional filtering",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "description": "The UKPRN of the provider",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "courseType",
+            "in": "query",
+            "required": false,
+            "description": "The type of course to filter",
+            "schema": {
+              "$ref": "#/components/schemas/CourseType"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Courses retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid UKPRN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/available-courses/{courseType}": {
+      "get": {
+        "operationId": "GetAllAvailableCourses",
+        "tags": [
+          "Provider Courses"
+        ],
+        "summary": "Retrieve all available courses for a provider and course type",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "description": "The UKPRN of the provider",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "courseType",
+            "in": "path",
+            "required": true,
+            "description": "The type of available course",
+            "schema": {
+              "$ref": "#/components/schemas/CourseType"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available courses retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/providers/{ukprn}/available-courses/{courseType}/{larsCode}": {
+      "get": {
+        "operationId": "GetAvailableCourse",
+        "tags": [
+          "Provider Courses"
+        ],
+        "summary": "Retrieve a specific available course by UKPRN, course type, and LARS code",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "description": "The UKPRN of the provider",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "courseType",
+            "in": "path",
+            "required": true,
+            "description": "The type of available course",
+            "schema": {
+              "$ref": "#/components/schemas/CourseType"
+            }
+          },
+          {
+            "name": "larsCode",
+            "in": "path",
+            "required": true,
+            "description": "The LARS code of the course",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available course retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Course not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -52,73 +242,11 @@
   },
   "components": {
     "schemas": {
-      "GetProviderCourseResponse": {
-        "type": "object",
-        "properties": {
-          "ProviderCourseId": {
-            "type": "integer"
-          },
-          "StandardUId": {
-            "type": "string"
-          },
-          "IfateReferenceNumber": {
-            "type": "string"
-          },
-          "LarsCode": {
-            "type": "string"
-          },
-          "Title": {
-            "type": "string"
-          },
-          "Level": {
-            "type": "integer"
-          },
-          "ApprovalBody": {
-            "type": "string"
-          },
-          "Route": {
-            "type": "string"
-          },
-          "StandardInfoUrl": {
-            "type": "string",
-            "format": "uri"
-          },
-          "ContactUsPhoneNumber": {
-            "type": "string"
-          },
-          "ContactUsEmail": {
-            "type": "string",
-            "format": "email"
-          },
-          "IsApprovedByRegulator": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "IsRegulatedForProvider": {
-            "type": "boolean"
-          },
-          "HasLocations": {
-            "type": "boolean"
-          },
-          "HasOnlineDeliveryOption": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ProviderCourseId",
-          "StandardUId",
-          "IfateReferenceNumber",
-          "LarsCode",
-          "Title",
-          "Level",
-          "ApprovalBody",
-          "Route",
-          "StandardInfoUrl",
-          "ContactUsPhoneNumber",
-          "ContactUsEmail",
-          "IsRegulatedForProvider",
-          "HasLocations",
-          "HasOnlineDeliveryOption"
+      "CourseType": {
+        "type": "string",
+        "enum": [
+          "Apprenticeship",
+          "ShortCourse"
         ]
       }
     }

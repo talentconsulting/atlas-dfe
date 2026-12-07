@@ -1,88 +1,113 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Digital Certificates API",
-    "version": "1.0.0",
-    "description": "API for managing digital certificates and user-related operations."
+    "title": "SFA DAS Tools Support API",
+    "version": "1.0.0"
   },
   "paths": {
-    "/users/{govUkIdentifier}": {
+    "/users/query": {
       "get": {
-        "summary": "Get user by govUkIdentifier",
-        "operationId": "getUser",
+        "summary": "Get users by email",
+        "operationId": "getUsersByEmail",
         "parameters": [
           {
-            "name": "govUkIdentifier",
+            "name": "email",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of users matching the email query.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/users/user-overview": {
+      "get": {
+        "summary": "Get user overview",
+        "operationId": "getUserOverview",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Overview of the specified user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetUserOverviewResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/users/{userRef}": {
+      "get": {
+        "summary": "Get user by reference",
+        "operationId": "getUserByUserRef",
+        "parameters": [
+          {
+            "name": "userRef",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "The GovUk identifier of the user"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Details of the user matching the reference.",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetUserResponse"
-                }
+                "schema": {}
               }
             }
           },
           "500": {
-            "description": "Internal server error"
+            "description": "Internal Server Error"
           }
         }
       }
     },
-    "/users": {
+    "/users/{identifier}/suspend": {
       "post": {
-        "summary": "Create or update a user",
-        "operationId": "createOrUpdateUser",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateOrUpdateUserRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateOrUpdateUserResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error"
-          }
-        }
-      }
-    },
-    "/users/{userId}/identity": {
-      "post": {
-        "summary": "Update user identity",
-        "operationId": "updateUserIdentity",
+        "summary": "Suspend user by identifier",
+        "operationId": "suspendUser",
         "parameters": [
           {
-            "name": "userId",
+            "name": "identifier",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "UUID of the user being updated"
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -90,155 +115,46 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateUserIdentityRequest"
+                "$ref": "#/components/schemas/ChangeUserStatusRequest"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response"
-          },
-          "500": {
-            "description": "Internal server error"
-          }
-        }
-      }
-    },
-    "/users/{userId}/certificates": {
-      "get": {
-        "summary": "Get certificates for a user",
-        "operationId": "getCertificates",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "UUID of the user for whom certificates are fetched"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
+            "description": "User suspension state changed successfully.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetCertificatesResponse"
+                  "$ref": "#/components/schemas/ChangeUserStatusResponse"
                 }
               }
             }
           },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "User not found"
+          },
           "500": {
-            "description": "Internal server error"
+            "description": "Internal Server Error"
           }
         }
       }
     },
-    "/users/{userId}/sharings": {
-      "get": {
-        "summary": "Get user sharings",
-        "operationId": "getSharings",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "UUID of the user for whom sharings are fetched"
-          },
-          {
-            "name": "certificateId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "UUID of the certificate"
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "description": "Limit the number of sharings returned"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetSharingsResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error"
-          }
-        }
-      }
-    },
-    "/users/{userId}/match": {
-      "get": {
-        "summary": "Get certificates match for a user",
-        "operationId": "getCertificatesMatch",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "UUID of the user"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetCertificatesMatchResponse"
-                }
-              }
-            },
-            "204": {
-              "description": "No content"
-            },
-            "500": {
-              "description": "Internal server error"
-            }
-          }
-        }
-      },
+    "/users/{identifier}/resume": {
       "post": {
-        "summary": "Create user match",
-        "operationId": "createUserMatch",
+        "summary": "Resume user by identifier",
+        "operationId": "resumeUser",
         "parameters": [
           {
-            "name": "userId",
+            "name": "identifier",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "UUID of the user for whom to create a match"
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -246,127 +162,30 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateUserMatchRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No content"
-          },
-          "500": {
-            "description": "Internal server error"
-          }
-        }
-      }
-    },
-    "/users/{userId}/user-actions": {
-      "post": {
-        "summary": "Create user action",
-        "operationId": "createUserAction",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "UUID of the user for whom the action is created"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateUserActionRequest"
+                "$ref": "#/components/schemas/ChangeUserStatusRequest"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "User suspension state changed successfully.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateUserActionResponse"
+                  "$ref": "#/components/schemas/ChangeUserStatusResponse"
                 }
               }
             }
           },
-          "500": {
-            "description": "Internal server error"
-          }
-        }
-      },
-      "get": {
-        "summary": "Get user actions",
-        "operationId": "getUserActions",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "UUID of the user for whom actions are fetched"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetUserActionsResponse"
-                }
-              }
-            }
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "User not found"
           },
           "500": {
-            "description": "Internal server error"
-          }
-        }
-      }
-    },
-    "/users/{userId}/authorise": {
-      "post": {
-        "summary": "Create user authorise",
-        "operationId": "createUserAuthorise",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "UUID of the user to authorise"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateUserAuthoriseRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No content"
-          },
-          "500": {
-            "description": "Internal server error"
+            "description": "Internal Server Error"
           }
         }
       }
@@ -374,181 +193,27 @@
   },
   "components": {
     "schemas": {
-      "CreateOrUpdateUserRequest": {
+      "ChangeUserStatusRequest": {
         "type": "object",
         "properties": {
-          "GovUkIdentifier": {
+          "ChangedByUserId": {
             "type": "string"
           },
-          "EmailAddress": {
-            "type": "string"
-          },
-          "PhoneNumber": {
-            "type": "string"
+          "ChangedByEmail": {
+            "type": "string",
+            "format": "email"
           }
         },
         "required": [
-          "GovUkIdentifier",
-          "EmailAddress"
+          "ChangedByUserId",
+          "ChangedByEmail"
         ]
       },
-      "CreateUserActionRequest": {
-        "type": "object",
-        "properties": {
-          "ActionType": {
-            "type": "string"
-          },
-          "FamilyName": {
-            "type": "string"
-          },
-          "GivenNames": {
-            "type": "string"
-          },
-          "CertificateId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "CertificateType": {
-            "type": "string"
-          },
-          "CourseName": {
-            "type": "string"
-          }
-        }
-      },
-      "CreateUserAuthoriseRequest": {
-        "type": "object",
-        "properties": {
-          "Uln": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "required": [
-          "Uln"
-        ]
-      },
-      "CreateUserMatchRequest": {
-        "type": "object",
-        "properties": {
-          "Uln": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "UserIdentityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "CertificateType": {
-            "type": "string"
-          },
-          "CourseCode": {
-            "type": "string"
-          },
-          "CourseName": {
-            "type": "string"
-          },
-          "CourseLevel": {
-            "type": "string"
-          },
-          "YearAwarded": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "ProviderName": {
-            "type": "string"
-          },
-          "Ukprn": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "IsMatched": {
-            "type": "boolean"
-          },
-          "IsUlnMatched": {
-            "type": "boolean"
-          },
-          "IsFailed": {
-            "type": "boolean"
-          }
-        }
-      },
-      "UpdateUserIdentityRequest": {
-        "type": "object",
-        "properties": {
-          "Names": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "UserIdentityId": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "ValidSince": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "ValidUntil": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "FamilyName": {
-                  "type": "string"
-                },
-                "GivenNames": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "FamilyName",
-                "GivenNames"
-              ]
-            }
-          },
-          "DateOfBirth": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "Names",
-          "DateOfBirth"
-        ]
-      },
-      "GetCertificatesResponse": {
+      "ChangeUserStatusResponse": {
         "type": "object",
         "properties": {}
       },
-      "GetSharingsResponse": {
-        "type": "object",
-        "properties": {}
-      },
-      "GetCertificatesMatchResponse": {
-        "type": "object",
-        "properties": {}
-      },
-      "GetUserActionsResponse": {
-        "type": "object",
-        "properties": {
-          "UserActions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {}
-            }
-          }
-        }
-      },
-      "GetUserResponse": {
-        "type": "object",
-        "properties": {}
-      },
-      "CreateOrUpdateUserResponse": {
-        "type": "object",
-        "properties": {}
-      },
-      "CreateUserActionResponse": {
+      "GetUserOverviewResponse": {
         "type": "object",
         "properties": {}
       }
