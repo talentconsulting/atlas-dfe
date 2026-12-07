@@ -1,11 +1,12 @@
-// Which top-level page is showing (home, landscape, topics, test data, service) and reading it from the address.
-import { homeToggle, landscapeToggle, serviceToggle, sourceSelect, testDataToggle, topicsToggle } from './dom.js';
+// Which top-level page is showing (home, landscape, repositories, topics, test data, service) and reading it from the address.
+import { homeToggle, landscapeToggle, repositoriesToggle, serviceToggle, sourceSelect, testDataToggle, topicsToggle } from './dom.js';
 import { state } from './state.js';
 
 export function applyMode() {
   document.body.dataset.mode = state.mode;
   homeToggle.toggleAttribute('aria-current', state.mode === 'home');
   landscapeToggle.toggleAttribute('aria-current', state.mode === 'landscape');
+  repositoriesToggle.toggleAttribute('aria-current', state.mode === 'repositories');
   topicsToggle.toggleAttribute('aria-current', state.mode === 'topics');
   testDataToggle.toggleAttribute('aria-current', state.mode === 'testdata');
   serviceToggle.toggleAttribute('aria-current', state.mode === 'source');
@@ -13,6 +14,7 @@ export function applyMode() {
 
 export function modeFromPath(pathname) {
   if (pathname === '/landscape') return 'landscape';
+  if (pathname === '/repositories') return 'repositories';
   if (pathname === '/topics') return 'topics';
   if (pathname === '/test-data') return 'testdata';
   if (pathname === '/service' || pathname.startsWith('/service/')) return 'source';

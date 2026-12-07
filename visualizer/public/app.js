@@ -1,11 +1,13 @@
-import { content, homeToggle, landscapeToggle, serviceToggle, sourceSelect, tabs, testDataToggle, topicsToggle } from './js/dom.js';
+import { content, homeToggle, landscapeToggle, repositoriesToggle, serviceToggle, sourceSelect, tabs, testDataToggle, topicsToggle } from './js/dom.js';
 import { applyMode, modeFromPath, resolveSourceId, sourceIdFromPath } from './js/navigation.js';
 import { state } from './js/state.js';
 import { alphabetical, escapeHtml, getJson, titleCase } from './js/util.js';
 import { selectTableTab, TABLE_TABS } from './js/views/database.js';
 import { loadHomeDashboard, setHomeHero } from './js/views/home.js';
 import { loadLandscape, setLandscapeHero } from './js/views/landscape.js';
-import { loadView, renderTabs, selectSource } from './js/views/source.js';
+import { repositoryDetail } from './js/catalogue.js';
+import { loadRepositories, setRepositoriesHero } from './js/views/repositories.js';
+import { loadView, openSourceView, renderTabs, selectSource } from './js/views/source.js';
 import { loadTestDataPage } from './js/views/testdata.js';
 import { loadTopics, setTopicsHero } from './js/views/topics.js';
 
@@ -34,7 +36,7 @@ tabs.addEventListener('click', async (event) => {
 
 // ---- Test data page: tick repositories, tick their tables, get one script per database ----------
 
-sourceSelect.addEventListener('change', async () => {
+sourceSelect.root.addEventListener('pick', async () => {
   state.mode = 'source';
   history.pushState({}, '', `/service/${encodeURIComponent(sourceSelect.value)}`);
   applyMode();
@@ -80,6 +82,37 @@ testDataToggle.addEventListener('click', async (event) => {
   await loadTestDataPage();
 });
 
+async function showRepositories() {
+  state.mode = 'repositories';
+  applyMode();
+  setRepositoriesHero();
+  loadRepositories();
+}
+
+repositoriesToggle.addEventListener('click', async (event) => {
+  if (state.mode === 'repositories') return;
+  event.preventDefault();
+  history.pushState({}, '', '/repositories');
+  await showRepositories();
+});
+
+// "Browse all" in the picker, and a repository's name on the repositories page, open without reloading the page.
+document.addEventListener('click', async (event) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (event.target.closest('[data-browse-repositories]')) {
+    event.preventDefault();
+    if (state.mode === 'repositories') return;
+    history.pushState({}, '', '/repositories');
+    await showRepositories();
+    return;
+  }
+  const open = event.target.closest('[data-open-source]');
+  if (open) {
+    event.preventDefault();
+    await openSourceView(open.dataset.openSource, state.view);
+  }
+});
+
 serviceToggle.addEventListener('click', async (event) => {
   if (state.mode === 'source') return;
   event.preventDefault();
@@ -104,6 +137,8 @@ window.addEventListener('popstate', async () => {
     await loadTopics();
   } else if (mode === 'testdata') {
     await loadTestDataPage();
+  } else if (mode === 'repositories') {
+    await showRepositories();
   } else if (mode === 'source') {
     const sourceId = resolveSourceId(sourceIdFromPath(window.location.pathname));
     sourceSelect.value = sourceId;
@@ -120,8 +155,9 @@ async function init() {
     state.catalog = alphabetical(catalog.sources, (source) => titleCase(source.name));
     state.catalogueRepository = catalog.catalogueRepository || null;
     if (!state.catalog.length) throw new Error('The manifest does not contain any sources.');
-    sourceSelect.innerHTML = state.catalog.map((source) => `<option value="${source.id}">${escapeHtml(titleCase(source.name))}</option>`).join('');
-    sourceSelect.value = state.catalog[0].id;
+    sourceSelect.setItems(state.catalog.map((source) => ({
+      value: source.id, label: titleCase(source.name), detail: repositoryDetail(source), keywords: source.repository
+    })), state.catalog[0].id);
     state.mode = modeFromPath(window.location.pathname);
     applyMode();
     if (state.mode === 'landscape') {
@@ -132,6 +168,8 @@ async function init() {
       await loadTopics();
     } else if (state.mode === 'testdata') {
       await loadTestDataPage();
+    } else if (state.mode === 'repositories') {
+      await showRepositories();
     } else if (state.mode === 'source') {
       const sourceId = resolveSourceId(sourceIdFromPath(window.location.pathname));
       sourceSelect.value = sourceId;

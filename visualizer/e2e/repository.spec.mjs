@@ -5,9 +5,49 @@ test('the repository picker opens a repository at its address', async ({ page })
   await page.goto('/service/das-commitments');
   await expect(page.locator('#source-title')).toHaveText('Das Commitments');
   await expect(page.locator('#repo-link')).toHaveAttribute('href', 'https://github.com/SkillsFundingAgency/das-commitments');
-  await page.locator('#source-select').selectOption('das-learning');
+  const picker = page.locator('#source-picker');
+  await expect(picker.locator('.picker-button')).toContainText('Das Commitments');
+  await expect(picker.locator('.picker-button')).toContainText('6 repositories');
+  await picker.locator('.picker-button').click();
+  await page.getByRole('combobox', { name: 'Search repository' }).fill('learn');
+  await expect(picker.getByRole('option')).toHaveCount(1);
+  await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/service\/das-learning$/);
   await expect(page.locator('#source-title')).toHaveText('Das Learning');
+  await expect(picker.locator('.picker-panel')).toBeHidden();
+});
+
+test('the repository picker searches by any words, works from the keyboard, and remembers recent repositories', async ({ page }) => {
+  await page.goto('/service/das-commitments');
+  const picker = page.locator('#source-picker');
+  await picker.locator('.picker-button').click();
+  const search = page.getByRole('combobox', { name: 'Search repository' });
+  await expect(search).toBeFocused();
+  await expect(picker.getByRole('option')).toHaveCount(6);
+  await expect(picker.getByRole('option', { name: /not scanned yet/ })).toHaveCount(1);
+  await search.fill('api courses');
+  await expect(picker.locator('.picker-summary')).toHaveText('1 repository of 6 match');
+  await search.fill('zzz');
+  await expect(picker.locator('.picker-empty')).toContainText('No repositories match');
+  await search.press('Escape');
+  await expect(picker.locator('.picker-panel')).toBeHidden();
+  await expect(picker.locator('.picker-button')).toBeFocused();
+
+  await picker.locator('.picker-button').click();
+  await search.fill('payments');
+  await picker.getByRole('option', { name: /Payments V2 Common/ }).click();
+  await expect(page).toHaveURL(/\/service\/das-payments-v2-common$/);
+  await picker.locator('.picker-button').click();
+  await expect(picker.locator('.picker-group').first()).toHaveText('Recent');
+  await expect(picker.getByRole('option').first()).toContainText('Das Payments V2 Common');
+});
+
+test('the repository picker links to every repository', async ({ page }) => {
+  await page.goto('/service/das-commitments');
+  await page.locator('#source-picker .picker-button').click();
+  await page.getByRole('link', { name: 'Browse all 6 repositories' }).click();
+  await expect(page).toHaveURL(/\/repositories$/);
+  await expect(page.locator('#source-title')).toHaveText('Repositories');
 });
 
 test('tabs with no generated data are disabled', async ({ page }) => {
@@ -79,7 +119,12 @@ test.describe('dependencies', () => {
 test.describe('API specs', () => {
   test('lists operations from the chosen spec, with details', async ({ page }) => {
     await openTab(page, 'das-commitments', 'openapi');
-    await page.locator('#api-file').selectOption('CohortController.openapi.json');
+    const specs = page.locator('#api-file');
+    await expect(specs.locator('.picker-button')).toContainText('2 specifications');
+    await specs.locator('.picker-button').click();
+    await page.getByRole('combobox', { name: 'Search specification' }).fill('cohort');
+    await page.keyboard.press('Enter');
+    await expect(specs.locator('.picker-button')).toContainText('CohortController');
     await expect(page.locator('.list-button', { hasText: '/api/cohorts' }).first()).toBeVisible();
     await page.locator('.list-button').first().click();
     await expect(page.locator('#content .detail')).toContainText('Parameters');
