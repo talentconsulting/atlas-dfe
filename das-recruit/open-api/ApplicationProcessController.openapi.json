@@ -2,23 +2,23 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Application Process API",
-    "version": "1.0.0",
-    "description": "API for managing application processes."
+    "description": "API for handling application process operations.",
+    "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{Ukprn}/vacancies/{VacancyId}/application-process": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/application-process": {
       "get": {
         "operationId": "getApplicationProcess",
-        "summary": "Retrieve the application process view",
+        "summary": "Retrieve application process details",
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+              "type": "string"
+            },
+            "description": "The employer account identifier."
           },
           {
             "name": "VacancyId",
@@ -27,7 +27,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The unique identifier of the vacancy."
           },
           {
             "name": "wizard",
@@ -35,7 +36,8 @@
             "required": false,
             "schema": {
               "type": "boolean"
-            }
+            },
+            "description": "Indicates if task list is displayed."
           }
         ],
         "responses": {
@@ -44,30 +46,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/TaskListViewModel"
                 }
               }
             }
           }
-        },
-        "security": [
-          {
-            "HasContributorOrAbovePermission": []
-          }
-        ]
+        }
       },
       "post": {
         "operationId": "postApplicationProcess",
-        "summary": "Submit the application process edit",
+        "summary": "Submit application process updates",
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+              "type": "string"
+            },
+            "description": "The employer account identifier."
           },
           {
             "name": "VacancyId",
@@ -76,7 +73,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The unique identifier of the vacancy."
           }
         ],
         "requestBody": {
@@ -90,27 +88,52 @@
           }
         },
         "responses": {
-          "302": {
-            "description": "Redirects to either the next step in the process or the check your answers page",
+          "200": {
+            "description": "Redirect after successful processing",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
                 }
               }
             }
           }
-        },
-        "security": [
-          {
-            "HasContributorOrAbovePermission": []
-          }
-        ]
+        }
       }
     }
   },
   "components": {
     "schemas": {
+      "TaskListViewModel": {
+        "type": "object",
+        "properties": {
+          "IsTaskList": {
+            "type": "boolean",
+            "description": "Indicates if task list is displayed."
+          },
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "The employer account identifier."
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the vacancy."
+          }
+        }
+      },
       "ApplicationProcessEditModel": {
         "type": "object",
         "properties": {
@@ -121,37 +144,30 @@
               "ThroughExternalApplicationSite",
               "ThroughFindATraineeship"
             ],
-            "nullable": true
+            "description": "Method of application."
           },
           "ApplicationInstructions": {
-            "type": "string"
+            "type": "string",
+            "description": "Instructions for the application process."
           },
           "ApplicationUrl": {
-            "type": "string"
+            "type": "string",
+            "description": "URL for the application process."
           },
-          "Ukprn": {
-            "type": "integer",
-            "format": "int64"
+          "IsTaskList": {
+            "type": "boolean",
+            "description": "Indicates if task list is displayed."
+          },
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "The employer account identifier."
           },
           "VacancyId": {
             "type": "string",
-            "format": "uuid"
-          },
-          "IsTaskList": {
-            "type": "boolean"
+            "format": "uuid",
+            "description": "The unique identifier of the vacancy."
           }
-        },
-        "required": [
-          "Ukprn",
-          "VacancyId"
-        ]
-      }
-    },
-    "securitySchemes": {
-      "HasContributorOrAbovePermission": {
-        "type": "apiKey",
-        "name": "Authorization",
-        "in": "header"
+        }
       }
     }
   }

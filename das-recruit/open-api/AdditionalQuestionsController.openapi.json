@@ -2,39 +2,40 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Additional Questions API",
-    "version": "1.0.0",
-    "description": "API for managing additional questions related to vacancies for providers."
+    "version": "1.0.0"
   },
   "paths": {
-    "/accounts/{Ukprn}/vacancies/{VacancyId}/additional-questions": {
+    "/{EmployerAccountId}/vacancies/{VacancyId}/additional-questions": {
       "get": {
         "operationId": "getAdditionalQuestions",
         "summary": "Retrieve additional questions for a vacancy",
+        "tags": [
+          "AdditionalQuestions"
+        ],
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
-            "description": "Unique Provider Reference Number.",
             "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+              "type": "string"
+            },
+            "description": "The employer account identifier"
           },
           {
             "name": "VacancyId",
             "in": "path",
             "required": true,
-            "description": "Unique identifier for the vacancy.",
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The vacancy identifier"
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful response.",
+            "description": "The additional questions view model",
             "content": {
               "application/json": {
                 "schema": {
@@ -47,27 +48,29 @@
       },
       "post": {
         "operationId": "postAdditionalQuestions",
-        "summary": "Submit additional questions for a vacancy",
+        "summary": "Update additional questions for a vacancy",
+        "tags": [
+          "AdditionalQuestions"
+        ],
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
-            "description": "Unique Provider Reference Number.",
             "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
+              "type": "string"
+            },
+            "description": "The employer account identifier"
           },
           {
             "name": "VacancyId",
             "in": "path",
             "required": true,
-            "description": "Unique identifier for the vacancy.",
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "The vacancy identifier"
           }
         ],
         "requestBody": {
@@ -82,32 +85,21 @@
         },
         "responses": {
           "200": {
-            "description": "Redirects to the task list or check your answers page based on the state of the vacancy.",
+            "description": "Successful update of additional questions",
             "content": {
               "application/json": {
-                "examples": {
-                  "RedirectToTaskList": {
-                    "summary": "Redirect to task list.",
-                    "value": {
-                      "redirect": "/accounts/{Ukprn}/vacancies/{VacancyId}/tasklist"
-                    }
-                  },
-                  "RedirectToCheckYourAnswers": {
-                    "summary": "Redirect to check your answers.",
-                    "value": {
-                      "redirect": "/accounts/{Ukprn}/vacancies/{VacancyId}/check-your-answers"
-                    }
-                  }
+                "schema": {
+                  "$ref": "#/components/schemas/AdditionalQuestionsViewModel"
                 }
               }
             }
           },
           "400": {
-            "description": "Validation errors.",
+            "description": "Validation error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -121,33 +113,40 @@
       "VacancyRouteModel": {
         "type": "object",
         "properties": {
-          "Ukprn": {
-            "type": "integer",
-            "format": "int64"
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "The employer account identifier"
           },
           "VacancyId": {
             "type": "string",
             "format": "uuid",
-            "nullable": true
+            "description": "The vacancy identifier"
           }
         }
       },
       "AdditionalQuestionsEditModel": {
         "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/VacancyRouteModel"
-          }
-        ],
         "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "The employer account identifier"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The vacancy identifier"
+          },
           "AdditionalQuestion1": {
-            "type": "string"
+            "type": "string",
+            "description": "The first additional question"
           },
           "AdditionalQuestion2": {
-            "type": "string"
+            "type": "string",
+            "description": "The second additional question"
           },
           "QuestionCount": {
-            "type": "integer"
+            "type": "integer",
+            "description": "The number of questions"
           }
         }
       },
@@ -155,21 +154,24 @@
         "type": "object",
         "properties": {
           "AdditionalQuestion1": {
-            "type": "string"
+            "type": "string",
+            "description": "The first additional question"
           },
           "AdditionalQuestion2": {
-            "type": "string"
+            "type": "string",
+            "description": "The second additional question"
           }
         }
       },
-      "ValidationError": {
+      "ErrorResponse": {
         "type": "object",
         "properties": {
           "errors": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of validation errors"
           }
         }
       }

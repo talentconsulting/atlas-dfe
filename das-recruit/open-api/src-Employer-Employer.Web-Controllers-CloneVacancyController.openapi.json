@@ -1,0 +1,255 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Clone Vacancy API",
+    "description": "Endpoints for managing the cloning of vacancies.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/clone": {
+      "get": {
+        "operationId": "CloneVacancy",
+        "summary": "Initiates the cloning of a vacancy.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirection to either CloneVacancyWithNewDates or CloneVacancyDatesQuestion."
+          }
+        }
+      }
+    },
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/clone-dates-question": {
+      "get": {
+        "operationId": "CloneVacancyDatesQuestion",
+        "summary": "Displays the page to confirm if the closing and start dates are to be cloned.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The current state of the clone vacancy dates question view.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloneVacancyDatesQuestionEditModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "SubmitCloneVacancyDatesQuestion",
+        "summary": "Handles form submission for the Clone Vacancy Dates Question page.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneVacancyDatesQuestionEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirection to either CloneVacancyWithNewDates or CheckYourAnswers."
+          },
+          "400": {
+            "description": "Invalid model state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloneVacancyDatesQuestionEditModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/clone-with-dates": {
+      "get": {
+        "operationId": "CloneVacancyWithNewDates",
+        "summary": "Displays the page to input new closing and start dates for a cloned vacancy.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The current state of the clone vacancy with new dates view.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloneVacancyWithNewDatesEditModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "SubmitCloneVacancyWithNewDates",
+        "summary": "Submits the new closing and start dates for the cloned vacancy.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneVacancyWithNewDatesEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirection to CheckYourAnswers page."
+          },
+          "400": {
+            "description": "Invalid model state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloneVacancyWithNewDatesEditModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      },
+      "CloneVacancyDatesQuestionEditModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          }
+        ],
+        "properties": {
+          "HasConfirmedClone": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Indicates if the user has confirmed to clone with the same dates.",
+            "example": false
+          }
+        },
+        "required": [
+          "HasConfirmedClone"
+        ]
+      },
+      "CloneVacancyWithNewDatesEditModel": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
+          }
+        ],
+        "properties": {
+          "ClosingDay": {
+            "type": "string",
+            "description": "Day of the closing date."
+          },
+          "ClosingMonth": {
+            "type": "string",
+            "description": "Month of the closing date."
+          },
+          "ClosingYear": {
+            "type": "string",
+            "description": "Year of the closing date."
+          },
+          "ClosingDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Formatted closing date in dd/MM/yyyy format."
+          },
+          "StartDay": {
+            "type": "string",
+            "description": "Day of the start date."
+          },
+          "StartMonth": {
+            "type": "string",
+            "description": "Month of the start date."
+          },
+          "StartYear": {
+            "type": "string",
+            "description": "Year of the start date."
+          },
+          "StartDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Formatted start date in dd/MM/yyyy format."
+          }
+        }
+      }
+    }
+  }
+}

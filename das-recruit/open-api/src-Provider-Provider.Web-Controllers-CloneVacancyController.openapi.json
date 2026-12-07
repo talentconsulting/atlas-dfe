@@ -1,0 +1,258 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Clone Vacancy API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/{ukprn}/{vacancyId}/clone": {
+      "get": {
+        "operationId": "CloneVacancy_Get",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirects to either clone dates question or clone with new dates based on vacancy data."
+          }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
+      }
+    },
+    "/{ukprn}/{vacancyId}/clone-dates-question": {
+      "get": {
+        "operationId": "CloneVacancyDatesQuestion_Get",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a view for confirming if the vacancy should be cloned with same or new dates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloneVacancyDatesQuestionViewModel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "CloneVacancyDatesQuestion_Post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneVacancyDatesQuestionEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirects to a new route based on user's selection (e.g., clone with new dates or provider check your answers)."
+          }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
+      }
+    },
+    "/{ukprn}/{vacancyId}/clone-with-dates": {
+      "get": {
+        "operationId": "CloneVacancyWithNewDates_Get",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns a view allowing the user to enter new closing and start dates for the cloned vacancy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloneVacancyWithNewDatesViewModel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "CloneVacancyWithNewDates_Post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneVacancyWithNewDatesEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Redirects to provider check your answers page if the transaction succeeds."
+          }
+        },
+        "security": [
+          {
+            "HasContributorOrAbovePermission": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CloneVacancyDatesQuestionEditModel": {
+        "type": "object",
+        "properties": {
+          "ukprn": {
+            "type": "integer"
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hasConfirmedClone": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CloneVacancyWithNewDatesEditModel": {
+        "type": "object",
+        "properties": {
+          "ukprn": {
+            "type": "integer"
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "closingDay": {
+            "type": "string"
+          },
+          "closingMonth": {
+            "type": "string"
+          },
+          "closingYear": {
+            "type": "string"
+          },
+          "startDay": {
+            "type": "string"
+          },
+          "startMonth": {
+            "type": "string"
+          },
+          "startYear": {
+            "type": "string"
+          }
+        }
+      },
+      "CloneVacancyDatesQuestionViewModel": {
+        "type": "object",
+        "properties": {
+          "hasConfirmedClone": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CloneVacancyWithNewDatesViewModel": {
+        "type": "object",
+        "properties": {
+          "closingDay": {
+            "type": "string"
+          },
+          "closingMonth": {
+            "type": "string"
+          },
+          "closingYear": {
+            "type": "string"
+          },
+          "startDay": {
+            "type": "string"
+          },
+          "startMonth": {
+            "type": "string"
+          },
+          "startYear": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "HasContributorOrAbovePermission": {
+        "type": "http",
+        "scheme": "bearer",
+        "name": "Authorization"
+      }
+    }
+  }
+}

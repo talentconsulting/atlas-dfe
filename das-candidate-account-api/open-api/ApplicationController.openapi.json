@@ -1,0 +1,513 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CandidateAccount API",
+    "version": "1.0.0",
+    "description": "API for managing candidate applications."
+  },
+  "paths": {
+    "/Candidates/{candidateId}/Applications/{id}": {
+      "get": {
+        "summary": "Get specific application",
+        "operationId": "GetApplication",
+        "parameters": [
+          {
+            "name": "candidateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "includeDetail",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApplicationApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found."
+          },
+          "400": {
+            "description": "Invalid request data."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update application details",
+        "operationId": "PatchApplication",
+        "parameters": [
+          {
+            "name": "candidateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatchDocument"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Application updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found."
+          },
+          "400": {
+            "description": "Invalid request data."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete specific application",
+        "operationId": "DeleteApplication",
+        "parameters": [
+          {
+            "name": "candidateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Application deleted successfully."
+          },
+          "404": {
+            "description": "Application not found."
+          }
+        }
+      }
+    },
+    "/Candidates/{candidateId}/Applications": {
+      "get": {
+        "summary": "Get all applications for a candidate",
+        "operationId": "GetApplications",
+        "parameters": [
+          {
+            "name": "candidateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ApplicationStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of applications.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApplicationsApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request data."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new application",
+        "operationId": "PostApplication",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostApplicationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Application created successfully."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/Candidates/{candidateId}/Applications/count": {
+      "get": {
+        "summary": "Get count of applications by status",
+        "operationId": "GetApplicationsCount",
+        "parameters": [
+          {
+            "name": "candidateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ApplicationStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Count of applications.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/Candidates/{candidateId}/Applications/GetByReference/{vacancyReference}": {
+      "get": {
+        "summary": "Get application by vacancy reference",
+        "operationId": "GetApplicationByVacancyReference",
+        "parameters": [
+          {
+            "name": "candidateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Application details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found."
+          },
+          "400": {
+            "description": "Invalid request data."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/Applications/{vacancyReference}": {
+      "put": {
+        "summary": "Upsert application",
+        "operationId": "PutApplication",
+        "parameters": [
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "New application created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing application updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request data."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Application": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "candidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApplicationStatus"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submittedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "withdrawnDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vacancyReference": {
+            "type": "string"
+          },
+          "additionalQuestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdditionalQuestion"
+            }
+          },
+          "employmentLocation": {
+            "$ref": "#/components/schemas/EmploymentLocation"
+          }
+        }
+      },
+      "JsonPatchDocument": {
+        "type": "object"
+      },
+      "ApplicationRequest": {
+        "type": "object",
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApplicationStatus"
+          },
+          "apprenticeshipType": {
+            "$ref": "#/components/schemas/ApprenticeshipTypes"
+          },
+          "disabilityStatus": {
+            "type": "string"
+          },
+          "isApplicationQuestionsComplete": {
+            "$ref": "#/components/schemas/SectionStatus"
+          },
+          "additionalQuestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdditionalQuestion"
+            }
+          },
+          "employmentLocation": {
+            "$ref": "#/components/schemas/Location"
+          }
+        }
+      },
+      "PostApplicationRequest": {
+        "type": "object",
+        "properties": {
+          "legacyApplication": {
+            "$ref": "#/components/schemas/LegacyApplication"
+          }
+        }
+      },
+      "GetApplicationApiResponse": {
+        "type": "object"
+      },
+      "GetApplicationsApiResponse": {
+        "type": "object",
+        "properties": {
+          "applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Application"
+            }
+          }
+        }
+      },
+      "AdditionalQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "questionText": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          }
+        }
+      },
+      "EmploymentLocation": {
+        "type": "object"
+      },
+      "Location": {
+        "type": "object"
+      },
+      "LegacyApplication": {
+        "type": "object"
+      },
+      "ApplicationStatus": {
+        "type": "string",
+        "enum": [
+          "Draft",
+          "Submitted",
+          "Withdrawn",
+          "Successful",
+          "UnSuccessful",
+          "Expired"
+        ]
+      },
+      "ApprenticeshipTypes": {
+        "type": "string",
+        "enum": [
+          "Standard",
+          "Foundation"
+        ]
+      },
+      "SectionStatus": {
+        "type": "string",
+        "enum": [
+          "NotStarted",
+          "InProgress",
+          "Incomplete",
+          "Completed",
+          "NotRequired",
+          "PreviousAnswer"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,711 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Vacancy API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/vacancies/{vacancyId}": {
+      "get": {
+        "summary": "Get Vacancy by ID",
+        "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "description": "ID of the vacancy",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vacancy retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vacancy"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vacancy not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update vacancy",
+        "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "description": "ID of the vacancy to update",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutVacancyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vacancy updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vacancy"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Vacancy created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vacancy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Patch vacancy",
+        "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "description": "ID of the vacancy to patch",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatchDocument"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vacancy patched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vacancy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vacancy not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete vacancy",
+        "parameters": [
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "description": "ID of the vacancy to delete",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Vacancy deleted successfully"
+          },
+          "404": {
+            "description": "Vacancy not found"
+          },
+          "400": {
+            "description": "Cannot delete vacancy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vacancies/{vacancyReference}/live": {
+      "get": {
+        "summary": "Get live vacancy by reference",
+        "parameters": [
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "description": "Reference of the live vacancy",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live vacancy retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vacancy"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Live vacancy not found"
+          }
+        }
+      }
+    },
+    "/vacancies/live": {
+      "get": {
+        "summary": "Get multiple live vacancies",
+        "parameters": [
+          {
+            "name": "closingDate",
+            "in": "query",
+            "description": "Filter by closing date",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ]
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "maximum": 200
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged live vacancies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResponse_Vacancy"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No live vacancies found"
+          }
+        }
+      }
+    },
+    "/vacancies/closed": {
+      "post": {
+        "summary": "Get closed vacancies by references",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostClosedVacanciesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Closed vacancies retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Vacancy"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching closed vacancies found"
+          }
+        }
+      }
+    },
+    "/vacancies/count/user/{userId}": {
+      "get": {
+        "summary": "Count vacancies associated with a user",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Count of vacancies associated with the user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_int"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vacancies": {
+      "post": {
+        "summary": "Create vacancy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostVacancyRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ruleSet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/VacancyRuleSet"
+            }
+          },
+          {
+            "name": "validateOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Vacancy created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vacancy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/provider/{ukprn}/vacancy/stats": {
+      "get": {
+        "summary": "Get application stats for provider vacancies",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "vacancyReferences",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Application statistics retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_Dictionary_long_ApplicationReviewsStats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/liveVacancies/totalPositionsAvailable": {
+      "get": {
+        "summary": "Total live positions available",
+        "responses": {
+          "200": {
+            "description": "Number of live available positions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotalPositionsAvailableResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Vacancy": {
+        "type": "object",
+        "description": "Details of a vacancy",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VacancyStatus"
+          },
+          "title": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closingDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PutVacancyRequest": {
+        "type": "object",
+        "description": "Details for updating a vacancy",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VacancyStatus"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closingDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PostVacancyRequest": {
+        "type": "object",
+        "description": "Details necessary to create a vacancy",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VacancyStatus"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closingDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "description": "Validation error details",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "PagedResponse_Vacancy": {
+        "type": "object",
+        "description": "Paged response of multiple vacancies",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Vacancy"
+            }
+          }
+        }
+      },
+      "PostClosedVacanciesRequest": {
+        "type": "object",
+        "description": "Request to fetch closed vacancies by references",
+        "properties": {
+          "vacancyReferences": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "VacancyStatus": {
+        "type": "string",
+        "description": "Current status of a vacancy",
+        "enum": [
+          "Draft",
+          "Review",
+          "Rejected",
+          "Submitted",
+          "Referred",
+          "Live",
+          "Closed",
+          "Approved",
+          "Archived"
+        ]
+      },
+      "VacancyRuleSet": {
+        "type": "string",
+        "enum": [
+          "None",
+          "EmployerName",
+          "EmployerAddress",
+          "NumberOfPositions",
+          "ShortDescription",
+          "Title",
+          "ClosingDate",
+          "StartDate",
+          "TrainingProgramme",
+          "Description",
+          "OutcomeDescription",
+          "AdditionalTrainingDescription",
+          "All"
+        ]
+      },
+      "DataResponse_int": {
+        "type": "object",
+        "description": "Returns a single integer data response",
+        "properties": {
+          "Data": {
+            "type": "integer",
+            "example": 42
+          }
+        }
+      },
+      "DataResponse_Dictionary_long_ApplicationReviewsStats": {
+        "type": "object",
+        "description": "Dictionary response with vacancy reference numbers as keys and application stats as values.",
+        "properties": {
+          "Data": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ApplicationReviewsStats"
+            }
+          }
+        }
+      },
+      "ApplicationReviewsStats": {
+        "type": "object",
+        "description": "Statistics for applications related to a vacancy",
+        "properties": {
+          "VacancyReference": {
+            "type": "integer",
+            "description": "Reference number for the vacancy",
+            "example": 123456789
+          },
+          "Applications": {
+            "type": "integer",
+            "example": 10
+          },
+          "NewApplications": {
+            "type": "integer",
+            "example": 3
+          },
+          "SharedApplications": {
+            "type": "integer",
+            "example": 5
+          },
+          "AllSharedApplications": {
+            "type": "integer",
+            "example": 6
+          },
+          "SuccessfulApplications": {
+            "type": "integer",
+            "example": 2
+          },
+          "UnsuccessfulApplications": {
+            "type": "integer",
+            "example": 1
+          },
+          "EmployerReviewedApplications": {
+            "type": "integer",
+            "example": 4
+          },
+          "InterviewingApplications": {
+            "type": "integer",
+            "example": 0
+          },
+          "HasNoApplications": {
+            "type": "boolean",
+            "example": false
+          }
+        }
+      },
+      "TotalPositionsAvailableResponse": {
+        "type": "object",
+        "description": "Total live positions available",
+        "properties": {
+          "totalPositionsAvailable": {
+            "type": "integer",
+            "description": "Number of live positions available",
+            "example": 100
+          }
+        }
+      },
+      "PageInfo": {
+        "type": "object",
+        "description": "Page details for paginated responses",
+        "properties": {
+          "TotalCount": {
+            "type": "integer",
+            "example": 100
+          },
+          "PageIndex": {
+            "type": "integer",
+            "example": 1
+          },
+          "PageSize": {
+            "type": "integer",
+            "example": 10
+          },
+          "TotalPages": {
+            "type": "integer",
+            "example": 10
+          },
+          "HasPreviousPage": {
+            "type": "boolean",
+            "example": false
+          },
+          "HasNextPage": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      }
+    }
+  }
+}

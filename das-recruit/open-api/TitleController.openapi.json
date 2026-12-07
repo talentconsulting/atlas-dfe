@@ -1,19 +1,19 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Provider Vacancy API",
+    "title": "Title Controller API",
     "version": "1.0.0"
   },
   "paths": {
-    "/create-vacancy": {
+    "/account/create-vacancy": {
       "get": {
         "operationId": "CreateVacancy_Get",
-        "summary": "Get the title for a new vacancy",
+        "summary": "Fetch the Title ViewModel for creating a vacancy.",
         "parameters": [
           {
             "name": "employerAccountId",
-            "in": "query",
-            "required": false,
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -21,29 +21,25 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Successful response returning the Title ViewModel."
           }
-        },
-        "security": [
-          {
-            "HasContributorOrAbovePermission": []
-          }
-        ]
+        }
       },
       "post": {
         "operationId": "CreateVacancy_Post",
-        "summary": "Submit the title for a new vacancy",
+        "summary": "Submit TitleEditModel to create a vacancy.",
         "parameters": [
           {
             "name": "wizard",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "boolean"
             }
           }
         ],
         "requestBody": {
+          "description": "The TitleEditModel details for the new vacancy.",
           "required": true,
           "content": {
             "application/json": {
@@ -54,24 +50,19 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Success"
+          "302": {
+            "description": "Redirects to the next page depending on the wizard state."
           },
           "400": {
-            "description": "Validation errors"
+            "description": "Validation errors occurred."
           }
-        },
-        "security": [
-          {
-            "HasContributorOrAbovePermission": []
-          }
-        ]
+        }
       }
     },
-    "/vacancies/{vacancyId}/title": {
+    "/account/vacancies/{vacancyId}/title": {
       "get": {
         "operationId": "Title_Get",
-        "summary": "Get the title for an existing vacancy",
+        "summary": "Fetch the Title ViewModel for a vacancy.",
         "parameters": [
           {
             "name": "vacancyId",
@@ -88,47 +79,31 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "true",
-                "false"
-              ]
+              "default": "true"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Successful response returning the Title ViewModel."
           }
-        },
-        "security": [
-          {
-            "HasContributorOrAbovePermission": []
-          }
-        ]
+        }
       },
       "post": {
         "operationId": "Title_Post",
-        "summary": "Submit the title for an existing vacancy",
+        "summary": "Submit TitleEditModel for an existing vacancy.",
         "parameters": [
-          {
-            "name": "vacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
           {
             "name": "wizard",
             "in": "query",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "boolean"
             }
           }
         ],
         "requestBody": {
+          "description": "The TitleEditModel details for the existing vacancy.",
           "required": true,
           "content": {
             "application/json": {
@@ -139,18 +114,13 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Success"
+          "302": {
+            "description": "Redirects to the next page depending on the wizard state."
           },
           "400": {
-            "description": "Validation errors"
+            "description": "Validation errors occurred."
           }
-        },
-        "security": [
-          {
-            "HasContributorOrAbovePermission": []
-          }
-        ]
+        }
       }
     }
   },
@@ -159,25 +129,41 @@
       "TitleEditModel": {
         "type": "object",
         "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "The employer account identifier."
+          },
           "VacancyId": {
             "type": "string",
             "format": "uuid",
-            "nullable": true
+            "description": "The identifier of the vacancy."
           },
           "Title": {
-            "type": "string"
+            "type": "string",
+            "description": "The title of the vacancy."
           },
-          "EmployerAccountId": {
-            "type": "string"
+          "ReferredUkprn": {
+            "type": "string",
+            "description": "The UKPRN reference if applicable."
+          },
+          "ReferredFromMa": {
+            "type": "boolean",
+            "description": "Indicator of referral from Ma."
+          },
+          "ReferredProgrammeId": {
+            "type": "string",
+            "description": "The program ID referenced if applicable."
+          },
+          "ReferredFromSavedFavourites": {
+            "type": "boolean",
+            "description": "Indicates whether the referral is from saved favorites.",
+            "readOnly": true
           }
         },
-        "additionalProperties": false
-      }
-    },
-    "securitySchemes": {
-      "HasContributorOrAbovePermission": {
-        "type": "http",
-        "scheme": "bearer"
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
       }
     }
   }

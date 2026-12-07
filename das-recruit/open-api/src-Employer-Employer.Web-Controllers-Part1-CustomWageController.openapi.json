@@ -1,0 +1,197 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Custom Wage Controller API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/accounts/{EmployerAccountId}/vacancies/{VacancyId}/custom-wage": {
+      "get": {
+        "operationId": "getCustomWage",
+        "summary": "Fetch custom wage data for a vacancy.",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Employer account identifier."
+          },
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Vacancy identifier."
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "true"
+            },
+            "description": "Wizard activation flag."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Custom wage details fetched successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomWageViewModel"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postCustomWage",
+        "summary": "Update custom wage details for a vacancy.",
+        "parameters": [
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Wizard activation flag."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomWageEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Custom wage details updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation errors occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "Employer account identifier."
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Vacancy identifier."
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      },
+      "CustomWageEditModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "Employer account identifier inherited from VacancyRouteModel."
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Vacancy identifier inherited from VacancyRouteModel."
+          },
+          "FixedWageYearlyAmount": {
+            "type": "string",
+            "description": "Fixed wage yearly amount.",
+            "pattern": "^[0-9]+(\\.[0-9]{1,2})?$",
+            "example": "30000"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId",
+          "FixedWageYearlyAmount"
+        ]
+      },
+      "CustomWageViewModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string",
+            "description": "Employer account identifier."
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Vacancy identifier."
+          },
+          "PageInfo": {
+            "type": "object",
+            "properties": {
+              "wizard": {
+                "type": "string",
+                "default": "true",
+                "description": "Indicates whether the wizard mode is active."
+              }
+            }
+          }
+        }
+      },
+      "PostResponse": {
+        "type": "object",
+        "properties": {
+          "Success": {
+            "type": "boolean",
+            "description": "Indicates if the update operation succeeded."
+          }
+        }
+      },
+      "ValidationErrorResponse": {
+        "type": "object",
+        "properties": {
+          "Errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of validation error messages."
+          }
+        }
+      }
+    }
+  }
+}

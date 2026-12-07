@@ -1,0 +1,224 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Provider Vacancy Duration Management API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/accounts/{ukprn}/vacancies/{vacancyId}/duration": {
+      "get": {
+        "operationId": "getDuration",
+        "summary": "Get vacancy duration details",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Unique identifier of the provider"
+          },
+          {
+            "name": "vacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Unique identifier of the vacancy"
+          },
+          {
+            "name": "wizard",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "true"
+            },
+            "description": "Enable or disable wizard mode"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Duration view model successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DurationViewModel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ProviderContributorOrHigherPermission": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postDuration",
+        "summary": "Submit vacancy duration details",
+        "parameters": [
+          {
+            "name": "wizard",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Enable or disable wizard mode"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DurationEditModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation error or unsuccessful submission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DurationEditResponse"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Redirect URL after successful submission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirectUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "The URL to redirect to"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ProviderContributorOrHigherPermission": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DurationEditModel": {
+        "type": "object",
+        "properties": {
+          "duration": {
+            "type": "string",
+            "description": "Expected duration, must be a numeric string"
+          },
+          "durationUnit": {
+            "type": "string",
+            "enum": [
+              "Week",
+              "Month",
+              "Year"
+            ],
+            "description": "Unit of duration (Week, Month, Year)"
+          },
+          "workingWeekDescription": {
+            "type": "string",
+            "description": "Description of the working week"
+          },
+          "weeklyHours": {
+            "type": "string",
+            "description": "Hours per week, must be a number with up to 2 decimal places"
+          },
+          "ukprn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier of the provider"
+          },
+          "vacancyId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier of the vacancy"
+          }
+        },
+        "required": [
+          "duration",
+          "durationUnit",
+          "ukprn",
+          "vacancyId"
+        ]
+      },
+      "DurationViewModel": {
+        "type": "object",
+        "properties": {
+          "duration": {
+            "type": "string",
+            "description": "Expected duration"
+          },
+          "durationUnit": {
+            "type": "string",
+            "enum": [
+              "Week",
+              "Month",
+              "Year"
+            ],
+            "description": "Unit of duration (Week, Month, Year)"
+          },
+          "workingWeekDescription": {
+            "type": "string",
+            "description": "Description of the working week"
+          },
+          "weeklyHours": {
+            "type": "string",
+            "description": "Hours per week"
+          }
+        }
+      },
+      "DurationEditResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates if the operation was successful"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Error messages indicating validation issues"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ProviderContributorOrHigherPermission": {
+        "type": "oauth2",
+        "description": "Requires contributor or higher permission to perform actions",
+        "flows": {
+          "implicit": {
+            "authorizationUrl": "https://auth.example.com/authorize",
+            "scopes": {
+              "ProviderContributorOrHigherPermission": "Permission to perform provider contributor actions"
+            }
+          }
+        }
+      }
+    }
+  }
+}

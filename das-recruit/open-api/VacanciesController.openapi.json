@@ -1,63 +1,43 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Vacancies API",
+    "title": "Employer Vacancies API",
     "version": "1.0.0"
   },
   "paths": {
-    "/vacancies/{ukprn}/{filter}": {
+    "/{employerAccountId}/{filter?}": {
       "get": {
-        "operationId": "ListVacancies",
-        "summary": "List vacancies",
+        "operationId": "listVacancies",
+        "summary": "Fetches a list of vacancies for a given employer account.",
         "parameters": [
           {
-            "name": "ukprn",
+            "name": "employerAccountId",
             "in": "path",
             "required": true,
-            "description": "The UK Provider Reference Number.",
+            "description": "The hashed employer account ID.",
             "schema": {
-              "type": "integer",
-              "example": 12345678
+              "type": "string"
             }
           },
           {
             "name": "filter",
             "in": "path",
             "required": false,
-            "description": "Filter option for vacancies.",
+            "description": "Filter type to refine the list of vacancies.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "All",
-                "Draft",
-                "Review",
-                "Submitted",
-                "Referred",
-                "Live",
-                "Closed",
-                "Approved",
-                "NewApplications",
-                "AllApplications",
-                "ClosingSoon",
-                "ClosingSoonWithNoApplications",
-                "Transferred",
-                "EmployerReviewedApplications",
-                "NewSharedApplications",
-                "AllSharedApplications",
-                "Dashboard",
-                "Archived"
-              ]
+              "$ref": "#/components/schemas/FilteringOptions"
             }
           },
           {
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "Page number for pagination.",
+            "description": "The page number for pagination.",
             "schema": {
               "type": "integer",
               "default": 1,
-              "example": 1
+              "minimum": 1,
+              "maximum": 9999
             }
           },
           {
@@ -66,16 +46,14 @@
             "required": false,
             "description": "Search term to filter vacancies.",
             "schema": {
-              "type": "string",
-              "nullable": true,
-              "example": "Software Developer"
+              "type": "string"
             }
           },
           {
             "name": "SortOrder",
             "in": "query",
             "required": false,
-            "description": "Sort order, can be ascending or descending.",
+            "description": "The sort order for the column.",
             "schema": {
               "$ref": "#/components/schemas/ColumnSortOrder"
             }
@@ -84,7 +62,7 @@
             "name": "SortColumn",
             "in": "query",
             "required": false,
-            "description": "Column to sort the vacancies by.",
+            "description": "The column to sort by.",
             "schema": {
               "$ref": "#/components/schemas/VacancySortColumn"
             }
@@ -92,11 +70,25 @@
         ],
         "responses": {
           "200": {
-            "description": "A list of vacancies.",
+            "description": "Successfully fetched the list of vacancies.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListVacanciesViewModel"
+                  "type": "object",
+                  "properties": {
+                    "vacancies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "warningMessage": {
+                      "type": "string"
+                    },
+                    "infoMessage": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -143,10 +135,6 @@
           "CreatedDate",
           "ClosingDate"
         ]
-      },
-      "ListVacanciesViewModel": {
-        "type": "object",
-        "properties": {}
       }
     }
   }

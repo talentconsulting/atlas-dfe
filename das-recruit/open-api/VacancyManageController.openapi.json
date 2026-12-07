@@ -1,33 +1,23 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Provider Vacancy Management API",
-    "version": "1.0.0"
+    "title": "Vacancy Management API",
+    "version": "1.0.0",
+    "description": "API for managing employer vacancies."
   },
   "paths": {
-    "/provider/{Ukprn}/vacancies/{VacancyId}/manage": {
+    "/{EmployerAccountId}/manage": {
       "get": {
-        "summary": "Manage a vacancy",
-        "operationId": "manageVacancy",
+        "summary": "Get Manage Vacancy",
+        "operationId": "ManageVacancy",
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
-            },
-            "description": "Unique identifier for the training provider"
-          },
-          {
-            "name": "VacancyId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "Unique identifier for the vacancy"
+              "type": "string"
+            }
           },
           {
             "name": "sortColumn",
@@ -35,8 +25,7 @@
             "required": false,
             "schema": {
               "type": "string"
-            },
-            "description": "Column to sort vacancies by"
+            }
           },
           {
             "name": "sortOrder",
@@ -44,28 +33,25 @@
             "required": false,
             "schema": {
               "type": "string"
-            },
-            "description": "Order of sorting (e.g., ascending, descending)"
+            }
           },
           {
             "name": "locationFilter",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "default": "All"
+              "type": "string"
             },
-            "description": "Location filter for vacancies"
+            "default": "All"
           },
           {
             "name": "applicantFilter",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "default": ""
+              "type": "string"
             },
-            "description": "Filter for applicants"
+            "default": ""
           },
           {
             "name": "page",
@@ -74,8 +60,7 @@
             "schema": {
               "type": "integer",
               "default": 1
-            },
-            "description": "Page number for paginated vacancies"
+            }
           },
           {
             "name": "filteringOptions",
@@ -84,43 +69,28 @@
             "schema": {
               "$ref": "#/components/schemas/FilteringOptions"
             },
-            "description": "Filtering options for vacancies"
+            "default": "All"
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
-            "content": {
-              "text/html": {
-                "example": "HTML content for the vacancy management view"
-              }
-            }
-          },
-          "404": {
-            "description": "Vacancy not found"
-          },
-          "400": {
-            "description": "Invalid request parameters"
-          },
-          "403": {
-            "description": "Permission denied"
+            "description": "Successfully retrieved the manage vacancy page."
           }
         }
       }
     },
-    "/provider/task-list/{Ukprn}/{VacancyId}": {
+    "/{EmployerAccountId}/edit": {
       "get": {
-        "summary": "Redirect to the Provider Task List or Check Your Answers page based on task list status",
-        "operationId": "redirectEditableVacancy",
+        "summary": "Get Edit Vacancy",
+        "operationId": "EditVacancy",
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer"
-            },
-            "description": "Unique identifier for the training provider"
+              "type": "string"
+            }
           },
           {
             "name": "VacancyId",
@@ -129,19 +99,73 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "Unique identifier for the vacancy"
+            }
           }
         ],
         "responses": {
-          "302": {
-            "description": "Redirect"
+          "200": {
+            "description": "Successfully retrieved vacancy edit page."
+          }
+        }
+      }
+    },
+    "/{EmployerAccountId}/submit-vacancy-changes": {
+      "post": {
+        "summary": "Submit Vacancy Changes",
+        "operationId": "UpdatePublishedVacancy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposedChangesEditModel"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully updated published vacancy."
+          }
+        }
+      }
+    },
+    "/{EmployerAccountId}/cancel-vacancy-changes": {
+      "get": {
+        "summary": "Cancel Vacancy Changes",
+        "operationId": "CancelChanges",
+        "parameters": [
+          {
+            "name": "EmployerAccountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           },
-          "403": {
-            "description": "Permission denied"
-          },
-          "404": {
-            "description": "Vacancy not found"
+          {
+            "name": "VacancyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully cancelled vacancy changes."
           }
         }
       }
@@ -170,6 +194,44 @@
           "AllSharedApplications",
           "Dashboard",
           "Archived"
+        ]
+      },
+      "ManageVacancyRouteModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ]
+      },
+      "ProposedChangesEditModel": {
+        "type": "object",
+        "properties": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProposedClosingDate": {
+            "type": "string"
+          },
+          "ProposedStartDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
         ]
       }
     }

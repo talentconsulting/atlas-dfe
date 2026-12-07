@@ -1,0 +1,577 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Recruit API",
+    "description": "API for managing recruitment processes including vacancy reviews and related resources.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/vacancyreviews": {
+      "get": {
+        "summary": "Retrieve a list of vacancy reviews with filtering options.",
+        "operationId": "getVacancyReviews",
+        "parameters": [
+          {
+            "name": "reviewStatus",
+            "in": "query",
+            "required": false,
+            "description": "Statuses by which to filter the vacancy reviews.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ReviewStatus"
+              }
+            }
+          },
+          {
+            "name": "expiredAssignationDateTime",
+            "in": "query",
+            "required": false,
+            "description": "Filter reviews with assignation expiry before a specific datetime.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of vacancy reviews.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VacancyReview"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vacancyreviews/{id}": {
+      "get": {
+        "summary": "Retrieve a single vacancy review by its ID.",
+        "operationId": "getVacancyReviewById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier of the vacancy review.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Details of the vacancy review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacancyReview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vacancy review not found."
+          }
+        }
+      },
+      "put": {
+        "summary": "Update or create a vacancy review by ID.",
+        "operationId": "putVacancyReviewById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier of the vacancy review.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Details of the vacancy review to be created or updated.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutVacancyReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated vacancy review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacancyReview"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created vacancy review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacancyReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Apply a JSON patch to a specific vacancy review.",
+        "operationId": "patchVacancyReviewById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier of the vacancy review.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The JSON patch operations to apply to the vacancy review.",
+          "required": true,
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonPatchDocument"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Patched vacancy review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacancyReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid patch operation or payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vacancy review not found."
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a vacancy review by its ID.",
+        "operationId": "deleteVacancyReviewById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier of the vacancy review.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Vacancy review successfully deleted."
+          },
+          "404": {
+            "description": "Vacancy review not found."
+          }
+        }
+      }
+    },
+    "/api/vacancies/{vacancyReference}/reviews": {
+      "get": {
+        "summary": "Retrieve vacancy reviews by vacancy reference with optional filters.",
+        "operationId": "getVacancyReviewsByVacancyReference",
+        "parameters": [
+          {
+            "name": "vacancyReference",
+            "in": "path",
+            "required": true,
+            "description": "Reference of the vacancy.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Statuses by which to filter reviews.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ReviewStatus"
+              }
+            }
+          },
+          {
+            "name": "manualOutcome",
+            "in": "query",
+            "required": false,
+            "description": "Manual QA outcomes by which to filter reviews.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ManualQaOutcome"
+              }
+            }
+          },
+          {
+            "name": "includeNoStatus",
+            "in": "query",
+            "required": false,
+            "description": "Whether to include reviews with no status.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of vacancy reviews.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VacancyReview"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VacancyReview": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vacancyReference": {
+            "$ref": "#/components/schemas/VacancyReference"
+          },
+          "vacancyTitle": {
+            "type": "string"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slaDeadLine": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "submissionCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reviewedByUserEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedByUserEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "closedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "manualOutcome": {
+            "$ref": "#/components/schemas/ManualQaOutcome"
+          },
+          "manualQaComment": {
+            "type": "string",
+            "nullable": true
+          },
+          "manualQaFieldIndicators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vacancySnapshot": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "accountLegalEntityId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ukprn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ownerType": {
+            "$ref": "#/components/schemas/OwnerType"
+          }
+        },
+        "required": [
+          "id",
+          "vacancyReference",
+          "vacancyTitle",
+          "createdDate",
+          "slaDeadLine",
+          "status",
+          "submissionCount",
+          "manualQaFieldIndicators",
+          "vacancySnapshot",
+          "accountId",
+          "accountLegalEntityId",
+          "ukprn",
+          "ownerType"
+        ]
+      },
+      "VacancyReference": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "ReviewStatus": {
+        "type": "string",
+        "enum": [
+          "New",
+          "PendingReview",
+          "UnderReview",
+          "Closed"
+        ]
+      },
+      "ManualQaOutcome": {
+        "type": "string",
+        "enum": [
+          "Approved",
+          "Referred",
+          "Transferred",
+          "Blocked",
+          "Bypassed"
+        ]
+      },
+      "OwnerType": {
+        "type": "string",
+        "enum": [
+          "Employer",
+          "Provider",
+          "External",
+          "Unknown"
+        ]
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
+      "PutVacancyReviewRequest": {
+        "type": "object",
+        "properties": {
+          "vacancyReference": {
+            "$ref": "#/components/schemas/VacancyReference"
+          },
+          "vacancyTitle": {
+            "type": "string"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slaDeadLine": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "submissionCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reviewedByUserEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedByUserEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "closedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "manualOutcome": {
+            "$ref": "#/components/schemas/ManualQaOutcome"
+          },
+          "manualQaComment": {
+            "type": "string",
+            "nullable": true
+          },
+          "manualQaFieldIndicators": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vacancySnapshot": {
+            "type": "string"
+          },
+          "ukprn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "accountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "accountLegalEntityId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ownerType": {
+            "$ref": "#/components/schemas/OwnerType"
+          }
+        },
+        "required": [
+          "vacancyReference",
+          "vacancyTitle",
+          "createdDate",
+          "slaDeadLine",
+          "status",
+          "submissionCount",
+          "manualQaFieldIndicators",
+          "vacancySnapshot",
+          "ukprn",
+          "accountId",
+          "accountLegalEntityId",
+          "ownerType"
+        ]
+      },
+      "JsonPatchDocument": {
+        "type": "object",
+        "description": "A JSON Patch document as defined by RFC 6902.",
+        "additionalProperties": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

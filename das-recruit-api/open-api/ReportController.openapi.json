@@ -1,0 +1,892 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Recruit.API",
+    "description": "Provides endpoints for managing reports and associated operations in the Recruit system.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/reports/{reportId}": {
+      "get": {
+        "summary": "Retrieve a specific report by its report ID.",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Unique identifier of the report."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Report not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/reports/{reportId}/data": {
+      "get": {
+        "summary": "Fetch additional report data based on report ID.",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Unique identifier of the report."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. Returns different data schemas for different types of reports.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GetApplicationReviewReportResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetQaReportResponse"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Report not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/reports/{ukprn}/provider": {
+      "get": {
+        "summary": "Retrieve reports for a specific provider based on their UKPRN.",
+        "parameters": [
+          {
+            "name": "ukprn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "UK Provider Reference Number."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. Returns a list of reports for the provider.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Report"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/reports": {
+      "get": {
+        "summary": "Retrieve multiple reports for a given owner type.",
+        "parameters": [
+          {
+            "name": "ownerType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReportOwnerType"
+            },
+            "description": "Filter reports by owner type."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Report"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new report with the given details.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Report created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              },
+              "headers": {
+                "Location": {
+                  "description": "URL to the created report resource.",
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/reports/generate/{reportId}": {
+      "post": {
+        "summary": "Generates a new application review report for a given report ID.",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Unique identifier of the report to generate."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. Returns the generated report response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetApplicationReviewReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/reports/generate/{reportId}/upload": {
+      "post": {
+        "summary": "Uploads an enriched report for the specified report ID.",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Unique identifier of the report to upload data to."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostUploadApplicationSummaryReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Report uploaded successfully."
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/reports/generate-qa/{reportId}": {
+      "get": {
+        "summary": "Generates a QA report for a given report ID.",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Unique identifier of the report to generate the QA report for."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. Returns the QA report response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetQaReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Report": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ReportType"
+          },
+          "ownerType": {
+            "$ref": "#/components/schemas/ReportOwnerType"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "downloadCount": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "dynamicCriteria": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReportStatus"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "ownerType",
+          "createdDate",
+          "dynamicCriteria",
+          "status"
+        ]
+      },
+      "PostReportRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "fromDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "toDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ukprn": {
+            "type": "integer",
+            "nullable": true
+          },
+          "ownerType": {
+            "$ref": "#/components/schemas/ReportOwnerType"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ReportType"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "userId",
+          "createdBy",
+          "fromDate",
+          "toDate",
+          "ownerType",
+          "type"
+        ]
+      },
+      "PostUploadApplicationSummaryReportRequest": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApplicationSummaryReport"
+            }
+          }
+        },
+        "required": [
+          "reports"
+        ]
+      },
+      "ApplicationSummaryReport": {
+        "type": "object",
+        "properties": {
+          "candidateName": {
+            "type": "string"
+          },
+          "candidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "addressLine1": {
+            "type": "string"
+          },
+          "addressLine2": {
+            "type": "string"
+          },
+          "town": {
+            "type": "string"
+          },
+          "county": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "telephone": {
+            "type": "string"
+          },
+          "dateOfBirth": {
+            "type": "string"
+          },
+          "vacancyReferenceNumber": {
+            "type": "integer"
+          },
+          "vacancyTitle": {
+            "type": "string"
+          },
+          "courseName": {
+            "type": "string"
+          },
+          "courseStatus": {
+            "type": "string"
+          },
+          "apprenticeshipLevel": {
+            "type": "integer"
+          },
+          "apprenticeshipType": {
+            "$ref": "#/components/schemas/ApprenticeshipTypes"
+          },
+          "employer": {
+            "type": "string"
+          },
+          "vacancyPostcode": {
+            "type": "string"
+          },
+          "learningProvider": {
+            "type": "string"
+          },
+          "applicationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "vacancyClosingDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "applicationStatus": {
+            "$ref": "#/components/schemas/ApplicationReviewStatus"
+          },
+          "numberOfDaysApplicationAtThisStatus": {
+            "type": "integer"
+          },
+          "interviewAssistance": {
+            "type": "string"
+          },
+          "recruitingNationally": {
+            "type": "boolean"
+          },
+          "workplace1": {
+            "type": "string"
+          },
+          "workplace2": {
+            "type": "string"
+          },
+          "workplace3": {
+            "type": "string"
+          },
+          "workplace4": {
+            "type": "string"
+          },
+          "workplace5": {
+            "type": "string"
+          },
+          "workplace6": {
+            "type": "string"
+          },
+          "workplace7": {
+            "type": "string"
+          },
+          "workplace8": {
+            "type": "string"
+          },
+          "workplace9": {
+            "type": "string"
+          },
+          "workplace10": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "candidateName",
+          "candidateId",
+          "addressLine1",
+          "postcode",
+          "email",
+          "vacancyReferenceNumber",
+          "applicationStatus"
+        ]
+      },
+      "GetApplicationReviewReportResponse": {
+        "type": "object",
+        "properties": {
+          "applicationReviewReports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApplicationReviewReport"
+            }
+          }
+        },
+        "required": [
+          "applicationReviewReports"
+        ]
+      },
+      "ApplicationReviewReport": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "candidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vacancyReference": {
+            "type": "integer"
+          },
+          "vacancyTitle": {
+            "type": "string"
+          },
+          "employerName": {
+            "type": "string"
+          },
+          "trainingProviderName": {
+            "type": "string"
+          },
+          "programmeId": {
+            "type": "integer"
+          },
+          "vacancyClosingDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "applicationSubmittedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "availableWhere": {
+            "$ref": "#/components/schemas/AvailableWhere"
+          },
+          "applicationStatus": {
+            "$ref": "#/components/schemas/ApplicationReviewStatus"
+          },
+          "apprenticeshipType": {
+            "$ref": "#/components/schemas/ApprenticeshipTypes"
+          },
+          "numberOfDaysApplicationAtThisStatus": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "applicationId",
+          "candidateId",
+          "vacancyReference",
+          "apprenticeshipType",
+          "applicationStatus"
+        ]
+      },
+      "GetQaReportResponse": {
+        "type": "object",
+        "properties": {
+          "qaReports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QaReport"
+            }
+          }
+        },
+        "required": [
+          "qaReports"
+        ]
+      },
+      "QaReport": {
+        "type": "object",
+        "properties": {
+          "vacancyTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "vacancyReference": {
+            "type": "integer"
+          },
+          "submissionNumber": {
+            "type": "integer"
+          },
+          "dateSubmitted": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "slaDeadline": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reviewStarted": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reviewCompleted": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ManualQaOutcome"
+          },
+          "numberOfIssuesReported": {
+            "type": "integer"
+          },
+          "vacancySubmittedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "vacancySubmittedByUser": {
+            "type": "string",
+            "nullable": true
+          },
+          "employer": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "trainingProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "vacancyPostcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "programmeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "referredFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviewedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewerComment": {
+            "type": "string",
+            "nullable": true
+          },
+          "slaExceededByHours": {
+            "type": "string"
+          },
+          "timeTakenToReview": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "vacancyReference",
+          "submissionNumber",
+          "numberOfIssuesReported",
+          "referredFields",
+          "slaExceededByHours",
+          "timeTakenToReview"
+        ]
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "ReportOwnerType": {
+        "type": "string",
+        "enum": [
+          "Provider",
+          "Qa"
+        ]
+      },
+      "ReportType": {
+        "type": "string",
+        "enum": [
+          "ProviderApplications",
+          "QaApplications"
+        ]
+      },
+      "ReportStatus": {
+        "type": "string",
+        "enum": [
+          "New",
+          "InProgress",
+          "Generated",
+          "Failed"
+        ]
+      },
+      "ApprenticeshipTypes": {
+        "type": "string",
+        "enum": [
+          "Standard",
+          "Foundation"
+        ]
+      },
+      "AvailableWhere": {
+        "type": "string",
+        "enum": [
+          "OneLocation",
+          "MultipleLocations",
+          "AcrossEngland"
+        ]
+      },
+      "ApplicationReviewStatus": {
+        "type": "string",
+        "enum": [
+          "New",
+          "Successful",
+          "Unsuccessful",
+          "Shared",
+          "InReview",
+          "Interviewing",
+          "EmployerInterviewing",
+          "EmployerUnsuccessful",
+          "PendingShared",
+          "PendingToMakeUnsuccessful",
+          "AllShared"
+        ]
+      },
+      "ManualQaOutcome": {
+        "type": "string",
+        "enum": [
+          "Approved",
+          "Referred",
+          "Transferred",
+          "Blocked",
+          "Bypassed"
+        ]
+      }
+    }
+  }
+}

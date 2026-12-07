@@ -5,18 +5,17 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/{Ukprn}/{VacancyId}/location-information": {
+    "/{EmployerAccountId}/{VacancyId}/location-information": {
       "get": {
         "operationId": "RecruitNationally_Get",
-        "summary": "Get location information for recruiting nationally.",
+        "summary": "Retrieve location information for a vacancy",
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             }
           },
           {
@@ -31,9 +30,10 @@
           {
             "name": "wizard",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "boolean"
+              "type": "boolean",
+              "default": true
             }
           }
         ],
@@ -52,15 +52,14 @@
       },
       "post": {
         "operationId": "RecruitNationally_Post",
-        "summary": "Submit location information for recruiting nationally.",
+        "summary": "Update location information for a vacancy",
         "parameters": [
           {
-            "name": "Ukprn",
+            "name": "EmployerAccountId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             }
           },
           {
@@ -75,9 +74,10 @@
           {
             "name": "wizard",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "boolean"
+              "type": "boolean",
+              "default": true
             }
           }
         ],
@@ -93,7 +93,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "Successful update response",
             "content": {
               "application/json": {
                 "schema": {
@@ -107,7 +107,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EntityValidationResult"
+                  "$ref": "#/components/schemas/ValidationError"
                 }
               }
             }
@@ -120,10 +120,13 @@
     "schemas": {
       "VacancyRouteModel": {
         "type": "object",
+        "required": [
+          "EmployerAccountId",
+          "VacancyId"
+        ],
         "properties": {
-          "Ukprn": {
-            "type": "integer",
-            "format": "int64"
+          "EmployerAccountId": {
+            "type": "string"
           },
           "VacancyId": {
             "type": "string",
@@ -132,55 +135,21 @@
         }
       },
       "RecruitNationallyEditModel": {
-        "type": "object",
-        "properties": {
-          "Ukprn": {
-            "$ref": "#/components/schemas/VacancyRouteModel/properties/Ukprn"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/VacancyRouteModel"
           },
-          "VacancyId": {
-            "$ref": "#/components/schemas/VacancyRouteModel/properties/VacancyId"
-          },
-          "AdditionalInformation": {
-            "type": "string"
+          {
+            "type": "object",
+            "properties": {
+              "AdditionalInformation": {
+                "type": "string"
+              }
+            }
           }
-        },
-        "required": [
-          "Ukprn",
-          "VacancyId",
-          "AdditionalInformation"
         ]
       },
-      "RecruitNationallyViewModel": {
-        "type": "object",
-        "properties": {
-          "ApprenticeshipTitle": {
-            "type": "string"
-          },
-          "Ukprn": {
-            "$ref": "#/components/schemas/VacancyRouteModel/properties/Ukprn"
-          },
-          "AdditionalInformation": {
-            "type": "string"
-          },
-          "PageInfo": {
-            "$ref": "#/components/schemas/PartOnePageInfoViewModel"
-          },
-          "VacancyId": {
-            "$ref": "#/components/schemas/VacancyRouteModel/properties/VacancyId"
-          },
-          "Review": {
-            "$ref": "#/components/schemas/ReviewSummaryViewModel"
-          }
-        },
-        "required": [
-          "ApprenticeshipTitle",
-          "Ukprn",
-          "AdditionalInformation",
-          "PageInfo",
-          "VacancyId"
-        ]
-      },
-      "PartOnePageInfoViewModel": {
+      "PageInfoViewModel": {
         "type": "object",
         "properties": {
           "HasCompletedPartOne": {
@@ -191,80 +160,51 @@
           },
           "IsWizard": {
             "type": "boolean"
-          },
-          "SubmitButtonText": {
-            "type": "string"
           }
-        },
-        "required": [
-          "HasCompletedPartOne",
-          "HasStartedPartTwo",
-          "IsWizard",
-          "SubmitButtonText"
-        ]
+        }
       },
-      "ReviewSummaryViewModel": {
+      "RecruitNationallyViewModel": {
         "type": "object",
         "properties": {
-          "HasBeenReviewed": {
-            "type": "boolean"
-          },
-          "ReviewerComments": {
+          "ApprenticeshipTitle": {
             "type": "string"
           },
-          "FieldIndicators": {
+          "EmployerAccountId": {
+            "type": "string"
+          },
+          "AdditionalInformation": {
+            "type": "string"
+          },
+          "PageInfo": {
+            "$ref": "#/components/schemas/PageInfoViewModel"
+          },
+          "VacancyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Review": {
+            "type": "object",
+            "nullable": true,
+            "properties": {}
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "errors": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ReviewFieldIndicatorViewModel"
+              "type": "string"
+            }
+          },
+          "fieldMappings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
             }
           }
-        },
-        "required": [
-          "HasBeenReviewed"
-        ]
-      },
-      "ReviewFieldIndicatorViewModel": {
-        "type": "object",
-        "properties": {
-          "FieldIdentifier": {
-            "type": "string"
-          },
-          "IsChangeRequested": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "FieldIdentifier"
-        ]
-      },
-      "EntityValidationResult": {
-        "type": "object",
-        "properties": {
-          "HasErrors": {
-            "type": "boolean"
-          },
-          "Errors": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "FieldName": {
-                  "type": "string"
-                },
-                "ErrorMessage": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "FieldName",
-                "ErrorMessage"
-              ]
-            }
-          }
-        },
-        "required": [
-          "HasErrors"
-        ]
+        }
       }
     }
   }
