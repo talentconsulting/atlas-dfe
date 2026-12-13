@@ -11,22 +11,18 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.Api/Program.cs",
-          "reason": "ASP.NET Core web application entry point"
+          "reason": "This project defines the entry point, using Host.CreateDefaultBuilder and UseStartup"
         }
       ]
     },
     {
-      "id": "notifications-message-handlers",
-      "name": "Notifications Message Handlers",
+      "id": "notifications-messagehandlers",
+      "name": "Notifications MessageHandlers",
       "type": "job",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/Program.cs",
-          "reason": "Background/hosted service entry point"
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/Startup/NServiceBusStartup.cs",
-          "reason": "Message-handling startup code with NServiceBus endpoint configuration."
+          "reason": "This project defines the entry point for a message-handling WebJob using HostBuilder and AddHostedService"
         }
       ]
     }
@@ -34,15 +30,13 @@
   "dependencies": [
     {
       "sourceId": "notifications",
-      "name": "Azure Table Storage Configuration",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "APPSETTING_ConfigurationStorageConnectionString",
-        "APPSETTING_EnvironmentName",
         "SFA.DAS.Notifications.MessageHandlers"
       ],
       "authentication": {
@@ -54,7 +48,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.Api/Startup.cs",
-          "reason": "Azure configuration registration via AddAzureTableStorage"
+          "reason": "AddAzureTableStorage configured to load from remote configuration store"
         }
       ],
       "confidence": "high",
@@ -62,16 +56,16 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "notifications-message-handlers",
-      "name": "Azure Table Storage Configuration",
+      "sourceId": "notifications-messagehandlers",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "NotificationConfigurationKeys.Notifications",
-        "NotificationConfigurationKeys.NotificationsTemplates"
+        "Notifications",
+        "NotificationsTemplates"
       ],
       "authentication": {
         "type": null,
@@ -82,7 +76,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/Startup/HostBuilderExtensions.cs",
-          "reason": "Azure configuration registration via AddAzureTableStorage"
+          "reason": "AddAzureTableStorage configured for remote configuration storage"
         }
       ],
       "confidence": "high",
@@ -90,14 +84,16 @@
       "description": "Reads configuration from"
     },
     {
-      "sourceId": "notifications-message-handlers",
-      "name": "SQL Server",
+      "sourceId": "notifications",
+      "name": "Notifications Database",
       "kind": "database",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "NServiceBus SQL Persistence",
-      "configurationKeys": [],
+      "technology": "SQL Server",
+      "configurationKeys": [
+        "DatabaseConnectionString"
+      ],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -106,45 +102,47 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/Startup/NServiceBusStartup.cs",
-          "reason": "Configured SQL Server persistence for NServiceBus with a DbConnection instance."
+          "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/DependencyResolution/DatabaseConnectionFactory.cs",
+          "reason": "DatabaseConnectionFactory creates SQL Server connections using a connection string"
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
+          "reason": "SQL Server database persistence configured for NServiceBus using a connection string"
         }
       ],
       "confidence": "high",
-      "targetId": "database-sql-server",
+      "targetId": "database-notifications-database",
       "description": "Reads from and writes to"
     },
     {
-      "sourceId": "notifications",
-      "name": "SQL Server",
+      "sourceId": "notifications-messagehandlers",
+      "name": "Notifications Database",
       "kind": "database",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "DbConnection",
-      "technology": "SqlClient",
+      "client": null,
+      "technology": "SQL Server",
       "configurationKeys": [
         "DatabaseConnectionString"
       ],
       "authentication": {
-        "type": "Azure Active Directory",
-        "configurationKeys": [
-          "APPSETTING_EnvironmentName"
-        ]
+        "type": null,
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/DependencyResolution/DataRegistry.cs",
-          "reason": "SQL client connection via AzureServiceTokenProvider"
+          "sourceFile": "src/SFA.DAS.Notifications.Infrastructure/DependencyResolution/DatabaseConnectionFactory.cs",
+          "reason": "DatabaseConnectionFactory creates SQL Server connections using a connection string"
         },
         {
-          "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
-          "reason": "SQL client connection via UseSqlServerPersistence"
+          "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/Startup/NServiceBusStartup.cs",
+          "reason": "SQL Server database persistence configured for NServiceBus using a connection string"
         }
       ],
       "confidence": "high",
-      "targetId": "database-sql-server",
+      "targetId": "database-notifications-database",
       "description": "Reads from and writes to"
     },
     {
@@ -156,9 +154,7 @@
       "client": null,
       "technology": null,
       "configurationKeys": [
-        "ApiAuthentication:ApiAudiences",
-        "ApiAuthentication:ApiIssuer",
-        "ApiAuthentication:ApiTokenSecret"
+        "ApiAuthentication"
       ],
       "authentication": {
         "type": null,
@@ -169,7 +165,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.Api/Startup.cs",
-          "reason": "Identity provider registration via AddJwtBearer"
+          "reason": "JwtBearer authentication added for external identity provider backed by 'ApiAuthentication' configuration"
         }
       ],
       "confidence": "high",
@@ -177,41 +173,13 @@
       "description": "Authenticates with"
     },
     {
-      "sourceId": "notifications-message-handlers",
-      "name": "Azure Service Bus",
-      "kind": "message-broker",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": "NServiceBus",
-      "configurationKeys": [
-        "NotificationConfigurationKeys.NServiceBusConfiguration",
-        "nservicebusConfiguration.ServiceBusConnectionString"
-      ],
-      "authentication": {
-        "type": "managed-identity",
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/Startup/NServiceBusStartup.cs",
-          "reason": "Configured Azure Service Bus transport with managed identity for outbound messaging."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "message-broker-azure-service-bus",
-      "description": "Publishes messages to and consumes messages from"
-    },
-    {
       "sourceId": "notifications",
       "name": "Azure Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "RoutingSettings",
-      "technology": null,
+      "client": null,
+      "technology": "Azure Service Bus",
       "configurationKeys": [
         "NServiceBusConfiguration:ServiceBusConnectionString"
       ],
@@ -238,7 +206,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.Api/StartupExtensions/NServiceBusStartUp.cs",
-          "reason": "Service Bus registration via UseAzureServiceBusTransport"
+          "reason": "Messages routed using UseAzureServiceBusTransport with a connection string"
         }
       ],
       "confidence": "high",
@@ -246,15 +214,15 @@
       "description": "Publishes messages to and consumes messages from"
     },
     {
-      "sourceId": "notifications-message-handlers",
-      "name": "Application Insights",
-      "kind": "telemetry",
+      "sourceId": "notifications-messagehandlers",
+      "name": "Azure Service Bus",
+      "kind": "message-broker",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": null,
+      "technology": "Azure Service Bus",
       "configurationKeys": [
-        "APPINSIGHTS_INSTRUMENTATIONKEY"
+        "NServiceBusConfiguration:ServiceBusConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -265,16 +233,12 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/Startup/NServiceBusStartup.cs",
-          "reason": "Default telemetry export expected for .NET-based worker applications."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/Program.cs",
-          "reason": "Telemetry registration via AddApplicationInsightsWebJobs"
+          "reason": "Messages routed using UseAzureServiceBusTransport with a connection string"
         }
       ],
       "confidence": "high",
-      "targetId": "telemetry-application-insights",
-      "description": "Sends telemetry to"
+      "targetId": "message-broker-azure-service-bus",
+      "description": "Publishes messages to and consumes messages from"
     },
     {
       "sourceId": "notifications",
@@ -296,7 +260,34 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Notifications.Api/Startup.cs",
-          "reason": "Telemetry registration via AddApplicationInsightsTelemetry"
+          "reason": "AddApplicationInsightsTelemetry configured in the service container"
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
+    },
+    {
+      "sourceId": "notifications-messagehandlers",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "APPINSIGHTS_INSTRUMENTATIONKEY"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Notifications.MessageHandlers/Program.cs",
+          "reason": "Application Insights telemetry for WebJob logging configured in the host"
         }
       ],
       "confidence": "high",
@@ -306,7 +297,7 @@
   ],
   "resolution": {
     "overlay": "dfe-overlay/apim-routing.json",
-    "apimCommit": "cb28ce9d593dcd27df01e56dfe6b143479db94ff",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
     "precision": "area"
   }
 }

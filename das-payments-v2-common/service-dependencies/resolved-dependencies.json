@@ -7,11 +7,11 @@
     {
       "id": "payments",
       "name": "Payments",
-      "type": "api",
+      "type": "other",
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.Application/SFA.DAS.Payments.Application.csproj",
-          "reason": "Project file for the main Payments application identified."
+          "reason": "Project file without a web API or job-specific entry point, treated as a general container."
         }
       ]
     }
@@ -19,34 +19,7 @@
   "dependencies": [
     {
       "sourceId": "payments",
-      "name": "Azure Table Storage configuration",
-      "kind": "configuration-store",
-      "classification": "third-party",
-      "direction": "outbound",
-      "client": null,
-      "technology": null,
-      "configurationKeys": [
-        "StorageConnectionString"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Payments.Application/Messaging/EndpointConfigurationFactory.cs",
-          "reason": "AzureTablePersistence is used as a configuration store for persistence."
-        }
-      ],
-      "confidence": "high",
-      "targetId": "configuration-store-azure-table-storage-configuration",
-      "description": "Reads configuration from"
-    },
-    {
-      "sourceId": "payments",
-      "name": "Payments SQL Database",
+      "name": "Payments Database",
       "kind": "database",
       "classification": "internal",
       "direction": "outbound",
@@ -58,15 +31,22 @@
         "configurationKeys": []
       },
       "operations": [],
-      "resources": [],
+      "resources": [
+        {
+          "type": "database",
+          "name": "Payments2",
+          "direction": "outbound",
+          "sourceFile": "src/SFA.DAS.Payments.Application/Repositories/PaymentsDataContext.cs"
+        }
+      ],
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.Application/Repositories/PaymentsDataContext.cs",
-          "reason": "PaymentsDataContext establishes SQL Server connections using UseSqlServer."
+          "reason": "Entity Framework DbContext subclass configured to use a SQL Server database."
         }
       ],
       "confidence": "high",
-      "targetId": "database-payments-sql-database",
+      "targetId": "database-payments-database",
       "description": "Reads from and writes to"
     },
     {
@@ -74,38 +54,61 @@
       "name": "Azure Service Bus",
       "kind": "message-broker",
       "classification": "third-party",
-      "direction": "outbound",
-      "client": "NServiceBus",
+      "direction": "bidirectional",
+      "client": null,
       "technology": "Azure Service Bus",
       "configurationKeys": [
         "ServiceBusConnectionString"
       ],
       "authentication": {
         "type": null,
-        "configurationKeys": [
-          "ServiceBusConnectionString"
-        ]
+        "configurationKeys": []
       },
       "operations": [],
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Payments.Application/Messaging/EndpointInstanceFactory.cs",
-          "reason": "Azure Service Bus transport is used for message handling."
+          "sourceFile": "src/SFA.DAS.Payments.Application/Messaging/EndpointConfigurationFactory.cs",
+          "reason": "Azure Service Bus transport configured in NServiceBus endpoint."
         },
         {
-          "sourceFile": "src/SFA.DAS.Payments.Application/Messaging/EndpointConfigurationFactory.cs",
-          "reason": "AzureServiceBusTransport is set up and configured as part of the NServiceBus transport layer."
+          "sourceFile": "src/SFA.DAS.Payments.Application/Infrastructure/Ioc/Modules/MessagingModule.cs",
+          "reason": "NServiceBus transport configuration involves Azure Service Bus."
         }
       ],
       "confidence": "high",
       "targetId": "message-broker-azure-service-bus",
       "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "payments",
+      "name": "Application Insights",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.Application/SFA.DAS.Payments.Application.csproj",
+          "reason": "Serilog configured with Application Insights telemetry sink via package reference."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-application-insights",
+      "description": "Sends telemetry to"
     }
   ],
   "resolution": {
     "overlay": "dfe-overlay/apim-routing.json",
-    "apimCommit": "cb28ce9d593dcd27df01e56dfe6b143479db94ff",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
     "precision": "area"
   }
 }

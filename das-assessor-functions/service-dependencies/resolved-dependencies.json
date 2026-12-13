@@ -11,15 +11,15 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
-          "reason": "Azure Function app entry point evidenced by HostBuilder and FunctionsWorker configuration."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Functions/Ofqual/OrganisationsDownloader.cs",
-          "reason": "Azure Function entry point method 'DownloadOrganisationsData' evidences a worker/job."
+          "reason": "Azure Functions worker entry point."
         },
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/SFA.DAS.Assessor.Functions.csproj",
-          "reason": "Azure Functions worker project is evidenced by the <AzureFunctionsVersion>v4</AzureFunctionsVersion> property."
+          "reason": "AzureFunctionsVersion property defines the project as Azure Functions."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
+          "reason": "HostBuilder entry point with Azure Functions-specific configuration."
         }
       ]
     }
@@ -27,16 +27,14 @@
   "dependencies": [
     {
       "sourceId": "assessor-functions",
-      "name": "Azure Table Storage Configuration",
+      "name": "Azure Table Storage configuration",
       "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Table Storage",
+      "technology": null,
       "configurationKeys": [
-        "ConfigNames",
-        "ConfigurationStorageConnectionString",
-        "EnvironmentName"
+        "ConfigurationStorageConnectionString"
       ],
       "authentication": {
         "type": null,
@@ -47,11 +45,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddConfigurationExtensions.cs",
-          "reason": "AddAzureTableStorage used for remote configuration store."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/SFA.DAS.Assessor.Functions.csproj",
-          "reason": "Referenced package SFA.DAS.Configuration.AzureTableStorage indicates use of Azure Table Storage for configuration."
+          "reason": "Azure Table Storage-based configuration loaded via AddAzureTableStorage."
         }
       ],
       "confidence": "high",
@@ -60,17 +54,42 @@
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Azure SQL Database",
-      "kind": "database",
+      "name": "Configuration Store",
+      "kind": "configuration-store",
       "classification": "third-party",
       "direction": "outbound",
-      "client": "SqlConnection",
+      "client": null,
+      "technology": "Azure Table Storage",
+      "configurationKeys": [],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
+          "reason": "AddConfiguration method includes Azure Table Storage configuration."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-configuration-store",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "assessor-functions",
+      "name": "SQL Database",
+      "kind": "database",
+      "classification": "unknown",
+      "direction": "outbound",
+      "client": "IDbConnection",
       "technology": "SQL Server",
       "configurationKeys": [
-        "FunctionsOptions.SqlConnectionString"
+        "SqlConnectionString"
       ],
       "authentication": {
-        "type": "Azure Managed Identity",
+        "type": "managed-identity",
         "configurationKeys": []
       },
       "operations": [],
@@ -78,1122 +97,12 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/StartupConfiguration/DatabaseExtensions.cs",
-          "reason": "SqlConnection and AzureServiceTokenProvider are used for database registration and token-based authentication."
+          "reason": "SQL database connection registered with IDbConnection using Azure Service Token Provider for managed identity."
         }
       ],
       "confidence": "high",
-      "targetId": "database-azure-sql-database",
+      "targetId": "database-sql-database",
       "description": "Reads from and writes to"
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Commitments API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ICommitmentsV2ApiClient, IInternalApiClient, InternalApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/AccountLegalEntity/Queries/GetAccountLegalEntityQueryHandler.cs",
-          "reason": "Approvals APIM area calls Commitments API through ICommitmentsV2ApiClient, IInternalApiClient, InternalApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Commands/AcknowledgeApprovalRequestAlerts/UpdateApprovalRequestAlertAcknowledgeCommandHandler.cs",
-          "reason": "Approvals APIM area calls Commitments API through ICommitmentsV2ApiClient, IInternalApiClient, InternalApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Commands/ChangeEmployer/Confirm/CreateChangeOfEmployerCommandHandler.cs",
-          "reason": "Approvals APIM area calls Commitments API through ICommitmentsV2ApiClient, IInternalApiClient, InternalApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-commitments-api",
-      "targetRepo": "das-commitments",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Employer Accounts API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IAccountsApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Accounts/Queries/GetAccountQuery/GetAccountQueryHandler.cs",
-          "reason": "Approvals APIM area calls Employer Accounts API through IAccountsApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Accounts/Queries/GetAccountUsersQuery/GetAccountUsersQueryHandler.cs",
-          "reason": "Approvals APIM area calls Employer Accounts API through IAccountsApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/AgreementNotSigned/Queries/GetAgreementNotSignedQueryHandler.cs",
-          "reason": "Approvals APIM area calls Employer Accounts API through IAccountsApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-employer-accounts-api",
-      "targetRepo": "das-employer-accounts",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Reservations API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IReservationApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddAndApproveDraftApprenticeshipsCommandHandler.cs",
-          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/BulkUploadAddDraftApprenticeshipsCommandHandler.cs",
-          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/BulkUpload/Commands/ValidateBulkUploadRecordsCommandHandler.cs",
-          "reason": "Approvals APIM area calls Reservations API through IReservationApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-reservations-api",
-      "targetRepo": "das-reservations-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Courses API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ICoursesApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Cohorts/Queries/GetCohortDetails/GetCohortDetailsQuery.cs",
-          "reason": "Approvals APIM area calls Courses API through ICoursesApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/TrainingCourses/Queries/GetCoursesQueryHandler.cs",
-          "reason": "Approvals APIM area calls Courses API through ICoursesApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/TrainingCourses/Queries/GetFrameworksQueryHandler.cs",
-          "reason": "Approvals APIM area calls Courses API through ICoursesApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-courses-api",
-      "targetRepo": "das-courses-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Levy Transfer Matching API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ILevyTransferMatchingApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/LevyTransferMatching/Queries/GetApprovedAccountApplication/GetAcceptedEmployerAccountApplicationsQueryHandler.cs",
-          "reason": "Approvals APIM area calls Levy Transfer Matching API through ILevyTransferMatchingApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/LevyTransferMatching/Queries/GetPledgeApplicationQueryHandler.cs",
-          "reason": "Approvals APIM area calls Levy Transfer Matching API through ILevyTransferMatchingApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/SelectFunding/Queries/GetSelectFundingOptionsQueryHandler.cs",
-          "reason": "Approvals APIM area calls Levy Transfer Matching API through ILevyTransferMatchingApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-levy-transfer-matching-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Provider Courses API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IProviderCoursesApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Providers/Queries/GetProvidersQueryHandler.cs",
-          "reason": "Approvals APIM area calls Provider Courses API through IProviderCoursesApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Services/DeliveryModelService.cs",
-          "reason": "Approvals APIM area calls Provider Courses API through IProviderCoursesApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Services/ProviderCoursesOrStandardsService.cs",
-          "reason": "Approvals APIM area calls Provider Courses API through IProviderCoursesApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-provider-courses-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Provider Relationships API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IProviderRelationshipsApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Queries/Apprenticeship/GetSelectNewEmployer/GetSelectNewEmployerQueryHandler.cs",
-          "reason": "Approvals APIM area calls Provider Relationships API through IProviderRelationshipsApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Cohorts/Queries/GetSelectEmployer/GetSelectEmployerQueryHandler.cs",
-          "reason": "Approvals APIM area calls Provider Relationships API through IProviderRelationshipsApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/ProviderPermissions/Queries/GetAccountProviderLegalEntitiesQueryHandler.cs",
-          "reason": "Approvals APIM area calls Provider Relationships API through IProviderRelationshipsApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-provider-relationships-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Learner Data API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IInternalApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/DraftApprenticeships/Commands/SyncLearnerData/SyncLearnerDataCommandHandler.cs",
-          "reason": "Approvals APIM area calls Learner Data API through IInternalApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Learners/Queries/GetLearnerForProviderQueryHandler.cs",
-          "reason": "Approvals APIM area calls Learner Data API through IInternalApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Learners/Queries/GetLearnersForProviderQueryHandler.cs",
-          "reason": "Approvals APIM area calls Learner Data API through IInternalApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-learner-data-api",
-      "targetRepo": "das-learner-data-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Provider Account API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IProviderAccountApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/ProviderUsers/Commands/ProviderEmailCommandHandler.cs",
-          "reason": "Approvals APIM area calls Provider Account API through IProviderAccountApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/ProviderUsers/Queries/GetProviderUsersQueryHandler.cs",
-          "reason": "Approvals APIM area calls Provider Account API through IProviderAccountApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Provider Account API through IProviderAccountApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-provider-account-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Provider Events API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IProviderPaymentEventsApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/CommitmentPayment/Queries/GetDataLockEvents/GetDataLockStatusesQueryHandler.cs",
-          "reason": "Approvals APIM area calls Provider Events API through IProviderPaymentEventsApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/PaymentEvents/Queries/GetPaymentSubmissionEventsQueryHandler.cs",
-          "reason": "Approvals APIM area calls Provider Events API through IProviderPaymentEventsApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Provider Events API through IProviderPaymentEventsApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-provider-events-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Employer Finance API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IFinanceApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/SelectDirectTransferConnection/Queries/GetSelectDirectTransferConnectionQueryHandler.cs",
-          "reason": "Approvals APIM area calls Employer Finance API through IFinanceApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/SelectFunding/Queries/GetSelectFundingOptionsQueryHandler.cs",
-          "reason": "Approvals APIM area calls Employer Finance API through IFinanceApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Employer Finance API through IFinanceApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-employer-finance-api",
-      "targetRepo": "das-employer-finance",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Apprentice Accounts API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IApprenticeAccountsApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Queries/GetApprenticeQueryHandler.cs",
-          "reason": "Approvals APIM area calls Apprentice Accounts API through IApprenticeAccountsApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Apprentice Accounts API through IApprenticeAccountsApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-apprentice-accounts-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Assessors API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IAssessorsApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Epaos/Queries/GetEpaosQueryHandler.cs",
-          "reason": "Approvals APIM area calls Assessors API through IAssessorsApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Assessors API through IAssessorsApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-assessors-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Fjaa API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IFjaaApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Services/FjaaService.cs",
-          "reason": "Approvals APIM area calls Fjaa API through IFjaaApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Fjaa API through IFjaaApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-fjaa-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Collection Calendar API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ICollectionCalendarApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/Apprentices/Queries/Apprenticeship/GetManageApprenticeshipDetails/GetManageApprenticeshipDetailsQueryHandler.cs",
-          "reason": "Approvals APIM area calls Collection Calendar API through ICollectionCalendarApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Collection Calendar API through ICollectionCalendarApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-collection-calendar-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Course Types API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IInternalApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Services/ICourseTypesApiClient.cs",
-          "reason": "Approvals APIM area calls Course Types API through IInternalApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/Clients/CourseTypesApiClient.cs",
-          "reason": "Approvals APIM area calls Course Types API through IInternalApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-course-types-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Employment Check API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IEmploymentCheckApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals/Application/EmploymentChecks/Queries/GetEmploymentChecksQuery/GetEmploymentChecksQueryHandler.cs",
-          "reason": "Approvals APIM area calls Employment Check API through IEmploymentCheckApiClient"
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Employment Check API through IEmploymentCheckApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-employment-check-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Apprentice Commitments API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IApprenticeCommitmentsApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Apprentice Commitments API through IApprenticeCommitmentsApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-apprentice-commitments-api",
-      "targetRepo": "das-apprentice-commitments-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Employer Profiles API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IEmployerProfilesApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Employer Profiles API through IEmployerProfilesApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-employer-profiles-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Learning API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "ILearningApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Learning API through ILearningApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-learning-api",
-      "targetRepo": "das-learning",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Roatp API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IRoatpServiceApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Roatp API through IRoatpServiceApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-roatp-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
-    },
-    {
-      "sourceId": "assessor-functions",
-      "name": "Roatp V2 API",
-      "kind": "http-api",
-      "classification": "internal",
-      "direction": "outbound",
-      "client": "IRoatpCourseManagementApiClient",
-      "technology": "HTTP",
-      "configurationKeys": [
-        "OuterApi"
-      ],
-      "authentication": {
-        "type": null,
-        "configurationKeys": []
-      },
-      "operations": [],
-      "resources": [],
-      "evidence": [
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOuterApiClient registered and uses OuterApi configuration for the outgoing HTTP requests."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
-          "reason": "OuterApiClient implementation uses HTTP client with configuration from OuterApi."
-        },
-        {
-          "sourceFile": "das-apim-endpoints/src/Approvals/SFA.DAS.Approvals.Api/AppStart/AddServiceRegistrationExtensions.cs",
-          "reason": "Approvals APIM area calls Roatp V2 API through IRoatpCourseManagementApiClient"
-        }
-      ],
-      "confidence": "medium",
-      "targetId": "http-api-roatp-v2-api",
-      "description": "Calls via APIM (Approvals)",
-      "via": {
-        "repo": "das-apim-endpoints",
-        "label": "APIM",
-        "area": "Approvals",
-        "dependencyName": "Approvals Outer API",
-        "operations": [],
-        "areas": [
-          "Approvals"
-        ]
-      }
     },
     {
       "sourceId": "assessor-functions",
@@ -1205,7 +114,7 @@
       "technology": "HTTP",
       "configurationKeys": [],
       "authentication": {
-        "type": "Managed Identity",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -1213,7 +122,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IAssessorServiceApiClient registered with HTTP client and token handler."
+          "reason": "HttpClient registered for Assessor Service API client."
         }
       ],
       "confidence": "high",
@@ -1230,7 +139,7 @@
       "technology": "HTTP",
       "configurationKeys": [],
       "authentication": {
-        "type": "Token",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -1238,7 +147,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IDataCollectionServiceApiClient registered with HTTP client either as Mock (local) or outgoing API client."
+          "reason": "HttpClient registered for Data Collection Service API client."
         }
       ],
       "confidence": "high",
@@ -1247,9 +156,9 @@
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Ofs Register Service",
+      "name": "Ofs Register API",
       "kind": "http-api",
-      "classification": "third-party",
+      "classification": "internal",
       "direction": "outbound",
       "client": "IOfsRegisterApiClient",
       "technology": "HTTP",
@@ -1263,18 +172,49 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOfsRegisterApiClient registered with HTTP client to retrieve Ofs register data."
+          "reason": "HttpClient registered for Ofs Register API client."
         }
       ],
       "confidence": "high",
-      "targetId": "http-api-ofs-register-service",
+      "targetId": "http-api-ofs-register-api",
+      "description": "Calls the API of"
+    },
+    {
+      "sourceId": "assessor-functions",
+      "name": "Outer API",
+      "kind": "http-api",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "IOuterApiClient",
+      "technology": "HTTP",
+      "configurationKeys": [
+        "OuterApi"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions.ExternalApis/Approvals/OuterApi/ApiClient.cs",
+          "reason": "HttpClient construction showing outbound calls to Outer API."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
+          "reason": "HttpClient registered with OuterApi configuration type."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "http-api-outer-api",
       "description": "Calls the API of"
     },
     {
       "sourceId": "assessor-functions",
       "name": "Qualifications",
       "kind": "http-api",
-      "classification": "internal",
+      "classification": "unknown",
       "direction": "outbound",
       "client": "HttpClient",
       "technology": null,
@@ -1288,7 +228,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Functions/Ofqual/QualificationsDownloader.cs",
-          "reason": "HttpClient created with identifier \"Qualifications\" evidences an HTTP API client."
+          "reason": "HttpClient 'Qualifications' constructed in QualificationsDownloader function."
         }
       ],
       "confidence": "medium",
@@ -1305,7 +245,7 @@
       "technology": "HTTP",
       "configurationKeys": [],
       "authentication": {
-        "type": "Token",
+        "type": null,
         "configurationKeys": []
       },
       "operations": [],
@@ -1313,7 +253,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "ISecureMessageServiceApiClient registered with HTTP client based on environment setting."
+          "reason": "HttpClient registered for Secure Message Service API client."
         }
       ],
       "confidence": "high",
@@ -1322,16 +262,13 @@
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Exam Files Blob Storage",
+      "name": "External Blob Storage",
       "kind": "object-storage",
       "classification": "internal",
       "direction": "outbound",
       "client": "IExternalBlobFileTransferClient",
       "technology": "Azure Blob Storage",
-      "configurationKeys": [
-        "AzureWebJobsStorage",
-        "PrintCertificatesOptions:ExternalBlobContainer"
-      ],
+      "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -1340,26 +277,27 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Domain/FileTransfer/BlobFileTransferClient.cs",
+          "reason": "BlobFileTransferClient constructed for External Blob Storage usage."
+        },
+        {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IExternalBlobFileTransferClient is implemented by BlobFileTransferClient which interacts with Azure Blob Storage using a connection string."
+          "reason": "Service registration for External Blob File Transfer Client."
         }
       ],
       "confidence": "high",
-      "targetId": "object-storage-exam-files-blob-storage",
+      "targetId": "object-storage-external-blob-storage",
       "description": "Stores objects in"
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Internal Files Blob Storage",
+      "name": "Internal Blob Storage",
       "kind": "object-storage",
       "classification": "internal",
       "direction": "outbound",
       "client": "IInternalBlobFileTransferClient",
       "technology": "Azure Blob Storage",
-      "configurationKeys": [
-        "AzureWebJobsStorage",
-        "PrintCertificatesOptions:InternalBlobContainer"
-      ],
+      "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -1368,26 +306,27 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Domain/FileTransfer/BlobFileTransferClient.cs",
+          "reason": "BlobFileTransferClient constructed for Internal Blob Storage usage."
+        },
+        {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IInternalBlobFileTransferClient is implemented by BlobFileTransferClient which interacts with Azure Blob Storage using a connection string."
+          "reason": "Service registration for Internal Blob File Transfer Client."
         }
       ],
       "confidence": "high",
-      "targetId": "object-storage-internal-files-blob-storage",
+      "targetId": "object-storage-internal-blob-storage",
       "description": "Stores objects in"
     },
     {
       "sourceId": "assessor-functions",
-      "name": "Ofqual Data Blob Storage",
+      "name": "Ofqual Downloads Blob Storage",
       "kind": "object-storage",
       "classification": "internal",
       "direction": "outbound",
       "client": "IOfqualDownloadsBlobFileTransferClient",
       "technology": "Azure Blob Storage",
-      "configurationKeys": [
-        "AzureWebJobsStorage",
-        "OfqualImportOptions:DownloadBlobContainer"
-      ],
+      "configurationKeys": [],
       "authentication": {
         "type": null,
         "configurationKeys": []
@@ -1396,12 +335,16 @@
       "resources": [],
       "evidence": [
         {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Domain/FileTransfer/BlobFileTransferClient.cs",
+          "reason": "BlobFileTransferClient constructed for downloads from Ofqual Blob Storage."
+        },
+        {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddServicesExtensions.cs",
-          "reason": "IOfqualDownloadsBlobFileTransferClient is implemented by BlobFileTransferClient which interacts with Azure Blob Storage using a connection string."
+          "reason": "Service registration for Ofqual Blob File Transfer Client."
         }
       ],
       "confidence": "high",
-      "targetId": "object-storage-ofqual-data-blob-storage",
+      "targetId": "object-storage-ofqual-downloads-blob-storage",
       "description": "Stores objects in"
     },
     {
@@ -1411,7 +354,7 @@
       "classification": "third-party",
       "direction": "outbound",
       "client": null,
-      "technology": "Azure Monitor",
+      "technology": "Application Insights",
       "configurationKeys": [
         "APPLICATIONINSIGHTS_CONNECTION_STRING"
       ],
@@ -1423,12 +366,16 @@
       "resources": [],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddOpenTelemetryExtensions.cs",
-          "reason": "AddOpenTelemetryRegistration calls UseAzureMonitor for telemetry exporting."
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
+          "reason": "AddOpenTelemetryRegistration method configures telemetry to use Application Insights."
         },
         {
           "sourceFile": "src/SFA.DAS.Assessor.Functions/Program.cs",
-          "reason": "AddOpenTelemetryRegistration method evidences Application Insights registration."
+          "reason": "Application Insights telemetry enabled with connection string."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Assessor.Functions/Extensions/AddOpenTelemetryExtensions.cs",
+          "reason": "Telemetry integration with Application Insights via UseAzureMonitor."
         }
       ],
       "confidence": "high",
@@ -1438,7 +385,7 @@
   ],
   "resolution": {
     "overlay": "dfe-overlay/apim-routing.json",
-    "apimCommit": "cb28ce9d593dcd27df01e56dfe6b143479db94ff",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
     "precision": "area"
   }
 }

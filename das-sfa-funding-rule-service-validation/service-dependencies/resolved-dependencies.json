@@ -1,0 +1,338 @@
+{
+  "repository": "SkillsFundingAgency/das-sfa-funding-rule-service-validation",
+  "ref": "main",
+  "path": "src",
+  "systemName": "Funding Rule Validation",
+  "containers": [
+    {
+      "id": "funding-rule-validation-benchmarks",
+      "name": "Funding Rule Validation Benchmarks",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Benchmarks/Program.cs",
+          "reason": "BenchmarkRunner entry point for benchmarking in BenchmarkDotNet."
+        }
+      ]
+    },
+    {
+      "id": "funding-rule-validation-jobs",
+      "name": "Funding Rule Validation Jobs",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Program.cs",
+          "reason": "Azure Functions Worker application configuration and startup."
+        }
+      ]
+    },
+    {
+      "id": "funding-rule-validation-jobs-2",
+      "name": "Funding Rule Validation",
+      "type": "job",
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Program.cs",
+          "reason": "Azure Functions entry point evidenced via FunctionsApplication builder setup."
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "sourceId": "funding-rule-validation-jobs-2",
+      "name": "Azure Table Storage configuration",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "ConfigNames",
+        "ConfigurationStorageConnectionString",
+        "Values:ConfigNames",
+        "Values:ConfigurationStorageConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Core/Configuration/ConfigurationManagerExtensions.cs",
+          "reason": "Azure Table Storage configuration evidenced by AddAzureTableStorage configuration method."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-azure-table-storage-configuration",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "funding-rule-validation-jobs",
+      "name": "User Secrets",
+      "kind": "configuration-store",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "UserSecretsId"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs",
+          "reason": "ConfigurationBuilder is used to load User Secrets."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/SFA.DAS.FundingRuleValidation.Test.Console.csproj",
+          "reason": "UserSecretsId is defined in the project file."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "configuration-store-user-secrets",
+      "description": "Reads configuration from"
+    },
+    {
+      "sourceId": "funding-rule-validation-benchmarks",
+      "name": "Funding Rules SQL Database",
+      "kind": "database",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "FundingRulesDbContext",
+      "technology": "SQL Server",
+      "configurationKeys": [
+        "SqlConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Data/Sql/FundingRulesDbContext.cs",
+          "reason": "DbContext subclass evidencing a SQL Server dependency."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Benchmarks/GetActiveRulesForDateBenchmarks.cs",
+          "reason": "SQL Server database dependency evidenced by DbContextOptionsBuilder with UseSqlServer method."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "database-funding-rules-sql-database",
+      "description": "Reads from and writes to"
+    },
+    {
+      "sourceId": "funding-rule-validation-jobs",
+      "name": "Azure Service Bus",
+      "kind": "message-broker",
+      "classification": "third-party",
+      "direction": "bidirectional",
+      "client": "ServiceBusClient",
+      "technology": "Azure Messaging Service Bus",
+      "configurationKeys": [
+        "GlobalConstants.ServiceBusConnectionName"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [
+        {
+          "method": "RECEIVE",
+          "methodName": null,
+          "path": "ASFundingValidation",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs"
+        },
+        {
+          "method": "RECEIVE",
+          "methodName": null,
+          "path": "IncomingQueueName",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs"
+        },
+        {
+          "method": "RECEIVE",
+          "methodName": null,
+          "path": "OutgoingQueueName",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs"
+        },
+        {
+          "method": "RECEIVE",
+          "methodName": null,
+          "path": "jobstatusqueue",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs"
+        },
+        {
+          "method": "SEND",
+          "methodName": "SendJobAsync",
+          "path": "ASFundingValidation",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs"
+        }
+      ],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "ASFundingValidation",
+          "direction": "bidirectional",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs"
+        },
+        {
+          "type": "queue",
+          "name": "IncomingQueueName",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs"
+        },
+        {
+          "type": "queue",
+          "name": "OutgoingQueueName",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs"
+        },
+        {
+          "type": "queue",
+          "name": "jobstatusqueue",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/ServiceBusClientExtensions.cs",
+          "reason": "ServiceBusClient extensions for sending, peeking, and clearing Service Bus queues."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Test.Console/Program.cs",
+          "reason": "ServiceBusClient is used for sending and receiving messages to/from queues."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-azure-service-bus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "funding-rule-validation-jobs-2",
+      "name": "Service Bus",
+      "kind": "message-broker",
+      "classification": "internal",
+      "direction": "bidirectional",
+      "client": "ServiceBusClient",
+      "technology": "Azure Service Bus",
+      "configurationKeys": [
+        "ServiceBusConnection"
+      ],
+      "authentication": {
+        "type": "Azure Active Directory",
+        "configurationKeys": []
+      },
+      "operations": [
+        {
+          "method": "RECEIVE",
+          "methodName": "FundingRuleServiceBusTrigger",
+          "path": "validate-learner-requests",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Endpoints/FundingRuleServiceBusEndpoint.cs"
+        },
+        {
+          "method": "SEND",
+          "methodName": "Run",
+          "path": "validate-learner-callback",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Activities/SendValidationResultActivity.cs"
+        }
+      ],
+      "resources": [
+        {
+          "type": "queue",
+          "name": "validate-learner-requests",
+          "direction": "inbound",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Endpoints/FundingRuleServiceBusEndpoint.cs"
+        },
+        {
+          "type": "queue",
+          "name": "validate-learner-callback",
+          "direction": "outbound",
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Activities/SendValidationResultActivity.cs"
+        }
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Activities/SendValidationResultActivity.cs",
+          "reason": "Service Bus producer evidenced by ServiceBusClient creation and message sending."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Endpoints/FundingRuleServiceBusEndpoint.cs",
+          "reason": "Service Bus trigger and receiver evidenced by ServiceBusTrigger and ServiceBusReceivedMessage usage."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "message-broker-service-bus",
+      "description": "Publishes messages to and consumes messages from"
+    },
+    {
+      "sourceId": "funding-rule-validation-benchmarks",
+      "name": "Funding Rule Course Associations",
+      "kind": "object-storage",
+      "classification": "internal",
+      "direction": "outbound",
+      "client": "TableServiceClient",
+      "technology": "Azure Table Storage",
+      "configurationKeys": [
+        "TableStorageConnectionString"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Benchmarks/GetActiveRulesForDateBenchmarks.cs",
+          "reason": "Azure Table Storage client evidenced by TableServiceClient construction in the GlobalSetup method."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "object-storage-funding-rule-course-associations",
+      "description": "Stores objects in"
+    },
+    {
+      "sourceId": "funding-rule-validation-jobs-2",
+      "name": "Azure Monitor",
+      "kind": "telemetry",
+      "classification": "third-party",
+      "direction": "outbound",
+      "client": null,
+      "technology": null,
+      "configurationKeys": [
+        "APPLICATIONINSIGHTS_CONNECTION_STRING"
+      ],
+      "authentication": {
+        "type": null,
+        "configurationKeys": []
+      },
+      "operations": [],
+      "resources": [],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.FundingRuleValidation.Jobs/Core/Configuration/HostBuilderExtensions.cs",
+          "reason": "Azure Monitor telemetry integration evidenced by AddOpenTelemetryRegistration using Application Insights connection string."
+        }
+      ],
+      "confidence": "high",
+      "targetId": "telemetry-azure-monitor",
+      "description": "Sends telemetry to"
+    }
+  ],
+  "resolution": {
+    "overlay": "dfe-overlay/apim-routing.json",
+    "apimCommit": "d883283b722a5f9a208189d6ca17accdf263f17e",
+    "precision": "area"
+  }
+}
