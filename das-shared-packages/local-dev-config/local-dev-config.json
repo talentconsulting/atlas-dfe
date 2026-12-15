@@ -10,43 +10,60 @@
       "configurationKeys": [
         "DfEOidcConfiguration:DfELoginSessionConnectionString",
         "GovUkOidcConfiguration:GovLoginSessionConnectionString",
-        "Redis:ConnectionString"
+        "RedisConnectionString",
+        "SFA:DAS:NLog:Targets:Redis:ConnectionString"
       ],
       "evidence": [
         {
-          "sourceFile": "SFA.DAS.Caches/SFA.DAS.Caches/RedisCache.cs",
-          "reason": "Redis ConnectionMultiplexer.Connect is used to initialize a cache with a connection string."
+          "sourceFile": "Logging/SFA.DAS.NLog.Targets.Redis/RedisConnectionManager.cs",
+          "reason": "ConnectionMultiplexer initialized with a configuration string"
         },
         {
-          "sourceFile": "Logging/SFA.DAS.NLog.Targets.Redis/RedisConnectionManager.cs",
-          "reason": "Redis ConnectionMultiplexer.Connect is used with a connection string."
+          "sourceFile": "SFA.DAS.Caches/SFA.DAS.Caches/RedisCache.cs",
+          "reason": "Redis connection string used to initialize a ConnectionMultiplexer"
         },
         {
           "sourceFile": "SFA.DAS.DfESignIn.Auth/SFA.DAS.DfESignIn.Auth/AppStart/AddServiceRegistrationExtension.cs",
-          "reason": "Configuration for Redis cache set based on DfEOidcConfiguration."
+          "reason": "The code conditionally adds StackExchange Redis Cache using a connection string from `DfEOidcConfiguration:DfELoginSessionConnectionString`."
         },
         {
           "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/AppStart/AddServiceRegistrationExtension.cs",
-          "reason": "Configuration for Redis cache set based on GovUkOidcConfiguration."
+          "reason": "The code conditionally adds StackExchange Redis Cache using a connection string from `GovUkOidcConfiguration:GovLoginSessionConnectionString`."
         }
       ]
     },
     {
       "name": "Azure Table Storage",
       "kind": "database",
-      "technology": "azuretablestorage",
+      "technology": null,
       "configurationKeys": [
+        "EnvironmentName",
         "StorageConnectionString",
         "TableStorageConnectionString"
       ],
       "evidence": [
         {
           "sourceFile": "Configuration/SFA.DAS.Configuration.AzureTableStorage/ConfigurationOptions.cs",
-          "reason": "Connection string property for Table Storage found in strongly typed configuration class."
+          "reason": "Evidence of configuration properties for Azure Table Storage integration."
         },
         {
           "sourceFile": "Configuration/SFA.DAS.Configuration.AzureTableStorage/StorageOptions.cs",
-          "reason": "Connection string property for Table Storage found in strongly typed configuration class."
+          "reason": "Evidence of configuration properties for storage connection."
+        }
+      ]
+    },
+    {
+      "name": "CosmosDB",
+      "kind": "database",
+      "technology": "cosmosdb",
+      "configurationKeys": [
+        "CosmosDb:AuthKey",
+        "CosmosDb:Uri"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "SFA.DAS.CosmosDb/SFA.DAS.CosmosDb/ICosmosDbConfiguration.cs",
+          "reason": "Interface declares URI and authentication key configuration for CosmosDB"
         }
       ]
     },
@@ -55,58 +72,55 @@
       "kind": "database",
       "technology": "sqlserver",
       "configurationKeys": [
+        "connectionStrings:DefaultConnection",
         "ConnectionStrings:SampleDb",
-        "DefaultConnection",
+        "SqlConnectionString",
         "SqlServer:ConnectionString"
       ],
       "evidence": [
         {
           "sourceFile": "Messaging/SyndicationHost/Web.config",
-          "reason": "Connection string named 'DefaultConnection' indicates the use of SQL Server as the database."
+          "reason": "Contains a connection string definition for a SQL Server database."
         },
         {
           "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Jobs/appsettings.json",
-          "reason": "Connection string configuration key indicates dependency on SQL Server for local development."
+          "reason": "Connection string for a SQL Server database is explicitly defined in the appsettings.json file."
         },
         {
           "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/appsettings.json",
-          "reason": "Contains a connection string key referencing a local database."
+          "reason": "Connection string defined for SampleDb, indicating SQL Server usage."
         },
         {
           "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/appsettings.json",
-          "reason": "Contains a connection string key referencing a local database."
+          "reason": "Connection string defined for SampleDb, indicating SQL Server usage."
         },
         {
           "sourceFile": "Messaging/SFA.DAS.Messaging.Syndication.SqlServer/SqlServerFeedPositionRepository.cs",
-          "reason": "SqlConnection instances are initialized with a connection string."
+          "reason": "SqlConnection initialized with a connection string"
         },
         {
           "sourceFile": "Messaging/SFA.DAS.Messaging.Syndication.SqlServer/SqlServerMessageRepository.cs",
-          "reason": "SqlConnection instances are initialized with a connection string."
+          "reason": "SqlConnection initialized with a connection string"
         },
         {
           "sourceFile": "SFA.DAS.Sql/SFA.DAS.Sql.Client/BaseRepository.cs",
-          "reason": "Connection to SQL Server configured with SqlConnection in BaseRepository."
-        },
-        {
-          "sourceFile": "SFA.DAS.Sql/SFA.DAS.Sql.Dapper/ConnectionExtensions.cs",
-          "reason": "Dapper extensions rely on SqlConnection for database access."
+          "reason": "The repository interacts with an SQL Server database using a connection string (passed to the `BaseRepository` constructor)."
         },
         {
           "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Jobs/Startup/NServiceBusStartup.cs",
-          "reason": "Detected usage of SqlConnection with a connection string key from IConfiguration.GetConnectionString(\"SampleDb\")."
-        },
-        {
-          "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/Startup/NServiceBusStartup.cs",
-          "reason": "SQL Server connection string used in UseSqlServerPersistence for NServiceBus."
-        },
-        {
-          "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/Startup/NServiceBusStartup.cs",
-          "reason": "SQL Server connection string used in UseSqlServerPersistence for NServiceBus."
+          "reason": "UseSqlServerPersistence configured with a connection string retrieved from IConfiguration."
         },
         {
           "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample/Startup/EntityFrameworkStartup.cs",
-          "reason": "SQL Server connection used for Entity Framework database context."
+          "reason": "UseSqlServer with connection 'sqlStorageSession.Connection' and transaction"
+        },
+        {
+          "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/Startup/NServiceBusStartup.cs",
+          "reason": "UseSqlServerPersistence with connection string key 'SampleDb'"
+        },
+        {
+          "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/Startup/NServiceBusStartup.cs",
+          "reason": "UseSqlServerPersistence with connection string key 'SampleDb'"
         }
       ]
     },
@@ -118,24 +132,24 @@
         "AzureWebJobsServiceBus",
         "AzureWebJobsServiceBus__fullyQualifiedNamespace",
         "MessageServiceBusConnectionString",
-        "NServiceBusConnection"
+        "NServiceBusConnectionString"
       ],
       "evidence": [
         {
           "sourceFile": "Messaging/SFA.DAS.Messaging.AzureServiceBus.StructureMap/ITopicConfiguration.cs",
-          "reason": "The configuration interface declares a connection string for Azure Service Bus."
-        },
-        {
-          "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.Example/local.settings.json",
-          "reason": "Key 'AzureWebJobsServiceBus' represents an Azure Service Bus connection string."
-        },
-        {
-          "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.Example/local.settings.json",
-          "reason": "Key 'AzureWebJobsServiceBus__fullyQualifiedNamespace' is critical for Azure Service Bus configuration."
+          "reason": "Configuration interface defines a MessageServiceBusConnectionString property for Azure Service Bus connectivity."
         },
         {
           "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.MessagePublisher/appsettings.development.json",
-          "reason": "Key 'NServiceBusConnection' represents an Azure Service Bus connection string for local development."
+          "reason": "NServiceBusConnection defined for Service Bus development."
+        },
+        {
+          "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctionExample/local.settings.json",
+          "reason": "NServiceBusConnectionString configured for local development ('UseLearningEndpoint=true')."
+        },
+        {
+          "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.Example/local.settings.json",
+          "reason": "Service Bus keys (AzureWebJobsServiceBus, AzureWebJobsServiceBus__fullyQualifiedNamespace) configured."
         }
       ]
     },
@@ -144,28 +158,13 @@
       "kind": "message-broker",
       "technology": "nservicebus",
       "configurationKeys": [
-        "NServiceBusConfiguration:NServiceBusConnectionString",
-        "NServiceBusConfiguration:NServiceBusLicense"
+        "NServiceBusConnectionString",
+        "NServiceBusLicense"
       ],
       "evidence": [
         {
           "sourceFile": "SFA.DAS.Apim.Shared/SFA.DAS.Apim.Shared/Configuration/NServiceBusConfiguration.cs",
-          "reason": "Found configuration class defining required connection-related properties for NServiceBus."
-        }
-      ]
-    },
-    {
-      "name": "NServiceBus Learning Transport",
-      "kind": "message-broker",
-      "technology": null,
-      "configurationKeys": [
-        "LearningTransportStorageDirectory",
-        "NServiceBusConnectionString"
-      ],
-      "evidence": [
-        {
-          "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctionExample/local.settings.json",
-          "reason": "Keys 'NServiceBusConnectionString' and 'LearningTransportStorageDirectory' are configured for using NServiceBus Learning transport locally."
+          "reason": "Configuration class declaring properties for the NServiceBus connection string and license."
         }
       ]
     },
@@ -181,873 +180,708 @@
       "evidence": [
         {
           "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctionExample/local.settings.json",
-          "reason": "Key 'AzureWebJobsStorage' uses Azurite's known configuration value for local development."
+          "reason": "AzureWebJobsStorage set to development mode ('UseDevelopmentStorage=true')."
         },
         {
           "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.Example/local.settings.json",
-          "reason": "Key 'AzureWebJobsStorage' uses Azurite's known configuration value for local development."
+          "reason": "AzureWebJobsStorage set to development mode ('UseDevelopmentStorage=true')."
         },
         {
           "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Jobs/appsettings.json",
-          "reason": "UseDevelopmentStorage=true in connection string keys indicates dependency on Azurite emulator."
+          "reason": "Connection strings for Azure WebJobs storage are set to 'UseDevelopmentStorage=true', indicating Azurite or an equivalent local emulator is used."
         },
         {
           "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/appsettings.json",
-          "reason": "Contains development storage connection settings for Azurite."
+          "reason": "Connection strings use 'UseDevelopmentStorage=true', indicating local Azurite usage."
         }
       ]
     }
   ],
   "configurationKeys": [
     {
-      "key": "AccountActivationUrl",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
-    },
-    {
       "key": "AllowedHosts",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Configuration for allowed hosts in appsettings.json."
+      "reason": "AllowedHosts configuration in appsettings.json"
     },
     {
       "key": "AllowedHosts",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.json",
-      "reason": "Key is explicitly required in the configuration file for local setup."
+      "reason": "Key to configure allowed hosts for the application."
     },
     {
       "key": "AllowedHosts",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is explicitly required in the configuration file for local setup."
+      "reason": "Key to configure allowed hosts for the application."
     },
     {
       "key": "AllowedHosts",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/appsettings.json",
-      "reason": "Specifies the allowed hostnames for local web application setup."
+      "reason": "Configuration key for AllowedHosts defined."
     },
     {
       "key": "ApiBaseUrl",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IApimClientConfiguration.cs",
-      "reason": "Declared as a required property in the IApimClientConfiguration interface."
+      "reason": "IApimClientConfiguration interface declares ApiBaseUrl as required."
     },
     {
       "key": "ApiBaseUrl",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IAzureActiveDirectoryClientConfiguration.cs",
-      "reason": "Declared as a required property in the IAzureActiveDirectoryClientConfiguration interface."
+      "reason": "IAzureActiveDirectoryClientConfiguration interface declares ApiBaseUrl as required."
     },
     {
       "key": "ApiBaseUrl",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IManagedIdentityClientConfiguration.cs",
-      "reason": "Declared as a required property in the IManagedIdentityClientConfiguration interface."
-    },
-    {
-      "key": "ApiTokenSecret",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication.Extensions/SFA.DAS.Authentication.Extensions/MixedModeAuthenticationOptions.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "IManagedIdentityClientConfiguration interface declares ApiBaseUrl as required."
     },
     {
       "key": "ApiVersion",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IApimClientConfiguration.cs",
-      "reason": "Declared as a required property in the IApimClientConfiguration interface."
-    },
-    {
-      "key": "AuthKey",
-      "sourceFile": "SFA.DAS.CosmosDb/SFA.DAS.CosmosDb/ICosmosDbConfiguration.cs",
-      "reason": "Property defined in ICosmosDbConfiguration interface for configuration binding."
-    },
-    {
-      "key": "AuthorizeEndPoint",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
-    },
-    {
-      "key": "AzureActiveDirectoryConfiguration:Identifier",
-      "sourceFile": "SFA.DAS.Api.Common/SFA.DAS.Api.Common/Configuration/AzureActiveDirectoryConfiguration.cs",
-      "reason": "Identified as a required configuration key from the AzureActiveDirectoryConfiguration class definition."
-    },
-    {
-      "key": "AzureActiveDirectoryConfiguration:Tenant",
-      "sourceFile": "SFA.DAS.Api.Common/SFA.DAS.Api.Common/Configuration/AzureActiveDirectoryConfiguration.cs",
-      "reason": "Identified as a required configuration key from the AzureActiveDirectoryConfiguration class definition."
+      "reason": "IApimClientConfiguration interface declares ApiVersion as required."
     },
     {
       "key": "AzureWebJobsServiceBus",
       "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.Example/local.settings.json",
-      "reason": "Key 'AzureWebJobsServiceBus' represents an Azure Service Bus connection string."
+      "reason": "Configured for Azure Service Bus endpoint."
     },
     {
       "key": "AzureWebJobsServiceBus__fullyQualifiedNamespace",
       "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.Example/local.settings.json",
-      "reason": "Key 'AzureWebJobsServiceBus__fullyQualifiedNamespace' is critical for Azure Service Bus configuration."
+      "reason": "Configured for Azure Service Bus namespace."
     },
     {
       "key": "AzureWebJobsStorage",
       "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctionExample/local.settings.json",
-      "reason": "Key 'AzureWebJobsStorage' is required to use Azurite for local development."
+      "reason": "Required for Azurite development setup."
     },
     {
       "key": "AzureWebJobsStorage",
       "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.Example/local.settings.json",
-      "reason": "Key 'AzureWebJobsStorage' is required to use Azurite for local development."
-    },
-    {
-      "key": "BaseAddress",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "Required for Azurite development setup."
     },
     {
       "key": "cdn:url",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "URL for the content delivery network configuration in appsettings.json."
+      "reason": "CDN URL configuration in appsettings.json"
     },
     {
       "key": "cdn:url",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.json",
-      "reason": "Key is required to configure the CDN URL for local development."
+      "reason": "Key for configuration of a CDN URL."
     },
     {
       "key": "cdn:url",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is required to configure the CDN URL for local development."
-    },
-    {
-      "key": "ChangeEmailLink",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
-    },
-    {
-      "key": "ChangePasswordLink",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
-    },
-    {
-      "key": "ClaimIdentifierConfiguration:ClaimsBaseUrl",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a nested strongly-typed configuration class."
-    },
-    {
-      "key": "ClaimIdentifierConfiguration:DisplayName",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a nested strongly-typed configuration class."
-    },
-    {
-      "key": "ClaimIdentifierConfiguration:Email",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a nested strongly-typed configuration class."
-    },
-    {
-      "key": "ClaimIdentifierConfiguration:FaimlyName",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a nested strongly-typed configuration class. Note: Possible typo in property name."
-    },
-    {
-      "key": "ClaimIdentifierConfiguration:GivenName",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a nested strongly-typed configuration class."
-    },
-    {
-      "key": "ClaimIdentifierConfiguration:Id",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a nested strongly-typed configuration class."
-    },
-    {
-      "key": "ClaimsBaseUrl",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/ClaimIdentifierConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
-    },
-    {
-      "key": "ClientId",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "Key for configuration of a CDN URL."
     },
     {
       "key": "ClientId",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IAzureActiveDirectoryClientConfiguration.cs",
-      "reason": "Declared as a required property in the IAzureActiveDirectoryClientConfiguration interface."
-    },
-    {
-      "key": "ClientSecret",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "IAzureActiveDirectoryClientConfiguration interface declares ClientId as required."
     },
     {
       "key": "ClientSecret",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IAzureActiveDirectoryClientConfiguration.cs",
-      "reason": "Declared as a required property in the IAzureActiveDirectoryClientConfiguration interface."
+      "reason": "IAzureActiveDirectoryClientConfiguration interface declares ClientSecret as required."
     },
     {
       "key": "ClientToken",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IJwtClientConfiguration.cs",
-      "reason": "Declared as a required property in the IJwtClientConfiguration interface."
-    },
-    {
-      "key": "ClientValidationEnabled",
-      "sourceFile": "Messaging/SyndicationHost/Web.config",
-      "reason": "Key found in appSettings for client validation configuration."
+      "reason": "IJwtClientConfiguration interface declares ClientToken as required."
     },
     {
       "key": "ConfigNames",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "List of configuration names loaded by the application."
+      "reason": "Config names for configuration storage in appsettings.json"
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Connection string for configuration storage."
+      "reason": "Configuration storage connection string in appsettings.json"
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.Development.json",
-      "reason": "Connection string for configuration storage for the app in development environment."
+      "reason": "Configuration storage connection string in development-specific appsettings.json"
     },
     {
       "key": "ConfigurationStorageConnectionString",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.json",
-      "reason": "Key is explicitly required in the configuration file for local setup."
+      "reason": "Connection-string key required for an unspecified storage system."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsDashboard",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Jobs/appsettings.json",
-      "reason": "Connection string for local Azurite object storage emulator."
+      "reason": "Required for the Azure WebJobs Dashboard storage emulator."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsDashboard",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/appsettings.json",
-      "reason": "Required for local object storage setup using Azurite."
+      "reason": "Connection string for AzureWebJobsDashboard defined."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsStorage",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Jobs/appsettings.json",
-      "reason": "Connection string for local Azurite object storage emulator."
+      "reason": "Required for the Azure WebJobs Storage emulator."
     },
     {
       "key": "ConnectionStrings:AzureWebJobsStorage",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/appsettings.json",
-      "reason": "Required for local object storage setup using Azurite."
+      "reason": "Connection string for AzureWebJobsStorage defined."
+    },
+    {
+      "key": "connectionStrings:DefaultConnection",
+      "sourceFile": "Messaging/SyndicationHost/Web.config",
+      "reason": "Defines the connection string for the SQL Server database to be used locally."
     },
     {
       "key": "ConnectionStrings:SampleDb",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Jobs/Startup/NServiceBusStartup.cs",
-      "reason": "Required for SqlConnection in NServiceBus SQL Server persistence configuration."
+      "reason": "Connection string key used for SQL Server database configuration in UseSqlServerPersistence."
     },
     {
       "key": "ConnectionStrings:SampleDb",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Jobs/appsettings.json",
-      "reason": "Connection string for SQL Server required for local development."
+      "reason": "Connection string for the local SQL Server database."
     },
     {
       "key": "ConnectionStrings:SampleDb",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/Startup/NServiceBusStartup.cs",
-      "reason": "Required for SQL Server connection string in NServiceBus persistence configuration."
+      "reason": "Connection string for SQL Server persistence"
     },
     {
       "key": "ConnectionStrings:SampleDb",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/appsettings.json",
-      "reason": "Required for a local SQL Server database connection."
+      "reason": "Connection string for SampleDb defined."
     },
     {
       "key": "ConnectionStrings:SampleDb",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/Startup/NServiceBusStartup.cs",
-      "reason": "Required for SQL Server connection string in NServiceBus persistence configuration."
+      "reason": "Connection string for SQL Server persistence"
     },
     {
       "key": "ConnectionStrings:SampleDb",
       "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/appsettings.json",
-      "reason": "Required for a local SQL Server database connection."
+      "reason": "Connection string for SampleDb defined."
     },
     {
-      "key": "ConnectionStrings:SampleDb",
-      "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample/Startup/EntityFrameworkStartup.cs",
-      "reason": "Required for SQL Server connection string in Entity Framework DbContext configuration."
+      "key": "CosmosDb:AuthKey",
+      "sourceFile": "SFA.DAS.CosmosDb/SFA.DAS.CosmosDb/ICosmosDbConfiguration.cs",
+      "reason": "Property declared in ICosmosDbConfiguration for CosmosDB authentication key"
+    },
+    {
+      "key": "CosmosDb:Uri",
+      "sourceFile": "SFA.DAS.CosmosDb/SFA.DAS.CosmosDb/ICosmosDbConfiguration.cs",
+      "reason": "Property declared in ICosmosDbConfiguration for CosmosDB URI"
     },
     {
       "key": "DAS:Messaging:QueuePath",
       "sourceFile": "Messaging/PublishReceiveSample/App.config",
-      "reason": "Evidence of messaging queue configuration key found in App.config."
-    },
-    {
-      "key": "DefaultConnection",
-      "sourceFile": "Messaging/SyndicationHost/Web.config",
-      "reason": "Connection string required for SQL Server."
+      "reason": "App.config property for the messaging queue path."
     },
     {
       "key": "DfEOidcConfiguration:APIServiceId",
-      "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "API Service ID setting in DfEOidcConfiguration section."
+      "sourceFile": "SFA.DAS.DfESignIn.Auth/SFA.DAS.DfESignIn.Auth/Configuration/DfEOidcConfiguration.cs",
+      "reason": "Property in DfEOidcConfiguration class for DfE API service ID"
     },
     {
       "key": "DfEOidcConfiguration:APIServiceSecret",
-      "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "API Service Secret setting in DfEOidcConfiguration section."
+      "sourceFile": "SFA.DAS.DfESignIn.Auth/SFA.DAS.DfESignIn.Auth/Configuration/DfEOidcConfiguration.cs",
+      "reason": "Property in DfEOidcConfiguration class for DfE API service secret"
     },
     {
       "key": "DfEOidcConfiguration:APIServiceUrl",
-      "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "API Service URL setting in DfEOidcConfiguration section."
+      "sourceFile": "SFA.DAS.DfESignIn.Auth/SFA.DAS.DfESignIn.Auth/Configuration/DfEOidcConfiguration.cs",
+      "reason": "Property in DfEOidcConfiguration class for DfE API service URL"
     },
     {
       "key": "DfEOidcConfiguration:BaseUrl",
-      "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Base URL setting in DfEOidcConfiguration section."
+      "sourceFile": "SFA.DAS.DfESignIn.Auth/SFA.DAS.DfESignIn.Auth/Configuration/DfEOidcConfiguration.cs",
+      "reason": "Property in DfEOidcConfiguration class related to DfE OIDC base URL"
     },
     {
       "key": "DfEOidcConfiguration:ClientId",
-      "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Client ID setting in DfEOidcConfiguration section."
+      "sourceFile": "SFA.DAS.DfESignIn.Auth/SFA.DAS.DfESignIn.Auth/Configuration/DfEOidcConfiguration.cs",
+      "reason": "Property in DfEOidcConfiguration class for DfE OIDC client ID"
     },
     {
       "key": "DfEOidcConfiguration:DfELoginSessionConnectionString",
       "sourceFile": "SFA.DAS.DfESignIn.Auth/SFA.DAS.DfESignIn.Auth/AppStart/AddServiceRegistrationExtension.cs",
-      "reason": "Required to configure Redis cache for session support if using DfEOidcConfiguration."
+      "reason": "Required to configure Redis cache for DfEOidc."
     },
     {
       "key": "DfEOidcConfiguration:DfELoginSessionConnectionString",
       "sourceFile": "SFA.DAS.DfESignIn.Auth/SFA.DAS.DfESignIn.Auth/Configuration/DfEOidcConfiguration.cs",
-      "reason": "Property in DfEOidcConfiguration class for connecting to login session storage."
+      "reason": "Property in DfEOidcConfiguration class for DfE login session connection string"
     },
     {
       "key": "DfEOidcConfiguration:Secret",
-      "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Secret key setting in DfEOidcConfiguration section."
-    },
-    {
-      "key": "DisplayName",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/ClaimIdentifierConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
-    },
-    {
-      "key": "Email",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/ClaimIdentifierConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
-    },
-    {
-      "key": "EmployerUser",
-      "sourceFile": "SFA.DAS.Authorization/SFA.DAS.Authorization.TokenGenerator/SFA.DAS.Authorization.TokenGenerator/Models/AppSettings.cs",
-      "reason": "Property defined in AppSettings class for configuration binding."
+      "sourceFile": "SFA.DAS.DfESignIn.Auth/SFA.DAS.DfESignIn.Auth/Configuration/DfEOidcConfiguration.cs",
+      "reason": "Property in DfEOidcConfiguration class for DfE OIDC secret"
     },
     {
       "key": "Environment",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Environment identifier for the application."
+      "reason": "Environment name for application in appsettings.json"
+    },
+    {
+      "key": "EnvironmentName",
+      "sourceFile": "Configuration/SFA.DAS.Configuration.AzureTableStorage/ConfigurationOptions.cs",
+      "reason": "Property directly exposed in ConfigurationOptions for determining the application environment."
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.Development.json",
-      "reason": "Environment name setting for the application."
+      "reason": "EnvironmentName configuration in development-specific appsettings.json"
     },
     {
       "key": "EnvironmentName",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.json",
-      "reason": "Key is explicitly required in the configuration file for local setup."
-    },
-    {
-      "key": "EnvironmentName",
-      "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.Example/local.settings.json",
-      "reason": "Key 'EnvironmentName' sets the application environment for development."
-    },
-    {
-      "key": "FaimlyName",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/ClaimIdentifierConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class. Note: Possible typo in property name."
-    },
-    {
-      "key": "FUNCTIONS_WORKER_RUNTIME",
-      "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctionExample/local.settings.json",
-      "reason": "Key 'FUNCTIONS_WORKER_RUNTIME' defines the runtime for Azure Functions."
-    },
-    {
-      "key": "FUNCTIONS_WORKER_RUNTIME",
-      "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.Example/local.settings.json",
-      "reason": "Key 'FUNCTIONS_WORKER_RUNTIME' defines the runtime for Azure Functions."
-    },
-    {
-      "key": "GivenName",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/ClaimIdentifierConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "Key for general application environment configuration."
     },
     {
       "key": "GovUkOidcConfiguration:BaseUrl",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/Configuration/GovUkOidcConfiguration.cs",
-      "reason": "Property declared in GovUkOidcConfiguration class."
+      "reason": "Declared as a property in the GovUkOidcConfiguration class."
     },
     {
       "key": "GovUkOidcConfiguration:BaseUrl",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is part of the GovUkOidcConfiguration settings required for local development."
+      "reason": "Key for specifying the base URL for GovUK OIDC configuration."
     },
     {
       "key": "GovUkOidcConfiguration:ClientId",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/Configuration/GovUkOidcConfiguration.cs",
-      "reason": "Property declared in GovUkOidcConfiguration class."
+      "reason": "Declared as a property in the GovUkOidcConfiguration class."
     },
     {
       "key": "GovUkOidcConfiguration:ClientId",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is part of the GovUkOidcConfiguration settings required for local development."
+      "reason": "Key for specifying the client ID for GovUK OIDC configuration."
     },
     {
       "key": "GovUkOidcConfiguration:Disable2Fa",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/Configuration/GovUkOidcConfiguration.cs",
-      "reason": "Property declared in GovUkOidcConfiguration class."
+      "reason": "Declared as a property in the GovUkOidcConfiguration class."
     },
     {
       "key": "GovUkOidcConfiguration:Disable2Fa",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key configures whether 2FA is disabled for development purposes."
+      "reason": "Key to toggle the 2FA requirement for GovUK OIDC."
     },
     {
       "key": "GovUkOidcConfiguration:EnableVerify",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/Configuration/GovUkOidcConfiguration.cs",
-      "reason": "Property declared in GovUkOidcConfiguration class."
+      "reason": "Declared as a property in the GovUkOidcConfiguration class."
     },
     {
       "key": "GovUkOidcConfiguration:EnableVerify",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key enables or disables Verify functionality for development purposes."
+      "reason": "Key to toggle the enablement of the Verify feature in GovUK OIDC."
     },
     {
       "key": "GovUkOidcConfiguration:GovLoginSessionConnectionString",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/AppStart/AddServiceRegistrationExtension.cs",
-      "reason": "Required to configure Redis cache for session support if using GovUkOidcConfiguration."
+      "reason": "Required to configure Redis cache for GovUKOidc."
     },
     {
       "key": "GovUkOidcConfiguration:GovLoginSessionConnectionString",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/Configuration/GovUkOidcConfiguration.cs",
-      "reason": "Property declared in GovUkOidcConfiguration class."
+      "reason": "Declared as a property in the GovUkOidcConfiguration class."
     },
     {
       "key": "GovUkOidcConfiguration:GovLoginSessionConnectionString",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is part of the GovUkOidcConfiguration settings required for local development."
+      "reason": "Connection-string key for the GovUK login session store."
     },
     {
       "key": "GovUkOidcConfiguration:KeyVaultIdentifier",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/Configuration/GovUkOidcConfiguration.cs",
-      "reason": "Property declared in GovUkOidcConfiguration class."
+      "reason": "Declared as a property in the GovUkOidcConfiguration class."
     },
     {
       "key": "GovUkOidcConfiguration:KeyVaultIdentifier",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is part of the GovUkOidcConfiguration settings required for local development."
+      "reason": "Key for specifying the Key Vault identifier for GovUK OIDC configuration."
+    },
+    {
+      "key": "GovUkOidcConfiguration:LoginSlidingExpiryTimeOutInMinutes",
+      "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/Configuration/GovUkOidcConfiguration.cs",
+      "reason": "Declared as a property in the GovUkOidcConfiguration class."
     },
     {
       "key": "GovUkOidcConfiguration:LoginSlidingExpiryTimeOutInMinutes",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is part of the GovUkOidcConfiguration settings required for local development."
+      "reason": "Key for configuring the sliding timeout for login expiry in minutes."
     },
     {
       "key": "GovUkOidcConfiguration:RequestedUserInfoClaims",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/Configuration/GovUkOidcConfiguration.cs",
-      "reason": "Property declared in GovUkOidcConfiguration class."
+      "reason": "Declared as a property in the GovUkOidcConfiguration class."
     },
     {
       "key": "GovUkOidcConfiguration:RequestedUserInfoClaims",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is part of the GovUkOidcConfiguration settings."
+      "reason": "Key for specifying the claims requested in user info for GovUK OIDC."
     },
     {
       "key": "GovUkOidcConfiguration:UseStubRedisTicketStore",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/Configuration/GovUkOidcConfiguration.cs",
-      "reason": "Property declared in GovUkOidcConfiguration class."
+      "reason": "Declared as a property in the GovUkOidcConfiguration class."
     },
     {
       "key": "GovUkOidcConfiguration:UseStubRedisTicketStore",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is part of the GovUkOidcConfiguration settings required for local development."
+      "reason": "Key to toggle the use of a stub Redis ticket store."
     },
     {
       "key": "HmrcConfiguration:AzureAppKey",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:AzureClientId",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:AzureResourceId",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:AzureTenant",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:BaseUrl",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:ClientId",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:ClientSecret",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:OgdClientId",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:OgdSecret",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:Scope",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:ServerToken",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
       "key": "HmrcConfiguration:UseHiDataFeed",
       "sourceFile": "SFA.DAS.Hmrc/SFA.DAS.Hmrc/Configuration/HmrcConfiguration.cs",
-      "reason": "Property declared in HmrcConfiguration class."
+      "reason": "Declared as a property in the HmrcConfiguration class."
     },
     {
-      "key": "IApiConfiguration:Url",
-      "sourceFile": "SFA.DAS.Apim.Shared/SFA.DAS.Apim.Shared/Interfaces/IApiConfiguration.cs",
-      "reason": "Identified as a required property from the IApiConfiguration interface."
+      "key": "Identifier",
+      "sourceFile": "SFA.DAS.Api.Common/SFA.DAS.Api.Common/Configuration/AzureActiveDirectoryConfiguration.cs",
+      "reason": "Configuration property in a strongly-typed class related to Azure Active Directory."
     },
     {
-      "key": "Id",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/ClaimIdentifierConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "key": "Identifier",
+      "sourceFile": "SFA.DAS.Apim.Shared/SFA.DAS.Apim.Shared/Interfaces/IInternalApiConfiguration.cs",
+      "reason": "Interface property indicating an identifier for an internal API configuration."
     },
     {
       "key": "IdentifierUri",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IAzureActiveDirectoryClientConfiguration.cs",
-      "reason": "Declared as a required property in the IAzureActiveDirectoryClientConfiguration interface."
+      "reason": "IAzureActiveDirectoryClientConfiguration interface declares IdentifierUri as required."
     },
     {
       "key": "IdentifierUri",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IManagedIdentityClientConfiguration.cs",
-      "reason": "Declared as a required property in the IManagedIdentityClientConfiguration interface."
+      "reason": "IManagedIdentityClientConfiguration interface declares IdentifierUri as required."
     },
     {
-      "key": "IInternalApiConfiguration:Identifier",
-      "sourceFile": "SFA.DAS.Apim.Shared/SFA.DAS.Apim.Shared/Interfaces/IInternalApiConfiguration.cs",
-      "reason": "Identified as a required property from the IInternalApiConfiguration interface, which extends IApiConfiguration."
+      "key": "IdentityServerConfiguration:AccountActivationUrl",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
     },
     {
-      "key": "LearningTransportStorageDirectory",
-      "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctionExample/local.settings.json",
-      "reason": "Key 'LearningTransportStorageDirectory' specifies a directory for local NServiceBus Learning transport."
+      "key": "IdentityServerConfiguration:AuthorizeEndPoint",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:BaseAddress",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:ChangeEmailLink",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:ChangePasswordLink",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:ClaimIdentifierConfiguration",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:ClientId",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:ClientSecret",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:LogoutEndpoint",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:RegisterLink",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:Scopes",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:TokenEndpoint",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:UseCertificate",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "IdentityServerConfiguration:UserInfoEndpoint",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
     },
     {
       "key": "Logging:IncludeScopes",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.Development.json",
-      "reason": "Logging scope inclusion setting for the development environment."
+      "reason": "Logging configuration to include or exclude scopes in development-specific appsettings.json"
     },
     {
       "key": "Logging:LogLevel:Default",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Configurable logging level for the application."
+      "reason": "Logging level configuration in appsettings.json"
     },
     {
       "key": "Logging:LogLevel:Default",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.Development.json",
-      "reason": "Default log level for development environment."
+      "reason": "Default logging level configuration in development-specific appsettings.json"
     },
     {
       "key": "Logging:LogLevel:Default",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.json",
-      "reason": "Key is part of the logging configuration required for local setup."
+      "reason": "Key for default logging configuration."
     },
     {
       "key": "Logging:LogLevel:Default",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is part of the logging configuration required for local setup."
-    },
-    {
-      "key": "Logging:LogLevel:Default",
-      "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/appsettings.Development.json",
-      "reason": "Configures default logging level for development."
-    },
-    {
-      "key": "Logging:LogLevel:Default",
-      "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/appsettings.json",
-      "reason": "Specifies default logging level for application setup."
-    },
-    {
-      "key": "Logging:LogLevel:Default",
-      "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/appsettings.Development.json",
-      "reason": "Configures default logging level for development."
-    },
-    {
-      "key": "Logging:LogLevel:Default",
-      "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/appsettings.json",
-      "reason": "Specifies default logging level for application setup."
-    },
-    {
-      "key": "Logging:LogLevel:Default",
-      "sourceFile": "SFA.DAS.Validation/SFA.DAS.Validation.NetCoreSample/appsettings.Development.json",
-      "reason": "Configures default logging level for development."
+      "reason": "Key for default logging configuration."
     },
     {
       "key": "Logging:LogLevel:Microsoft",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.Development.json",
-      "reason": "Microsoft log level setting in development environment."
-    },
-    {
-      "key": "Logging:LogLevel:Microsoft",
-      "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/appsettings.json",
-      "reason": "Specifies Microsoft-specific logging settings for application setup."
-    },
-    {
-      "key": "Logging:LogLevel:Microsoft",
-      "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/appsettings.json",
-      "reason": "Specifies Microsoft-specific logging settings for application setup."
+      "reason": "Microsoft logging level configuration in development-specific appsettings.json"
     },
     {
       "key": "Logging:LogLevel:Microsoft.AspNetCore",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Configurable logging level for Microsoft.AspNetCore."
+      "reason": "Logging level configuration specific to Microsoft.AspNetCore in appsettings.json"
     },
     {
       "key": "Logging:LogLevel:Microsoft.AspNetCore",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is part of the logging configuration required for local setup."
+      "reason": "Key for logging configuration specifically for ASP.NET Core."
     },
     {
       "key": "Logging:LogLevel:System",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.Development.json",
-      "reason": "System log level setting in development environment."
-    },
-    {
-      "key": "Logging:LogLevel:System",
-      "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.MessageHandlers/appsettings.json",
-      "reason": "Specifies system-level logging settings for application setup."
-    },
-    {
-      "key": "Logging:LogLevel:System",
-      "sourceFile": "SFA.DAS.UnitOfWork/SFA.DAS.UnitOfWork.Sample.Web/appsettings.json",
-      "reason": "Specifies system-level logging settings for application setup."
-    },
-    {
-      "key": "LogoutEndpoint",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "System logging level configuration in development-specific appsettings.json"
     },
     {
       "key": "MessageServiceBusConnectionString",
       "sourceFile": "Messaging/SFA.DAS.Messaging.AzureServiceBus.StructureMap/ITopicConfiguration.cs",
-      "reason": "Required to configure Azure Service Bus connection as per the interface definition."
+      "reason": "ITopicConfiguration interface defines this as a required configuration for Azure Service Bus."
     },
     {
-      "key": "MetadataEndpoint",
+      "key": "MixedModeAuthenticationOptions:ApiTokenSecret",
       "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication.Extensions/SFA.DAS.Authentication.Extensions/MixedModeAuthenticationOptions.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "MixedModeAuthenticationOptions:MetadataEndpoint",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication.Extensions/SFA.DAS.Authentication.Extensions/MixedModeAuthenticationOptions.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "MixedModeAuthenticationOptions:ValidAudiences",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication.Extensions/SFA.DAS.Authentication.Extensions/MixedModeAuthenticationOptions.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
+    },
+    {
+      "key": "MixedModeAuthenticationOptions:ValidIssuers",
+      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication.Extensions/SFA.DAS.Authentication.Extensions/MixedModeAuthenticationOptions.cs",
+      "reason": "Configuration key identified as a property on a bound configuration class."
     },
     {
       "key": "NoAuthEmail",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Configuration key for no authentication email."
-    },
-    {
-      "key": "NServiceBusConfiguration:NServiceBusConnectionString",
-      "sourceFile": "SFA.DAS.Apim.Shared/SFA.DAS.Apim.Shared/Configuration/NServiceBusConfiguration.cs",
-      "reason": "Required property in the NServiceBusConfiguration class."
-    },
-    {
-      "key": "NServiceBusConfiguration:NServiceBusLicense",
-      "sourceFile": "SFA.DAS.Apim.Shared/SFA.DAS.Apim.Shared/Configuration/NServiceBusConfiguration.cs",
-      "reason": "Required property in the NServiceBusConfiguration class."
+      "reason": "Configuration for no-authentication email in appsettings.json"
     },
     {
       "key": "NServiceBusConnection",
       "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctions.Extensions.MessagePublisher/appsettings.development.json",
-      "reason": "Key 'NServiceBusConnection' represents an Azure Service Bus connection string for local development."
+      "reason": "Specifies the Service Bus connection in development mode."
+    },
+    {
+      "key": "NServiceBusConnectionString",
+      "sourceFile": "SFA.DAS.Apim.Shared/SFA.DAS.Apim.Shared/Configuration/NServiceBusConfiguration.cs",
+      "reason": "Configuration property in a strongly-typed class used to specify the NServiceBus connection string."
     },
     {
       "key": "NServiceBusConnectionString",
       "sourceFile": "SFA.DAS.NServiceBus/SFA.DAS.NServiceBus.AzureFunctionExample/local.settings.json",
-      "reason": "Key 'NServiceBusConnectionString' is required for the NServiceBus Learning transport configuration."
+      "reason": "Required for configuring Service Bus (learning or production endpoint)."
     },
     {
-      "key": "owin:AutomaticAppStartup",
-      "sourceFile": "Messaging/SyndicationHost/Web.config",
-      "reason": "Key found in appSettings for OWIN startup configuration."
+      "key": "NServiceBusLicense",
+      "sourceFile": "SFA.DAS.Apim.Shared/SFA.DAS.Apim.Shared/Configuration/NServiceBusConfiguration.cs",
+      "reason": "Configuration property in a strongly-typed class used for specifying the NServiceBus license."
     },
     {
       "key": "ProviderSharedUIConfiguration:DashboardUrl",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "URL for the provider shared UI dashboard."
+      "reason": "Provider shared UI dashboard URL configuration in appsettings.json"
     },
     {
-      "key": "ProviderSharedUIConfiguration:DashboardUrl",
-      "sourceFile": "SFA.DAS.Provider.Shared.UI/SFA.DAS.Provider.Shared.UI/Models/ProviderSharedUIConfiguration.cs",
-      "reason": "Property in configuration class requires setting for local development."
-    },
-    {
-      "key": "ProviderUser",
-      "sourceFile": "SFA.DAS.Authorization/SFA.DAS.Authorization.TokenGenerator/SFA.DAS.Authorization.TokenGenerator/Models/AppSettings.cs",
-      "reason": "Property defined in AppSettings class for configuration binding."
-    },
-    {
-      "key": "Redis:ConnectionString",
-      "sourceFile": "Logging/SFA.DAS.NLog.Targets.Redis/RedisConnectionManager.cs",
-      "reason": "Redis ConnectionMultiplexer.Connect is initialized with a connection string."
-    },
-    {
-      "key": "Redis:ConnectionString",
+      "key": "RedisConnectionString",
       "sourceFile": "SFA.DAS.Caches/SFA.DAS.Caches/RedisCache.cs",
-      "reason": "Redis ConnectionMultiplexer.Connect is initialized with a cache connection string."
-    },
-    {
-      "key": "RegisterLink",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "Redis connection string used to initialize the Redis cache"
     },
     {
       "key": "ResourceEnvironmentName",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Configured resource environment name for the application."
+      "reason": "Resource environment name in appsettings.json"
     },
     {
       "key": "ResourceEnvironmentName",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/AppStart/AddServiceRegistrationExtension.cs",
-      "reason": "Used to determine environment within the GovUkOidcConfiguration setup."
+      "reason": "Used to check the current environment for conditional service registration."
     },
     {
       "key": "ResourceEnvironmentName",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key defines the resource environment name used for local development."
+      "reason": "Key for specifying the resource environment name."
     },
     {
       "key": "SampleSiteConfiguration:OneLoginSettingsUrl",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/Configuration/Configuration.cs",
-      "reason": "Property declared in SampleSiteConfiguration class."
+      "reason": "Declared as a property in the SampleSiteConfiguration class."
     },
     {
       "key": "SampleSiteConfiguration:OneLoginSettingsUrl",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key is required to configure the OneLogin settings URL for local development."
-    },
-    {
-      "key": "Scopes",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "Key for specifying the OneLogin settings URL in the sample site."
     },
     {
       "key": "SFA.DAS.Employer.Shared.UI:MaPageConfiguration:AccountsOidcClientId",
       "sourceFile": "SFA.DAS.Employer.Shared.UI/example-website/appsettings.json",
-      "reason": "Key is part of MaPageConfiguration settings in the appsettings.json file."
+      "reason": "Key for configuration of the Accounts OIDC client ID in Employer UI."
     },
     {
-      "key": "SqlServer:ConnectionString",
+      "key": "SFA:DAS:NLog:Targets:Redis:ConnectionString",
+      "sourceFile": "Logging/SFA.DAS.NLog.Targets.Redis/RedisConnectionManager.cs",
+      "reason": "Redis connection string used to initialize the Redis connection for logging"
+    },
+    {
+      "key": "SqlConnectionString",
       "sourceFile": "Messaging/SFA.DAS.Messaging.Syndication.SqlServer/SqlServerFeedPositionRepository.cs",
-      "reason": "SqlConnection initialized to connect using a connection string."
+      "reason": "SQL Server connection string configured for feed position repository"
     },
     {
       "key": "SqlServer:ConnectionString",
       "sourceFile": "Messaging/SFA.DAS.Messaging.Syndication.SqlServer/SqlServerMessageRepository.cs",
-      "reason": "SqlConnection initialized to connect using a connection string."
+      "reason": "SQL Server connection string configured for message repository"
     },
     {
       "key": "StorageConnectionString",
       "sourceFile": "Configuration/SFA.DAS.Configuration.AzureTableStorage/StorageOptions.cs",
-      "reason": "Connection string property for Table Storage found in strongly typed configuration class."
+      "reason": "Property provided in StorageOptions to configure connection to Azure Table Storage."
     },
     {
       "key": "StubAuth",
       "sourceFile": "SFA.DAS.GovUK.Auth/SFA.DAS.GovUK.Auth/AppStart/AddServiceRegistrationExtension.cs",
-      "reason": "Determines whether to use a stub authentication mechanism in GovUkOidcConfiguration."
+      "reason": "Controls whether to use a stubbed authentication provider in non-production environments."
     },
     {
       "key": "StubAuth",
       "sourceFile": "SFA.DAS.GovUk.Auth.Samples/SFA.DAS.GovUK.SampleSite/appsettings.json",
-      "reason": "Key explicitly enables or disables a stub authentication mode in local development."
+      "reason": "Key for toggling stub authentication in the sample site."
     },
     {
       "key": "SubscriptionKey",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IApimClientConfiguration.cs",
-      "reason": "Declared as a required property in the IApimClientConfiguration interface."
+      "reason": "IApimClientConfiguration interface declares SubscriptionKey as required."
     },
     {
       "key": "TableStorageConnectionString",
       "sourceFile": "Configuration/SFA.DAS.Configuration.AzureTableStorage/ConfigurationOptions.cs",
-      "reason": "Connection string property for Table Storage found in strongly typed configuration class."
+      "reason": "Property directly exposed in ConfigurationOptions for connecting to Azure Table Storage."
+    },
+    {
+      "key": "Tenant",
+      "sourceFile": "SFA.DAS.Api.Common/SFA.DAS.Api.Common/Configuration/AzureActiveDirectoryConfiguration.cs",
+      "reason": "Configuration property in a strongly-typed class related to Azure Active Directory."
     },
     {
       "key": "Tenant",
       "sourceFile": "SFA.DAS.Http/SFA.DAS.Http/Configuration/IAzureActiveDirectoryClientConfiguration.cs",
-      "reason": "Declared as a required property in the IAzureActiveDirectoryClientConfiguration interface."
+      "reason": "IAzureActiveDirectoryClientConfiguration interface declares Tenant as required."
     },
     {
-      "key": "TokenEndpoint",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
-    },
-    {
-      "key": "UnobtrusiveJavaScriptEnabled",
-      "sourceFile": "Messaging/SyndicationHost/Web.config",
-      "reason": "Key found in appSettings for JavaScript configuration."
-    },
-    {
-      "key": "Uri",
-      "sourceFile": "SFA.DAS.CosmosDb/SFA.DAS.CosmosDb/ICosmosDbConfiguration.cs",
-      "reason": "Property defined in ICosmosDbConfiguration interface for configuration binding."
-    },
-    {
-      "key": "UseCertificate",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "key": "Url",
+      "sourceFile": "SFA.DAS.Apim.Shared/SFA.DAS.Apim.Shared/Interfaces/IApiConfiguration.cs",
+      "reason": "Property within an interface defining API configuration, likely requiring a URL to be set."
     },
     {
       "key": "UserBearerTokenSigningKey",
       "sourceFile": "SFA.DAS.Authorization/SFA.DAS.Authorization.TokenGenerator/SFA.DAS.Authorization.TokenGenerator/Models/AppSettings.cs",
-      "reason": "Property defined in AppSettings class for configuration binding."
-    },
-    {
-      "key": "UserInfoEndpoint",
-      "sourceFile": "SFA.DAS.Authentication/SFA.DAS.Authentication/IdentityServerConfiguration.cs",
-      "reason": "Property name in a strongly-typed configuration class."
+      "reason": "Property found in AppSettings class for token generation"
     },
     {
       "key": "Version",
       "sourceFile": "SFA.DAS.DfESignIn.Auth.Samples/SFA.DAS.DfESignIn.SampleSite/appsettings.json",
-      "reason": "Version identifier of the application."
-    },
-    {
-      "key": "webpages:Enabled",
-      "sourceFile": "Messaging/SyndicationHost/Views/Web.config",
-      "reason": "Key found in appSettings for ASP.NET webpages configuration in the Views folder."
-    },
-    {
-      "key": "webpages:Enabled",
-      "sourceFile": "Messaging/SyndicationHost/Web.config",
-      "reason": "Key found in appSettings for ASP.NET webpages configuration."
-    },
-    {
-      "key": "webpages:Version",
-      "sourceFile": "Messaging/SyndicationHost/Web.config",
-      "reason": "Key found in appSettings for ASP.NET webpages configuration."
-    },
-    {
-      "key": "ZenDeskConfiguration:CobrowsingSnippetKey",
-      "sourceFile": "SFA.DAS.Provider.Shared.UI/SFA.DAS.Provider.Shared.UI/Models/ZenDeskConfiguration.cs",
-      "reason": "Property in configuration class requires setting for local development."
-    },
-    {
-      "key": "ZenDeskConfiguration:SectionId",
-      "sourceFile": "SFA.DAS.Provider.Shared.UI/SFA.DAS.Provider.Shared.UI/Models/ZenDeskConfiguration.cs",
-      "reason": "Property in configuration class requires setting for local development."
-    },
-    {
-      "key": "ZenDeskConfiguration:SnippetKey",
-      "sourceFile": "SFA.DAS.Provider.Shared.UI/SFA.DAS.Provider.Shared.UI/Models/ZenDeskConfiguration.cs",
-      "reason": "Property in configuration class requires setting for local development."
+      "reason": "Version information in appsettings.json"
     }
   ]
 }

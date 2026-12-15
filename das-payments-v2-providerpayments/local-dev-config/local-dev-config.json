@@ -4,39 +4,48 @@
   "path": "src",
   "localServices": [
     {
+      "name": "SQL Database",
+      "kind": "database",
+      "technology": "sqlserver",
+      "configurationKeys": [
+        "ConnectionStrings:PaymentsConnectionString"
+      ],
+      "evidence": [
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
+          "reason": "Key 'ConnectionStrings:PaymentsConnectionString' found in appsettings.json, likely pointing to a local development SQL Server database."
+        }
+      ]
+    },
+    {
       "name": "SQL Server",
       "kind": "database",
       "technology": "sqlserver",
       "configurationKeys": [
-        "ConnectionStrings:PaymentsConnectionString",
         "DasPeriodEndConnectionString",
         "PaymentsConnectionString"
       ],
       "evidence": [
         {
-          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
-          "reason": "Defines 'PaymentsConnectionString', indicating a dependency on a SQL Server database."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/Data/TestSessionDataContext.cs",
-          "reason": "TestSessionDataContext calls UseSqlServer in OnConfiguring with a database connection string."
-        },
-        {
-          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Data/ProviderPaymentsDataContext.cs",
-          "reason": "The context calls UseSqlServer in OnConfiguring, showing a dependency on a SQL Server database."
-        },
-        {
           "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Infrastructure/ioc/ProviderPaymentsModule.cs",
-          "reason": "The context is instantiated using a connection string named 'PaymentsConnectionString'."
+          "reason": "ProviderPaymentsDataContext is instantiated with a connection string from IConfigurationHelper."
         },
         {
           "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Repositories/LegacyPaymentsRepository.cs",
-          "reason": "The repository uses a connection string named 'DasPeriodEndConnectionString' to connect to the database."
+          "reason": "SqlConnection is instantiated and initialized with DasPeriodEndConnectionString."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Data/ProviderPaymentsDataContext.cs",
+          "reason": "UseSqlServer is called with a connection string argument in OnConfiguring."
+        },
+        {
+          "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/Data/TestSessionDataContext.cs",
+          "reason": "UseSqlServer is called with a connection string in OnConfiguring."
         }
       ]
     },
     {
-      "name": "Azure Service Bus",
+      "name": "Service Bus",
       "kind": "message-broker",
       "technology": null,
       "configurationKeys": [
@@ -46,12 +55,12 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
-          "reason": "Contains 'ServiceBusConnectionString' and 'DASServiceBusConnectionString', which suggest dependency on Azure Service Bus."
+          "reason": "Keys 'ConnectionStrings:ServiceBusConnectionString' and 'ConnectionStrings:DASServiceBusConnectionString' found in appsettings.json."
         }
       ]
     },
     {
-      "name": "Azurite",
+      "name": "Azure Storage Emulator",
       "kind": "object-storage",
       "technology": "azurite",
       "configurationKeys": [
@@ -60,7 +69,7 @@
       "evidence": [
         {
           "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
-          "reason": "Defines 'StorageConnectionString', set to 'UseDevelopmentStorage=true', which is indicative of Azurite for local Azure Storage emulation."
+          "reason": "Key 'ConnectionStrings:StorageConnectionString' found in appsettings.json with placeholder value indicating local Azure Storage Emulator."
         }
       ]
     }
@@ -69,42 +78,47 @@
     {
       "key": "ConnectionStrings:DASServiceBusConnectionString",
       "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
-      "reason": "Defined in appSettings.json, likely another connection string for Service Bus."
+      "reason": "Key 'ConnectionStrings:DASServiceBusConnectionString' found in appsettings.json."
     },
     {
       "key": "ConnectionStrings:PaymentsConnectionString",
       "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
-      "reason": "Defined in appSettings.json, needed for SQL Server database connectivity."
+      "reason": "Key 'ConnectionStrings:PaymentsConnectionString' found in appsettings.json, likely used for local development SQL Server database connection."
     },
     {
       "key": "ConnectionStrings:ServiceBusConnectionString",
       "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
-      "reason": "Defined in appSettings.json, likely needed for Azure Service Bus integration."
+      "reason": "Key 'ConnectionStrings:ServiceBusConnectionString' found in appsettings.json."
     },
     {
       "key": "ConnectionStrings:StorageConnectionString",
       "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
-      "reason": "Defined in appSettings.json, needed for object storage configuration."
+      "reason": "Key 'ConnectionStrings:StorageConnectionString' found in appsettings.json with value suggesting local Azure Storage Emulator."
     },
     {
       "key": "DasPeriodEndConnectionString",
       "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Repositories/LegacyPaymentsRepository.cs",
-      "reason": "Required by LegacyPaymentsRepository for SQL Server database access."
+      "reason": "Used to create SqlConnection for database operations."
+    },
+    {
+      "key": "PaymentsConnectionString",
+      "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Data/ProviderPaymentsDataContext.cs",
+      "reason": "Used in OnConfiguring to establish a SQL Server database connection."
     },
     {
       "key": "PaymentsConnectionString",
       "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Application/Infrastructure/ioc/ProviderPaymentsModule.cs",
-      "reason": "Required by ProviderPaymentsDataContext in the IoC container registration."
+      "reason": "Retrieved through IConfigurationHelper and passed to ProviderPaymentsDataContext."
     },
     {
       "key": "ProviderPaymentsEndpoint",
       "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
-      "reason": "Defined in appSettings.json, suggests a configurable service endpoint."
+      "reason": "Key 'ProviderPaymentsEndpoint' found in appsettings.json, required to configure the provider payments endpoint."
     },
     {
       "key": "UseWebSockets",
       "sourceFile": "src/SFA.DAS.Payments.ProviderPayments.Specs/appSettings.json",
-      "reason": "Defined in appSettings.json, indicates a setting related to WebSocket usage."
+      "reason": "Key 'UseWebSockets' found in appsettings.json, likely used for controlling WebSocket usage in the application."
     }
   ]
 }
